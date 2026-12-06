@@ -34,7 +34,7 @@ t_text:'Texte',t_textarea:'Texte long',t_number:'Nombre',t_select:'Liste de choi
 used:'feuilles',profs:'Professions proposées',profsH:'Une par ligne. Elles apparaissent dans la liste « Profession ».',settings:'Réglages de la résidence',
 newU:'Nouvel utilisateur',name:'Nom complet',role:'Rôle',newPin:'NIP (4 chiffres)',pinKeep:'Laisser vide pour garder le NIP actuel',needAg:'Choisissez une agence pour ce rôle.',badPinF:'Le NIP doit avoir 4 chiffres.',self:'C’est vous',
 newA:'Nouvelle agence',agName:'Nom de l’agence',phone:'Téléphone',people:'personnes',saved:'Enregistré',deleted:'Supprimé',err:'Échec de l’enregistrement. Réessayez.',
-yes:'Oui',no:'Non',username:'Nom d’utilisateur',unameH:'3 à 30 caractères : lettres minuscules, chiffres, point, tiret',password:'Mot de passe',signin:'Connexion',demoT:'Comptes de démonstration',demoH:'Mot de passe pour tous : demo1234. Cliquez sur un compte pour entrer.',account:'Mon compte',changePw:'Changer mon mot de passe',curPw:'Mot de passe actuel',newPw:'Nouveau mot de passe',pwKeep:'Laisser vide pour ne pas changer',pwMin:'8 caractères minimum',pwChanged:'Mot de passe changé',offline:'Connexion au serveur perdue. Nouvel essai automatique…',
+yes:'Oui',no:'Non',sh_dash:'Bilan',sh_queue_d:'À vérifier',sh_queue_c:'À confirmer',sh_list:'Feuilles',sh_mine:'Mes feuilles',sh_new:'Nouvelle',sh_forms:'Formulaires',sh_users:'Comptes',sh_emps:'Employés',sh_agencies:'Agences',sh_myag:'Agence',tplInfo:'Informations',always:'Toujours inclus',custom:'Champs personnalisés',noFields:'Aucun champ personnalisé pour l’instant.',preview:'Aperçu',editTab:'Modifier',phonePrev:'Ce que voit l’employé(e) sur son téléphone',optsH:'Séparez les choix par des virgules',shift:'Quart de travail',details:'Détails',signature:'Signature',toFix:'à corriger : touchez pour voir le commentaire',langL:'Langue',pick:'Choisir…',fieldN:'Champ',choicesL:'Choix',signedAs:'Connecté(e) en tant que',username:'Nom d’utilisateur',unameH:'3 à 30 caractères : lettres minuscules, chiffres, point, tiret',password:'Mot de passe',signin:'Connexion',demoT:'Comptes de démonstration',demoH:'Mot de passe pour tous : demo1234. Cliquez sur un compte pour entrer.',account:'Mon compte',changePw:'Changer mon mot de passe',curPw:'Mot de passe actuel',newPw:'Nouveau mot de passe',pwKeep:'Laisser vide pour ne pas changer',pwMin:'8 caractères minimum',pwChanged:'Mot de passe changé',offline:'Connexion au serveur perdue. Nouvel essai automatique…',
 e_username_taken:'Ce nom d’utilisateur est déjà pris.',e_bad_username:'Nom d’utilisateur invalide : 3 à 30 caractères (lettres minuscules, chiffres, point, tiret).',e_invalid:'Vérifiez les champs du formulaire.',e_weak_password:'Le mot de passe doit avoir au moins 8 caractères.',e_bad_credentials:'Mot de passe actuel incorrect.',e_agency_has_users:'Cette agence a encore des utilisateurs. Retirez-les d’abord.',e_wrong_status:'Cette feuille a déjà été traitée par quelqu’un d’autre.',e_locked:'Cette feuille ne peut plus être modifiée.',e_signature:'La signature est requise.',e_forbidden:'Action non permise pour votre rôle.',e_too_many_attempts:'Trop d’essais. Réessayez dans 15 minutes.',e_agency_required:'Choisissez une agence pour ce rôle.',e_cannot_change_own_role:'Vous ne pouvez pas changer votre propre rôle.',e_template:'Ce formulaire n’est plus actif.',e_time:'Vérifiez la date et les heures.',e_note_required:'Ajoutez un commentaire pour expliquer le retour.',hint:'Les heures de nuit qui finissent après minuit sont calculées automatiquement.',sample:'Données d’exemple pour la démo.'
 },en:{
 app:'Présence+',tag:'The pink sheet, made digital: every agency shift filled in, signed, confirmed and verified online.',
@@ -65,7 +65,7 @@ t_text:'Text',t_textarea:'Long text',t_number:'Number',t_select:'Choice list',t_
 used:'sheets',profs:'Professions offered',profsH:'One per line. They appear in the “Profession” list.',settings:'Residence settings',
 newU:'New user',name:'Full name',role:'Role',newPin:'PIN (4 digits)',pinKeep:'Leave empty to keep the current PIN',needAg:'Choose an agency for this role.',badPinF:'PIN must be 4 digits.',self:'This is you',
 newA:'New agency',agName:'Agency name',phone:'Phone',people:'people',saved:'Saved',deleted:'Deleted',err:'Save failed. Try again.',
-yes:'Yes',no:'No',username:'Username',unameH:'3 to 30 characters: lowercase letters, digits, dot, dash',password:'Password',signin:'Sign in',demoT:'Demo accounts',demoH:'Password for all: demo1234. Click an account to sign in.',account:'My account',changePw:'Change my password',curPw:'Current password',newPw:'New password',pwKeep:'Leave empty to keep it',pwMin:'At least 8 characters',pwChanged:'Password changed',offline:'Lost connection to the server. Retrying automatically…',
+yes:'Yes',no:'No',sh_dash:'Overview',sh_queue_d:'To verify',sh_queue_c:'To confirm',sh_list:'Sheets',sh_mine:'My sheets',sh_new:'New',sh_forms:'Forms',sh_users:'Accounts',sh_emps:'Employees',sh_agencies:'Agencies',sh_myag:'Agency',tplInfo:'Details',always:'Always included',custom:'Custom fields',noFields:'No custom fields yet.',preview:'Preview',editTab:'Edit',phonePrev:'What the employee sees on their phone',optsH:'Separate choices with commas',shift:'Shift',details:'Details',signature:'Signature',toFix:'to fix: tap to see the comment',langL:'Language',pick:'Choose…',fieldN:'Field',choicesL:'Choices',signedAs:'Signed in as',username:'Username',unameH:'3 to 30 characters: lowercase letters, digits, dot, dash',password:'Password',signin:'Sign in',demoT:'Demo accounts',demoH:'Password for all: demo1234. Click an account to sign in.',account:'My account',changePw:'Change my password',curPw:'Current password',newPw:'New password',pwKeep:'Leave empty to keep it',pwMin:'At least 8 characters',pwChanged:'Password changed',offline:'Lost connection to the server. Retrying automatically…',
 e_username_taken:'This username is already taken.',e_bad_username:'Invalid username: 3 to 30 characters (lowercase letters, digits, dot, dash).',e_invalid:'Check the form fields.',e_weak_password:'Password must be at least 8 characters.',e_bad_credentials:'Current password is wrong.',e_agency_has_users:'This agency still has users. Remove them first.',e_wrong_status:'Someone else already processed this sheet.',e_locked:'This sheet can no longer be edited.',e_signature:'Signature is required.',e_forbidden:'Not allowed for your role.',e_too_many_attempts:'Too many attempts. Try again in 15 minutes.',e_agency_required:'Choose an agency for this role.',e_cannot_change_own_role:'You cannot change your own role.',e_template:'This form is no longer active.',e_time:'Check the date and times.',e_note_required:'Add a comment explaining the return.',hint:'Night shifts ending after midnight are calculated automatically.',sample:'Sample data for the demo.'
 }};
 const t=k=>D[L][k]??D.fr[k]??k;
@@ -95,6 +95,9 @@ const chip=s=>`<span class="chip st-${esc(s)}">${esc(t('s_'+s))}</span>`;
 const sigSvg=d=>d?`<svg viewBox="0 0 300 100" aria-hidden="true"><path d="${String(d).replace(/[^ML0-9. -]/g,'')}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
+const IC={dash:'M4 20V11M10 20V4M16 20v-8M21 20H3',queue:'M3 13h5l2 3h4l2-3h5M5.5 5h13l2.5 8v6H3v-6z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',new:'M12 5v14M5 12h14',forms:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',agencies:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',account:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.5 20a7 7 0 0 1 13 0',back:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',minus:'M5 12h14',alert:'M12 8v5M12 16.5h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',chev:'M9 6l6 6-6 6'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const navbar=(act,v)=>`<div class="navbar"><button class="btn plain" ${act==='go'?`data-act="go" data-v="${v}"`:'data-act="back"'}>${ic('back')}${esc(t('back').replace(/^←\s*/,''))}</button></div>`;
 const logo=`<svg class="logo" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 2h18l6 6v26H3z" fill="#f9d3df"/><path d="M21 2v6h6" fill="#eeb1c4"/><path d="M7 14h16M7 19h16M7 24h10" stroke="#c2185b" stroke-width="2"/><path d="M7 30c3-4 5 2 8-1s4 1 7-1" stroke="#3d1838" stroke-width="1.6" fill="none"/></svg>`;
 async function api(method,url,body){const r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'http_'+r.status);er.status=r.status;er.code=j.error;throw er}return j}
@@ -108,10 +111,10 @@ function visible(){const u=me();if(!u)return[];const s=S.data.sheets;
  if(u.role==='agence_employe')return s.filter(x=>x.employeeId===u.id);
  if(u.role==='agence_proprio')return s.filter(x=>x.agencyId===u.agencyId);return s}
 function navFor(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;
- if(u.role==='directeur')return[['dash',t('dash')],['queue',t('verify'),q('a_verifier')],['list',t('all')],['forms',t('forms')],['users',t('users')],['agencies',t('agencies')]];
- if(u.role==='coordonnateur')return[['queue',t('confirm'),q('a_confirmer')],['list',t('all')]];
- if(u.role==='agence_proprio')return[['dash',t('myAg')],['list',t('all')],['users',t('emps')]];
- return[['list',t('mine'),visible().filter(x=>x.status==='retourne').length],['new',t('newS')]]}
+ if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms')],['users',t('users'),0,t('sh_users')],['agencies',t('agencies'),0,t('sh_agencies')]];
+ if(u.role==='coordonnateur')return[['queue',t('confirm'),q('a_confirmer'),t('sh_queue_c')],['list',t('all'),0,t('sh_list')]];
+ if(u.role==='agence_proprio')return[['dash',t('myAg'),0,t('sh_myag')],['list',t('all'),0,t('sh_list')],['users',t('emps'),0,t('sh_emps')]];
+ return[['list',t('mine'),visible().filter(x=>x.status==='retourne').length,t('sh_mine')],['new',t('newS'),0,t('sh_new')]]}
 
 /* period */
 function range(p){const n=new Date(),y=n.getFullYear(),m=n.getMonth();
@@ -131,16 +134,18 @@ function render(){
  const u=me();
  const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account'].includes(S.view)))S.view=nav[0][0];
  const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view;
+document.body.dataset.focus=['new','edit','tpl','sheet','account'].includes(S.view)&&!(u.role==='agence_employe'&&S.view==='new');
  app.innerHTML=`${S.offline?`<div class="banner">${esc(t('offline'))}</div>`:''}
- <header class="top"><div class="brand">${logo}<span>${esc(t('app'))}</span>${S.settings?.name?`<span style="font-weight:500;opacity:.8">· ${esc(S.settings.name)}</span>`:''}</div>
- <div class="who"><b>${esc(u.name)}</b><br>${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</div>
- <button class="btn s" data-act="go" data-v="account">${esc(t('account'))}</button><button class="btn s" data-act="lang">${L==='fr'?'English':'Français'}</button><button class="btn s" data-act="logout">${esc(t('logout'))}</button></header>
- <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${tabsCur===n[0]?' aria-current="page"':''}>${esc(n[1])}${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav>
+ <header class="top"><div class="row1"><div class="brand">${logo}<span>${esc(t('app'))}</span>${S.settings?.name?`<span class="res">· ${esc(S.settings.name)}</span>`:''}</div>
+ <div class="who only-wide"><b>${esc(u.name)}</b><br>${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</div>
+ <button class="btn s only-wide" data-act="lang">${L==='fr'?'English':'Français'}</button>
+ <button class="iconbtn" data-act="go" data-v="account" aria-label="${esc(t('account'))}" title="${esc(t('account'))}">${ic('account')}</button></div>
+ <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${tabsCur===n[0]?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
  <main id="main"></main>`;
  const m=$('#main');S.editing=false;
  ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies})[S.view](m,u);
 }
-function go(v,arg){if(['dash','queue','list'].includes(S.view))S.prev=S.view;S.view=v;S.arg=arg??null;S.tpl=null;render();window.scrollTo(0,0)}
+function go(v,arg){if(['dash','queue','list'].includes(S.view))S.prev=S.view;S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
 
 /* setup + login */
 function vSetup(){app.innerHTML=`<div class="login"><div class="l">${logo.replace('class="logo"','class="logo" style="width:60px;height:72px"')}<h1>${esc(t('app'))}</h1><p>${esc(t('tag'))}</p></div>
@@ -150,16 +155,20 @@ function vSetup(){app.innerHTML=`<div class="login"><div class="l">${logo.replac
 <label>${esc(t('password'))}<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><button class="btn p">${esc(t('create'))}</button>
 <button type="button" class="btn s" data-act="lang">${L==='fr'?'English':'Français'}</button></form></div></div>`}
 function vLogin(){const demo=S.publicDemo;
-app.innerHTML=`<div class="login"><div class="l"><h1>${esc(t('app'))}</h1>${S.pubName?`<p style="font-size:20px;font-weight:700;color:#fff;margin:0">${esc(S.pubName)}</p>`:''}<p>${esc(t('tag'))}</p>
+app.innerHTML=`<div class="login"><div class="l">${logo.replace('class="logo"','class="logo" style="width:44px;height:53px"')}<h1>${esc(t('app'))}</h1>${S.pubName?`<p style="font-size:1.25rem;font-weight:600;color:#fff;margin:0">${esc(S.pubName)}</p>`:''}<p>${esc(t('tag'))}</p>
 <div class="mini" aria-hidden="true"><div><b>${esc(t('profession'))}</b><span>PAB</span></div><div><b>${esc(t('date'))}</b><span>${esc(fdate(today()))}</span></div><div><b>${esc(t('start'))} – ${esc(t('end'))}</b><span>07:00 – 15:00</span></div><div><b>${esc(t('total'))}</b><span>7,5 h</span></div><div style="border:0"><svg viewBox="0 0 120 34"><path d="M4 24c10-18 14 8 22-4s8-12 14 2 10-6 18-2 12 8 22-4 14 4 30 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="chip st-approuve" style="align-self:center">${esc(t('s_approuve'))}</span></div></div></div>
-<div class="r"><form id="fLogin" class="stackf" style="max-width:420px;width:100%"><div class="head" style="margin:0"><h2>${esc(t('signin'))}</h2><button type="button" class="btn s" data-act="lang">${L==='fr'?'English':'Français'}</button></div>
+<div class="r"><form id="fLogin" class="stackf"><div class="head" style="margin:0;align-items:center"><h2>${esc(t('signin'))}</h2><button type="button" class="btn s" data-act="lang">${L==='fr'?'English':'Français'}</button></div>
 <label>${esc(t('username'))}<input name="username" required maxlength="120" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
 <label>${esc(t('password'))}<input name="password" type="password" required autocomplete="current-password"></label>
-<button class="btn p">${esc(t('enter'))}</button><p id="pinErr" class="small" style="color:var(--acc)" role="alert"></p>
-${demo?`<details class="note" open><summary>${esc(t('demoT'))}</summary><p class="small" style="margin:8px 0 0">${esc(t('demoH'))}</p><ul class="small">${[['sylvie','r_directeur'],['karine','r_coordonnateur'],['fatou','r_agence_employe'],['nadia','r_agence_proprio']].map(x=>`<li><button type="button" class="btn s" data-act="demo" data-e="${x[0]}">${x[0]}</button> ${esc(t(x[1]))}</li>`).join('')}</ul></details>`:''}
+<button class="btn p big block">${esc(t('enter'))}</button><p id="pinErr" class="small" style="color:var(--acc);margin:0" role="alert"></p>
+${demo?`<div class="note"><b>${esc(t('demoT'))}</b><p class="small mute" style="margin:4px 0 0">${esc(t('demoH'))}</p><div class="demo-list">${[['sylvie','r_directeur'],['karine','r_coordonnateur'],['fatou','r_agence_employe'],['nadia','r_agence_proprio']].map(x=>`<button type="button" data-act="demo" data-e="${x[0]}"><b>${x[0]}</b><span class="mute small">${esc(t(x[1]))}</span></button>`).join('')}</div></div>`:''}
 </form></div></div>`}
-function vAccount(m,u){S.editing=true;m.innerHTML=`<div class="head"><h1>${esc(t('account'))}</h1></div><div class="card stackf" style="max-width:520px"><p><b>${esc(u.name)}</b><br>${esc(t('username'))} : <b>${esc(u.username||'')}</b><br><span class="mute">${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</span></p>
-<form id="fPw" class="stackf"><h2>${esc(t('changePw'))}</h2><label>${esc(t('curPw'))}<input type="password" name="current" required autocomplete="current-password"></label><label>${esc(t('newPw'))}<input type="password" name="password" required minlength="8" autocomplete="new-password"></label><button class="btn p" style="justify-self:start">${esc(t('save'))}</button></form></div>`}
+function vAccount(m,u){S.editing=true;m.innerHTML=`${navbar('back')}<h1>${esc(t('account'))}</h1>
+<div style="max-width:560px"><div class="gh">${esc(t('signedAs'))}</div><div class="group"><div class="row"><b style="font-size:1.0625rem">${esc(u.name)}</b><span class="mute">${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</span></div><div class="row inline"><span>${esc(t('username'))}</span><b>${esc(u.username||'')}</b></div></div>
+<div class="gh">${esc(t('langL'))}</div><div class="group"><div class="row inline"><span>${esc(t('langL'))}</span><span class="seg"><button data-act="setlang" data-l="fr" aria-pressed="${L==='fr'}">Français</button><button data-act="setlang" data-l="en" aria-pressed="${L==='en'}">English</button></span></div></div>
+<form id="fPw"><div class="gh">${esc(t('changePw'))}</div><div class="group"><div class="row"><label for="pw1">${esc(t('curPw'))}</label><input id="pw1" type="password" name="current" required autocomplete="current-password"></div><div class="row"><label for="pw2">${esc(t('newPw'))}</label><input id="pw2" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="${esc(t('pwMin'))}"></div></div>
+<p style="margin-top:12px"><button class="btn p">${esc(t('save'))}</button></p></form>
+<p style="margin-top:28px"><button class="btn d big block" data-act="logout">${ic('logout')}${esc(t('logout'))}</button></p></div>`}
 
 /* dashboard */
 function vDash(m,u){const f=S.filt,force=u.role==='agence_proprio'?u.agencyId:'';const [a,b]=range(f.period);const ag=force||f.agency;
@@ -177,10 +186,10 @@ function vDash(m,u){const f=S.filt,force=u.role==='agence_proprio'?u.agencyId:''
  ${force?'':`<select data-filt="agency" aria-label="${esc(t('agency'))}">${opt('',t('allAg'),!f.agency)}${S.data.agencies.map(x=>opt(x.id,x.name,f.agency===x.id)).join('')}</select>`}</div></div>
  <div class="kpis"><div class="kpi hi"><b>${fh(sum(appr))}</b><span>${esc(t('k_appr'))}</span></div><div class="kpi"><b>${fh(sum(pend))}</b><span>${esc(t('k_pend'))}</span></div>
  <div class="kpi"><b>${appr.length}</b><span>${esc(t('k_shifts'))}</span></div><div class="kpi"><b>${queueN}</b><span>${esc(t('k_queue'))}</span></div></div>
- ${todo.length?`<div class="card" style="margin-bottom:16px"><div class="head" style="margin-bottom:8px"><h2>${esc(t('toVerify'))}</h2><button class="btn s" data-act="go" data-v="queue">${esc(t('seeAll'))}</button></div>${sheetTable(todo,true)}</div>`:''}
+ ${todo.length?`<div class="head" style="margin:22px 0 10px;align-items:center"><h2>${esc(t('toVerify'))}</h2><button class="btn s plain" data-act="go" data-v="queue">${esc(t('seeAll'))}</button></div><div style="margin-bottom:22px">${sheetBlock(todo)}</div>`:''}
  <div class="card" style="margin-bottom:16px"><div class="head" style="margin-bottom:8px"><h2 id="chT">${esc(t('byDay'))}</h2><div class="legend"><span><i style="background:var(--acc)"></i>${esc(t('approved'))}</span><span><i style="background:var(--accSoft)"></i>${esc(t('pending'))}</span></div></div><div class="fig" id="fig"><svg id="chart" role="img" aria-label="${esc(t('byDay'))}"></svg></div></div>
  <div class="grid g2" style="margin-bottom:16px">${force?'':`<div class="card"><h2>${esc(t('byAg'))}</h2>${bars(grp(x=>x.agencyId,agname))}</div>`}<div class="card"><h2>${esc(t('byProf'))}</h2>${bars(grp(x=>x.profession||'—',k=>k))}</div></div>
- <div class="card"><div class="head" style="margin-bottom:8px"><h2>${esc(t('byEmp'))}</h2><button class="btn s" data-act="csv">${esc(t('copyCsv'))}</button></div>
+ <div class="card"><div class="head" style="margin-bottom:8px;align-items:center"><h2>${esc(t('byEmp'))}</h2><button class="btn s" data-act="csv">${esc(t('copyCsv'))}</button></div>
  ${emps.length?`<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('emp'))}</th>${force?'':`<th>${esc(t('agency'))}</th>`}<th>${esc(t('profession'))}</th><th class="r">${esc(t('shifts'))}</th><th class="r">${esc(t('approved'))}</th><th class="r">${esc(t('pending'))}</th></tr></thead><tbody>
  ${emps.map(e=>`<tr><td><b>${esc(e.l)}</b></td>${force?'':`<td>${esc(agname(e.ag))}</td>`}<td>${esc([...e.profs].join(' / '))}</td><td class="r">${e.n}</td><td class="r">${fh(e.a)}</td><td class="r">${e.p?fh(e.p):'—'}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">${esc(t('noData'))}</p>`}</div>
  <p class="mute small">${esc(t('sample'))}</p>`;
@@ -202,19 +211,27 @@ function chart(rows,a,b){const s=$('#chart');if(!s)return;const days=Math.round(
  ro=new ResizeObserver(draw);ro.observe(s)}
 
 /* lists */
-function sheetTable(list,compact){if(!list.length)return`<p class="empty">${esc(t('noQueue'))}</p>`;
- return`<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('emp'))}</th><th>${esc(t('agency'))}</th><th>${esc(t('profession'))}</th><th class="r">${esc(t('start'))}–${esc(t('end'))}</th><th class="r">${esc(t('hours'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>
+function sheetTable(list){return`<div class="scroll"><table><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('emp'))}</th><th>${esc(t('agency'))}</th><th>${esc(t('profession'))}</th><th class="r">${esc(t('start'))}–${esc(t('end'))}</th><th class="r">${esc(t('hours'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>
  ${list.map(x=>`<tr class="click" data-act="open" data-id="${esc(x.id)}" tabindex="0"><td>${esc(fdate(x.date))}</td><td><b>${esc(byId('users',x.employeeId)?.name||x.empName||'—')}</b></td><td>${esc(agname(x.agencyId))}</td><td>${esc(x.profession)}</td><td class="r">${esc(x.start)}–${esc(x.end)}</td><td class="r">${fh(+x.hours||0)}</td><td>${chip(x.status)}</td></tr>`).join('')}</tbody></table></div>`}
+function sheetCards(list,showName){return`<div class="cards">${list.map(x=>{const d=pd(x.date);const nm=byId('users',x.employeeId)?.name||x.empName||'—';
+ return`<button class="sc" data-act="open" data-id="${esc(x.id)}"><span class="d"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(loc(),{month:'short'}).replace('.',''))}</span></span><span class="m"><b>${esc(showName?nm:x.profession)}</b><span>${esc(x.start)}–${esc(x.end)} · ${esc(showName?x.profession:d.toLocaleDateString(loc(),{weekday:'long'}))}</span></span><span class="h"><b>${fh(+x.hours||0)}</b>${chip(x.status)}</span></button>`}).join('')}</div>`}
+function sheetBlock(list,empty,showName=true){if(!list.length)return`<div class="card"><p class="empty">${esc(empty||t('noQueue'))}</p></div>`;
+ return`<div class="card flush only-wide">${sheetTable(list)}</div><div class="only-narrow">${sheetCards(list,showName)}</div>`}
 function vQueue(m,u){const s=u.role==='directeur'?'a_verifier':'a_confirmer';const list=S.data.sheets.filter(x=>x.status===s).sort((a,b)=>a.date.localeCompare(b.date));
- m.innerHTML=`<div class="head"><div><h1>${esc(t(u.role==='directeur'?'verify':'confirm'))}</h1><p class="mute">${esc(t(u.role==='directeur'?'dirCan':'coordCan'))}</p></div></div><div class="card">${sheetTable(list)}</div>`}
+ m.innerHTML=`<div class="head"><div><h1>${esc(t(u.role==='directeur'?'verify':'confirm'))}</h1><p class="sub">${esc(t(u.role==='directeur'?'dirCan':'coordCan'))}</p></div></div>${sheetBlock(list)}`}
 function vList(m,u){const f=S.filt;const q=f.q.trim().toLowerCase();
  const list=visible().filter(x=>(!f.status||x.status===f.status)&&(!f.agency||u.role==='agence_proprio'||x.agencyId===f.agency)&&(!q||(byId('users',x.employeeId)?.name||x.empName||'').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt).localeCompare(String(a.createdAt)));
- const many=u.role!=='agence_employe';
- m.innerHTML=`<div class="head"><h1>${esc(u.role==='agence_employe'?t('mine'):t('all'))}</h1>${u.role==='agence_employe'?`<button class="btn p" data-act="go" data-v="new">${esc(t('newS'))}</button>`:''}</div>
+ if(u.role==='agence_employe'){const ret=visible().filter(x=>x.status==='retourne');
+  m.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="head"><div><h1>${esc(t('mine'))}</h1><p class="sub">${esc(u.name)} · ${esc(agname(u.agencyId))}</p></div></div>
+  <button class="btn p big block" data-act="go" data-v="new" style="margin-bottom:16px">${ic('new')}${esc(t('newS'))}</button>
+  ${ret.map(x=>`<button class="alert" data-act="open" data-id="${esc(x.id)}">${ic('alert')}<span><b>${esc(fdate(x.date))}</b> ${esc(t('toFix'))}</span></button>`).join('')}
+  <div class="filters"><select data-filt="status" aria-label="${esc(t('status'))}" style="max-width:none">${opt('',t('allSt'),!f.status)}${STS.map(s=>opt(s,t('s_'+s),f.status===s)).join('')}</select></div>
+  ${list.length?sheetCards(list,false):`<div class="card"><p class="empty">${esc(t('noData'))}</p></div>`}</div>`;return}
+ m.innerHTML=`<div class="head"><h1>${esc(t('all'))}</h1></div>
  <div class="filters"><select data-filt="status" aria-label="${esc(t('status'))}">${opt('',t('allSt'),!f.status)}${STS.map(s=>opt(s,t('s_'+s),f.status===s)).join('')}</select>
- ${many&&u.role!=='agence_proprio'?`<select data-filt="agency" aria-label="${esc(t('agency'))}">${opt('',t('allAg'),!f.agency)}${S.data.agencies.map(x=>opt(x.id,x.name,f.agency===x.id)).join('')}</select>`:''}
- ${many?`<input type="search" data-filt="q" placeholder="${esc(t('search'))}" value="${esc(f.q)}" aria-label="${esc(t('search'))}">`:''}</div>
- <div class="card">${list.length?sheetTable(list):`<p class="empty">${esc(t('noData'))}</p>`}</div>`}
+ ${u.role!=='agence_proprio'?`<select data-filt="agency" aria-label="${esc(t('agency'))}">${opt('',t('allAg'),!f.agency)}${S.data.agencies.map(x=>opt(x.id,x.name,f.agency===x.id)).join('')}</select>`:''}
+ <input type="search" data-filt="q" placeholder="${esc(t('search'))}" value="${esc(f.q)}" aria-label="${esc(t('search'))}"></div>
+ ${sheetBlock(list,t('noData'))}`}
 
 /* the sheet, read view */
 function sheetDoc(x){const fs=x.tplFields||byId('templates',x.templateId)?.fields||[];const v=x.values||{};
@@ -229,15 +246,15 @@ function sheetDoc(x){const fs=x.tplFields||byId('templates',x.templateId)?.field
  ${fs.map(f=>`<div class="line"><span class="k">${esc(f.label)}</span><span class="val">${esc(val(f))||'<span class="mute">—</span>'}</span></div>`).join('')}
  <div class="line"><span class="k">${esc(t('total'))}</span><span class="total">${fh(+x.hours||0)}</span></div>
  <div class="sigs">${sig(x.sigEmp,t('sigEmp'))}${sig(x.sigCoord,t('sigCoord'))}${sig(x.sigDir,t('sigDir'))}</div></article>`}
-function padHtml(id){return`<div class="pad" id="${id}"><canvas></canvas><span>${esc(t('signHere'))}</span></div><button type="button" class="btn s" data-act="clearpad" data-pad="${id}" style="margin-top:6px">${esc(t('clear'))}</button>`}
+function padHtml(id){return`<div class="pad" id="${id}"><canvas></canvas><span>${esc(t('signHere'))}</span></div><div class="padtools"><button type="button" class="btn s plain" data-act="clearpad" data-pad="${id}">${esc(t('clear'))}</button></div>`}
 function vSheet(m,u){const x=byId('sheets',S.arg);if(!x){m.innerHTML=`<p class="empty">${esc(t('noData'))}</p>`;return}
  let act='';const last=hist(x).filter(h=>h.action==='return').pop();
- if(u.role==='coordonnateur'&&x.status==='a_confirmer')act=`<p>${esc(t('coordCan'))}</p>${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="filters" style="margin-top:12px"><button class="btn p" data-act="confirm">${esc(t('confirmBtn'))}</button><button class="btn d" data-act="return">${esc(t('returnBtn'))}</button></div>`;
- else if(u.role==='directeur'&&x.status==='a_verifier')act=`<p>${esc(t('dirCan'))}</p>${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="filters" style="margin-top:12px"><button class="btn p" data-act="approve">${esc(t('approveBtn'))}</button><button class="btn d" data-act="return">${esc(t('returnBtn'))}</button></div>`;
- else if(u.role==='agence_employe'&&(x.status==='retourne'||x.status==='a_confirmer'))act=`${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:`<p>${esc(t('waitC'))}</p>`}<button class="btn p" data-act="go" data-v="edit" data-id="${esc(x.id)}">${esc(t('edit'))}</button>`;
+ if(u.role==='coordonnateur'&&x.status==='a_confirmer')act=`<p>${esc(t('coordCan'))}</p>${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="confirm">${esc(t('confirmBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
+ else if(u.role==='directeur'&&x.status==='a_verifier')act=`<p>${esc(t('dirCan'))}</p>${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="approve">${esc(t('approveBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
+ else if(u.role==='agence_employe'&&(x.status==='retourne'||x.status==='a_confirmer'))act=`${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:`<p>${esc(t('waitC'))}</p>`}<button class="btn p big block" data-act="go" data-v="edit" data-id="${esc(x.id)}">${esc(t('edit'))}</button>`;
  else act=`<p>${esc(x.status==='approuve'?t('done'):x.status==='a_confirmer'?t('waitC'):x.status==='a_verifier'?t('waitD'):t('s_retourne'))}</p>${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:''}`;
  if(u.role==='directeur')act+=`<p style="margin-top:16px"><button class="btn s d" data-act="delsheet">${esc(t('del'))}</button></p>`;
- m.innerHTML=`<p><button class="btn s" data-act="back">${esc(t('back'))}</button></p><div class="split">${sheetDoc(x)}
+ m.innerHTML=`${navbar('back')}<div class="split">${sheetDoc(x)}
  <aside class="stackf"><div class="card">${act}</div><div class="card"><h3>${esc(t('history'))}</h3><ul class="hist">${hist(x).map(h=>`<li><b>${esc(uname(h.by))}</b> ${esc(t('h_'+h.action))}<br><span class="mute">${esc(fdt(h.at))}</span>${h.note?`<br>« ${esc(h.note)} »`:''}</li>`).join('')}</ul></div></aside></div>`;
  if($('#padA')){pad('padA');S.editing=true}}
 
@@ -266,22 +283,26 @@ function vEdit(m,u){S.editing=true;const ex=S.view==='edit'?byId('sheets',S.arg)
  const fld=f=>{const id='f_'+f.id,val=v[f.id]??'',rq=f.req?' required':'';
   if(f.type==='textarea')return`<textarea id="${id}" name="${esc(f.id)}"${rq} maxlength="1000">${esc(val)}</textarea>`;
   if(f.type==='select')return`<select id="${id}" name="${esc(f.id)}"${rq}>${opt('','—',!val)}${(f.opts||[]).map(o=>opt(o,o,val===o)).join('')}</select>`;
-  if(f.type==='checkbox')return`<input type="checkbox" id="${id}" name="${esc(f.id)}"${val?' checked':''}>`;
-  return`<input id="${id}" name="${esc(f.id)}" type="${f.type==='number'?'number':f.type==='date'?'date':f.type==='time'?'time':'text'}" value="${esc(val)}"${rq} maxlength="300">`};
+  if(f.type==='checkbox')return`<input type="checkbox" class="switch" id="${id}" name="${esc(f.id)}"${val?' checked':''}>`;
+  return`<input id="${id}" name="${esc(f.id)}" type="${f.type==='number'?'number':f.type==='date'?'date':f.type==='time'?'time':'text'}"${f.type==='number'?' inputmode="decimal"':''} value="${esc(val)}"${rq} maxlength="300">`};
  const pr=g('profession')||u.profession||'';
- m.innerHTML=`<p><button class="btn s" data-act="back">${esc(t('back'))}</button></p>
- ${tpls.length>1&&!ex?`<div class="filters"><label class="stackf small" style="flex:1;max-width:420px">${esc(t('tpl'))}<select id="tplSel">${tpls.map(x=>opt(x.id,x.name,x.id===tid)).join('')}</select></label></div>`:''}
- <form id="fSheet" class="sheet" novalidate><div class="sh-head"><div><h2>${esc(tp.name)}</h2><small>${esc(S.settings?.name||'')}${tp.desc?' · '+esc(tp.desc):''}</small></div>${ex?chip(ex.status):''}</div>
- <div class="line"><span class="k">${esc(t('emp'))}</span><span class="val">${esc(u.name)} · ${esc(agname(u.agencyId))}</span></div>
- <div class="line"><label for="c_prof">${esc(t('profession'))} <span class="req">*</span></label><select id="c_prof" name="profession" required>${opt('','—',!pr)}${[...new Set([...profs(),...(pr?[pr]:[])])].map(p=>opt(p,p,p===pr)).join('')}</select></div>
- <div class="line"><label for="c_date">${esc(t('date'))} <span class="req">*</span></label><input id="c_date" type="date" name="date" required value="${esc(g('date')||today())}"></div>
- <div class="line"><span class="k">${esc(t('start'))} · ${esc(t('end'))} · ${esc(t('pause'))}</span><div class="trio"><input aria-label="${esc(t('start'))}" type="time" name="start" required value="${esc(g('start')||'')}"><input aria-label="${esc(t('end'))}" type="time" name="end" required value="${esc(g('end')||'')}"><input aria-label="${esc(t('pause'))}" type="number" name="pause" min="0" max="240" step="5" value="${esc(g('pause')??30)}"></div></div>
- ${(tp.fields||[]).map(f=>`<div class="line"><label for="f_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fld(f)}</div>`).join('')}
- <div class="line"><span class="k">${esc(t('total'))}</span><span class="total" id="tot">—</span></div>
- <p class="small mute">${esc(t('hint'))}</p>
- <h3 style="margin:18px 0 8px">${esc(t('sigEmp'))} <span class="req">*</span></h3>${padHtml('padE')}
- <p id="fErr" role="alert" style="color:var(--acc);font-weight:600"></p>
- <div class="filters"><button class="btn p">${esc(ex?t('resubmit'):t('submit'))}</button><button type="button" class="btn" data-act="back">${esc(t('cancel'))}</button></div></form>`;
+ const cf=(tp.fields||[]);
+ const frow=f=>f.type==='checkbox'?`<div class="row inline"><label for="f_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fld(f)}</div>`:`<div class="row"><label for="f_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fld(f)}</div>`;
+ m.innerHTML=`<div style="max-width:640px;margin:0 auto">${navbar('back')}
+ <h1>${esc(ex?tp.name:t('newS'))}</h1><p class="sub">${esc(S.settings?.name||'')}${tp.desc?' · '+esc(tp.desc):''}</p>${ex?`<p>${chip(ex.status)}</p>`:''}
+ ${tpls.length>1&&!ex?`<div class="gh">${esc(t('form'))}</div><div class="group"><div class="row"><select id="tplSel" aria-label="${esc(t('tpl'))}">${tpls.map(x=>opt(x.id,x.name,x.id===tid)).join('')}</select></div></div>`:''}
+ <form id="fSheet" novalidate>
+ <div class="gh">${esc(t('shift'))}</div><div class="group">
+ <div class="row"><label for="c_prof">${esc(t('profession'))} <span class="req">*</span></label><select id="c_prof" name="profession" required>${opt('',t('pick'),!pr)}${[...new Set([...profs(),...(pr?[pr]:[])])].map(p=>opt(p,p,p===pr)).join('')}</select></div>
+ <div class="row"><label for="c_date">${esc(t('date'))} <span class="req">*</span></label><input id="c_date" type="date" name="date" required value="${esc(g('date')||today())}"></div>
+ <div class="row"><div class="two"><label>${esc(t('start'))} <input type="time" name="start" required value="${esc(g('start')||'')}"></label><label>${esc(t('end'))} <input type="time" name="end" required value="${esc(g('end')||'')}"></label></div></div>
+ <div class="row inline"><label for="c_pause">${esc(t('pause'))}</label><div class="stepper"><button type="button" class="iconbtn" data-act="pstep" data-d="-15" aria-label="−15">${ic('minus')}</button><input id="c_pause" type="number" name="pause" min="0" max="240" step="5" inputmode="numeric" value="${esc(g('pause')??30)}"><button type="button" class="iconbtn" data-act="pstep" data-d="15" aria-label="+15">${ic('new')}</button></div></div>
+ </div><p class="gf">${esc(t('hint'))}</p>
+ ${cf.length?`<div class="gh">${esc(t('details'))}</div><div class="group">${cf.map(frow).join('')}</div>`:''}
+ <div class="gh">${esc(t('sigEmp'))} <span class="req">*</span></div><div class="group"><div class="row">${padHtml('padE')}</div></div>
+ <p id="fErr" role="alert" style="color:var(--acc);font-weight:600;margin:12px 4px 0"></p>
+ <div class="actionbar"><div class="sum"><span>${esc(t('total'))}</span><b id="tot">—</b></div><button class="btn p big">${esc(ex?t('resubmit'):t('submit'))}</button></div>
+ </form></div>`;
  S.formTpl=tid;S.formKeep=null;pad('padE');upTot()}
 function upTot(){const f=$('#fSheet');if(!f)return;const E=f.elements,h=calcH(E.start.value,E.end.value,E.pause.value);$('#tot').textContent=E.start.value&&E.end.value?fh(h):'—'}
 function readSheetForm(){const f=$('#fSheet'),fd=new FormData(f);const values={};const tp=curTpl();
@@ -307,25 +328,34 @@ function vForms(m){const cnt=id=>S.data.sheets.filter(x=>x.templateId===id).leng
  <p class="mute small">${esc(x.desc||'')}</p><p class="small">${(x.fields||[]).length+5} ${esc(t('fields').toLowerCase())} · ${cnt(x.id)} ${esc(t('used'))}</p><button class="btn s" data-act="edittpl" data-id="${esc(x.id)}">${esc(t('edit'))}</button></div>`).join('')||`<p class="empty">${esc(t('noTpl'))}</p>`}</div>
  <form class="card stackf" id="fSet" style="margin-top:24px;max-width:640px"><h2>${esc(t('settings'))}</h2><label>${esc(t('resName'))}<input name="name" value="${esc(S.settings?.name||'')}" maxlength="80"></label>
  <label>${esc(t('profs'))}<textarea name="profs" rows="6">${esc(profs().join('\n'))}</textarea><span class="mute small" style="font-weight:400">${esc(t('profsH'))}</span></label><button class="btn p" style="justify-self:start">${esc(t('save'))}</button></form>`}
-function vTpl(m){S.editing=true;if(!S.tpl){const x=S.arg?byId('templates',S.arg):null;S.tpl=x?JSON.parse(JSON.stringify(x)):{name:'',desc:'',active:true,fields:[]}}const T=S.tpl;
- const core=[t('profession'),t('date'),t('start'),t('end'),t('pause')];
- m.innerHTML=`<p><button class="btn s" data-act="go" data-v="forms">${esc(t('back'))}</button></p><div class="split"><div class="stackf">
- <h1>${esc(T.name||t('newTpl'))}</h1>
- <label class="stackf small">${esc(t('tplName'))}<input data-tk="name" value="${esc(T.name)}" maxlength="80"></label>
- <label class="stackf small">${esc(t('tplDesc'))}<input data-tk="desc" value="${esc(T.desc||'')}" maxlength="160"></label>
- <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" data-tk="active"${T.active!==false?' checked':''}>${esc(t('active'))}</label>
- <h3>${esc(t('core'))}</h3>${core.map(c=>`<div class="frow lock"><span>${esc(c)}</span><span class="small">🔒</span></div>`).join('')}
- <h3>${esc(t('fields'))}</h3>
- ${T.fields.map((f,i)=>`<div class="frow"><input aria-label="${esc(t('label'))}" placeholder="${esc(t('label'))}" data-fi="${i}" data-fk="label" value="${esc(f.label)}" maxlength="80">
- <select aria-label="${esc(t('type'))}" data-fi="${i}" data-fk="type">${FTYPES.map(y=>opt(y,t('t_'+y),f.type===y)).join('')}</select>
- <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-fi="${i}" data-fk="req"${f.req?' checked':''}>${esc(t('required'))}</label>
- <span style="display:flex;gap:4px"><button type="button" class="btn s" data-act="fup" data-i="${i}" aria-label="↑">↑</button><button type="button" class="btn s" data-act="fdn" data-i="${i}" aria-label="↓">↓</button><button type="button" class="btn s d" data-act="fdel" data-i="${i}" aria-label="${esc(t('del'))}">✕</button></span>
- ${f.type==='select'?`<input class="opts" placeholder="${esc(t('options'))}" data-fi="${i}" data-fk="opts" value="${esc((f.opts||[]).join(', '))}">`:''}</div>`).join('')}
- <button type="button" class="btn" data-act="fadd" style="justify-self:start">+ ${esc(t('addF'))}</button>
- <p id="tErr" role="alert" style="color:var(--acc);font-weight:600"></p>
- <div class="filters"><button class="btn p" data-act="savetpl">${esc(t('save'))}</button>${S.arg?`<button class="btn d" data-act="deltpl">${esc(t('del'))}</button>`:''}</div></div>
- <div id="tPrev"></div></div>`;prevTpl()}
-function prevTpl(){const T=S.tpl,el=$('#tPrev');if(!el)return;el.innerHTML=sheetDoc({tplName:T.name||t('newTpl'),tplDesc:T.desc,tplFields:T.fields,status:'a_confirmer',profession:profs()[0],date:today(),start:'07:00',end:'15:00',pause:30,hours:7.5,empName:'—',values:{}})}
+function vTpl(m){S.editing=true;if(!S.tpl){const x=S.arg?byId('templates',S.arg):null;S.tpl=x?JSON.parse(JSON.stringify(x)):{name:'',desc:'',active:true,fields:[]}}const T=S.tpl;const pane=S.pane||'edit';
+ const core=[t('profession'),t('date'),t('start'),t('end'),t('pause'),t('signature')];const n=T.fields.length;
+ m.innerHTML=`${navbar('go','forms')}<div class="head" style="align-items:center"><h1>${esc(T.name||t('newTpl'))}</h1>
+ <span class="seg only-tpl-narrow"><button data-act="pane" data-p="edit" aria-pressed="${pane==='edit'}">${esc(t('editTab'))}</button><button data-act="pane" data-p="prev" aria-pressed="${pane==='prev'}">${esc(t('preview'))}</button></span></div>
+ <div class="tpl-grid" data-pane="${pane}"><div class="tpl-edit">
+ <div class="gh">${esc(t('tplInfo'))}</div><div class="group">
+  <div class="row"><label for="t_name">${esc(t('tplName'))}</label><input id="t_name" data-tk="name" value="${esc(T.name)}" maxlength="80"></div>
+  <div class="row"><label for="t_desc">${esc(t('tplDesc'))}</label><input id="t_desc" data-tk="desc" value="${esc(T.desc||'')}" maxlength="160"></div>
+  <div class="row inline"><label for="t_act">${esc(t('active'))}</label><input id="t_act" type="checkbox" class="switch" data-tk="active"${T.active!==false?' checked':''}></div>
+ </div>
+ <div class="gh">${esc(t('always'))}</div><div class="group"><div class="chips">${core.map(c=>`<span>${ic('lock')}${esc(c)}</span>`).join('')}</div></div>
+ <div class="gh">${esc(t('custom'))}</div>
+ <div class="fcards">${n?T.fields.map((f,i)=>`<div class="fcard"><div class="top1"><span class="num">${i+1}</span><input aria-label="${esc(t('label'))}" placeholder="${esc(t('label'))}" data-fi="${i}" data-fk="label" value="${esc(f.label)}" maxlength="80"></div>
+  <div class="meta"><select aria-label="${esc(t('type'))}" data-fi="${i}" data-fk="type">${FTYPES.map(y=>opt(y,t('t_'+y),f.type===y)).join('')}</select>
+  <label class="rq"><input type="checkbox" class="switch" data-fi="${i}" data-fk="req"${f.req?' checked':''}>${esc(t('required'))}</label>
+  <span class="tools"><button type="button" class="iconbtn" data-act="fup" data-i="${i}" aria-label="↑"${i===0?' disabled':''}>${ic('up')}</button><button type="button" class="iconbtn" data-act="fdn" data-i="${i}" aria-label="↓"${i===n-1?' disabled':''}>${ic('down')}</button><button type="button" class="iconbtn d" data-act="fdel" data-i="${i}" aria-label="${esc(t('del'))}">${ic('trash')}</button></span></div>
+  ${f.type==='select'?`<div class="opts"><input placeholder="${esc(t('options'))}" aria-label="${esc(t('choicesL'))}" data-fi="${i}" data-fk="opts" value="${esc((f.opts||[]).join(', '))}"><span class="small mute">${esc(t('optsH'))}</span></div>`:''}</div>`).join(''):`<div class="card"><p class="empty" style="padding:16px">${esc(t('noFields'))}</p></div>`}
+ <button type="button" class="addf" data-act="fadd">${ic('new')}${esc(t('addF'))}</button></div>
+ <p id="tErr" role="alert" style="color:var(--acc);font-weight:600;margin:12px 4px 0"></p>
+ </div>
+ <aside class="tpl-prev"><div class="cap">${esc(t('phonePrev'))}</div><div class="phone"><div class="scr" id="tPrev"></div></div></aside></div>
+ <div class="actionbar">${S.arg?`<button class="btn d" data-act="deltpl" aria-label="${esc(t('del'))}">${ic('trash')}<span class="only-wide">${esc(t('del'))}</span></button><span style="flex:1"></span>`:''}<button class="btn" data-act="go" data-v="forms">${esc(t('cancel'))}</button><button class="btn p" data-act="savetpl">${esc(t('save'))}</button></div>`;prevTpl()}
+function prevTpl(){const T=S.tpl,el=$('#tPrev');if(!el)return;const L2=k=>esc(t(k));
+ const fake=(f)=>f.type==='checkbox'?`<div class="row inline"><span>${esc(f.label||t('fieldN'))}${f.req?' <span class="req">*</span>':''}</span><span class="fsw"></span></div>`:`<div class="row"><span class="small mute" style="font-weight:600">${esc(f.label||t('fieldN'))}${f.req?' <span class="req">*</span>':''}</span><div class="fake${f.type==='textarea'?' ta':''}"><span>${f.type==='select'?esc((f.opts||[]).filter(Boolean)[0]||t('pick')):f.type==='date'?esc(today()):f.type==='time'?'--:--':''}</span>${f.type==='select'?'<span>⌄</span>':''}</div></div>`;
+ el.innerHTML=`<h3>${esc(T.name||t('newTpl'))}</h3><p class="sub">${esc(T.desc||'')}</p>
+ <div class="gh">${L2('shift')}</div><div class="group"><div class="row"><span class="small mute" style="font-weight:600">${L2('profession')}</span><div class="fake"><span>${esc(profs()[0]||'')}</span><span>⌄</span></div></div><div class="row"><div class="two"><div><span class="small mute" style="font-weight:600">${L2('start')}</span><div class="fake">07:00</div></div><div><span class="small mute" style="font-weight:600">${L2('end')}</span><div class="fake">15:00</div></div></div></div></div>
+ ${T.fields.length?`<div class="gh">${L2('details')}</div><div class="group">${T.fields.map(fake).join('')}</div>`:''}
+ <div class="gh">${L2('signature')}</div><div class="group"><div class="row"><div class="fpad"></div></div></div><div class="fbtn">${L2('submit')}</div>`}
 
 /* users */
 function vUsers(m,u){const own=u.role==='agence_proprio';const list=S.data.users.filter(x=>!own||(x.agencyId===u.agencyId&&x.role==='agence_employe')).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||a.name.localeCompare(b.name));
@@ -358,13 +388,16 @@ function vAgencies(m){const cnt=id=>S.data.users.filter(x=>x.agencyId===id).leng
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=me();
  if(a==='lang'){L=L==='fr'?'en':'fr';LS.set('ft-lang',L);document.documentElement.lang=L;if(S.view==='tpl'||S.view==='new'||S.view==='edit'){S.formKeep=$('#fSheet')?readSheetForm():null}render();return}
- if(a==='logout'){S.filt={period:'30',agency:'',status:'',q:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[]};render();return}
+ if(a==='logout'){S.editing=false;S.filt={period:'30',agency:'',status:'',q:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[]};render();return}
  if(a==='demo'){const f=$('#fLogin');f.elements.username.value=b.dataset.e;f.elements.password.value='demo1234';f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return}
  if(a==='go'){go(b.dataset.v,b.dataset.id);return}
  if(a==='back'){go(u.role==='agence_employe'?'list':S.prev||'list');return}
  if(a==='open'){go('sheet',b.dataset.id);return}
  if(a==='csv'){const txt=(S.csv||[]).map(r=>r.map(c=>/[",;\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n');try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(er){const ta=document.createElement('textarea');ta.value=txt;b.after(ta);ta.select()}return}
  if(a==='clearpad'){pads[b.dataset.pad]?.clear();return}
+ if(a==='pstep'){const i=$('#c_pause');i.value=Math.max(0,Math.min(240,(+i.value||0)+ +b.dataset.d));upTot();return}
+ if(a==='pane'){S.pane=b.dataset.p;vTpl($('#main'));return}
+ if(a==='setlang'){if(L!==b.dataset.l){L=b.dataset.l;LS.set('ft-lang',L);document.documentElement.lang=L;render()}return}
  if(a==='confirm'||a==='approve'||a==='return'){b.disabled=true;await decide(a,u);b.disabled=false;return}
  if(a==='delsheet'){if(!armed(b))return;if(await write(()=>api('DELETE','/api/sheets/'+S.arg),t('deleted')))go('list');return}
  if(a==='newtpl'){go('tpl');return}if(a==='edittpl'){go('tpl',b.dataset.id);return}
@@ -388,7 +421,7 @@ document.addEventListener('input',e=>{const el=e.target;
  if(S.tpl){if(el.dataset.tk){S.tpl[el.dataset.tk]=el.type==='checkbox'?el.checked:el.value;prevTpl();return}
   if(el.dataset.fi!=null){const f=S.tpl.fields[+el.dataset.fi],k=el.dataset.fk;if(k==='req')f.req=el.checked;else if(k==='opts')f.opts=el.value.split(',').map(s=>s.trim());else f[k]=el.value;if(k==='type')vTpl($('#main'));else prevTpl()}}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,u=me(),fd=new FormData(f);
- if(f.id==='fLogin'){const btn=f.querySelector('.btn.p');btn.disabled=true;try{await api('POST','/api/login',{username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')});S.view=null;await load()}catch(er){$('#pinErr').textContent=er.code==='too_many_attempts'?t('e_too_many_attempts'):t('badpin')}finally{if(btn.isConnected)btn.disabled=false}return}
+ if(f.id==='fLogin'){const btn=f.querySelector('.btn.p');btn.disabled=true;try{await api('POST','/api/login',{username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')});S.view=null;S.editing=false;await load()}catch(er){$('#pinErr').textContent=er.code==='too_many_attempts'?t('e_too_many_attempts'):t('badpin')}finally{if(btn.isConnected)btn.disabled=false}return}
  if(f.id==='fSetup'){const body={residence:fd.get('res'),name:fd.get('dir'),username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')};if(String(body.password).length<8){toast(t('pwMin'));return}
   try{await api('POST','/api/setup',body);S.needsSetup=false;await load()}catch(er){toast(errMsg(er))}return}
  if(f.id==='fPw'){if(await write(()=>api('POST','/api/me/password',{current:fd.get('current'),password:fd.get('password')}),t('pwChanged')))f.reset();return}
