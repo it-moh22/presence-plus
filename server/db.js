@@ -1,0 +1,98 @@
+// Database access.
+// - If DATABASE_URL is set, connects to PostgreSQL (Render, Neon, Supabase, Railway, local Postgres...).
+// - Otherwise uses PGlite, a real PostgreSQL engine embedded in Node, saved in ./.data/pglite.
+//   That lets you run `npm install && npm run dev` with no database to install.
+import pg from 'pg';
+import fs from 'node:fs';
+
+let run = null;
+
+export async function initDb() {
+  if (process.env.DATABASE_URL) {
+    const ssl = process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined;
+    const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl, max: 10 });
+    run = (text, params) => pool.query(text, params);
+    console.log('Base de données : PostgreSQL (DATABASE_URL)');
+  } else {
+    const { PGlite } = await import('@electric-sql/pglite');
+    const dir = process.env.PGLITE_DIR || './.data/pglite';
+    fs.mkdirSync(dir, { recursive: true });
+    const db = new PGlite(dir);
+    await db.waitReady;
+    run = (text, params) => db.query(text, params);
+    console.log(`Base de données : PostgreSQL intégré (PGlite) dans ${dir}`);
+  }
+  await migrate();
+}
+
+export async function query(text, params = []) {
+  if (!run) throw new Error('Database not initialised');
+  return run(text, params);
+}
+
+const SCHEMA = [
+  `create table if not exists settings (
+     id int primary key,
+     data jsonb not null default '{}'::jsonb
+   )`,
+  `create table if not exists agencies (
+     id text primary key,
+     name text not null,
+     phone text not null default '',
+     created_at timestamptz not null default now()
+   )`,
+  `create table if not exists users (
+     id text primary key,
+     email text not null unique,
+     name text not null,
+     role text not null check (role in ('directeur','coordonnateur','agence_proprio','agence_employe')),
+     agency_id text references agencies(id) on delete restrict,
+     profession text not null default '',
+     password_hash text not null,
+     created_at timestamptz not null default now()
+   )`,
+  `create table if not exists templates (
+     id text primary key,
+     name text not null,
+     description text not null default '',
+     active boolean not null default true,
+     fields jsonb not null default '[]'::jsonb,
+     created_at timestamptz not null default now()
+   )`,
+  `create table if not exists sheets (
+     id text primary key,
+     employee_id text references users(id) on delete set null,
+     emp_name text not null default '',
+     agency_id text,
+     template_id text,
+     tpl_name text not null default '',
+     tpl_desc text not null default '',
+     tpl_fields jsonb not null default '[]'::jsonb,
+     profession text not null default '',
+     date text not null,
+     start_time text not null,
+     end_time text not null,
+     pause int not null default 0,
+     hours double precision not null default 0,
+     vals jsonb not null default '{}'::jsonb,
+     status text not null check (status in ('a_confirmer','a_verifier','approuve','retourne')),
+     sig_emp jsonb,
+     sig_coord jsonb,
+     sig_dir jsonb,
+     history jsonb not null default '[]'::jsonb,
+     created_at timestamptz not null default now(),
+     updated_at timestamptz not null default now()
+   )`,
+  `create index if not exists sheets_status_idx on sheets(status)`,
+  `create index if not exists sheets_date_idx on sheets(date)`,
+  `create index if not exists sheets_agency_idx on sheets(agency_id)`,
+  `create index if not exists sheets_employee_idx on sheets(employee_id)`,
+];
+
+export async function migrate() {
+  for (const s of SCHEMA) await query(s);
+}
+
+export async function dropAll() {
+  for (const t of ['sheets', 'users', 'templates', 'agencies', 'settings']) await query(`drop table if exists ${t} cascade`);
+}

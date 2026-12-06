@@ -1,0 +1,67 @@
+// Demo data: a residence, 3 agencies, 13 accounts and ~5 weeks of shifts ending today.
+// Every demo account uses the password: demo1234
+import bcrypt from 'bcryptjs';
+import { query } from './db.js';
+
+export const DEMO_PASSWORD = 'demo1234';
+const J = v => JSON.stringify(v);
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const mins = s => +s.slice(0, 2) * 60 + +s.slice(3);
+const hours = (a, b, p) => { let d = mins(b) - mins(a); if (d <= 0) d += 1440; return (d - p) / 60; };
+
+export async function seedDemo() {
+  const professions = ['Préposé(e) aux bénéficiaires (PAB)', 'Infirmier(ère) auxiliaire', 'Infirmier(ère)', 'Aide de service', 'Cuisinier(ère)', 'Entretien ménager'];
+  await query(`insert into settings (id, data) values (1, $1) on conflict (id) do update set data = excluded.data`, [J({ name: 'Résidence Bellagio', professions, demo: true })]);
+  const fields = [
+    { id: 'unite', label: 'Unité / étage', type: 'select', req: true, opts: ['1er étage', '2e étage', '3e étage', 'Soins (unité prothétique)'] },
+    { id: 'remplace', label: 'Remplace (nom de l’employé absent)', type: 'text', req: false },
+    { id: 'remarques', label: 'Remarques', type: 'textarea', req: false },
+  ];
+  const tpl = { id: 'tpl-rose', name: 'Feuille de temps, personnel d’agence', desc: 'À remplir à la fin de chaque quart' };
+  await query('insert into templates (id,name,description,fields) values ($1,$2,$3,$4) on conflict (id) do nothing', [tpl.id, tpl.name, tpl.desc, J(fields)]);
+  const agencies = [['ag-soins', 'Soins Plus Montréal', '514 555-0141'], ['ag-relais', 'Relais Santé Laval', '450 555-0177'], ['ag-aide', 'Aide Pro Québec', '418 555-0193']];
+  for (const a of agencies) await query('insert into agencies (id,name,phone) values ($1,$2,$3) on conflict (id) do nothing', a);
+  const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const users = [
+    ['u-dir', 'sylvie@demo.ca', 'Sylvie Gagnon', 'directeur', null, ''],
+    ['u-coord1', 'karine@demo.ca', 'Karine Lavoie', 'coordonnateur', null, ''],
+    ['u-coord2', 'marc@demo.ca', 'Marc-André Roy', 'coordonnateur', null, ''],
+    ['u-own1', 'nadia@demo.ca', 'Nadia Benali', 'agence_proprio', 'ag-soins', ''],
+    ['u-own2', 'luc@demo.ca', 'Luc Bergeron', 'agence_proprio', 'ag-relais', ''],
+    ['u-own3', 'sophie@demo.ca', 'Sophie Côté', 'agence_proprio', 'ag-aide', ''],
+    ['u-e1', 'fatou@demo.ca', 'Fatou Diallo', 'agence_employe', 'ag-soins', professions[0]],
+    ['u-e2', 'jp@demo.ca', 'Jean-Philippe Morin', 'agence_employe', 'ag-soins', professions[1]],
+    ['u-e3', 'rosa@demo.ca', 'Rosa Martinez', 'agence_employe', 'ag-relais', professions[0]],
+    ['u-e4', 'kevin@demo.ca', 'Kevin Pelletier', 'agence_employe', 'ag-relais', professions[3]],
+    ['u-e5', 'amira@demo.ca', 'Amira Haddad', 'agence_employe', 'ag-aide', professions[2]],
+    ['u-e6', 'olivier@demo.ca', 'Olivier Fortin', 'agence_employe', 'ag-aide', professions[0]],
+    ['u-e7', 'melanie@demo.ca', 'Mélanie Ouellet', 'agence_employe', 'ag-soins', professions[4]],
+  ];
+  for (const u of users) await query('insert into users (id,email,name,role,agency_id,profession,password_hash) values ($1,$2,$3,$4,$5,$6,$7) on conflict (id) do nothing', [...u, hash]);
+
+  const emps = users.filter(u => u[3] === 'agence_employe');
+  const shifts = [['07:00', '15:00', 30], ['15:00', '23:00', 30], ['23:00', '07:00', 30], ['08:00', '16:00', 45]];
+  const sigs = ['M20 70L70 25L110 70L160 30L230 60', 'M25 55L60 30L100 65L150 35L240 50', 'M30 65L80 30L120 60L180 40L250 60'];
+  const today = new Date();
+  for (let k = 0; k < 40; k++) {
+    const back = 34 - Math.floor(k * 34 / 40); // days before today (34 .. 1)
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+    const date = ymd(d), e = emps[(k * 5) % emps.length], sh = shifts[(k * 3) % 4];
+    const at = (h) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h).toISOString();
+    const coord = k % 2 ? 'u-coord1' : 'u-coord2';
+    let status = 'approuve';
+    if (back <= 2) status = k % 2 ? 'a_confirmer' : 'a_verifier';
+    else if (back <= 5) status = ['a_confirmer', 'a_verifier', 'approuve'][k % 3];
+    else if (k === 13) status = 'retourne';
+    const hist = [{ at: at(16), by: e[0], action: 'submit' }];
+    let sc = null, sd = null;
+    if (status === 'a_verifier' || status === 'approuve') { sc = { d: sigs[1], at: at(17), by: coord }; hist.push({ at: at(17), by: coord, action: 'confirm' }); }
+    if (status === 'approuve') { sd = { d: sigs[2], at: at(20), by: 'u-dir' }; hist.push({ at: at(20), by: 'u-dir', action: 'approve' }); }
+    if (status === 'retourne') hist.push({ at: at(17), by: coord, action: 'return', note: 'L’heure de fin ne correspond pas au registre de présence. Merci de corriger.' });
+    const vals = { unite: fields[0].opts[k % 4], remplace: k % 4 === 1 ? 'Line Beaulieu' : '', remarques: k % 5 === 2 ? 'Résident chambre 214 : chute sans blessure, rapport rempli.' : '' };
+    await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,sig_coord,sig_dir,history,created_at,updated_at)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$21) on conflict (id) do nothing`,
+    ['demo-' + String(k + 1).padStart(3, '0'), e[0], e[2], e[4], tpl.id, tpl.name, tpl.desc, J(fields), e[5], date, sh[0], sh[1], sh[2], hours(sh[0], sh[1], sh[2]),
+      J(vals), status, J({ d: sigs[0], at: at(16), by: e[0] }), sc && J(sc), sd && J(sd), J(hist), at(16)]);
+  }
+}

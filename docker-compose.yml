@@ -1,0 +1,16 @@
+# Optional: a local PostgreSQL server, if you prefer it to the built-in PGlite.
+#   docker compose up -d
+#   then in .env:  DATABASE_URL=postgres://feuille:feuille@localhost:5432/feuille
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: feuille
+      POSTGRES_PASSWORD: feuille
+      POSTGRES_DB: feuille
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

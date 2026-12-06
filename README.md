@@ -1,0 +1,162 @@
+# Présence+
+
+Feuilles de temps du personnel d'agence pour les résidences.
+
+Application web qui remplace la « feuille rose » papier que le personnel d'agence remplit à chaque quart dans une résidence.
+
+- **Employé(e) d'agence** : remplit le formulaire (profession, date, début, fin, pause, champs personnalisés) et signe au doigt ou à la souris.
+- **Coordonnateur(trice)** : confirme et signe, ou retourne la feuille avec un commentaire.
+- **Directeur(trice)** : approuve et signe ; crée les formulaires, les utilisateurs et les agences ; consulte le tableau de bord (heures approuvées et en attente, par jour, agence, profession, employé ; copie CSV).
+- **Propriétaire d'agence** : voit les heures de son agence et gère ses employé(e)s.
+
+Interface en français, avec bouton English.
+
+**Technologies :** Node.js (Express), PostgreSQL, JavaScript côté navigateur (sans framework ni étape de compilation). Connexion par courriel et mot de passe (mots de passe chiffrés avec bcrypt, session dans un cookie sécurisé). Les droits de chaque rôle sont vérifiés par le serveur.
+
+---
+
+## 1. Lancer l'application sur votre ordinateur
+
+### Ce qu'il faut
+- **Node.js 20 ou plus récent** : https://nodejs.org (prenez la version « LTS »). Vérifiez dans un terminal : `node -v`
+- **VS Code** (conseillé)
+
+Vous n'avez **pas besoin d'installer PostgreSQL** : en local, l'application utilise une base PostgreSQL intégrée (PGlite), enregistrée dans le dossier `.data/`.
+
+### Étapes
+1. Décompressez le dossier et ouvrez-le dans VS Code (*File > Open Folder*).
+2. Ouvrez un terminal dans VS Code (*Terminal > New Terminal*).
+3. Installez les dépendances :
+   ```bash
+   npm install
+   ```
+4. Créez votre fichier de configuration :
+   ```bash
+   cp .env.example .env
+   ```
+   (Sous Windows PowerShell : `copy .env.example .env`)
+5. Ajoutez les données de démonstration :
+   ```bash
+   npm run seed
+   ```
+6. Démarrez :
+   ```bash
+   npm run dev
+   ```
+7. Ouvrez **http://localhost:3000**
+
+### Comptes de démo (mot de passe pour tous : `demo1234`)
+
+| Rôle | Courriel |
+|---|---|
+| Directrice | sylvie@demo.ca |
+| Coordonnateurs | karine@demo.ca, marc@demo.ca |
+| Propriétaires d'agence | nadia@demo.ca (Soins Plus), luc@demo.ca (Relais Santé), sophie@demo.ca (Aide Pro) |
+| Employé(e)s | fatou@demo.ca, jp@demo.ca, melanie@demo.ca, rosa@demo.ca, kevin@demo.ca, amira@demo.ca, olivier@demo.ca |
+
+Pour tester le flux complet : connectez-vous comme **fatou@demo.ca**, créez une feuille et signez → déconnectez-vous, connectez-vous comme **karine@demo.ca** et confirmez → puis **sylvie@demo.ca** pour approuver et voir le tableau de bord.
+
+### Commandes utiles
+| Commande | Effet |
+|---|---|
+| `npm run dev` | démarre et redémarre automatiquement quand vous modifiez le code serveur |
+| `npm start` | démarre (mode production) |
+| `npm run seed` | ajoute les données de démo si la base est vide |
+| `npm run seed:reset` | **efface toutes les données** puis remet les données de démo |
+
+Pour démarrer **sans données de démo** : supprimez le dossier `.data/`, puis lancez `npm run dev`. L'application affiche l'écran de première configuration (nom de la résidence + compte de la direction).
+
+---
+
+## 2. Mettre le code sur GitHub
+
+1. Créez un dépôt vide nommé `presence-plus` sur https://github.com/new (privé conseillé), sans README.
+2. Dans le terminal de VS Code, dans le dossier du projet :
+   ```bash
+   git init
+   git add .
+   git commit -m "Présence+ : première version"
+   git branch -M main
+   git remote add origin https://github.com/it-moh22/presence-plus.git
+   git push -u origin main
+   ```
+Le fichier `.gitignore` empêche d'envoyer `node_modules/`, `.env` (vos secrets) et `.data/` (votre base locale).
+
+---
+
+## 3. Mettre en ligne pour que plusieurs personnes testent (Render, gratuit)
+
+[Render](https://render.com) héberge l'application **et** la base PostgreSQL. Le fichier `render.yaml` configure tout automatiquement.
+
+1. Créez un compte sur https://render.com (connectez-vous avec GitHub).
+2. Cliquez sur **New +** → **Blueprint**.
+3. Choisissez votre dépôt `presence-plus`, puis **Apply**.
+4. Render crée la base de données et l'application (3 à 5 minutes). Un secret de session est généré tout seul.
+5. Ouvrez l'adresse affichée (ex. `https://presence-plus.onrender.com`). Les comptes de démo sont déjà là, car `SEED_DEMO` vaut `true` dans `render.yaml`.
+6. Envoyez l'adresse à vos testeurs. Chacun se connecte avec son propre compte.
+
+**À savoir sur l'offre gratuite de Render :**
+- L'application « s'endort » après 15 minutes sans visite ; la première visite suivante prend environ 1 minute.
+- La base PostgreSQL gratuite de Render est temporaire (elle expire après une période limitée, voir leur page de prix). Pour garder les données, passez à une offre payante ou utilisez une base gratuite permanente comme [Neon](https://neon.tech) (voir ci-dessous).
+
+### Variante : base de données Neon (gratuite, permanente)
+1. Créez un projet sur https://neon.tech et copiez la *connection string* (elle finit par `?sslmode=require`).
+2. Sur Render, créez plutôt un **Web Service** depuis votre dépôt : Build `npm install`, Start `npm start`.
+3. Dans *Environment*, ajoutez :
+   - `DATABASE_URL` = la connection string Neon
+   - `JWT_SECRET` = une longue chaîne aléatoire (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
+   - `NODE_ENV` = `production`
+   - `SEED_DEMO` = `true` (pour les tests)
+
+La même configuration fonctionne sur Railway, Fly.io, un VPS, etc. : il faut Node 20+, une variable `DATABASE_URL` vers PostgreSQL et `JWT_SECRET`.
+
+### Avant une vraie utilisation
+- Mettez `SEED_DEMO` à `false`, puis repartez d'une base vide (l'écran de première configuration apparaît quand il n'y a aucun utilisateur) ou supprimez les comptes de démo depuis l'onglet *Utilisateurs*.
+- Changez le mot de passe de chaque compte (menu *Mon compte*).
+- **Ne jamais** lancer l'app en ligne sans `DATABASE_URL` : la base intégrée serait effacée à chaque redéploiement.
+
+---
+
+## 4. Organisation du code
+
+```
+server/
+  index.js        API Express : connexion, rôles, flux de travail, fichiers statiques
+  db.js           connexion PostgreSQL (ou PGlite en local) et création des tables
+  seed-data.js    données de démo (dates relatives à aujourd'hui)
+  seed.js         commandes npm run seed / seed:reset
+public/
+  index.html      page
+  css/styles.css  styles
+  js/app.js       interface : vues, formulaires, signature, tableau de bord, FR/EN
+render.yaml       déploiement Render en un clic
+docker-compose.yml  (optionnel) PostgreSQL local avec Docker
+```
+
+Les tables sont créées automatiquement au démarrage (`server/db.js`).
+
+### API (résumé)
+| Méthode | Route | Qui |
+|---|---|---|
+| POST | `/api/login`, `/api/logout`, `/api/setup` (première config) | tous |
+| GET | `/api/data` : données visibles selon le rôle | connecté |
+| POST | `/api/me/password` | connecté |
+| POST/PUT | `/api/sheets`, `/api/sheets/:id` : créer / corriger et renvoyer | employé(e) (ses feuilles) |
+| POST | `/api/sheets/:id/confirm` | coordonnateur |
+| POST | `/api/sheets/:id/approve` | directeur |
+| POST | `/api/sheets/:id/return` (commentaire obligatoire) | coordonnateur ou directeur, selon l'étape |
+| CRUD | `/api/templates`, `/api/agencies`, `/api/settings` | directeur |
+| CRUD | `/api/users` | directeur ; propriétaire d'agence pour ses employé(e)s |
+
+Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve`, ou `retourne` (l'employé corrige et renvoie).
+
+### Sécurité en place
+- Mots de passe chiffrés (bcrypt), session signée (JWT) dans un cookie `httpOnly`, `secure` en production.
+- Chaque action est vérifiée côté serveur selon le rôle et l'étape de la feuille.
+- Les employé(e)s ne voient que leurs feuilles ; les agences ne voient que les leurs.
+- Limite de 10 essais de connexion ratés par 15 minutes par adresse IP.
+
+### Pistes pour la suite
+- Réinitialisation du mot de passe par courriel
+- Export Excel/PDF des feuilles approuvées, par période de paie
+- Notifications (courriel) quand une feuille attend une signature
