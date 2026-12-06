@@ -6,6 +6,22 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let L=LS.get('ft-lang')==='en'?'en':'fr';
 const D={fr:{
+invoices:'Factures',sh_inv:'Factures',more:'Plus',invN:'Facture',invNo:'No de facture',period:'Période',updated:'Mise à jour',noInv:'Aucune facture pour l’instant.',
+i_brouillon:'Brouillon',i_envoyee:'Envoyée',i_a_corriger:'À corriger',i_approuvee:'Approuvée',i_payee:'Payée',
+invSubO:'Créées à partir de vos feuilles roses approuvées, au taux convenu.',invSubD:'Chaque ligne est vérifiée automatiquement avec les feuilles roses approuvées.',newInv:'Nouvelle facture',toFixInv:'à corriger : la direction a laissé des commentaires',
+k_fix:'factures à corriger',k_sent:'en attente de la direction',k_unpaid:'approuvé, à payer',k_paid:'payé',k_tocheck:'factures à vérifier',k_tocheckAmt:'montant à vérifier',
+billInfo:'Informations de facturation',address:'Adresse',billEmail:'Courriel de facturation',tpsNo:'No de TPS',tvqNo:'No de TVQ',rates:'Taux horaires convenus',noRates:'Aucun taux convenu. La direction les ajoute dans Agences.',ratesH:'Fixés par la direction de la résidence. Ils servent à préremplir chaque ligne.',
+newInvH:'Choisissez la période. Les quarts approuvés qui ne sont pas encore facturés sont ajoutés automatiquement, au taux convenu.',pr_last:'Mois dernier',pr_month:'Ce mois-ci',pr_2w:'2 dernières semaines',from:'Du',to:'Au',willInclude:'La facture contiendra',apprShifts:'Quarts approuvés',estTotal:'Total estimé (taxes incluses)',pendNote:'{n} feuille(s) de cette période ne sont pas encore approuvées. Elles pourront être ajoutées plus tard.',createInv:'Créer la facture',
+c_missing:'Feuille introuvable',c_notappr:'Feuille pas encore approuvée',c_hours:'Heures différentes de la feuille approuvée ({h})',c_period:'Hors de la période',c_dup:'Déjà facturé sur une autre facture',c_norate:'Aucun taux convenu pour cette profession',c_rate:'Taux différent du taux convenu ({r})',c_desc:'Description requise',
+chkT:'Vérification automatique',chkOk:'Tout concorde avec les feuilles roses approuvées : {n} quarts, {h}.',chkIssues:'{e} erreur(s) et {w} point(s) à vérifier. Les lignes concernées sont marquées.',chkMissing:'{n} quart(s) approuvé(s) de cette période ne sont pas sur la facture.',addThem:'Les ajouter',
+extraPh:'Ex. prime de nuit, frais de déplacement',descL:'Description',extraL:'Ligne supplémentaire',qty:'Quantité',unitPrice:'Prix unitaire',rateH:'Taux',seeSheet:'Voir la feuille',dirSays:'Direction :',lineCommentPh:'Commentaire pour l’agence sur cette ligne',removeComment:'Retirer',comment:'Commenter',
+saveDraft:'Enregistrer',sendInv:'Envoyer',sendInvL:' à la direction',resendInv:'Renvoyer',returnInv:'Retourner',approveInv:'Approuver',markPaid:'Marquer payée',print:'Imprimer / PDF',dirComments:'Commentaires de la direction',seeLineComments:'{n} commentaire(s) sur des lignes précises, affichés ci-dessous.',
+taxable:'Taxes (TPS et TVQ)',shiftLines:'Quarts',noLines:'Aucun quart sur cette facture.',extraLines:'Autres lignes',addExtra:'Ajouter une ligne (prime, frais…)',invNotes:'Notes',subtotal:'Sous-total',msgToDir:'Message à la direction',optional:'Facultatif',
+reviewH:'Vérifiez les lignes. Commentez une ligne précise ou laissez un commentaire général, puis retournez la facture ou approuvez-la.',overallComment:'Commentaire général',payRef:'Référence du paiement',conversation:'Suivi et messages',writeMsg:'Écrire un message…',send:'Envoyer',
+ih_create:'a créé la facture',ih_send:'a envoyé la facture',ih_resend:'a renvoyé la facture corrigée',ih_return:'a retourné la facture',ih_approve:'a approuvé la facture',ih_paid:'a marqué la facture payée',ih_message:'a écrit',
+fixErrors:'Corrigez les erreurs marquées en rouge avant d’envoyer.',invSent:'Facture envoyée à la direction',needInvComment:'Ajoutez un commentaire général ou sur au moins une ligne.',invReturned:'Facture retournée à l’agence',invApproved:'Facture approuvée',invPaid:'Facture marquée payée',msgSent:'Message envoyé',
+invoiceDoc:'FACTURE',billTo:'Facturé à',amount:'Montant',toVerifyInv:'Factures à vérifier',ratesF:'Taux horaires convenus ($/h)',ratesFH:'Utilisés pour préremplir les factures de cette agence. Laissez vide si aucun.',
+e_inv_locked:'Cette facture ne peut plus être modifiée.',e_inv_empty:'La facture n’a aucune ligne.',e_inv_dup:'Un quart est déjà sur une autre facture.',e_inv_not_approved:'Toutes les feuilles doivent être approuvées avant l’envoi.',e_inv_line:'Vérifiez les heures et les taux.',e_inv_desc:'Chaque ligne supplémentaire doit avoir une description.',e_inv_sheet:'Une ligne ne correspond à aucune feuille de votre agence.',e_period:'Vérifiez la période.',
 app:'Présence+',tag:'La feuille rose, version numérique : chaque quart d’agence rempli, signé, confirmé et vérifié en ligne.',
 choose:'Choisissez votre compte',pin:'NIP (4 chiffres)',enter:'Entrer',badpin:'Nom d’utilisateur ou mot de passe incorrect.',demo:'Démo : le NIP sert à choisir un rôle, ce n’est pas une vraie sécurité.',
 logout:'Quitter',loading:'Chargement des données…',nodb:'La base de données n’est pas disponible dans cette vue. Ouvrez la page sur claude.ai en étant connecté.',slow:'Les données tardent à arriver. Elles peuvent être incomplètes.',ro:'Lecture seule : votre accès à cette page ne permet pas d’enregistrer. Demandez au propriétaire de vous donner l’accès Contributeur.',
@@ -37,6 +53,22 @@ newA:'Nouvelle agence',agName:'Nom de l’agence',phone:'Téléphone',people:'pe
 yes:'Oui',no:'Non',sh_dash:'Bilan',sh_queue_d:'À vérifier',sh_queue_c:'À confirmer',sh_list:'Feuilles',sh_mine:'Mes feuilles',sh_new:'Nouvelle',sh_forms:'Formulaires',sh_users:'Comptes',sh_emps:'Employés',sh_agencies:'Agences',sh_myag:'Agence',tplInfo:'Informations',always:'Toujours inclus',custom:'Champs personnalisés',noFields:'Aucun champ personnalisé pour l’instant.',preview:'Aperçu',editTab:'Modifier',phonePrev:'Ce que voit l’employé(e) sur son téléphone',optsH:'Séparez les choix par des virgules',shift:'Quart de travail',details:'Détails',signature:'Signature',toFix:'à corriger : touchez pour voir le commentaire',langL:'Langue',pick:'Choisir…',fieldN:'Champ',choicesL:'Choix',signedAs:'Connecté(e) en tant que',username:'Nom d’utilisateur',unameH:'3 à 30 caractères : lettres minuscules, chiffres, point, tiret',password:'Mot de passe',signin:'Connexion',demoT:'Comptes de démonstration',demoH:'Mot de passe pour tous : demo1234. Cliquez sur un compte pour entrer.',account:'Mon compte',changePw:'Changer mon mot de passe',curPw:'Mot de passe actuel',newPw:'Nouveau mot de passe',pwKeep:'Laisser vide pour ne pas changer',pwMin:'8 caractères minimum',pwChanged:'Mot de passe changé',offline:'Connexion au serveur perdue. Nouvel essai automatique…',
 e_username_taken:'Ce nom d’utilisateur est déjà pris.',e_bad_username:'Nom d’utilisateur invalide : 3 à 30 caractères (lettres minuscules, chiffres, point, tiret).',e_invalid:'Vérifiez les champs du formulaire.',e_weak_password:'Le mot de passe doit avoir au moins 8 caractères.',e_bad_credentials:'Mot de passe actuel incorrect.',e_agency_has_users:'Cette agence a encore des utilisateurs. Retirez-les d’abord.',e_wrong_status:'Cette feuille a déjà été traitée par quelqu’un d’autre.',e_locked:'Cette feuille ne peut plus être modifiée.',e_signature:'La signature est requise.',e_forbidden:'Action non permise pour votre rôle.',e_too_many_attempts:'Trop d’essais. Réessayez dans 15 minutes.',e_agency_required:'Choisissez une agence pour ce rôle.',e_cannot_change_own_role:'Vous ne pouvez pas changer votre propre rôle.',e_template:'Ce formulaire n’est plus actif.',e_time:'Vérifiez la date et les heures.',e_note_required:'Ajoutez un commentaire pour expliquer le retour.',hint:'Les heures de nuit qui finissent après minuit sont calculées automatiquement.',sample:'Données d’exemple pour la démo.'
 },en:{
+invoices:'Invoices',sh_inv:'Invoices',more:'More',invN:'Invoice',invNo:'Invoice no.',period:'Period',updated:'Updated',noInv:'No invoices yet.',
+i_brouillon:'Draft',i_envoyee:'Sent',i_a_corriger:'To fix',i_approuvee:'Approved',i_payee:'Paid',
+invSubO:'Built from your approved pink sheets, at the agreed rate.',invSubD:'Every line is checked automatically against the approved pink sheets.',newInv:'New invoice',toFixInv:'to fix: the director left comments',
+k_fix:'invoices to fix',k_sent:'waiting for the director',k_unpaid:'approved, to pay',k_paid:'paid',k_tocheck:'invoices to check',k_tocheckAmt:'amount to check',
+billInfo:'Billing details',address:'Address',billEmail:'Billing email',tpsNo:'GST no.',tvqNo:'QST no.',rates:'Agreed hourly rates',noRates:'No agreed rates. The director adds them under Agencies.',ratesH:'Set by the residence. They prefill each line.',
+newInvH:'Choose the period. Approved shifts not invoiced yet are added automatically, at the agreed rate.',pr_last:'Last month',pr_month:'This month',pr_2w:'Last 2 weeks',from:'From',to:'To',willInclude:'The invoice will contain',apprShifts:'Approved shifts',estTotal:'Estimated total (taxes included)',pendNote:'{n} sheet(s) in this period are not approved yet. You can add them later.',createInv:'Create invoice',
+c_missing:'Sheet not found',c_notappr:'Sheet not approved yet',c_hours:'Hours differ from the approved sheet ({h})',c_period:'Outside the period',c_dup:'Already billed on another invoice',c_norate:'No agreed rate for this profession',c_rate:'Rate differs from the agreed rate ({r})',c_desc:'Description required',
+chkT:'Automatic check',chkOk:'Everything matches the approved pink sheets: {n} shifts, {h}.',chkIssues:'{e} error(s) and {w} item(s) to check. The lines are marked.',chkMissing:'{n} approved shift(s) in this period are not on the invoice.',addThem:'Add them',
+extraPh:'E.g. night premium, travel costs',descL:'Description',extraL:'Extra line',qty:'Quantity',unitPrice:'Unit price',rateH:'Rate',seeSheet:'See sheet',dirSays:'Director:',lineCommentPh:'Comment for the agency on this line',removeComment:'Remove',comment:'Comment',
+saveDraft:'Save',sendInv:'Send',sendInvL:' to director',resendInv:'Resend',returnInv:'Return',approveInv:'Approve',markPaid:'Mark paid',print:'Print / PDF',dirComments:'Director’s comments',seeLineComments:'{n} comment(s) on specific lines, shown below.',
+taxable:'Taxes (GST and QST)',shiftLines:'Shifts',noLines:'No shifts on this invoice.',extraLines:'Other lines',addExtra:'Add a line (premium, costs…)',invNotes:'Notes',subtotal:'Subtotal',msgToDir:'Message to the director',optional:'Optional',
+reviewH:'Check the lines. Comment on a specific line or leave a general comment, then return or approve the invoice.',overallComment:'General comment',payRef:'Payment reference',conversation:'Follow-up and messages',writeMsg:'Write a message…',send:'Send',
+ih_create:'created the invoice',ih_send:'sent the invoice',ih_resend:'resent the corrected invoice',ih_return:'returned the invoice',ih_approve:'approved the invoice',ih_paid:'marked the invoice paid',ih_message:'wrote',
+fixErrors:'Fix the errors marked in red before sending.',invSent:'Invoice sent to the director',needInvComment:'Add a general comment or a comment on at least one line.',invReturned:'Invoice returned to the agency',invApproved:'Invoice approved',invPaid:'Invoice marked paid',msgSent:'Message sent',
+invoiceDoc:'INVOICE',billTo:'Bill to',amount:'Amount',toVerifyInv:'Invoices to check',ratesF:'Agreed hourly rates ($/h)',ratesFH:'Used to prefill this agency’s invoices. Leave empty if none.',
+e_inv_locked:'This invoice can no longer be edited.',e_inv_empty:'The invoice has no lines.',e_inv_dup:'A shift is already on another invoice.',e_inv_not_approved:'All sheets must be approved before sending.',e_inv_line:'Check the hours and rates.',e_inv_desc:'Each extra line needs a description.',e_inv_sheet:'A line does not match any sheet of your agency.',e_period:'Check the period.',
 app:'Présence+',tag:'The pink sheet, made digital: every agency shift filled in, signed, confirmed and verified online.',
 choose:'Choose your account',pin:'PIN (4 digits)',enter:'Enter',badpin:'Wrong username or password.',demo:'Demo: the PIN picks a role, it is not real security.',
 logout:'Sign out',loading:'Loading data…',nodb:'The database is not available in this view. Open the page on claude.ai while signed in.',slow:'Data is slow to arrive and may be incomplete.',ro:'Read only: your access to this page cannot save. Ask the owner for Contributor access.',
@@ -74,7 +106,7 @@ const ROLES=['directeur','coordonnateur','agence_proprio','agence_employe'];
 const STS=['a_confirmer','a_verifier','approuve','retourne'];
 const FTYPES=['text','textarea','number','select','checkbox','date','time'];
 const DEFPROF=['Préposé(e) aux bénéficiaires (PAB)','Infirmier(ère) auxiliaire','Infirmier(ère)','Aide de service','Cuisinier(ère)','Entretien ménager'];
-const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:''},tpl:null,editing:false,busy:false};
+const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
 
 /* helpers */
 const p2=n=>String(n).padStart(2,'0');
@@ -95,7 +127,7 @@ const chip=s=>`<span class="chip st-${esc(s)}">${esc(t('s_'+s))}</span>`;
 const sigSvg=d=>d?`<svg viewBox="0 0 300 100" aria-hidden="true"><path d="${String(d).replace(/[^ML0-9. -]/g,'')}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
-const IC={dash:'M4 20V11M10 20V4M16 20v-8M21 20H3',queue:'M3 13h5l2 3h4l2-3h5M5.5 5h13l2.5 8v6H3v-6z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',new:'M12 5v14M5 12h14',forms:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',agencies:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',account:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.5 20a7 7 0 0 1 13 0',back:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',minus:'M5 12h14',alert:'M12 8v5M12 16.5h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',chev:'M9 6l6 6-6 6'};
+const IC={dash:'M4 20V11M10 20V4M16 20v-8M21 20H3',queue:'M3 13h5l2 3h4l2-3h5M5.5 5h13l2.5 8v6H3v-6z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',new:'M12 5v14M5 12h14',forms:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',agencies:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',account:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.5 20a7 7 0 0 1 13 0',back:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',minus:'M5 12h14',alert:'M12 8v5M12 16.5h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',chev:'M9 6l6 6-6 6',invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',more:'M5 12h.01M12 12h.01M19 12h.01',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',check:'M5 12.5l4.5 4.5L19 7',info:'M12 11v6M12 7.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',msg:'M4 5h16v11H9l-5 4z'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const navbar=(act,v)=>`<div class="navbar"><button class="btn plain" ${act==='go'?`data-act="go" data-v="${v}"`:'data-act="back"'}>${ic('back')}${esc(t('back').replace(/^←\s*/,''))}</button></div>`;
 const logo=`<svg class="logo" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 2h18l6 6v26H3z" fill="#f9d3df"/><path d="M21 2v6h6" fill="#eeb1c4"/><path d="M7 14h16M7 19h16M7 24h10" stroke="#c2185b" stroke-width="2"/><path d="M7 30c3-4 5 2 8-1s4 1 7-1" stroke="#3d1838" stroke-width="1.6" fill="none"/></svg>`;
@@ -103,17 +135,18 @@ async function api(method,url,body){const r=await fetch(url,{method,headers:body
  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'http_'+r.status);er.status=r.status;er.code=j.error;throw er}return j}
 const errMsg=e=>{const c=String(e?.code||'');if(c.startsWith('required:'))return t('needF')+c.slice(9);return t('e_'+c)!=='e_'+c?t('e_'+c):t('err')};
 async function write(fn,okMsg){if(S.busy)return false;S.busy=true;try{await fn();if(okMsg)toast(okMsg);await load();return true}catch(e){console.error(e);if(e.status===401){S.meU=null;render()}else toast(errMsg(e));return false}finally{S.busy=false}}
-async function load(){try{const d=await api('GET','/api/data');S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets};S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
+async function load(){try{const d=await api('GET','/api/data');S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[]};S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
 const now=()=>new Date().toISOString();
 
 /* visibility */
 function visible(){const u=me();if(!u)return[];const s=S.data.sheets;
  if(u.role==='agence_employe')return s.filter(x=>x.employeeId===u.id);
  if(u.role==='agence_proprio')return s.filter(x=>x.agencyId===u.agencyId);return s}
-function navFor(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;
- if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms')],['users',t('users'),0,t('sh_users')],['agencies',t('agencies'),0,t('sh_agencies')]];
+function navFor(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;const qi=s=>S.data.invoices.filter(x=>x.status===s).length;
+ // 5th item: 'w' = computer only (moved under "Plus" on phones), 'n' = phone only
+ if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['invoices',t('invoices'),qi('envoyee'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms'),'w'],['users',t('users'),0,t('sh_users'),'w'],['agencies',t('agencies'),0,t('sh_agencies'),'w'],['more',t('more'),0,t('more'),'n']];
  if(u.role==='coordonnateur')return[['queue',t('confirm'),q('a_confirmer'),t('sh_queue_c')],['list',t('all'),0,t('sh_list')]];
- if(u.role==='agence_proprio')return[['dash',t('myAg'),0,t('sh_myag')],['list',t('all'),0,t('sh_list')],['users',t('emps'),0,t('sh_emps')]];
+ if(u.role==='agence_proprio')return[['dash',t('myAg'),0,t('sh_myag')],['invoices',t('invoices'),qi('a_corriger'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['users',t('emps'),0,t('sh_emps')]];
  return[['list',t('mine'),visible().filter(x=>x.status==='retourne').length,t('sh_mine')],['new',t('newS'),0,t('sh_new')]]}
 
 /* period */
@@ -132,20 +165,20 @@ function render(){
  if(!S.ready){app.innerHTML=`<main><p class="mute">${esc(t('loading'))}</p></main>`;return}
  if(!S.meU)return S.needsSetup?vSetup():vLogin();
  const u=me();
- const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account'].includes(S.view)))S.view=nav[0][0];
- const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view;
-document.body.dataset.focus=['new','edit','tpl','sheet','account'].includes(S.view)&&!(u.role==='agence_employe'&&S.view==='new');
+ const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew'].includes(S.view)))S.view=nav[0][0];
+ const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':['inv','invnew'].includes(S.view)?'invoices':S.view;
+document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew'].includes(S.view)&&!(u.role==='agence_employe'&&S.view==='new');
  app.innerHTML=`${S.offline?`<div class="banner">${esc(t('offline'))}</div>`:''}
  <header class="top"><div class="row1"><div class="brand">${logo}<span>${esc(t('app'))}</span>${S.settings?.name?`<span class="res">· ${esc(S.settings.name)}</span>`:''}</div>
  <div class="who only-wide"><b>${esc(u.name)}</b><br>${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</div>
  <button class="btn s only-wide" data-act="lang">${L==='fr'?'English':'Français'}</button>
  <button class="iconbtn" data-act="go" data-v="account" aria-label="${esc(t('account'))}" title="${esc(t('account'))}">${ic('account')}</button></div>
- <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${tabsCur===n[0]?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
+ <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${tabsCur===n[0]||(n[0]==='more'&&['forms','users','agencies','tpl'].includes(S.view))?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
  <main id="main"></main>`;
  const m=$('#main');S.editing=false;
- ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies})[S.view](m,u);
+ ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
 }
-function go(v,arg){if(['dash','queue','list'].includes(S.view))S.prev=S.view;S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
+function go(v,arg){if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
 
 /* setup + login */
 function vSetup(){app.innerHTML=`<div class="login"><div class="l">${logo.replace('class="logo"','class="logo" style="width:60px;height:72px"')}<h1>${esc(t('app'))}</h1><p>${esc(t('tag'))}</p></div>
@@ -180,12 +213,14 @@ function vDash(m,u){const f=S.filt,force=u.role==='agence_proprio'?u.agencyId:''
  const emps=grp(x=>x.employeeId,id=>byId('users',id)?.name||rows.find(r=>r.employeeId===id)?.empName||'—');
  const queueN=S.data.sheets.filter(x=>(!ag||x.agencyId===ag)&&(x.status==='a_verifier'||x.status==='a_confirmer')).length;
  const todo=u.role==='directeur'?S.data.sheets.filter(x=>x.status==='a_verifier').sort((x,y)=>x.date.localeCompare(y.date)).slice(0,5):[];
+ const invTodo=S.data.invoices.filter(v=>u.role==='directeur'?v.status==='envoyee':v.status==='a_corriger').slice(0,4);
  S.csv=[[t('emp'),t('agency'),t('profession'),t('shifts'),t('approved'),t('pending')],...emps.map(e=>[e.l,agname(e.ag),[...e.profs].join(' / '),e.n,e.a.toFixed(2),e.p.toFixed(2)])];
  m.innerHTML=`<div class="head"><div><h1>${esc(force?agname(force):t('dash'))}</h1><p class="mute">${esc(fdate(a))} → ${esc(fdate(b))}</p></div>
  <div class="filters" style="margin:0"><select data-filt="period" aria-label="Période">${['week','30','month','last','90','all'].map(p=>opt(p,t('p_'+p),f.period===p)).join('')}</select>
  ${force?'':`<select data-filt="agency" aria-label="${esc(t('agency'))}">${opt('',t('allAg'),!f.agency)}${S.data.agencies.map(x=>opt(x.id,x.name,f.agency===x.id)).join('')}</select>`}</div></div>
  <div class="kpis"><div class="kpi hi"><b>${fh(sum(appr))}</b><span>${esc(t('k_appr'))}</span></div><div class="kpi"><b>${fh(sum(pend))}</b><span>${esc(t('k_pend'))}</span></div>
  <div class="kpi"><b>${appr.length}</b><span>${esc(t('k_shifts'))}</span></div><div class="kpi"><b>${queueN}</b><span>${esc(t('k_queue'))}</span></div></div>
+ ${invTodo.length?`<div class="head" style="margin:22px 0 10px;align-items:center"><h2>${esc(u.role==='directeur'?t('toVerifyInv'):t('invoices'))}</h2><button class="btn s plain" data-act="go" data-v="invoices">${esc(t('seeAll'))}</button></div><div style="margin-bottom:22px">${invBlock(invTodo,u)}</div>`:''}
  ${todo.length?`<div class="head" style="margin:22px 0 10px;align-items:center"><h2>${esc(t('toVerify'))}</h2><button class="btn s plain" data-act="go" data-v="queue">${esc(t('seeAll'))}</button></div><div style="margin-bottom:22px">${sheetBlock(todo)}</div>`:''}
  <div class="card" style="margin-bottom:16px"><div class="head" style="margin-bottom:8px"><h2 id="chT">${esc(t('byDay'))}</h2><div class="legend"><span><i style="background:var(--acc)"></i>${esc(t('approved'))}</span><span><i style="background:var(--accSoft)"></i>${esc(t('pending'))}</span></div></div><div class="fig" id="fig"><svg id="chart" role="img" aria-label="${esc(t('byDay'))}"></svg></div></div>
  <div class="grid g2" style="margin-bottom:16px">${force?'':`<div class="card"><h2>${esc(t('byAg'))}</h2>${bars(grp(x=>x.agencyId,agname))}</div>`}<div class="card"><h2>${esc(t('byProf'))}</h2>${bars(grp(x=>x.profession||'—',k=>k))}</div></div>
@@ -357,6 +392,142 @@ function prevTpl(){const T=S.tpl,el=$('#tPrev');if(!el)return;const L2=k=>esc(t(
  ${T.fields.length?`<div class="gh">${L2('details')}</div><div class="group">${T.fields.map(fake).join('')}</div>`:''}
  <div class="gh">${L2('signature')}</div><div class="group"><div class="row"><div class="fpad"></div></div></div><div class="fbtn">${L2('submit')}</div>`}
 
+/* ---------- invoices ---------- */
+const ISTS=['brouillon','envoyee','a_corriger','approuvee','payee'];
+const TPS=0.05,TVQ=0.09975;
+const cents=n=>Math.round((+n||0)*100)/100;
+const money=n=>(+n||0).toLocaleString(loc(),{style:'currency',currency:'CAD'});
+const ichip=s=>`<span class="chip ist-${esc(s)}">${esc(t('i_'+s))}</span>`;
+const fshort=s=>s?pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short'}):'';
+const fper=v=>`${fshort(v.from)} – ${fdate(v.to)}`;
+function invTotals(lines,tax){const sub=cents(lines.reduce((s,l)=>s+cents((+l.hours||0)*(+l.rate||0)),0));const tps=tax?cents(sub*TPS):0,tvq=tax?cents(sub*TVQ):0;return{subtotal:sub,tps,tvq,total:cents(sub+tps+tvq)}}
+const rateFor=(agId,prof)=>byId('agencies',agId)?.billing?.rates?.[prof];
+function billedSet(inv){const s=new Set();for(const v of S.data.invoices)if(v.id!==inv.id&&v.agencyId===inv.agencyId&&v.status!=='brouillon')for(const l of v.lines||[])if(l.sheetId)s.add(l.sheetId);return s}
+// automatic check of every line against the approved pink sheets and the agreed rates
+function invChecks(inv){const taken=billedSet(inv),per={},seen=new Set();let err=0,warn=0,hrs=0,n=0;
+ for(const l of inv.lines){const f=[];
+  if(l.kind==='shift'){n++;const s=byId('sheets',l.sheetId);
+   if(!s)f.push(['e',t('c_missing')]);else{hrs+=+s.hours||0;if(s.status!=='approuve')f.push(['e',t('c_notappr')]);
+    if(Math.abs((+l.hours||0)-(+s.hours||0))>0.001)f.push(['w',t('c_hours').replace('{h}',fh(+s.hours||0))]);
+    if(s.date<inv.from||s.date>inv.to)f.push(['w',t('c_period')])}
+   if(taken.has(l.sheetId)||seen.has(l.sheetId))f.push(['e',t('c_dup')]);seen.add(l.sheetId);
+   const r=rateFor(inv.agencyId,l.profession);if(r==null)f.push(['w',t('c_norate')]);else if(Math.abs(r-(+l.rate||0))>0.001)f.push(['w',t('c_rate').replace('{r}',money(r))])}
+  else if(!String(l.desc||'').trim())f.push(['e',t('c_desc')]);
+  per[l.id]=f;for(const x of f)x[0]==='e'?err++:warn++}
+ const onInv=new Set(inv.lines.map(l=>l.sheetId).filter(Boolean));
+ const missing=S.data.sheets.filter(s=>s.agencyId===inv.agencyId&&s.status==='approuve'&&s.date>=inv.from&&s.date<=inv.to&&!onInv.has(s.id)&&!taken.has(s.id)).sort((a,b)=>a.date.localeCompare(b.date));
+ return{per,err,warn,missing,n,hrs}}
+const lastReturn=v=>[...(v.history||[])].reverse().find(h=>h.action==='return');
+const invEditable=(v,u)=>u.role==='agence_proprio'&&['brouillon','a_corriger'].includes(v.status);
+function invCards(list,u){return`<div class="cards">${list.map(v=>{const d=pd(v.to);const n=(v.lines||[]).filter(l=>l.kind==='shift').length;
+ return`<button class="sc" data-act="openinv" data-id="${esc(v.id)}"><span class="d"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(loc(),{month:'short'}).replace('.',''))}</span></span><span class="m"><b>${esc(u.role==='directeur'?agname(v.agencyId):t('invN')+' '+v.number)}</b><span>${esc(u.role==='directeur'?v.number+' · ':'')}${esc(fshort(v.from))} – ${esc(fshort(v.to))} · ${n} ${esc(t('shifts').toLowerCase())}</span></span><span class="h"><b>${money(v.total)}</b>${ichip(v.status)}</span></button>`}).join('')}</div>`}
+function invTable(list,u){return`<div class="scroll"><table><thead><tr><th>${esc(t('invNo'))}</th>${u.role==='directeur'?`<th>${esc(t('agency'))}</th>`:''}<th>${esc(t('period'))}</th><th class="r">${esc(t('shifts'))}</th><th class="r">${esc(t('total'))}</th><th>${esc(t('status'))}</th><th>${esc(t('updated'))}</th></tr></thead><tbody>
+ ${list.map(v=>`<tr class="click" data-act="openinv" data-id="${esc(v.id)}" tabindex="0"><td><b>${esc(v.number)}</b></td>${u.role==='directeur'?`<td>${esc(agname(v.agencyId))}</td>`:''}<td>${esc(fper(v))}</td><td class="r">${(v.lines||[]).filter(l=>l.kind==='shift').length}</td><td class="r"><b>${money(v.total)}</b></td><td>${ichip(v.status)}</td><td class="mute">${esc(fdt(v.updatedAt))}</td></tr>`).join('')}</tbody></table></div>`}
+function invBlock(list,u,empty){if(!list.length)return`<div class="card"><p class="empty">${esc(empty||t('noInv'))}</p></div>`;
+ return`<div class="card flush only-wide">${invTable(list,u)}</div><div class="only-narrow">${invCards(list,u)}</div>`}
+function vInvoices(m,u){const own=u.role==='agence_proprio';const pri=own?['a_corriger','brouillon','envoyee','approuvee','payee']:['envoyee','approuvee','a_corriger','payee'];const all=[...S.data.invoices].sort((a,b)=>pri.indexOf(a.status)-pri.indexOf(b.status)||String(b.updatedAt).localeCompare(String(a.updatedAt)));
+ const f=S.ifilt||'';const list=all.filter(v=>!f||v.status===f);const sum=st=>all.filter(v=>v.status===st).reduce((s,v)=>s+v.total,0);const cnt=st=>all.filter(v=>v.status===st).length;
+ const ag=own?byId('agencies',u.agencyId):null,b=ag?.billing||{};
+ const kp=own?[[cnt('a_corriger'),t('k_fix'),cnt('a_corriger')>0],[money(sum('envoyee')),t('k_sent')],[money(sum('approuvee')),t('k_unpaid')],[money(sum('payee')),t('k_paid')]]
+  :[[cnt('envoyee'),t('k_tocheck'),cnt('envoyee')>0],[money(sum('envoyee')),t('k_tocheckAmt')],[money(sum('approuvee')),t('k_unpaid')],[money(sum('payee')),t('k_paid')]];
+ const fix=own?all.filter(v=>v.status==='a_corriger'):[];
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('invoices'))}</h1><p class="sub">${esc(own?t('invSubO'):t('invSubD'))}</p></div>${own?`<button class="btn p" data-act="go" data-v="invnew">${ic('new')}${esc(t('newInv'))}</button>`:''}</div>
+ ${fix.map(v=>`<button class="alert" data-act="openinv" data-id="${esc(v.id)}">${ic('alert')}<span><b>${esc(t('invN'))} ${esc(v.number)}</b> ${esc(t('toFixInv'))}</span></button>`).join('')}
+ <div class="kpis">${kp.map(k=>`<div class="kpi${k[2]?' hi':''}"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
+ <div class="chipbar" role="group" aria-label="${esc(t('status'))}"><button data-act="ifilt" data-s="" aria-pressed="${!f}">${esc(t('allSt'))}</button>${ISTS.filter(s=>!(s==='brouillon'&&!own)).map(s=>`<button data-act="ifilt" data-s="${s}" aria-pressed="${f===s}">${esc(t('i_'+s))}${cnt(s)?` <span class="mute">${cnt(s)}</span>`:''}</button>`).join('')}</div>
+ ${invBlock(list,u)}
+ ${own?`<form id="fBill" style="max-width:640px"><div class="gh" style="margin-top:30px">${esc(t('billInfo'))}</div><div class="group">
+  <div class="row"><label for="b_addr">${esc(t('address'))}</label><textarea id="b_addr" name="address" rows="2" maxlength="300">${esc(b.address||'')}</textarea></div>
+  <div class="row"><label for="b_mail">${esc(t('billEmail'))}</label><input id="b_mail" name="email" type="email" maxlength="120" value="${esc(b.email||'')}"></div>
+  <div class="row"><div class="two"><label>${esc(t('tpsNo'))}<input name="tps" maxlength="40" value="${esc(b.tps||'')}"></label><label>${esc(t('tvqNo'))}<input name="tvq" maxlength="40" value="${esc(b.tvq||'')}"></label></div></div></div>
+  <p style="margin-top:12px"><button class="btn p">${esc(t('save'))}</button></p>
+  <div class="gh">${esc(t('rates'))}</div><div class="group">${Object.keys(b.rates||{}).length?Object.entries(b.rates).map(([p,r])=>`<div class="row inline"><span>${esc(p)}</span><b>${money(r)} / h</b></div>`).join(''):`<div class="row"><span class="mute">${esc(t('noRates'))}</span></div>`}</div><p class="gf">${esc(t('ratesH'))}</p></form>`:''}`}
+function vInvNew(m,u){const n=S.invNew||(S.invNew=presetRange('last'));
+ const ag=byId('agencies',u.agencyId);const taken=new Set();for(const v of S.data.invoices)if(v.status!=='brouillon')for(const l of v.lines||[])if(l.sheetId)taken.add(l.sheetId);
+ const sh=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.status==='approuve'&&s.date>=n.from&&s.date<=n.to&&!taken.has(s.id));
+ const pend=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.status!=='approuve'&&s.date>=n.from&&s.date<=n.to).length;
+ const est=invTotals(sh.map(s=>({hours:s.hours,rate:ag?.billing?.rates?.[s.profession]||0})),true);
+ m.innerHTML=`<div style="max-width:640px;margin:0 auto">${navbar('go','invoices')}<h1>${esc(t('newInv'))}</h1><p class="sub">${esc(t('newInvH'))}</p>
+ <div class="gh">${esc(t('period'))}</div><div class="group"><div class="row"><span class="seg wrap">${['last','month','2w'].map(p=>`<button data-act="invpreset" data-p="${p}" aria-pressed="${n.p===p}">${esc(t('pr_'+p))}</button>`).join('')}</span></div>
+ <div class="row"><div class="two"><label>${esc(t('from'))}<input type="date" data-nk="from" value="${esc(n.from)}"></label><label>${esc(t('to'))}<input type="date" data-nk="to" value="${esc(n.to)}"></label></div></div></div>
+ <div class="gh">${esc(t('willInclude'))}</div><div class="group"><div class="row inline"><span>${esc(t('apprShifts'))}</span><b>${sh.length}</b></div><div class="row inline"><span>${esc(t('hours'))}</span><b>${fh(sh.reduce((s,x)=>s+(+x.hours||0),0))}</b></div><div class="row inline"><span>${esc(t('estTotal'))}</span><b>${money(est.total)}</b></div></div>
+ ${pend?`<p class="gf">${esc(t('pendNote').replace('{n}',pend))}</p>`:''}
+ <div class="actionbar"><button class="btn" data-act="go" data-v="invoices">${esc(t('cancel'))}</button><button class="btn p big" data-act="mkinv"${n.from>n.to?' disabled':''}>${esc(t('createInv'))}</button></div></div>`}
+function presetRange(p){const d=new Date(),y=d.getFullYear(),mo=d.getMonth();
+ if(p==='month')return{p,from:ymd(new Date(y,mo,1)),to:today()};
+ if(p==='2w')return{p,from:ymd(new Date(y,mo,d.getDate()-13)),to:today()};
+ return{p:'last',from:ymd(new Date(y,mo-1,1)),to:ymd(new Date(y,mo,0))}}
+const flagsHtml=f=>f.length?`<div class="flags">${f.map(x=>`<span class="flag ${x[0]}">${ic(x[0]==='e'?'alert':'info')}${esc(x[1])}</span>`).join('')}</div>`:'';
+function chkHtml(ck,v,ed){const cls=ck.err?'err':ck.warn?'warn':'ok';
+ const msg=ck.err||ck.warn?t('chkIssues').replace('{e}',ck.err).replace('{w}',ck.warn):t('chkOk').replace('{n}',ck.n).replace('{h}',fh(ck.hrs));
+ return`<div class="chk ${cls}">${ic(ck.err||ck.warn?'alert':'check')}<div><b>${esc(t('chkT'))}</b><p>${esc(msg)}</p>${ck.missing.length?`<p>${esc(t('chkMissing').replace('{n}',ck.missing.length))}${ed?` <button class="btn s plain" data-act="laddmiss">${esc(t('addThem'))}</button>`:''}</p>`:''}</div></div>`}
+function lineHtml(l,i,v,ck,ed,u,comm){const s=l.sheetId?byId('sheets',l.sheetId):null;const d=l.date?pd(l.date):null;const x=l.kind==='extra';const review=u.role==='directeur'&&v.status==='envoyee';
+ const tile=d?`<span class="d"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(loc(),{month:'short'}).replace('.',''))}</span></span>`:`<span class="d">${ic('new')}</span>`;
+ const mine=S.invc?.[l.id];
+ return`<div class="il" id="il-${esc(l.id)}"><div class="il-main">${tile}<span class="m">${x?(ed?`<input data-li="${i}" data-lk="desc" value="${esc(l.desc||'')}" placeholder="${esc(t('extraPh'))}" maxlength="200" aria-label="${esc(t('descL'))}">`:`<b>${esc(l.desc)}</b>`):`<b>${esc(l.empName||'—')}</b>`}<span>${x?esc(t('extraL')):`${esc(l.profession)}${s?` · ${esc(s.start)}–${esc(s.end)}`:''}`}</span></span><span class="amt" id="amt-${esc(l.id)}">${money(cents((+l.hours||0)*(+l.rate||0)))}</span></div>
+ ${ed?`<div class="il-edit"><label>${esc(x?t('qty'):t('hours'))}<input type="number" inputmode="decimal" step="0.25" min="0" data-li="${i}" data-lk="hours" value="${esc(l.hours)}"></label><label>${esc(x?t('unitPrice'):t('rateH'))}<input type="number" inputmode="decimal" step="0.01" min="0" data-li="${i}" data-lk="rate" value="${esc(l.rate)}"></label><button type="button" class="iconbtn d" data-act="ldel" data-i="${i}" aria-label="${esc(t('del'))}">${ic('trash')}</button></div>`
+  :`<div class="il-calc">${x?esc(String(l.hours).replace('.',',')):fh(+l.hours||0)} × ${money(l.rate)}${s&&!x?` <button class="btn s plain" data-act="open" data-id="${esc(s.id)}">${esc(t('seeSheet'))}</button>`:''}</div>`}
+ <div id="fl-${esc(l.id)}">${flagsHtml(ck.per[l.id]||[])}</div>
+ ${(comm[l.id]||[]).map(c=>`<div class="bubble"><b>${esc(t('dirSays'))}</b> ${esc(c)}</div>`).join('')}
+ ${review?(mine!=null?`<div class="lc"><textarea data-lc="${esc(l.id)}" rows="2" maxlength="500" placeholder="${esc(t('lineCommentPh'))}">${esc(mine)}</textarea><button type="button" class="btn s plain" data-act="lcom" data-id="${esc(l.id)}" data-off="1">${esc(t('removeComment'))}</button></div>`:`<button type="button" class="btn s plain lcbtn" data-act="lcom" data-id="${esc(l.id)}">${ic('msg')}${esc(t('comment'))}</button>`):''}</div>`}
+function vInv(m,u){const src=byId('invoices',S.arg);if(!src){m.innerHTML=`${navbar('go','invoices')}<p class="empty">${esc(t('noInv'))}</p>`;return}
+ S.editing=true;const ed=invEditable(src,u);if(ed&&(!S.inv||S.inv.id!==src.id))S.inv=JSON.parse(JSON.stringify(src));
+ const v=ed?S.inv:src;S.invc=S.invc||{};const ck=invChecks(v),tt=invTotals(v.lines,v.taxable!==false);const ag=byId('agencies',v.agencyId),b=ag?.billing||{};
+ const lr=v.status==='a_corriger'?lastReturn(v):null;const comm={};for(const c of lr?.comments||[])(comm[c.lineId]=comm[c.lineId]||[]).push(c.text);
+ const review=u.role==='directeur'&&v.status==='envoyee';const nCom=Object.values(S.invc).filter(x=>String(x).trim()).length;
+ const shifts=v.lines.filter(l=>l.kind==='shift'),extras=v.lines.filter(l=>l.kind==='extra');const idx=l=>v.lines.indexOf(l);
+ let actions='';
+ if(ed)actions=`${v.status==='brouillon'?`<button class="btn d" data-act="invdel" aria-label="${esc(t('del'))}">${ic('trash')}<span class="only-wide">${esc(t('del'))}</span></button>`:''}<span style="flex:1"></span><button class="btn" data-act="invsave">${esc(t('saveDraft'))}</button><button class="btn p" data-act="invsend">${v.status==='a_corriger'?esc(t('resendInv')):`${esc(t('sendInv'))}<span class="only-wide">${esc(t('sendInvL'))}</span>`}</button>`;
+ else if(review)actions=`<span style="flex:1"></span><button class="btn d" data-act="invret">${esc(t('returnInv'))}${nCom?` (${nCom})`:''}</button><button class="btn p" data-act="invappr">${esc(t('approveInv'))}</button>`;
+ else if(u.role==='directeur'&&v.status==='approuvee')actions=`<span style="flex:1"></span><button class="btn p" data-act="invpaid">${esc(t('markPaid'))}</button>`;
+ m.innerHTML=`${navbar('go','invoices')}<div class="head" style="align-items:center"><div><h1>${esc(t('invN'))} ${esc(v.number)}</h1><p class="sub">${esc(agname(v.agencyId))} · ${esc(fper(v))}</p></div><div class="filters" style="margin:0">${ichip(v.status)}<button class="btn s" data-act="invprint">${ic('print')}${esc(t('print'))}</button></div></div>
+ <div class="split inv"><div class="stackf">
+ <div id="chk">${chkHtml(ck,v,ed)}</div>
+ ${lr?`<div class="note"><b>${esc(t('dirComments'))}</b>${lr.note?`<p style="margin:6px 0 0">${esc(lr.note)}</p>`:''}${lr.comments?.length?`<p class="small mute" style="margin:6px 0 0">${esc(t('seeLineComments').replace('{n}',lr.comments.length))}</p>`:''}</div>`:''}
+ ${ed?`<div><div class="gh">${esc(t('tplInfo'))}</div><div class="group"><div class="row"><label for="i_no">${esc(t('invNo'))}</label><input id="i_no" data-ik="number" value="${esc(v.number)}" maxlength="40"></div>
+  <div class="row"><div class="two"><label>${esc(t('from'))}<input type="date" data-ik="from" value="${esc(v.from)}"></label><label>${esc(t('to'))}<input type="date" data-ik="to" value="${esc(v.to)}"></label></div></div>
+  <div class="row inline"><label for="i_tax">${esc(t('taxable'))}</label><input id="i_tax" type="checkbox" class="switch" data-ik="taxable"${v.taxable!==false?' checked':''}></div></div></div>`:''}
+ <div><div class="gh">${esc(t('shiftLines'))} (${shifts.length})</div><div class="ilist">${shifts.length?shifts.map(l=>lineHtml(l,idx(l),v,ck,ed,u,comm)).join(''):`<div class="card"><p class="empty">${esc(t('noLines'))}</p></div>`}</div></div>
+ ${extras.length||ed?`<div><div class="gh">${esc(t('extraLines'))}</div><div class="ilist">${extras.map(l=>lineHtml(l,idx(l),v,ck,ed,u,comm)).join('')}${ed?`<button type="button" class="addf" data-act="ladd">${ic('new')}${esc(t('addExtra'))}</button>`:''}</div></div>`:''}
+ ${ed?`<div><div class="gh">${esc(t('invNotes'))}</div><div class="group"><div class="row"><textarea data-ik="notes" rows="3" maxlength="1000" aria-label="${esc(t('invNotes'))}">${esc(v.notes||'')}</textarea></div></div></div>`:v.notes?`<div class="card"><h3>${esc(t('invNotes'))}</h3><p style="white-space:pre-wrap;margin:0">${esc(v.notes)}</p></div>`:''}
+ </div><aside class="stackf">
+ <div class="card tot"><div class="trow"><span>${esc(t('subtotal'))}</span><b id="t_sub">${money(tt.subtotal)}</b></div><div class="trow"><span>TPS (5 %)</span><b id="t_tps">${money(tt.tps)}</b></div><div class="trow"><span>TVQ (9,975 %)</span><b id="t_tvq">${money(tt.tvq)}</b></div><div class="trow big"><span>${esc(t('total'))}</span><b id="t_tot">${money(tt.total)}</b></div>
+ ${b.tps||b.tvq?`<p class="small mute" style="margin:10px 0 0">TPS ${esc(b.tps||'—')} · TVQ ${esc(b.tvq||'—')}</p>`:''}</div>
+ ${ed?`<div class="card"><label class="stackf small">${esc(t('msgToDir'))}<textarea id="invNote" rows="2" maxlength="1000" placeholder="${esc(t('optional'))}"></textarea></label></div>`:''}
+ ${review?`<div class="card"><p style="margin-top:0">${esc(t('reviewH'))}</p><label class="stackf small">${esc(t('overallComment'))}<textarea id="invNote" rows="3" maxlength="1000"></textarea></label></div>`:''}
+ ${u.role==='directeur'&&v.status==='approuvee'?`<div class="card"><label class="stackf small">${esc(t('payRef'))}<input id="invNote" maxlength="200" placeholder="${esc(t('optional'))}"></label></div>`:''}
+ <div class="card"><h3>${esc(t('conversation'))}</h3><ul class="hist">${(v.history||[]).map(h=>`<li><b>${esc(uname(h.by))}</b> ${esc(t('ih_'+h.action))}<br><span class="mute">${esc(fdt(h.at))}</span>${h.note?`<div class="bubble${byId('users',h.by)?.role==='directeur'?'':' me'}">${esc(h.note)}</div>`:''}${(h.comments||[]).map(c=>{const l=v.lines.find(x=>x.id===c.lineId);return`<div class="bubble"><span class="mute small">${esc(l?(l.kind==='extra'?l.desc:(l.empName+' · '+fshort(l.date))):'')}</span><br>${esc(c.text)}</div>`}).join('')}</li>`).join('')}</ul>
+ ${v.status!=='brouillon'?`<div class="msgbox"><textarea id="invMsg" rows="2" maxlength="1000" placeholder="${esc(t('writeMsg'))}" aria-label="${esc(t('writeMsg'))}"></textarea><button class="btn s" data-act="invmsg">${esc(t('send'))}</button></div>`:''}</div>
+ </aside></div>
+ ${actions?`<div class="actionbar">${actions}</div>`:''}`}
+function invUpdateLive(){const v=S.inv;if(!v)return;const ck=invChecks(v),tt=invTotals(v.lines,v.taxable!==false);
+ for(const l of v.lines){const a=document.getElementById('amt-'+l.id);if(a)a.textContent=money(cents((+l.hours||0)*(+l.rate||0)));const f=document.getElementById('fl-'+l.id);if(f)f.innerHTML=flagsHtml(ck.per[l.id]||[])}
+ const set=(id,x)=>{const e=document.getElementById(id);if(e)e.textContent=money(x)};set('t_sub',tt.subtotal);set('t_tps',tt.tps);set('t_tvq',tt.tvq);set('t_tot',tt.total);
+ const c=$('#chk');if(c)c.innerHTML=chkHtml(ck,v,true)}
+const invBody=v=>({number:v.number,from:v.from,to:v.to,taxable:v.taxable!==false,notes:v.notes||'',lines:v.lines.map(l=>({id:l.id,kind:l.kind,sheetId:l.sheetId,date:l.date,empName:l.empName,profession:l.profession,desc:l.desc||'',hours:+l.hours||0,rate:+l.rate||0}))});
+function lineFromSheet(s,agId){return{id:'l-'+s.id,kind:'shift',sheetId:s.id,date:s.date,empName:byId('users',s.employeeId)?.name||s.empName,profession:s.profession,hours:+s.hours||0,rate:rateFor(agId,s.profession)??0,desc:''}}
+async function invAction(kind,b){const u=me(),v=byId('invoices',S.arg);if(!v)return;const note=($('#invNote')?.value||'').trim();
+ if(kind==='save'){if(await write(()=>api('PUT','/api/invoices/'+v.id,invBody(S.inv)),t('saved'))){S.inv=null;vInv($('#main'),u)}return}
+ if(kind==='send'){const ck=invChecks(S.inv);if(!S.inv.lines.length){toast(t('e_inv_empty'));return}if(ck.err){toast(t('fixErrors'));$('#chk')?.scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(await write(async()=>{await api('PUT','/api/invoices/'+v.id,invBody(S.inv));await api('POST','/api/invoices/'+v.id+'/send',{note})},t('invSent'))){S.inv=null;go('invoices')}return}
+ if(kind==='del'){if(!armed(b))return;if(await write(()=>api('DELETE','/api/invoices/'+v.id),t('deleted'))){S.inv=null;go('invoices')}return}
+ if(kind==='ret'){const comments=Object.entries(S.invc||{}).map(([lineId,text])=>({lineId,text:String(text).trim()})).filter(c=>c.text);
+  if(!note&&!comments.length){toast(t('needInvComment'));$('#invNote')?.focus();return}
+  if(await write(()=>api('POST','/api/invoices/'+v.id+'/return',{note,comments}),t('invReturned'))){S.invc={};go('invoices')}return}
+ if(kind==='appr'){if(await write(()=>api('POST','/api/invoices/'+v.id+'/approve',{note}),t('invApproved'))){S.invc={};go('invoices')}return}
+ if(kind==='paid'){if(await write(()=>api('POST','/api/invoices/'+v.id+'/paid',{note}),t('invPaid')))vInv($('#main'),u);return}
+ if(kind==='msg'){const msg=($('#invMsg')?.value||'').trim();if(!msg)return;const keep=S.inv;if(await write(()=>api('POST','/api/invoices/'+v.id+'/message',{note:msg}),t('msgSent'))){if(keep)S.inv=Object.assign(keep,{history:byId('invoices',v.id).history});vInv($('#main'),u)}return}}
+function printInv(){const v=S.inv&&S.inv.id===S.arg?S.inv:byId('invoices',S.arg);if(!v)return;const ag=byId('agencies',v.agencyId),b=ag?.billing||{},tt=invTotals(v.lines,v.taxable!==false);
+ let el=document.getElementById('printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
+ el.innerHTML=`<div class="invdoc"><div class="ih"><div><h1>${esc(ag?.name||'')}</h1><p>${esc(b.address||'').replace(/\n/g,'<br>')}${ag?.phone?'<br>'+esc(ag.phone):''}${b.email?'<br>'+esc(b.email):''}</p></div><div class="r"><h2>${esc(t('invoiceDoc'))}</h2><p><b>${esc(t('invNo'))} :</b> ${esc(v.number)}<br><b>${esc(t('date'))} :</b> ${esc(fdate(String(v.updatedAt||'').slice(0,10)||today()))}<br><b>${esc(t('period'))} :</b> ${esc(fper(v))}<br><b>${esc(t('status'))} :</b> ${esc(t('i_'+v.status))}</p></div></div>
+ <p><b>${esc(t('billTo'))} :</b> ${esc(S.settings?.name||'')}</p>
+ <table><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('descL'))}</th><th class="r">${esc(t('hours'))}</th><th class="r">${esc(t('rateH'))}</th><th class="r">${esc(t('amount'))}</th></tr></thead><tbody>
+ ${v.lines.map(l=>`<tr><td>${esc(l.date?fshort(l.date):'')}</td><td>${l.kind==='extra'?esc(l.desc):`${esc(l.empName)} · ${esc(l.profession)}`}</td><td class="r">${esc(String(+l.hours||0).replace('.',','))}</td><td class="r">${money(l.rate)}</td><td class="r">${money(cents((+l.hours||0)*(+l.rate||0)))}</td></tr>`).join('')}</tbody></table>
+ <table class="tt"><tr><td>${esc(t('subtotal'))}</td><td class="r">${money(tt.subtotal)}</td></tr><tr><td>TPS (5 %) ${esc(b.tps||'')}</td><td class="r">${money(tt.tps)}</td></tr><tr><td>TVQ (9,975 %) ${esc(b.tvq||'')}</td><td class="r">${money(tt.tvq)}</td></tr><tr class="g"><td>${esc(t('total'))}</td><td class="r">${money(tt.total)}</td></tr></table>
+ ${v.notes?`<p class="nt">${esc(v.notes)}</p>`:''}<p class="ft">${esc(t('app'))}</p></div>`;
+ window.print()}
+function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['users',t('users')],['agencies',t('agencies')],['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
+
 /* users */
 function vUsers(m,u){const own=u.role==='agence_proprio';const list=S.data.users.filter(x=>!own||(x.agencyId===u.agencyId&&x.role==='agence_employe')).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||a.name.localeCompare(b.name));
  const e=S.arg?byId('users',S.arg):null;
@@ -382,17 +553,28 @@ function vAgencies(m){const cnt=id=>S.data.users.filter(x=>x.agencyId===id).leng
  m.innerHTML=`<div class="head"><h1>${esc(t('agencies'))}</h1></div><div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)"><div class="card">
  ${S.data.agencies.length?`<table class="stack"><thead><tr><th>${esc(t('agName'))}</th><th>${esc(t('phone'))}</th><th class="r">${esc(t('people'))}</th><th></th></tr></thead><tbody>${[...S.data.agencies].sort((a,b)=>a.name.localeCompare(b.name)).map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.phone||'')}</td><td class="r">${cnt(a.id)}</td><td class="r"><button class="btn s" data-act="editag" data-id="${esc(a.id)}">${esc(t('edit'))}</button> <button class="btn s d" data-act="delag" data-id="${esc(a.id)}">${esc(t('del'))}</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">—</p>'}</div>
  <form class="card stackf" id="fAg"><h2>${esc(e?e.name:t('newA'))}</h2><label>${esc(t('agName'))}<input name="name" required maxlength="80" value="${esc(e?.name||'')}"></label><label>${esc(t('phone'))}<input name="phone" maxlength="30" value="${esc(e?.phone||'')}"></label>
+ <fieldset class="rates"><legend>${esc(t('ratesF'))}</legend>${profs().map((p,i)=>`<label class="rrow"><span>${esc(p)}</span><input type="number" inputmode="decimal" step="0.01" min="0" name="rate_${i}" value="${esc(e?.billing?.rates?.[p]??'')}" placeholder="—"></label>`).join('')}<span class="mute small" style="font-weight:400">${esc(t('ratesFH'))}</span></fieldset>
  <div class="filters"><button class="btn p">${esc(t('save'))}</button>${e?`<button type="button" class="btn" data-act="go" data-v="agencies">${esc(t('cancel'))}</button>`:''}</div></form></div>`}
 
 /* ---------- events ---------- */
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=me();
  if(a==='lang'){L=L==='fr'?'en':'fr';LS.set('ft-lang',L);document.documentElement.lang=L;if(S.view==='tpl'||S.view==='new'||S.view==='edit'){S.formKeep=$('#fSheet')?readSheetForm():null}render();return}
- if(a==='logout'){S.editing=false;S.filt={period:'30',agency:'',status:'',q:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[]};render();return}
+ if(a==='logout'){S.editing=false;S.filt={period:'30',agency:'',status:'',q:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[]};render();return}
  if(a==='demo'){const f=$('#fLogin');f.elements.username.value=b.dataset.e;f.elements.password.value='demo1234';f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return}
  if(a==='go'){go(b.dataset.v,b.dataset.id);return}
- if(a==='back'){go(u.role==='agence_employe'?'list':S.prev||'list');return}
- if(a==='open'){go('sheet',b.dataset.id);return}
+ if(a==='back'){if(S.retInv){go('inv',S.retInv);return}go(u.role==='agence_employe'?'list':S.prev||'list');return}
+ if(a==='open'){const ri=S.view==='inv'?S.arg:null;go('sheet',b.dataset.id);S.retInv=ri;return}
+ if(a==='openinv'){go('inv',b.dataset.id);return}
+ if(a==='ifilt'){S.ifilt=b.dataset.s;render();return}
+ if(a==='invpreset'){S.invNew=presetRange(b.dataset.p);vInvNew($('#main'),u);return}
+ if(a==='mkinv'){const n=S.invNew;let nid;if(await write(async()=>{const j=await api('POST','/api/invoices',{from:n.from,to:n.to});nid=j.id}))go('inv',nid);return}
+ if(a==='ldel'){S.inv.lines.splice(+b.dataset.i,1);vInv($('#main'),u);return}
+ if(a==='ladd'){S.inv.lines.push({id:'x'+Date.now().toString(36),kind:'extra',date:'',desc:'',hours:1,rate:0});vInv($('#main'),u);const ins=document.querySelectorAll('[data-lk=desc]');ins[ins.length-1]?.focus();return}
+ if(a==='laddmiss'){const ck=invChecks(S.inv);for(const s of ck.missing)S.inv.lines.push(lineFromSheet(s,S.inv.agencyId));S.inv.lines.sort((x,y)=>(x.kind==='extra')-(y.kind==='extra')||String(x.date).localeCompare(String(y.date)));vInv($('#main'),u);return}
+ if(a==='lcom'){if(b.dataset.off){delete S.invc[b.dataset.id]}else S.invc[b.dataset.id]='';vInv($('#main'),u);if(!b.dataset.off)document.querySelector(`[data-lc="${b.dataset.id}"]`)?.focus();return}
+ if(a==='invprint'){printInv();return}
+ if(['invsave','invsend','invdel','invret','invappr','invpaid','invmsg'].includes(a)){b.disabled=true;try{await invAction(a.slice(3),b)}finally{if(b.isConnected)b.disabled=false}return}
  if(a==='csv'){const txt=(S.csv||[]).map(r=>r.map(c=>/[",;\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n');try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(er){const ta=document.createElement('textarea');ta.value=txt;b.after(ta);ta.select()}return}
  if(a==='clearpad'){pads[b.dataset.pad]?.clear();return}
  if(a==='pstep'){const i=$('#c_pause');i.value=Math.max(0,Math.min(240,(+i.value||0)+ +b.dataset.d));upTot();return}
@@ -413,9 +595,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='editag'){S.arg=b.dataset.id;render();return}
  if(a==='delag'){if(!armed(b))return;await write(()=>api('DELETE','/api/agencies/'+b.dataset.id),t('deleted'));return}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.click'))go('sheet',e.target.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.click'))e.target.dataset.act==='openinv'?go('inv',e.target.dataset.id):go('sheet',e.target.dataset.id)});
 document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.filt){S.filt[el.dataset.filt]=el.value;if(el.dataset.filt!=='q'){render()}else{clearTimeout(S.qt);S.qt=setTimeout(()=>{const pos=el.selectionStart;render();const n=document.querySelector('[data-filt=q]');if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}return}
+ if(el.dataset.nk&&S.invNew){S.invNew[el.dataset.nk]=el.value;S.invNew.p='';clearTimeout(S.nt);S.nt=setTimeout(()=>{if(S.view==='invnew'&&el.value)vInvNew($('#main'),me())},400);return}
+ if(el.dataset.lc!=null){S.invc[el.dataset.lc]=el.value;const r=document.querySelector('[data-act=invret]');if(r){const n=Object.values(S.invc).filter(x=>String(x).trim()).length;r.textContent=t('returnInv')+(n?` (${n})`:'')}return}
+ if(S.inv&&el.dataset.li!=null){const l=S.inv.lines[+el.dataset.li],k=el.dataset.lk;l[k]=k==='desc'?el.value:(parseFloat(el.value)||0);invUpdateLive();return}
+ if(S.inv&&el.dataset.ik){S.inv[el.dataset.ik]=el.type==='checkbox'?el.checked:el.value;invUpdateLive();return}
  if(el.id==='tplSel'){S.formKeep=readSheetForm();S.formTpl=el.value;vEdit($('#main'),me());return}
  if(el.closest('#fSheet')&&['start','end','pause'].includes(el.name)){upTot();return}
  if(S.tpl){if(el.dataset.tk){S.tpl[el.dataset.tk]=el.type==='checkbox'?el.checked:el.value;prevTpl();return}
@@ -428,7 +614,9 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(f.id==='fSheet'){const btn=f.querySelector('.btn.p');btn.disabled=true;await submitSheet(u);if(btn.isConnected)btn.disabled=false;return}
  if(f.id==='fUser'){await saveUser(u);return}
  if(f.id==='fAg'){const e2=S.arg?byId('agencies',S.arg):null;
-  if(await write(()=>api(e2?'PUT':'POST',e2?'/api/agencies/'+e2.id:'/api/agencies',{name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim()}),t('saved'))){S.arg=null;render()}return}
+  const rates={};profs().forEach((p,i)=>{const v=parseFloat(String(fd.get('rate_'+i)||'').replace(',','.'));if(v>0)rates[p]=v});
+  if(await write(async()=>{const j=await api(e2?'PUT':'POST',e2?'/api/agencies/'+e2.id:'/api/agencies',{name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim()});await api('PUT','/api/agencies/'+(e2?e2.id:j.id)+'/rates',{rates})},t('saved'))){S.arg=null;render()}return}
+ if(f.id==='fBill'){await write(()=>api('PUT','/api/agencies/'+u.agencyId+'/billing',{address:fd.get('address')||'',email:fd.get('email')||'',tps:fd.get('tps')||'',tvq:fd.get('tvq')||''}),t('saved'));return}
  if(f.id==='fSet'){const list=(fd.get('profs')||'').split('\n').map(s=>s.trim()).filter(Boolean);await write(()=>api('PUT','/api/settings',{name:(fd.get('name')||'').trim(),professions:list}),t('saved'));return}
 });
 

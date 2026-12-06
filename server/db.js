@@ -87,6 +87,29 @@ const SCHEMA = [
   `create index if not exists sheets_date_idx on sheets(date)`,
   `create index if not exists sheets_agency_idx on sheets(agency_id)`,
   `create index if not exists sheets_employee_idx on sheets(employee_id)`,
+  // billing: { rates: { profession: hourly rate agreed with the residence }, address, tps, tvq }
+  `alter table agencies add column if not exists billing jsonb not null default '{}'::jsonb`,
+  `create table if not exists invoices (
+     id text primary key,
+     agency_id text not null references agencies(id) on delete cascade,
+     number text not null default '',
+     period_from text not null,
+     period_to text not null,
+     status text not null check (status in ('brouillon','envoyee','a_corriger','approuvee','payee')),
+     lines jsonb not null default '[]'::jsonb,
+     taxable boolean not null default true,
+     subtotal double precision not null default 0,
+     tps double precision not null default 0,
+     tvq double precision not null default 0,
+     total double precision not null default 0,
+     notes text not null default '',
+     history jsonb not null default '[]'::jsonb,
+     created_by text,
+     created_at timestamptz not null default now(),
+     updated_at timestamptz not null default now()
+   )`,
+  `create index if not exists invoices_agency_idx on invoices(agency_id)`,
+  `create index if not exists invoices_status_idx on invoices(status)`,
 ];
 
 export async function migrate() {
@@ -102,5 +125,5 @@ export async function migrate() {
 }
 
 export async function dropAll() {
-  for (const t of ['sheets', 'users', 'templates', 'agencies', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['invoices', 'sheets', 'users', 'templates', 'agencies', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

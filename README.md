@@ -9,6 +9,12 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - **Directeur(trice)** : approuve et signe ; crée les formulaires, les utilisateurs et les agences ; consulte le tableau de bord (heures approuvées et en attente, par jour, agence, profession, employé ; copie CSV).
 - **Propriétaire d'agence** : voit les heures de son agence et gère ses employé(e)s.
 
+**Facturation (agences → résidence)**
+- La direction fixe, dans *Agences*, le **taux horaire convenu** par profession pour chaque agence.
+- Le propriétaire d'agence crée une facture pour une période : les **quarts approuvés** non encore facturés sont ajoutés automatiquement, au taux convenu (TPS 5 % et TVQ 9,975 % calculées). Il peut ajouter des lignes (prime, frais).
+- **Vérification automatique** de chaque ligne : feuille non approuvée, heures différentes de la feuille approuvée, taux différent du taux convenu, quart déjà facturé, quart approuvé oublié.
+- Flux : *Brouillon → Envoyée → À corriger* (commentaires de la direction, général ou par ligne) *→ Envoyée → Approuvée → Payée*, avec un fil de messages et une version imprimable / PDF.
+
 Interface en français, avec bouton English.
 
 **Technologies :** Node.js (Express), PostgreSQL, JavaScript côté navigateur (sans framework ni étape de compilation). Connexion par nom d'utilisateur et mot de passe (mots de passe chiffrés avec bcrypt, session dans un cookie sécurisé). Les droits de chaque rôle sont vérifiés par le serveur.

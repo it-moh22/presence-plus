@@ -2,6 +2,7 @@
 // Every demo account uses the password: demo1234
 import bcrypt from 'bcryptjs';
 import { query } from './db.js';
+import { totals, lineFromSheet } from './billing.js';
 
 export const DEMO_PASSWORD = 'demo1234';
 const J = v => JSON.stringify(v);
@@ -63,5 +64,43 @@ export async function seedDemo() {
       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$21) on conflict (id) do nothing`,
     ['demo-' + String(k + 1).padStart(3, '0'), e[0], e[2], e[4], tpl.id, tpl.name, tpl.desc, J(fields), e[5], date, sh[0], sh[1], sh[2], hours(sh[0], sh[1], sh[2]),
       J(vals), status, J({ d: sigs[0], at: at(16), by: e[0] }), sc && J(sc), sd && J(sd), J(hist), at(16)]);
+  }
+
+  // agreed hourly rates and invoice details per agency
+  const base = { [professions[0]]: 38.5, [professions[1]]: 52, [professions[2]]: 68, [professions[3]]: 32, [professions[4]]: 34, [professions[5]]: 30 };
+  const billing = {
+    'ag-soins': { rates: base, address: '1200, rue Sherbrooke Est, Montréal (Québec) H2L 1M1', tps: '123456789 RT0001', tvq: '1234567890 TQ0001', email: 'facturation@soinsplus.example' },
+    'ag-relais': { rates: { ...base, [professions[0]]: 39.75 }, address: '455, boul. des Laurentides, Laval (Québec) H7G 2T7', tps: '987654321 RT0001', tvq: '9876543210 TQ0001', email: 'comptes@relaissante.example' },
+    'ag-aide': { rates: { ...base, [professions[2]]: 70 }, address: '88, rue Saint-Joseph Est, Québec (Québec) G1K 3A6', tps: '555444333 RT0001', tvq: '5554443330 TQ0001', email: 'admin@aidepro.example' },
+  };
+  for (const [aid, b] of Object.entries(billing)) await query('update agencies set billing = $1 where id = $2', [J(b), aid]);
+
+  // three invoices showing each step: paid, waiting for the director, returned with comments
+  const cutoff = ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 14));
+  const atDays = (n, h = 10) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - n, h).toISOString();
+  const plan = [
+    ['inv-demo-1', 'ag-soins', 'u-own1', 'payee'],
+    ['inv-demo-2', 'ag-relais', 'u-own2', 'envoyee'],
+    ['inv-demo-3', 'ag-aide', 'u-own3', 'a_corriger'],
+  ];
+  for (const [iid, aid, owner, status] of plan) {
+    const sh = (await query(`select * from sheets where agency_id = $1 and status = 'approuve' and date <= $2 order by date, start_time`, [aid, cutoff])).rows;
+    if (!sh.length) continue;
+    const lines = sh.map(x => lineFromSheet(x, billing[aid].rates));
+    const history = [{ at: atDays(12), by: owner, action: 'create' }, { at: atDays(12, 11), by: owner, action: 'send' }];
+    if (status === 'envoyee') lines[lines.length - 1].hours += 0.5; // billed half an hour more than the approved sheet: flagged automatically
+    if (status === 'a_corriger') {
+      lines[0].rate = 72; // above the agreed rate: flagged automatically
+      history.push({ at: atDays(10), by: 'u-dir', action: 'return', note: 'Merci d’utiliser le taux convenu et d’ajouter la prime de nuit séparément.', comments: [{ lineId: lines[0].id, text: 'Le taux convenu pour cette profession est de 70 $/h.' }] });
+      history.push({ at: atDays(9), by: owner, action: 'message', note: 'Bien reçu, je corrige aujourd’hui.' });
+    }
+    if (status === 'payee') {
+      history.push({ at: atDays(10), by: 'u-dir', action: 'approve' });
+      history.push({ at: atDays(5), by: 'u-dir', action: 'paid', note: 'Virement no 40211' });
+    }
+    const tt = totals(lines, true);
+    await query(`insert into invoices (id,agency_id,number,period_from,period_to,status,lines,taxable,subtotal,tps,tvq,total,history,created_by,created_at,updated_at)
+      values ($1,$2,$3,$4,$5,$6,$7,true,$8,$9,$10,$11,$12,$13,$14,$14) on conflict (id) do nothing`,
+    [iid, aid, `${today.getFullYear()}-00${plan.findIndex(p => p[0] === iid) + 1}`, sh[0].date, cutoff, status, J(lines), tt.subtotal, tt.tps, tt.tvq, tt.total, J(history), owner, atDays(12)]);
   }
 }

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initDb, query } from './db.js';
 import { seedDemo } from './seed-data.js';
+import { totals, lineFromSheet, cents } from './billing.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -58,7 +59,12 @@ const sheetOut = r => ({
 });
 const userOut = (r, withLogin) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', profession: r.profession, ...(withLogin ? { username: r.username } : {}) });
 const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, createdAt: r.created_at });
-const agOut = r => ({ id: r.id, name: r.name, phone: r.phone, createdAt: r.created_at });
+const agOut = (r, full) => ({ id: r.id, name: r.name, phone: r.phone, createdAt: r.created_at, ...(full ? { billing: r.billing || {} } : {}) });
+const invOut = r => ({
+  id: r.id, agencyId: r.agency_id, number: r.number, from: r.period_from, to: r.period_to, status: r.status, lines: r.lines, taxable: r.taxable,
+  subtotal: Number(r.subtotal), tps: Number(r.tps), tvq: Number(r.tvq), total: Number(r.total), notes: r.notes, history: r.history,
+  createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at,
+});
 
 async function getSettings() {
   const r = await query('select data from settings where id = 1');
@@ -157,8 +163,13 @@ app.get('/api/data', auth, wrap(async (req, res) => {
     users = (await query(`select * from users where id = $1 or role in ('directeur','coordonnateur') order by name`, [u.id])).rows.map(r => userOut(r, r.id === u.id));
     sheets = (await query('select * from sheets where employee_id = $1 order by date desc, created_at desc', [u.id])).rows;
   }
+  // invoices: the director sees every invoice that was sent (drafts stay private to the agency); an agency owner sees their own
+  let invoices = [];
+  if (u.role === 'directeur') invoices = (await query(`select * from invoices where status <> 'brouillon' order by created_at desc`)).rows;
+  else if (u.role === 'agence_proprio') invoices = (await query('select * from invoices where agency_id = $1 order by created_at desc', [u.agency_id])).rows;
   res.json({
-    me: userOut(u, true), settings, agencies: ag.rows.map(agOut), templates: tp.rows.map(tplOut), users, sheets: sheets.map(sheetOut),
+    me: userOut(u, true), settings, agencies: ag.rows.map(r => agOut(r, u.role === 'directeur' || (u.role === 'agence_proprio' && r.id === u.agency_id))),
+    templates: tp.rows.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut),
   });
 }));
 
@@ -174,8 +185,9 @@ app.put('/api/settings', auth, need('directeur'), wrap(async (req, res) => {
 /* ---------- agencies ---------- */
 app.post('/api/agencies', auth, need('directeur'), wrap(async (req, res) => {
   const name = str(req.body.name, 80); if (!name) throw bad();
-  await query('insert into agencies (id,name,phone) values ($1,$2,$3)', [id(), name, str(req.body.phone, 30)]);
-  res.json({ ok: true });
+  const aid = id();
+  await query('insert into agencies (id,name,phone) values ($1,$2,$3)', [aid, name, str(req.body.phone, 30)]);
+  res.json({ ok: true, id: aid });
 }));
 app.put('/api/agencies/:id', auth, need('directeur'), wrap(async (req, res) => {
   const name = str(req.body.name, 80); if (!name) throw bad();
@@ -344,6 +356,176 @@ app.post('/api/sheets/:id/:action(confirm|approve|return)', auth, need('coordonn
 
 app.delete('/api/sheets/:id', auth, need('directeur'), wrap(async (req, res) => {
   await query('delete from sheets where id = $1', [req.params.id]);
+  res.json({ ok: true });
+}));
+
+/* ---------- agency billing (rates agreed with the residence, invoice details) ---------- */
+async function loadAgency(aid) {
+  const r = await query('select * from agencies where id = $1', [aid]);
+  if (!r.rows[0]) throw notFound();
+  return r.rows[0];
+}
+// the director sets the hourly rate agreed for each profession
+app.put('/api/agencies/:id/rates', auth, need('directeur'), wrap(async (req, res) => {
+  const a = await loadAgency(req.params.id);
+  const rates = {};
+  for (const [k, v] of Object.entries(req.body.rates || {}).slice(0, 50)) {
+    const n = Number(v);
+    if (str(k, 80) && Number.isFinite(n) && n > 0 && n < 1000) rates[str(k, 80)] = cents(n);
+  }
+  await query('update agencies set billing = $1 where id = $2', [JSON.stringify({ ...(a.billing || {}), rates }), a.id]);
+  res.json({ ok: true });
+}));
+// the agency owner fills in what goes on the invoice header
+app.put('/api/agencies/:id/billing', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
+  const a = await loadAgency(req.params.id);
+  if (req.user.role === 'agence_proprio' && req.user.agency_id !== a.id) throw forbid();
+  const b = { ...(a.billing || {}), address: str(req.body.address, 300), tps: str(req.body.tps, 40), tvq: str(req.body.tvq, 40), email: str(req.body.email, 120) };
+  await query('update agencies set billing = $1 where id = $2', [JSON.stringify(b), a.id]);
+  res.json({ ok: true });
+}));
+
+/* ---------- invoices ---------- */
+// brouillon (draft) -> envoyee (sent) -> approuvee -> payee
+//                         \-> a_corriger (director's comments) -> envoyee again ...
+async function loadInvoice(iid, u) {
+  const r = await query('select * from invoices where id = $1', [iid]);
+  const v = r.rows[0];
+  if (!v) throw notFound();
+  if (u.role === 'agence_proprio' && v.agency_id !== u.agency_id) throw notFound();
+  if (u.role === 'directeur' && v.status === 'brouillon') throw notFound();
+  if (!['directeur', 'agence_proprio'].includes(u.role)) throw forbid();
+  return v;
+}
+// sheets already on another invoice that is not a draft (so a shift is never billed twice)
+async function billedElsewhere(agencyId, invoiceId) {
+  const r = await query(`select id, lines from invoices where agency_id = $1 and id <> $2 and status <> 'brouillon'`, [agencyId, invoiceId || '']);
+  const set = new Set();
+  for (const v of r.rows) for (const l of v.lines || []) if (l.sheetId) set.add(l.sheetId);
+  return set;
+}
+async function nextNumber(agencyId) {
+  const y = new Date().getFullYear();
+  const r = await query('select number from invoices where agency_id = $1', [agencyId]);
+  let max = 0;
+  for (const { number } of r.rows) { const m = String(number).match(new RegExp('^' + y + '-(\\d+)$')); if (m) max = Math.max(max, +m[1]); }
+  return `${y}-${String(max + 1).padStart(3, '0')}`;
+}
+const hist = (v, entry) => JSON.stringify([...(v.history || []), { at: now(), ...entry }]);
+
+app.post('/api/invoices', auth, need('agence_proprio'), wrap(async (req, res) => {
+  const u = req.user, from = req.body.from, to = req.body.to;
+  if (!isDate(from) || !isDate(to) || from > to) throw bad('period');
+  const ag = await loadAgency(u.agency_id);
+  const taken = await billedElsewhere(u.agency_id, null);
+  const sh = (await query(`select * from sheets where agency_id = $1 and status = 'approuve' and date >= $2 and date <= $3 order by date, start_time`, [u.agency_id, from, to])).rows;
+  const lines = sh.filter(s => !taken.has(s.id)).map(s => lineFromSheet(s, ag.billing?.rates));
+  const t = totals(lines, true), iid = id();
+  await query(`insert into invoices (id,agency_id,number,period_from,period_to,status,lines,taxable,subtotal,tps,tvq,total,history,created_by)
+    values ($1,$2,$3,$4,$5,'brouillon',$6,true,$7,$8,$9,$10,$11,$12)`,
+  [iid, u.agency_id, await nextNumber(u.agency_id), from, to, JSON.stringify(lines), t.subtotal, t.tps, t.tvq, t.total, JSON.stringify([{ at: now(), by: u.id, action: 'create' }]), u.id]);
+  res.json({ ok: true, id: iid });
+}));
+
+app.put('/api/invoices/:id', auth, need('agence_proprio'), wrap(async (req, res) => {
+  const v = await loadInvoice(req.params.id, req.user);
+  if (!['brouillon', 'a_corriger'].includes(v.status)) throw new HttpError(409, 'inv_locked');
+  const b = req.body, from = b.from, to = b.to;
+  if (!isDate(from) || !isDate(to) || from > to) throw bad('period');
+  const ids = new Set();
+  const lines = (Array.isArray(b.lines) ? b.lines : []).slice(0, 400).map(l => {
+    const hours = Number(l.hours), rate = Number(l.rate);
+    if (!Number.isFinite(hours) || hours < 0 || hours > 1000 || !Number.isFinite(rate) || rate < 0 || rate > 10000) throw bad('inv_line');
+    const lid = /^[a-zA-Z0-9_-]{1,60}$/.test(l.id) ? l.id : 'l-' + crypto.randomBytes(5).toString('hex');
+    if (ids.has(lid)) throw bad('inv_line'); ids.add(lid);
+    if (l.kind === 'shift') {
+      if (typeof l.sheetId !== 'string') throw bad('inv_line');
+      return { id: lid, kind: 'shift', sheetId: l.sheetId, date: isDate(l.date) ? l.date : '', empName: str(l.empName, 80), profession: str(l.profession, 80), hours: cents(hours), rate: cents(rate), desc: str(l.desc, 200) };
+    }
+    const desc = str(l.desc, 200); if (!desc) throw bad('inv_desc');
+    return { id: lid, kind: 'extra', date: isDate(l.date) ? l.date : '', desc, hours: cents(hours), rate: cents(rate) };
+  });
+  // shift lines must point to sheets of this agency; names and professions come from the sheet, not from the client
+  const sids = lines.filter(l => l.kind === 'shift').map(l => l.sheetId);
+  if (sids.length) {
+    const r = await query('select id, agency_id, emp_name, profession, date from sheets where id = any($1)', [sids]);
+    const m = new Map(r.rows.map(x => [x.id, x]));
+    for (const l of lines) if (l.kind === 'shift') {
+      const s = m.get(l.sheetId);
+      if (!s || s.agency_id !== v.agency_id) throw bad('inv_sheet');
+      Object.assign(l, { empName: s.emp_name, profession: s.profession, date: s.date });
+    }
+  }
+  const taxable = b.taxable !== false, t = totals(lines, taxable);
+  await query(`update invoices set number=$1, period_from=$2, period_to=$3, lines=$4, taxable=$5, subtotal=$6, tps=$7, tvq=$8, total=$9, notes=$10, updated_at=now() where id=$11`,
+    [str(b.number, 40) || v.number, from, to, JSON.stringify(lines), taxable, t.subtotal, t.tps, t.tvq, t.total, str(b.notes, 1000), v.id]);
+  res.json({ ok: true });
+}));
+
+app.delete('/api/invoices/:id', auth, need('agence_proprio'), wrap(async (req, res) => {
+  const v = await loadInvoice(req.params.id, req.user);
+  if (v.status !== 'brouillon') throw new HttpError(409, 'inv_locked');
+  await query('delete from invoices where id = $1', [v.id]);
+  res.json({ ok: true });
+}));
+
+// the agency sends (or sends again after corrections). Hard rules are checked here, not only in the browser.
+app.post('/api/invoices/:id/send', auth, need('agence_proprio'), wrap(async (req, res) => {
+  const u = req.user, v = await loadInvoice(req.params.id, u);
+  if (!['brouillon', 'a_corriger'].includes(v.status)) throw new HttpError(409, 'inv_locked');
+  const lines = v.lines || [];
+  if (!lines.length) throw bad('inv_empty');
+  const sids = lines.filter(l => l.kind === 'shift').map(l => l.sheetId);
+  if (new Set(sids).size !== sids.length) throw bad('inv_dup');
+  if (sids.length) {
+    const r = await query('select id, status, agency_id from sheets where id = any($1)', [sids]);
+    const m = new Map(r.rows.map(x => [x.id, x]));
+    if (sids.some(sid => m.get(sid)?.status !== 'approuve' || m.get(sid)?.agency_id !== v.agency_id)) throw bad('inv_not_approved');
+    const taken = await billedElsewhere(v.agency_id, v.id);
+    if (sids.some(sid => taken.has(sid))) throw bad('inv_dup');
+  }
+  const note = str(req.body.note, 1000);
+  await query(`update invoices set status='envoyee', history=$1, updated_at=now() where id=$2`,
+    [hist(v, { by: u.id, action: v.status === 'a_corriger' ? 'resend' : 'send', ...(note ? { note } : {}) }), v.id]);
+  res.json({ ok: true });
+}));
+
+// the director returns the invoice with an overall note and/or comments on specific lines
+app.post('/api/invoices/:id/return', auth, need('directeur'), wrap(async (req, res) => {
+  const v = await loadInvoice(req.params.id, req.user);
+  if (v.status !== 'envoyee') throw new HttpError(409, 'wrong_status');
+  const lineIds = new Set((v.lines || []).map(l => l.id));
+  const comments = (Array.isArray(req.body.comments) ? req.body.comments : []).slice(0, 400)
+    .map(c => ({ lineId: String(c.lineId || ''), text: str(c.text, 500) })).filter(c => c.text && lineIds.has(c.lineId));
+  const note = str(req.body.note, 1000);
+  if (!note && !comments.length) throw bad('note_required');
+  await query(`update invoices set status='a_corriger', history=$1, updated_at=now() where id=$2`,
+    [hist(v, { by: req.user.id, action: 'return', ...(note ? { note } : {}), ...(comments.length ? { comments } : {}) }), v.id]);
+  res.json({ ok: true });
+}));
+
+app.post('/api/invoices/:id/approve', auth, need('directeur'), wrap(async (req, res) => {
+  const v = await loadInvoice(req.params.id, req.user);
+  if (v.status !== 'envoyee') throw new HttpError(409, 'wrong_status');
+  const note = str(req.body.note, 1000);
+  await query(`update invoices set status='approuvee', history=$1, updated_at=now() where id=$2`, [hist(v, { by: req.user.id, action: 'approve', ...(note ? { note } : {}) }), v.id]);
+  res.json({ ok: true });
+}));
+
+app.post('/api/invoices/:id/paid', auth, need('directeur'), wrap(async (req, res) => {
+  const v = await loadInvoice(req.params.id, req.user);
+  if (v.status !== 'approuvee') throw new HttpError(409, 'wrong_status');
+  const note = str(req.body.note, 200);
+  await query(`update invoices set status='payee', history=$1, updated_at=now() where id=$2`, [hist(v, { by: req.user.id, action: 'paid', ...(note ? { note } : {}) }), v.id]);
+  res.json({ ok: true });
+}));
+
+// a message in the invoice conversation, without changing its status
+app.post('/api/invoices/:id/message', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
+  const v = await loadInvoice(req.params.id, req.user);
+  const note = str(req.body.note, 1000);
+  if (!note) throw bad('note_required');
+  await query(`update invoices set history=$1, updated_at=now() where id=$2`, [hist(v, { by: req.user.id, action: 'message', note }), v.id]);
   res.json({ ok: true });
 }));
 
