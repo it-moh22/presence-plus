@@ -43,7 +43,7 @@ const SCHEMA = [
    )`,
   `create table if not exists users (
      id text primary key,
-     email text not null unique,
+     username text not null unique,
      name text not null,
      role text not null check (role in ('directeur','coordonnateur','agence_proprio','agence_employe')),
      agency_id text references agencies(id) on delete restrict,
@@ -90,6 +90,14 @@ const SCHEMA = [
 ];
 
 export async function migrate() {
+  // Before the first CREATE: databases made by an older version have users.email instead of users.username.
+  const old = await query(`select 1 from information_schema.columns where table_name = 'users' and column_name = 'email'`);
+  if (old.rows.length) {
+    await query('alter table users rename column email to username');
+    // demo accounts like "sylvie@demo.ca" become "sylvie"; other existing accounts keep their old login text as username
+    await query(`update users set username = split_part(username, '@', 1) where username like '%@demo.ca'`);
+    console.log('Migration : connexion par nom d’utilisateur (ancienne colonne email renommée).');
+  }
   for (const s of SCHEMA) await query(s);
 }
 

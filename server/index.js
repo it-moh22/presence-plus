@@ -42,7 +42,9 @@ const id = () => crypto.randomUUID();
 const str = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isTime = v => typeof v === 'string' && /^\d{2}:\d{2}$/.test(v);
-const isEmail = v => typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+// usernames: 3 to 30 characters, lowercase letters, digits, dot, dash, underscore (stored lowercase)
+const isUsername = v => typeof v === 'string' && /^[a-z0-9._-]{3,30}$/.test(v);
+const uname = v => str(v, 30).toLowerCase();
 const sig = v => (typeof v === 'string' && v.length > 3 && v.length < 40000 && /^[ML0-9. -]+$/.test(v) ? v : null);
 const mins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const calcHours = (a, b, p) => { let d = mins(b) - mins(a); if (d <= 0) d += 1440; return Math.round(Math.max(0, d - p) / 60 * 100) / 100; };
@@ -54,7 +56,7 @@ const sheetOut = r => ({
   start: r.start_time, end: r.end_time, pause: r.pause, hours: Number(r.hours), values: r.vals, status: r.status,
   sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, history: r.history, createdAt: r.created_at, updatedAt: r.updated_at,
 });
-const userOut = (r, withEmail) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', profession: r.profession, ...(withEmail ? { email: r.email } : {}) });
+const userOut = (r, withLogin) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', profession: r.profession, ...(withLogin ? { username: r.username } : {}) });
 const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, createdAt: r.created_at });
 const agOut = r => ({ id: r.id, name: r.name, phone: r.phone, createdAt: r.created_at });
 
@@ -95,12 +97,13 @@ app.get('/api/status', wrap(async (req, res) => {
 app.post('/api/setup', wrap(async (req, res) => {
   const r = await query('select count(*)::int as n from users');
   if (r.rows[0].n > 0) throw forbid();
-  const residence = str(req.body.residence, 80), name = str(req.body.name, 80), email = str(req.body.email, 120).toLowerCase(), password = req.body.password;
-  if (!residence || !name || !isEmail(email)) throw bad();
+  const residence = str(req.body.residence, 80), name = str(req.body.name, 80), username = uname(req.body.username), password = req.body.password;
+  if (!residence || !name) throw bad();
+  if (!isUsername(username)) throw bad('bad_username');
   if (typeof password !== 'string' || password.length < 8) throw bad('weak_password');
   await query(`insert into settings (id, data) values (1, $1) on conflict (id) do update set data = excluded.data`, [JSON.stringify({ name: residence, professions: DEFPROF })]);
   const uid = id();
-  await query('insert into users (id,email,name,role,password_hash) values ($1,$2,$3,$4,$5)', [uid, email, name, 'directeur', await bcrypt.hash(password, 10)]);
+  await query('insert into users (id,username,name,role,password_hash) values ($1,$2,$3,$4,$5)', [uid, username, name, 'directeur', await bcrypt.hash(password, 10)]);
   const t = await query('select count(*)::int as n from templates');
   if (t.rows[0].n === 0) {
     await query('insert into templates (id,name,description,fields) values ($1,$2,$3,$4)', [id(), 'Feuille de temps, personnel d’agence', 'À remplir à la fin de chaque quart', JSON.stringify([
@@ -116,8 +119,8 @@ app.post('/api/setup', wrap(async (req, res) => {
 app.post('/api/login', wrap(async (req, res) => {
   const ip = req.ip;
   if (limited(ip)) return res.status(429).json({ error: 'too_many_attempts' });
-  const email = str(req.body.email, 120).toLowerCase(), password = typeof req.body.password === 'string' ? req.body.password : '';
-  const r = await query('select * from users where email = $1', [email]);
+  const username = str(req.body.username, 120).toLowerCase(), password = typeof req.body.password === 'string' ? req.body.password : '';
+  const r = await query('select * from users where username = $1', [username]);
   const u = r.rows[0];
   if (!u || !(await bcrypt.compare(password, u.password_hash))) { failed(ip); return res.status(401).json({ error: 'bad_credentials' }); }
   fails.delete(ip);
@@ -190,10 +193,11 @@ app.delete('/api/agencies/:id', auth, need('directeur'), wrap(async (req, res) =
 /* ---------- users ---------- */
 async function userInput(req, existing) {
   const me = req.user;
-  const name = str(req.body.name, 80), email = str(req.body.email, 120).toLowerCase();
+  const name = str(req.body.name, 80), username = uname(req.body.username);
   let role = req.body.role, agencyId = str(req.body.agencyId, 80) || null;
   if (me.role === 'agence_proprio') { role = 'agence_employe'; agencyId = me.agency_id; }
-  if (!name || !isEmail(email) || !ROLES.includes(role)) throw bad();
+  if (!name || !ROLES.includes(role)) throw bad();
+  if (!isUsername(username)) throw bad('bad_username');
   if (role.startsWith('agence')) {
     if (!agencyId) throw bad('agency_required');
     const a = await query('select id from agencies where id = $1', [agencyId]);
@@ -202,7 +206,7 @@ async function userInput(req, existing) {
   if (existing && existing.id === me.id && role !== me.role) throw bad('cannot_change_own_role');
   const password = req.body.password;
   if (!existing || password) { if (typeof password !== 'string' || password.length < 8) throw bad('weak_password'); }
-  return { name, email, role, agencyId, profession: str(req.body.profession, 80), password };
+  return { name, username, role, agencyId, profession: str(req.body.profession, 80), password };
 }
 function canManage(me, target) {
   if (me.role === 'directeur') return true;
@@ -211,9 +215,9 @@ function canManage(me, target) {
 app.post('/api/users', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
   const v = await userInput(req, null);
   try {
-    await query('insert into users (id,email,name,role,agency_id,profession,password_hash) values ($1,$2,$3,$4,$5,$6,$7)',
-      [id(), v.email, v.name, v.role, v.agencyId, v.profession, await bcrypt.hash(v.password, 10)]);
-  } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'email_taken'); throw e; }
+    await query('insert into users (id,username,name,role,agency_id,profession,password_hash) values ($1,$2,$3,$4,$5,$6,$7)',
+      [id(), v.username, v.name, v.role, v.agencyId, v.profession, await bcrypt.hash(v.password, 10)]);
+  } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'username_taken'); throw e; }
   res.json({ ok: true });
 }));
 app.put('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
@@ -222,8 +226,8 @@ app.put('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(async 
   if (!canManage(req.user, t)) throw forbid();
   const v = await userInput(req, t);
   try {
-    await query('update users set email=$1, name=$2, role=$3, agency_id=$4, profession=$5 where id=$6', [v.email, v.name, v.role, v.agencyId, v.profession, t.id]);
-  } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'email_taken'); throw e; }
+    await query('update users set username=$1, name=$2, role=$3, agency_id=$4, profession=$5 where id=$6', [v.username, v.name, v.role, v.agencyId, v.profession, t.id]);
+  } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'username_taken'); throw e; }
   if (v.password) await query('update users set password_hash=$1 where id=$2', [await bcrypt.hash(v.password, 10), t.id]);
   res.json({ ok: true });
 }));

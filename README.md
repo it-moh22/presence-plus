@@ -11,7 +11,7 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 
 Interface en français, avec bouton English.
 
-**Technologies :** Node.js (Express), PostgreSQL, JavaScript côté navigateur (sans framework ni étape de compilation). Connexion par courriel et mot de passe (mots de passe chiffrés avec bcrypt, session dans un cookie sécurisé). Les droits de chaque rôle sont vérifiés par le serveur.
+**Technologies :** Node.js (Express), PostgreSQL, JavaScript côté navigateur (sans framework ni étape de compilation). Connexion par nom d'utilisateur et mot de passe (mots de passe chiffrés avec bcrypt, session dans un cookie sécurisé). Les droits de chaque rôle sont vérifiés par le serveur.
 
 ---
 
@@ -47,14 +47,16 @@ Vous n'avez **pas besoin d'installer PostgreSQL** : en local, l'application util
 
 ### Comptes de démo (mot de passe pour tous : `demo1234`)
 
-| Rôle | Courriel |
+| Rôle | Nom d'utilisateur |
 |---|---|
-| Directrice | sylvie@demo.ca |
-| Coordonnateurs | karine@demo.ca, marc@demo.ca |
-| Propriétaires d'agence | nadia@demo.ca (Soins Plus), luc@demo.ca (Relais Santé), sophie@demo.ca (Aide Pro) |
-| Employé(e)s | fatou@demo.ca, jp@demo.ca, melanie@demo.ca, rosa@demo.ca, kevin@demo.ca, amira@demo.ca, olivier@demo.ca |
+| Directrice | `sylvie` |
+| Coordonnateurs | `karine`, `marc` |
+| Propriétaires d'agence | `nadia` (Soins Plus), `luc` (Relais Santé), `sophie` (Aide Pro) |
+| Employé(e)s | `fatou`, `jp`, `melanie`, `rosa`, `kevin`, `amira`, `olivier` |
 
-Pour tester le flux complet : connectez-vous comme **fatou@demo.ca**, créez une feuille et signez → déconnectez-vous, connectez-vous comme **karine@demo.ca** et confirmez → puis **sylvie@demo.ca** pour approuver et voir le tableau de bord.
+Les noms d'utilisateur ont de 3 à 30 caractères : lettres minuscules, chiffres, point, tiret ou trait de soulignement (ex. `marie.tremblay`). Les majuscules sont converties en minuscules.
+
+Pour tester le flux complet : connectez-vous comme **fatou**, créez une feuille et signez → déconnectez-vous, connectez-vous comme **karine** et confirmez → puis **sylvie** pour approuver et voir le tableau de bord.
 
 ### Commandes utiles
 | Commande | Effet |
@@ -64,7 +66,7 @@ Pour tester le flux complet : connectez-vous comme **fatou@demo.ca**, créez une
 | `npm run seed` | ajoute les données de démo si la base est vide |
 | `npm run seed:reset` | **efface toutes les données** puis remet les données de démo |
 
-Pour démarrer **sans données de démo** : supprimez le dossier `.data/`, puis lancez `npm run dev`. L'application affiche l'écran de première configuration (nom de la résidence + compte de la direction).
+Pour démarrer **sans données de démo** : supprimez le dossier `.data/`, puis lancez `npm run dev`. L'application affiche l'écran de première configuration (nom de la résidence + nom d'utilisateur et mot de passe de la direction).
 
 ---
 
@@ -157,6 +159,6 @@ Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve`, ou `retou
 - Limite de 10 essais de connexion ratés par 15 minutes par adresse IP.
 
 ### Pistes pour la suite
-- Réinitialisation du mot de passe par courriel
+- Courriel facultatif par utilisateur, pour réinitialiser son mot de passe soi-même (aujourd'hui, la direction peut donner un nouveau mot de passe depuis *Utilisateurs*)
 - Export Excel/PDF des feuilles approuvées, par période de paie
 - Notifications (courriel) quand une feuille attend une signature

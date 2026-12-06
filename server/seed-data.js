@@ -23,21 +23,21 @@ export async function seedDemo() {
   for (const a of agencies) await query('insert into agencies (id,name,phone) values ($1,$2,$3) on conflict (id) do nothing', a);
   const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const users = [
-    ['u-dir', 'sylvie@demo.ca', 'Sylvie Gagnon', 'directeur', null, ''],
-    ['u-coord1', 'karine@demo.ca', 'Karine Lavoie', 'coordonnateur', null, ''],
-    ['u-coord2', 'marc@demo.ca', 'Marc-André Roy', 'coordonnateur', null, ''],
-    ['u-own1', 'nadia@demo.ca', 'Nadia Benali', 'agence_proprio', 'ag-soins', ''],
-    ['u-own2', 'luc@demo.ca', 'Luc Bergeron', 'agence_proprio', 'ag-relais', ''],
-    ['u-own3', 'sophie@demo.ca', 'Sophie Côté', 'agence_proprio', 'ag-aide', ''],
-    ['u-e1', 'fatou@demo.ca', 'Fatou Diallo', 'agence_employe', 'ag-soins', professions[0]],
-    ['u-e2', 'jp@demo.ca', 'Jean-Philippe Morin', 'agence_employe', 'ag-soins', professions[1]],
-    ['u-e3', 'rosa@demo.ca', 'Rosa Martinez', 'agence_employe', 'ag-relais', professions[0]],
-    ['u-e4', 'kevin@demo.ca', 'Kevin Pelletier', 'agence_employe', 'ag-relais', professions[3]],
-    ['u-e5', 'amira@demo.ca', 'Amira Haddad', 'agence_employe', 'ag-aide', professions[2]],
-    ['u-e6', 'olivier@demo.ca', 'Olivier Fortin', 'agence_employe', 'ag-aide', professions[0]],
-    ['u-e7', 'melanie@demo.ca', 'Mélanie Ouellet', 'agence_employe', 'ag-soins', professions[4]],
+    ['u-dir', 'sylvie', 'Sylvie Gagnon', 'directeur', null, ''],
+    ['u-coord1', 'karine', 'Karine Lavoie', 'coordonnateur', null, ''],
+    ['u-coord2', 'marc', 'Marc-André Roy', 'coordonnateur', null, ''],
+    ['u-own1', 'nadia', 'Nadia Benali', 'agence_proprio', 'ag-soins', ''],
+    ['u-own2', 'luc', 'Luc Bergeron', 'agence_proprio', 'ag-relais', ''],
+    ['u-own3', 'sophie', 'Sophie Côté', 'agence_proprio', 'ag-aide', ''],
+    ['u-e1', 'fatou', 'Fatou Diallo', 'agence_employe', 'ag-soins', professions[0]],
+    ['u-e2', 'jp', 'Jean-Philippe Morin', 'agence_employe', 'ag-soins', professions[1]],
+    ['u-e3', 'rosa', 'Rosa Martinez', 'agence_employe', 'ag-relais', professions[0]],
+    ['u-e4', 'kevin', 'Kevin Pelletier', 'agence_employe', 'ag-relais', professions[3]],
+    ['u-e5', 'amira', 'Amira Haddad', 'agence_employe', 'ag-aide', professions[2]],
+    ['u-e6', 'olivier', 'Olivier Fortin', 'agence_employe', 'ag-aide', professions[0]],
+    ['u-e7', 'melanie', 'Mélanie Ouellet', 'agence_employe', 'ag-soins', professions[4]],
   ];
-  for (const u of users) await query('insert into users (id,email,name,role,agency_id,profession,password_hash) values ($1,$2,$3,$4,$5,$6,$7) on conflict (id) do nothing', [...u, hash]);
+  for (const u of users) await query('insert into users (id,username,name,role,agency_id,profession,password_hash) values ($1,$2,$3,$4,$5,$6,$7) on conflict (id) do nothing', [...u, hash]);
 
   const emps = users.filter(u => u[3] === 'agence_employe');
   const shifts = [['07:00', '15:00', 30], ['15:00', '23:00', 30], ['23:00', '07:00', 30], ['08:00', '16:00', 45]];
