@@ -158,6 +158,8 @@ const SCHEMA = [
    )`,
   `alter table users add column if not exists residence_id text references residences(id) on delete set null`,
   `alter table users add column if not exists is_admin boolean not null default false`,
+  `alter table users add column if not exists phone text not null default ''`,
+  `alter table users add column if not exists avail jsonb not null default '{}'::jsonb`,
   `alter table templates add column if not exists residence_id text`,
   `alter table sheets add column if not exists residence_id text`,
   `alter table invoices add column if not exists residence_id text`,

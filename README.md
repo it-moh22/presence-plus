@@ -13,6 +13,7 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - Chaque résidence a sa propre direction, sa coordination, ses formulaires (sa feuille PDF), ses agences partenaires et leurs taux convenus, son journal d'activité et ses factures. Une direction ne voit que sa résidence.
 - Une agence peut travailler avec plusieurs résidences (partenariat créé par chaque direction depuis son marché).
 - Le ou la propriétaire d'agence affecte un·e employé·e à une résidence, avec une date de début et, au besoin, une date de fin (*Employés > Affectations*). L'employé·e voit *Mes affectations* et ne peut remplir que la feuille des résidences où il ou elle est affecté·e, aux dates prévues ; le serveur refuse les autres (`not_assigned`).
+- **Disponibilités** : sur son téléphone, l'employé·e indique sa semaine type (Jour, Soir, Nuit), change un jour précis (indisponible, autres quarts ou heures précises), choisit ses résidences préférées et laisse son numéro. Le ou la propriétaire d'agence voit une grille de la semaine (filtres par quart et par profession), la liste des disponibles pour un jour, un bouton *Appeler* et un bouton *Affecter* qui prépare l'affectation pour ce jour.
 - Les factures se font par résidence : l'agence choisit la résidence à facturer.
 - La première direction (administratrice de la plateforme) a une page *Résidences* pour créer une résidence avec le compte de sa direction et un formulaire de départ.
 - Mise à jour d'une ancienne base : au démarrage, les données existantes sont rattachées automatiquement à une première résidence (le nom de la configuration actuelle) ; chaque employé·e d'agence y reçoit une affectation sans date de fin.
@@ -187,6 +188,7 @@ Les tables sont créées automatiquement au démarrage (`server/db.js`).
 | GET | `/api/activity` : journal (filtres `cat`, `actor`, `role`, `agency`, `target`, `from`, `to`, `before`) | directeur |
 | CRUD | `/api/users` | directeur ; propriétaire d'agence pour ses employé(e)s |
 | GET/POST | `/api/residences` : lister / créer une résidence et sa direction | administrateur |
+| PUT | `/api/me/availability` : disponibilités et téléphone | employé(e) d'agence |
 | POST/PUT/DELETE | `/api/assignments` : affecter un·e employé·e à une résidence | propriétaire d'agence |
 
 Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve`, ou `retourne` (l'employé corrige et renvoie).

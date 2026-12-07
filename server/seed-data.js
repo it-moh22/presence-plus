@@ -172,6 +172,24 @@ export async function seedDemo() {
       J({ aile: jf[0].opts[k % 3], remarques: '' }), status, J({ d: sigs[0], at: at(16), by: eid }), sc && J(sc), sd && J(sd), J(hist), at(16)]);
   }
 
+  // availability: each agency employee says when they can work (weekly pattern + a few exceptions)
+  const more = [['u-e8', 'nathalie', 'Nathalie Roy', 'agence_employe', 'ag-soins', professions[0]], ['u-e9', 'samuel', 'Samuel Côté', 'agence_employe', 'ag-soins', professions[1]]];
+  for (const [uid, un, name, role, aid, prof] of more) await query('insert into users (id,username,name,role,agency_id,profession,password_hash) values ($1,$2,$3,$4,$5,$6,$7) on conflict (id) do nothing', [uid, un, name, role, aid, prof, hash]);
+  const W = (days, sl) => Object.fromEntries(days.map(d => [d, sl]));
+  const AV = {
+    'u-e1': [{ ...W([1, 2, 3, 4, 5], ['jour']), 6: ['jour', 'soir'] }, { 2: { off: true }, 5: { off: false, slots: ['nuit'] } }, ['res-bellagio', 'res-jardins'], 'Pas de nuit en semaine, sauf urgence.', '514-555-0141'],
+    'u-e2': [W([0, 4, 5, 6], ['soir', 'nuit']), { 1: { off: false, slots: ['jour'], start: '09:00', end: '13:00' } }, ['res-bellagio'], '', '438-555-0172'],
+    'u-e7': [W([1, 2, 3, 4, 5], ['jour']), { 3: { off: true }, 4: { off: true } }, ['res-bellagio'], 'Cuisine seulement.', '514-555-0119'],
+    'u-e8': [{ ...W([0, 6], ['jour', 'soir', 'nuit']), ...W([3, 4], ['nuit']) }, {}, ['res-jardins'], 'Disponible pour les remplacements de dernière minute.', '450-555-0188'],
+    'u-e9': [W([1, 3, 5], ['jour', 'soir']), { 0: { off: false, slots: ['jour'] } }, [], '', '514-555-0164'],
+    'u-e3': [W([1, 2, 3, 4], ['jour', 'soir']), {}, ['res-jardins'], '', '514-555-0133'],
+    'u-e5': [W([2, 4, 6], ['nuit']), {}, ['res-manoir'], '', '418-555-0105'],
+  };
+  for (const [eid, [week, ex, res, note, phone]] of Object.entries(AV)) {
+    const dates = Object.fromEntries(Object.entries(ex).map(([n, v]) => [dayStr(+n), { slots: [], ...v }]));
+    await query('update users set avail = $1, phone = $2 where id = $3', [J({ week, dates, residences: res, note, updatedAt: atDays(1) }), phone, eid]);
+  }
+
   // the activity log, rebuilt from the sheets and invoices above, plus a few other things people did
   await backfillActivity();
   const U = Object.fromEntries(users.map(u => [u[0], { id: u[0], name: u[2], role: u[3], agency_id: u[4], residence_id: ['u-dir', 'u-coord1', 'u-coord2'].includes(u[0]) ? 'res-bellagio' : null }]));

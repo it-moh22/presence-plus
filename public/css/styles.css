@@ -741,3 +741,76 @@ button.ev:active { background: var(--fill) }
   .tabs button[aria-current=page]::after { left: 8px; right: 8px }
 }
 @media (min-width: 761px) and (max-width: 1180px) { .tabs button svg { display: none } }
+
+/* ---------- availability ---------- */
+.s-jour { --sc: light-dark(#b26a00, #ffc46b) }
+.s-soir { --sc: light-dark(#7a3fb0, #c9a2ff) }
+.s-nuit { --sc: light-dark(#2b4f9e, #9db4ff) }
+.s-custom { --sc: var(--ok) }
+.avs { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; color: var(--sc); background: color-mix(in srgb, var(--sc) 14%, transparent); white-space: nowrap }
+.avoff { font-size: .75rem; font-weight: 600; color: var(--mute); text-decoration: line-through }
+.avrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-direction: row !important }
+.avday { font-weight: 600; min-width: 0 }
+.avday::first-letter, .avday .lg::first-letter, .avday .st::first-letter { text-transform: uppercase }
+.avday .st { display: none }
+.avemp .asgm { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.avtg { display: flex; gap: 6px; flex-shrink: 0 }
+.avb { -webkit-tap-highlight-color: transparent; border: 1.5px solid var(--line); background: var(--panel2); color: var(--mute); border-radius: 12px; min-width: 64px; min-height: 48px; padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s var(--ease), background .15s, border-color .15s, color .15s; font: inherit }
+.avb b { font-size: .875rem }
+.avb small { font-size: .6875rem; opacity: .8; white-space: nowrap }
+.avb:active { transform: scale(.94) }
+.avb[aria-pressed=true] { background: var(--sc); border-color: var(--sc); color: #fff }
+.avb.sm { min-width: 44px; min-height: 44px; border-radius: 50%; font-weight: 700; padding: 0 }
+.avb.off { --sc: var(--mute) }
+.avb.off .i { width: 18px; height: 18px }
+.avquick { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 4px 0 }
+.avdate { display: flex; flex-direction: column; gap: 4px }
+.avdh { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.avdx { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-left: -8px }
+.avdx .avs { margin-left: 8px }
+.avdate.exc { background: var(--accTint) }
+.avdate.off .avday b { color: var(--mute); text-decoration: line-through }
+.avhin { margin-top: 4px }
+.avpage .actionbar .sum b { font-size: 1rem }
+.avfilt { align-items: center }
+.avnav { display: inline-flex; gap: 4px; align-items: center; margin-left: auto }
+.avnav .fwd .i { transform: scaleX(-1) }
+.avstrip { display: none; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 14px; padding: 2px }
+.avstrip button { flex: 1 0 64px; display: flex; flex-direction: column; align-items: center; gap: 1px; border: 0; background: var(--panel); border-radius: 14px; padding: 8px 4px; cursor: pointer; box-shadow: var(--shadow); color: var(--ink); font: inherit; text-transform: capitalize }
+.avstrip button span { font-size: .75rem; color: var(--mute) }
+.avstrip button b { font-size: 1.25rem }
+.avstrip button small { text-transform: none; font-size: .6875rem; color: var(--ok); font-weight: 600 }
+.avstrip button[aria-pressed=true] { background: var(--acc); color: var(--accInk) }
+.avstrip button[aria-pressed=true] span, .avstrip button[aria-pressed=true] small { color: inherit }
+.avgridc { overflow-x: auto; margin-bottom: 8px }
+.avgrid { width: 100%; border-collapse: collapse; font-size: .875rem }
+.avgrid th, .avgrid td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+.avgrid thead th { font-size: .75rem; color: var(--mute); font-weight: 600; text-transform: capitalize; white-space: nowrap }
+.avgrid tbody th { display: flex; flex-direction: column; font-weight: 400; min-width: 150px }
+.avgrid td { cursor: pointer; min-width: 88px }
+.avgrid td > * { margin: 0 3px 3px 0 }
+.avgrid .sel { background: var(--accTint) }
+.avgrid thead th.td { color: var(--acc) }
+.avgrid td.ok { box-shadow: inset 3px 0 0 var(--ok) }
+.avres { display: block; font-size: .6875rem; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px }
+.avemp { display: flex; flex-direction: column; gap: 6px }
+.avemp.na { opacity: .62 }
+.aveh { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start }
+.avchips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end }
+.avmeta { display: flex; flex-direction: column; gap: 2px }
+.avact { display: flex; gap: 8px; align-items: center }
+.avact .btn .i { width: 16px; height: 16px; margin-right: 4px }
+#fAsg.hl { box-shadow: 0 0 0 2px var(--acc), var(--shadow) }
+@media (max-width: 760px) {
+  .avstrip { display: flex }
+  .avgridc { display: none }
+  .avnav { margin-left: 0 }
+  .avfilt select { flex: 1 1 100%; order: 3 }
+  .avb { min-width: 0; flex: 1 }
+  .avweek .avday { width: 44px; flex-shrink: 0 }
+  .avweek .avday .lg { display: none }
+  .avweek .avday .st { display: inline }
+  .avweek .avtg { flex: 1 }
+  .avweek .avb { min-height: 52px }
+}
+@media (prefers-reduced-motion: reduce) { .avb { transition: none } .avb:active { transform: none } }

@@ -62,7 +62,7 @@ const sheetOut = r => ({
   sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, history: r.history, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
 });
 const userOut = (r, withLogin) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', residenceId: r.residence_id || '', profession: r.profession,
-  ...(withLogin ? { username: r.username, isAdmin: !!r.is_admin } : {}) });
+  ...(withLogin ? { username: r.username, isAdmin: !!r.is_admin, phone: r.phone || '', avail: r.avail || {} } : {}) });
 const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, kind: r.kind || 'form', pdf: r.pdf || null, residenceId: r.residence_id, createdAt: r.created_at });
 // full: the director (every agency, to browse and compare) or the agency owner (their own)
 // partner / agreed: for the director, whether the agency works in their residence and the rates agreed with it
@@ -163,6 +163,30 @@ app.post('/api/login', wrap(async (req, res) => {
 }));
 
 app.post('/api/logout', (req, res) => { res.clearCookie(COOKIE, { path: '/' }); res.json({ ok: true }); });
+
+/* ---------- availability: the agency employee says when the agency can call them ---------- */
+const SLOTS = ['jour', 'soir', 'nuit'];
+const slotList = a => Array.isArray(a) ? SLOTS.filter(x => a.includes(x)) : [];
+function cleanAvail(b, okRes) {
+  const week = {}, dates = {};
+  for (let d = 0; d < 7; d++) { const sl = slotList(b?.week?.[d]); if (sl.length) week[d] = sl; }
+  const min = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const ds = Object.entries(b?.dates && typeof b.dates === 'object' ? b.dates : {}).filter(([k]) => isDate(k) && k >= min).sort().slice(0, 120);
+  for (const [k, v] of ds) {
+    const e = { off: !!v?.off, slots: v?.off ? [] : slotList(v?.slots) };
+    if (!e.off && isTime(v?.start) && isTime(v?.end)) { e.start = v.start; e.end = v.end; }
+    dates[k] = e;
+  }
+  const residences = (Array.isArray(b?.residences) ? b.residences : []).filter(x => okRes.has(x)).slice(0, 20);
+  return { week, dates, residences, note: str(b?.note, 300), updatedAt: now() };
+}
+app.put('/api/me/availability', auth, need('agence_employe'), wrap(async (req, res) => {
+  const u = req.user;
+  const ok = new Set((await query('select residence_id from partners where agency_id = $1', [u.agency_id])).rows.map(r => r.residence_id));
+  const av = cleanAvail(req.body.avail || {}, ok);
+  await query('update users set avail = $1, phone = $2 where id = $3', [JSON.stringify(av), str(req.body.phone, 30), u.id]);
+  res.json({ ok: true, avail: av });
+}));
 
 app.post('/api/me/password', auth, wrap(async (req, res) => {
   const { current, password } = req.body;
@@ -388,7 +412,7 @@ async function userInput(req, existing) {
   if (existing && existing.id === me.id && role !== me.role) throw bad('cannot_change_own_role');
   const password = req.body.password;
   if (!existing || password) { if (typeof password !== 'string' || password.length < 8) throw bad('weak_password'); }
-  return { name, username, role, agencyId, residenceId, profession: str(req.body.profession, 80), password };
+  return { name, username, role, agencyId, residenceId, profession: str(req.body.profession, 80), phone: str(req.body.phone, 30), password };
 }
 function canManage(me, target) {
   if (me.role === 'directeur') return isStaff(target) && target.residence_id === me.residence_id;
@@ -397,8 +421,8 @@ function canManage(me, target) {
 app.post('/api/users', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
   const v = await userInput(req, null), nu = id();
   try {
-    await query('insert into users (id,username,name,role,agency_id,residence_id,profession,password_hash) values ($1,$2,$3,$4,$5,$6,$7,$8)',
-      [nu, v.username, v.name, v.role, v.agencyId, v.residenceId, v.profession, await bcrypt.hash(v.password, 10)]);
+    await query('insert into users (id,username,name,role,agency_id,residence_id,profession,password_hash,phone) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+      [nu, v.username, v.name, v.role, v.agencyId, v.residenceId, v.profession, await bcrypt.hash(v.password, 10), v.phone]);
   } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'username_taken'); throw e; }
   await logAct(req.user, 'user_create', { type: 'user', id: nu, agencyId: v.agencyId, meta: { name: v.name, role: v.role } });
   res.json({ ok: true });
@@ -409,7 +433,7 @@ app.put('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(async 
   if (!canManage(req.user, t)) throw forbid();
   const v = await userInput(req, t);
   try {
-    await query('update users set username=$1, name=$2, role=$3, profession=$4 where id=$5', [v.username, v.name, v.role, v.profession, t.id]);
+    await query('update users set username=$1, name=$2, role=$3, profession=$4, phone=$5 where id=$6', [v.username, v.name, v.role, v.profession, v.phone, t.id]);
   } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'username_taken'); throw e; }
   if (v.password) await query('update users set password_hash=$1 where id=$2', [await bcrypt.hash(v.password, 10), t.id]);
   await logAct(req.user, 'user_update', { type: 'user', id: t.id, agencyId: v.agencyId, meta: { name: v.name, role: v.role, ...(t.role !== v.role ? { from: t.role } : {}), ...(v.password ? { pw: true } : {}) } });
