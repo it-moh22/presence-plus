@@ -121,6 +121,31 @@ const SCHEMA = [
   `alter table templates add column if not exists pdf jsonb`,
   `alter table sheets add column if not exists tpl_pdf jsonb`,
   `create index if not exists invoices_agency_idx on invoices(agency_id)`,
+  // agency marketplace: the agency's own public profile and hourly rates; partner = works in this residence.
+  // billing.rates stays as the rate agreed with the residence (overrides the listed rate on invoices).
+  `alter table agencies add column if not exists profile jsonb not null default '{}'::jsonb`,
+  `alter table agencies add column if not exists rates jsonb not null default '{}'::jsonb`,
+  `alter table agencies add column if not exists partner boolean not null default true`,
+  `alter table agencies add column if not exists partner_since timestamptz`,
+  `update agencies set rates = billing->'rates' where rates = '{}'::jsonb and jsonb_typeof(billing->'rates') = 'object'`,
+  `update agencies set partner_since = created_at where partner and partner_since is null`,
+  // activity log (who did what, when)
+  `create table if not exists activity (
+     id bigserial primary key,
+     at timestamptz not null default now(),
+     actor_id text,
+     actor_name text not null default '',
+     actor_role text not null default '',
+     action text not null,
+     cat text not null default '',
+     target_type text not null default '',
+     target_id text not null default '',
+     agency_id text,
+     meta jsonb not null default '{}'::jsonb
+   )`,
+  `create index if not exists activity_at_idx on activity(at desc)`,
+  `create index if not exists activity_actor_idx on activity(actor_id)`,
+  `create index if not exists activity_target_idx on activity(target_id)`,
   `create index if not exists invoices_status_idx on invoices(status)`,
 ];
 
@@ -137,5 +162,5 @@ export async function migrate() {
 }
 
 export async function dropAll() {
-  for (const t of ['invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

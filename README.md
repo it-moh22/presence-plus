@@ -15,8 +15,17 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - Chaque feuille peut être ouverte ou téléchargée en PDF rempli et signé, pour l'impression et l'archivage.
 - Profession, date, début, fin et pause restent toujours demandés : le calcul des heures, le tableau de bord et la facturation ne changent pas.
 
+**Agences : une place de marché**
+- Chaque agence a une fiche : logo, présentation, régions desservies, disponibilité 24/7, préavis et **ses propres tarifs horaires** par poste. Le propriétaire d'agence la tient à jour dans *Profil de l'agence*.
+- La direction parcourt les agences (*Mes agences* / *Découvrir*), les trie par tarif pour un poste (ex. PAB), compare tous les tarifs dans un tableau (le plus bas en vert), puis **ajoute une agence à sa résidence** ou l'en retire. Une agence retirée ne peut plus envoyer de nouvelles feuilles.
+- *Ajouter une agence* crée sa fiche, avec au besoin le compte de son propriétaire.
+
+**Journal d'activité (direction)**
+- *Activité* : qui a fait quoi et quand dans la résidence (signatures des employé·e·s, confirmations de la coordination, approbations, retours, factures, formulaires, comptes, agences, connexions), groupé par jour, avec filtres par période, personne, rôle, agence et type, et export CSV.
+- Sur chaque feuille, les étapes de signature montrent qui a signé et à quelle heure.
+
 **Facturation (agences → résidence)**
-- La direction fixe, dans *Agences*, le **taux horaire convenu** par profession pour chaque agence.
+- Les factures utilisent le tarif affiché par l'agence, ou le **taux convenu** que la direction peut fixer pour chaque poste sur la fiche de l'agence (il a priorité).
 - Le propriétaire d'agence crée une facture pour une période : les **quarts approuvés** non encore facturés sont ajoutés automatiquement, au taux convenu (TPS 5 % et TVQ 9,975 % calculées). Il peut ajouter des lignes (prime, frais).
 - **Vérification automatique** de chaque ligne : feuille non approuvée, heures différentes de la feuille approuvée, taux différent du taux convenu, quart déjà facturé, quart approuvé oublié.
 - Flux : *Brouillon → Envoyée → À corriger* (commentaires de la direction, général ou par ligne) *→ Envoyée → Approuvée → Payée*, avec un fil de messages et une version imprimable / PDF.
@@ -160,6 +169,10 @@ Les tables sont créées automatiquement au démarrage (`server/db.js`).
 | POST | `/api/sheets/:id/approve` | directeur |
 | POST | `/api/sheets/:id/return` (commentaire obligatoire) | coordonnateur ou directeur, selon l'étape |
 | CRUD | `/api/templates`, `/api/agencies`, `/api/settings` | directeur |
+| POST | `/api/agencies/:id/partner` : ajouter à la résidence / retirer | directeur |
+| PUT | `/api/agencies/:id/profile` : fiche et tarifs affichés | propriétaire de l'agence (ou directeur) |
+| PUT | `/api/agencies/:id/rates` : taux convenus | directeur |
+| GET | `/api/activity` : journal (filtres `cat`, `actor`, `role`, `agency`, `target`, `from`, `to`, `before`) | directeur |
 | CRUD | `/api/users` | directeur ; propriétaire d'agence pour ses employé(e)s |
 
 Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve`, ou `retourne` (l'employé corrige et renvoie).

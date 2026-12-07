@@ -5,6 +5,7 @@ import { query } from './db.js';
 import { totals, lineFromSheet } from './billing.js';
 import { demoSheet } from './demo-sheet.js';
 import crypto from 'node:crypto';
+import { backfillActivity, logAct } from './activity.js';
 
 export const DEMO_PASSWORD = 'demo1234';
 const J = v => JSON.stringify(v);
@@ -85,6 +86,23 @@ export async function seedDemo() {
     'ag-aide': { rates: { ...base, [professions[2]]: 70 }, address: '88, rue Saint-Joseph Est, Québec (Québec) G1K 3A6', tps: '555444333 RT0001', tvq: '5554443330 TQ0001', email: 'admin@aidepro.example' },
   };
   for (const [aid, b] of Object.entries(billing)) await query('update agencies set billing = $1 where id = $2', [J(b), aid]);
+  // public profiles and listed rates (what each agency shows in the marketplace)
+  const profiles = {
+    'ag-soins': [{ about: 'Préposé(e)s et infirmier(ère)s auxiliaires pour les résidences privées et les CHSLD de Montréal. Remplacements de dernière minute, 7 jours sur 7.', email: 'info@soinsplus.example', website: 'https://soinsplus.example', regions: ['Montréal', 'Laval'], avail247: true, notice: '2 heures' }, base],
+    'ag-relais': [{ about: 'Agence familiale de Laval spécialisée en soins aux aînés. Personnel formé PDSB et RCR.', email: 'bonjour@relaissante.example', website: 'https://relaissante.example', regions: ['Laval', 'Laurentides', 'Montréal'], avail247: false, notice: '24 heures' }, { ...base, [professions[0]]: 39.75 }],
+    'ag-aide': [{ about: 'Infirmier(ère)s et PAB d’expérience à Québec et Lévis. Équipes stables pour les résidences qui veulent revoir les mêmes visages.', email: 'admin@aidepro.example', website: 'https://aidepro.example', regions: ['Québec', 'Chaudière-Appalaches'], avail247: true, notice: '4 heures' }, { ...base, [professions[2]]: 70 }],
+  };
+  for (const [aid, [pr, rates]] of Object.entries(profiles)) await query('update agencies set profile = $1, rates = $2, partner = true, partner_since = $3 where id = $4', [J(pr), J(rates), new Date(today.getFullYear() - 1, 3, 1).toISOString(), aid]);
+  // agencies on the marketplace that do not work in this residence yet
+  const market = [
+    ['ag-vigie', 'Vigie Soins Rive-Sud', '450 555-0110', { about: 'Préposé(e)s, aides de service et entretien ménager sur la Rive-Sud. Contrats courts ou longs.', email: 'contact@vigiesoins.example', regions: ['Montérégie', 'Montréal'], avail247: true, notice: '3 heures' },
+      { [professions[0]]: 36.9, [professions[1]]: 50.5, [professions[3]]: 30.5, [professions[5]]: 28.75 }],
+    ['ag-estrie', 'Bras Ouverts Santé', '819 555-0162', { about: 'Agence de l’Estrie : infirmier(ère)s, infirmier(ère)s auxiliaires et PAB. Personnel bilingue.', email: 'equipe@brasouverts.example', website: 'https://brasouverts.example', regions: ['Estrie', 'Montérégie'], avail247: false, notice: '12 heures' },
+      { [professions[0]]: 37.25, [professions[1]]: 49.9, [professions[2]]: 66.5, [professions[3]]: 31 }],
+    ['ag-mauricie', 'Équipe Santé Mauricie', '819 555-0188', { about: 'Cuisinier(ère)s, aides de service et PAB pour les résidences de la Mauricie et du Centre-du-Québec.', email: 'rh@equipesante.example', regions: ['Mauricie', 'Centre-du-Québec'], avail247: true, notice: '6 heures' },
+      { [professions[0]]: 35.5, [professions[3]]: 29.9, [professions[4]]: 32.5, [professions[5]]: 27.5 }],
+  ];
+  for (const [aid, name, phone, pr, rates] of market) await query('insert into agencies (id,name,phone,profile,rates,partner) values ($1,$2,$3,$4,$5,false) on conflict (id) do nothing', [aid, name, phone, J(pr), J(rates)]);
 
   // three invoices showing each step: paid, waiting for the director, returned with comments
   const cutoff = ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 14));
@@ -114,4 +132,12 @@ export async function seedDemo() {
       values ($1,$2,$3,$4,$5,$6,$7,true,$8,$9,$10,$11,$12,$13,$14,$14) on conflict (id) do nothing`,
     [iid, aid, `${today.getFullYear()}-00${plan.findIndex(p => p[0] === iid) + 1}`, sh[0].date, cutoff, status, J(lines), tt.subtotal, tt.tps, tt.tvq, tt.total, J(history), owner, atDays(12)]);
   }
+  // the activity log, rebuilt from the sheets and invoices above, plus a few other things people did
+  await backfillActivity();
+  const U = Object.fromEntries(users.map(u => [u[0], { id: u[0], name: u[2], role: u[3], agency_id: u[4] }]));
+  await logAct(U['u-dir'], 'tpl_update', { type: 'template', id: 'tpl-pdf', meta: { name: tplPdf.name, n: pdfDemo.fields.length } }, atDays(20, 9));
+  await logAct(U['u-dir'], 'ag_rates', { type: 'agency', id: 'ag-aide', agencyId: 'ag-aide', meta: { name: 'Aide Pro Québec' } }, atDays(18, 14));
+  await logAct(U['u-own1'], 'user_create', { type: 'user', id: 'u-e7', agencyId: 'ag-soins', meta: { name: 'Mélanie Ouellet', role: 'agence_employe' } }, atDays(16, 11));
+  await logAct(U['u-own2'], 'ag_profile', { type: 'agency', id: 'ag-relais', agencyId: 'ag-relais', meta: { name: 'Relais Santé Laval' } }, atDays(8, 15));
+  await logAct(U['u-dir'], 'user_update', { type: 'user', id: 'u-coord2', meta: { name: 'Marc-André Roy', role: 'coordonnateur', pw: true } }, atDays(3, 9));
 }

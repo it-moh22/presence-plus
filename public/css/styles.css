@@ -561,3 +561,125 @@ body.dlg { overflow: hidden }
   input, select, textarea { border-color: var(--ink) }
 }
 a.btn { text-decoration: none }
+
+/* ---------- agencies marketplace ---------- */
+.ro-own { --fc: light-dark(#a35a00, #ffb65c) }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: var(--fill); color: var(--ink); white-space: nowrap }
+.badge .i { width: 14px; height: 14px }
+.badge.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok) }
+.badge.best { background: var(--ok); color: #fff }
+.mktabs { margin-bottom: 14px }
+.mktabs .mute { font-weight: 500; margin-left: 2px }
+.mkf .mkprof { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; max-width: 420px; font-weight: 600; font-size: .875rem; color: var(--mute) }
+.mkf .mkprof span { white-space: nowrap }
+.mkf .mkprof select { max-width: none; flex: 1; color: var(--ink); font-weight: 600 }
+.agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px }
+.agc { position: relative; background: var(--panel); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; gap: 12px; transition: transform .18s var(--ease), box-shadow .18s var(--ease) }
+.agc:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgba(40, 10, 30, .06), 0 14px 32px -14px rgba(40, 10, 30, .28) }
+.agc.on { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ok) 45%, transparent), var(--shadow) }
+.agc-hit { position: absolute; inset: 0; border: 0; background: transparent; border-radius: inherit; cursor: pointer; z-index: 0 }
+.agc .btn, .agc a { position: relative; z-index: 1 }
+.agc-h { display: flex; gap: 12px; align-items: flex-start }
+.agc-h .badge { margin-top: 2px }
+.agc-t { flex: 1; min-width: 0 }
+.agc-t h3 { margin: 0; font-size: 1.0625rem; letter-spacing: -.01em; line-height: 1.25 }
+.agc-t p { margin: 2px 0 0; font-size: .8125rem; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.agav { --ac: var(--acc); flex: none; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-weight: 700; font-size: 1rem; letter-spacing: .02em; color: #fff; background: var(--ac); overflow: hidden }
+.agav img { width: 100%; height: 100%; object-fit: contain; background: #fff }
+.agav.big { width: 72px; height: 72px; border-radius: 18px; font-size: 1.5rem }
+.agc-rate { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--panel2); border-radius: 14px; padding: 10px 14px }
+.agc-rate .k { font-size: .8125rem; font-weight: 600; color: var(--mute); flex: 1 0 100% }
+.agc-rate .v { display: flex; align-items: baseline; gap: 4px }
+.agc-rate .v b { font-size: 1.75rem; font-weight: 700; letter-spacing: -.025em; font-variant-numeric: tabular-nums; line-height: 1.1 }
+.agc-rate .u { color: var(--mute); font-size: .875rem }
+.agc-note { margin: -4px 2px 0; font-size: .8125rem; color: var(--mute) }
+.agc-rates { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: .8125rem }
+.agc-rates li { display: flex; justify-content: space-between; gap: 6px; color: var(--mute) }
+.agc-rates b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums }
+.agc-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: .75rem; color: var(--mute) }
+.agc-meta span { background: var(--fill); border-radius: 999px; padding: 3px 9px }
+.agc-f { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto }
+.emptyc { text-align: center; padding: 48px 16px; color: var(--mute); background: var(--panel); border-radius: var(--r-lg); box-shadow: var(--shadow) }
+.emptyc .i { width: 36px; height: 36px; opacity: .5 }
+.cmpw { padding: 6px 0 }
+.cmp { min-width: 640px }
+.cmp th, .cmp td { padding: 12px 14px; vertical-align: middle }
+.cmp thead th { position: sticky; top: 0; background: var(--panel); vertical-align: bottom }
+.cmp tbody th { text-align: left; display: grid; gap: 1px; font-weight: 400; min-width: 150px }
+.cmph { border: 0; background: transparent; display: grid; justify-items: center; gap: 6px; cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 600; color: var(--ink); max-width: 130px; margin-inline: auto; text-align: center; position: relative }
+.cmph .agav { width: 38px; height: 38px; border-radius: 11px; font-size: .875rem }
+.cmph .dot { position: absolute; top: -2px; right: calc(50% - 24px); width: 12px; height: 12px; border-radius: 50%; background: var(--ok); border: 2px solid var(--panel) }
+.cmp td { font-variant-numeric: tabular-nums; font-weight: 600; text-align: center }
+.cmp td.best { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent) }
+.cmp tr.sel th, .cmp tr.sel td { box-shadow: inset 0 1px 0 var(--line) }
+.cmp tr.sel th b::after { content: ' ●'; color: var(--acc); font-size: .6rem; vertical-align: middle }
+/* one agency */
+.agp-h { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 18px }
+.agp-t { flex: 1; min-width: 220px }
+.agp-t h1 { margin: 0 }
+.agp-t .sub { margin: 2px 0 8px }
+.agp-tags { display: flex; gap: 6px; flex-wrap: wrap }
+.split.agp { grid-template-columns: minmax(0, 1fr) minmax(0, 340px) }
+.ratest .row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 130px); gap: 12px; align-items: center }
+.ratest .rth { font-size: .75rem; font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .03em; padding-block: 10px }
+.ratest .rtr > span:first-child { display: grid; gap: 1px }
+.ratest .lr { display: grid; gap: 1px; font-variant-numeric: tabular-nums }
+.ratest .ok { color: var(--ok); font-weight: 600 }
+.ratest input { text-align: right }
+.pre { white-space: pre-line; margin: 0 0 12px }
+.contact { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: .9375rem }
+.contact li { display: flex; gap: 10px; align-items: center; min-width: 0 }
+.contact li .i { color: var(--acc); flex: none }
+.contact a { color: var(--ink); overflow: hidden; text-overflow: ellipsis }
+/* agency owner profile */
+.split.agpf { grid-template-columns: minmax(0, 640px) minmax(0, 360px) }
+.split.agpf aside { position: sticky; top: 140px }
+.logo-row { display: flex !important; flex-direction: row !important; gap: 16px; align-items: center }
+.rrow2 label { font-weight: 500 }
+.ratein { display: flex; align-items: center; gap: 8px; flex: none }
+.ratein input { width: 110px; text-align: right }
+.ratein span { color: var(--mute); font-size: .875rem; white-space: nowrap }
+.actbar { margin-top: 18px }
+
+/* ---------- activity ---------- */
+.actk .kpi { border-top: 3px solid var(--fc, transparent) }
+.group.evs { padding: 0 }
+.ev { display: flex; gap: 12px; align-items: center; width: 100%; padding: 12px 16px; border: 0; background: transparent; text-align: left; font: inherit; color: inherit; border-bottom: 1px solid var(--line) }
+.ev:last-child { border-bottom: 0 }
+button.ev { cursor: pointer; transition: background .12s }
+button.ev:hover { background: var(--panel2) }
+button.ev:active { background: var(--fill) }
+.ev > .i { color: var(--mute); width: 18px; height: 18px; flex: none }
+.av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: .8125rem; font-weight: 700; color: var(--fc); background: color-mix(in srgb, var(--fc) 15%, transparent) }
+.evm { flex: 1; min-width: 0; display: grid; gap: 2px }
+.evt { font-size: .9375rem; line-height: 1.35 }
+.evt b { font-weight: 600 }
+.evs { font-size: .8125rem; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ev time { flex: none; font-size: .8125rem; color: var(--mute); font-variant-numeric: tabular-nums }
+/* sheet: signature steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 }
+.steps li { display: flex; gap: 12px; position: relative; padding-bottom: 14px }
+.steps li:not(:last-child)::before { content: ''; position: absolute; left: 14px; top: 30px; bottom: 2px; width: 2px; background: var(--line) }
+.steps li.done:not(:last-child)::before { background: color-mix(in srgb, var(--fc) 50%, transparent) }
+.steps .sd { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .8125rem; background: var(--fill); color: var(--mute) }
+.steps .sd .i { width: 16px; height: 16px }
+.steps li.done .sd { background: var(--fc); color: #fff }
+.steps li.now .sd { background: transparent; box-shadow: inset 0 0 0 2px var(--fc); color: var(--fc) }
+.steps .sm { display: grid; gap: 1px; padding-top: 4px; min-width: 0 }
+.steps li.now .sm .small:last-child { color: var(--fc); font-weight: 600 }
+@media (max-width: 760px) {
+  .split.agp, .split.agpf { grid-template-columns: 1fr }
+  .split.agpf aside { position: static; order: -1 }
+  .agp-h { padding: 16px }
+  .agp-a { width: 100% } .agp-a .btn { width: 100% }
+  .ratest .row { grid-template-columns: minmax(0, 1fr) 96px; }
+  .ratest .rth span:nth-child(2), .ratest .lr { grid-column: 1; }
+  .ratest .rth { display: none }
+  .ratest .rtr { grid-template-areas: "p in" "l in" }
+  .ratest .rtr > span:first-child { grid-area: p } .ratest .rtr .lr { grid-area: l } .ratest .rtr > span:last-child { grid-area: in }
+  .mkf .mkprof { max-width: none; flex-basis: 100% }
+  .mktabs { display: grid; width: 100% }
+  .ev { padding: 12px 14px }
+  .evs { white-space: normal }
+}
+.split.agp .kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)) }

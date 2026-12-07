@@ -10,6 +10,7 @@ import { initDb, query } from './db.js';
 import { seedDemo } from './seed-data.js';
 import { totals, lineFromSheet, cents } from './billing.js';
 import { inspectPdf, stampPdf } from './pdf.js';
+import { logAct, backfillActivity, sheetMeta, invMeta, ACTIONS, CATS } from './activity.js';
 import { SOURCES, SIGS, FILL_TYPES, ROLES as FROLES, fieldsFor } from '../public/js/fieldmap.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -61,7 +62,9 @@ const sheetOut = r => ({
 });
 const userOut = (r, withLogin) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', profession: r.profession, ...(withLogin ? { username: r.username } : {}) });
 const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, kind: r.kind || 'form', pdf: r.pdf || null, createdAt: r.created_at });
-const agOut = (r, full) => ({ id: r.id, name: r.name, phone: r.phone, createdAt: r.created_at, ...(full ? { billing: r.billing || {} } : {}) });
+// full: the director (every agency, to browse and compare) or the agency owner (their own)
+const agOut = (r, full) => ({ id: r.id, name: r.name, phone: r.phone, partner: r.partner !== false, createdAt: r.created_at,
+  ...(full ? { billing: r.billing || {}, profile: r.profile || {}, rates: r.rates || {}, partnerSince: r.partner_since } : {}) });
 const invOut = r => ({
   id: r.id, agencyId: r.agency_id, number: r.number, from: r.period_from, to: r.period_to, status: r.status, lines: r.lines, taxable: r.taxable,
   subtotal: Number(r.subtotal), tps: Number(r.tps), tvq: Number(r.tvq), total: Number(r.total), notes: r.notes, history: r.history,
@@ -133,6 +136,7 @@ app.post('/api/login', wrap(async (req, res) => {
   if (!u || !(await bcrypt.compare(password, u.password_hash))) { failed(ip); return res.status(401).json({ error: 'bad_credentials' }); }
   fails.delete(ip);
   setSession(res, u.id);
+  await logAct(u, 'login');
   res.json({ ok: true });
 }));
 
@@ -143,6 +147,7 @@ app.post('/api/me/password', auth, wrap(async (req, res) => {
   if (typeof password !== 'string' || password.length < 8) throw bad('weak_password');
   if (!(await bcrypt.compare(String(current || ''), req.user.password_hash))) throw new HttpError(400, 'bad_credentials');
   await query('update users set password_hash = $1 where id = $2', [await bcrypt.hash(password, 10), req.user.id]);
+  await logAct(req.user, 'pw_change', { type: 'user', id: req.user.id, meta: { name: req.user.name } });
   res.json({ ok: true });
 }));
 
@@ -181,26 +186,86 @@ app.put('/api/settings', auth, need('directeur'), wrap(async (req, res) => {
   const professions = Array.isArray(req.body.professions) ? req.body.professions.map(p => str(p, 80)).filter(Boolean).slice(0, 50) : cur.professions;
   const data = { ...cur, name: str(req.body.name, 80) || cur.name, professions };
   await query(`insert into settings (id, data) values (1, $1) on conflict (id) do update set data = excluded.data`, [JSON.stringify(data)]);
+  await logAct(req.user, 'settings_update', { type: 'settings', meta: { name: data.name } });
   res.json({ ok: true });
 }));
 
-/* ---------- agencies ---------- */
+/* ---------- agencies (marketplace) ---------- */
+// The director invites an agency (optionally with its owner's account) and adds or removes it from the residence.
+// The agency owner keeps their own profile and listed hourly rates up to date.
+const isLogo = v => typeof v === 'string' && v.length < 140000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+const isUrl = v => typeof v === 'string' && /^https?:\/\/[^\s<>"']{3,200}$/i.test(v);
+function ratesIn(obj) {
+  const rates = {};
+  for (const [k, v] of Object.entries(obj || {}).slice(0, 50)) {
+    const n = Number(v);
+    if (str(k, 80) && Number.isFinite(n) && n > 0 && n < 1000) rates[str(k, 80)] = cents(n);
+  }
+  return rates;
+}
+function profileIn(b, cur = {}) {
+  const regions = (Array.isArray(b.regions) ? b.regions : String(b.regions || '').split(',')).map(x => str(x, 40)).filter(Boolean).slice(0, 12);
+  const website = str(b.website, 200);
+  return {
+    ...cur, about: str(b.about, 1200), email: str(b.email, 120), website: isUrl(website) ? website : '', regions,
+    avail247: !!b.avail247, notice: str(b.notice, 60),
+    logo: b.logo === null || b.logo === '' ? '' : isLogo(b.logo) ? b.logo : (cur.logo || ''),
+  };
+}
 app.post('/api/agencies', auth, need('directeur'), wrap(async (req, res) => {
   const name = str(req.body.name, 80); if (!name) throw bad();
-  const aid = id();
-  await query('insert into agencies (id,name,phone) values ($1,$2,$3)', [aid, name, str(req.body.phone, 30)]);
+  const o = req.body.owner;
+  let owner = null;
+  if (o && (o.username || o.name)) {
+    owner = { name: str(o.name, 80), username: uname(o.username), password: o.password };
+    if (!owner.name) throw bad();
+    if (!isUsername(owner.username)) throw bad('bad_username');
+    if (typeof owner.password !== 'string' || owner.password.length < 8) throw bad('weak_password');
+    if ((await query('select 1 from users where username = $1', [owner.username])).rows[0]) throw new HttpError(409, 'username_taken');
+  }
+  const aid = id(), partner = req.body.partner !== false;
+  await query('insert into agencies (id,name,phone,profile,partner,partner_since) values ($1,$2,$3,$4,$5,$6)',
+    [aid, name, str(req.body.phone, 30), JSON.stringify(profileIn({ email: req.body.email })), partner, partner ? now() : null]);
+  await logAct(req.user, 'ag_invite', { type: 'agency', id: aid, agencyId: aid, meta: { name } });
+  if (owner) {
+    const uid = id();
+    await query('insert into users (id,username,name,role,agency_id,password_hash) values ($1,$2,$3,$4,$5,$6)', [uid, owner.username, owner.name, 'agence_proprio', aid, await bcrypt.hash(owner.password, 10)]);
+    await logAct(req.user, 'user_create', { type: 'user', id: uid, agencyId: aid, meta: { name: owner.name, role: 'agence_proprio' } });
+  }
   res.json({ ok: true, id: aid });
 }));
 app.put('/api/agencies/:id', auth, need('directeur'), wrap(async (req, res) => {
   const name = str(req.body.name, 80); if (!name) throw bad();
   const r = await query('update agencies set name=$1, phone=$2 where id=$3', [name, str(req.body.phone, 30), req.params.id]);
   if (!r.rowCount && !r.affectedRows) throw notFound();
+  await logAct(req.user, 'ag_update', { type: 'agency', id: req.params.id, agencyId: req.params.id, meta: { name } });
+  res.json({ ok: true });
+}));
+// add the agency to the residence, or take it off (its employees can no longer send new sheets)
+app.post('/api/agencies/:id/partner', auth, need('directeur'), wrap(async (req, res) => {
+  const a = await loadAgency(req.params.id), on = !!req.body.partner;
+  if (on === (a.partner !== false)) return res.json({ ok: true });
+  await query('update agencies set partner=$1, partner_since=$2 where id=$3', [on, on ? now() : null, a.id]);
+  await logAct(req.user, on ? 'ag_partner_add' : 'ag_partner_remove', { type: 'agency', id: a.id, agencyId: a.id, meta: { name: a.name } });
+  res.json({ ok: true });
+}));
+// the agency's public profile and listed rates (its owner, or the director)
+app.put('/api/agencies/:id/profile', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
+  const a = await loadAgency(req.params.id);
+  if (req.user.role === 'agence_proprio' && req.user.agency_id !== a.id) throw forbid();
+  const name = str(req.body.name, 80) || a.name;
+  const profile = profileIn(req.body, a.profile || {});
+  const rates = req.body.rates ? ratesIn(req.body.rates) : (a.rates || {});
+  await query('update agencies set name=$1, phone=$2, profile=$3, rates=$4 where id=$5', [name, str(req.body.phone, 30), JSON.stringify(profile), JSON.stringify(rates), a.id]);
+  await logAct(req.user, 'ag_profile', { type: 'agency', id: a.id, agencyId: a.id, meta: { name } });
   res.json({ ok: true });
 }));
 app.delete('/api/agencies/:id', auth, need('directeur'), wrap(async (req, res) => {
-  const r = await query('select count(*)::int as n from users where agency_id = $1', [req.params.id]);
+  const a = await loadAgency(req.params.id);
+  const r = await query('select count(*)::int as n from users where agency_id = $1', [a.id]);
   if (r.rows[0].n > 0) throw new HttpError(409, 'agency_has_users');
-  await query('delete from agencies where id = $1', [req.params.id]);
+  await query('delete from agencies where id = $1', [a.id]);
+  await logAct(req.user, 'ag_delete', { type: 'agency', id: a.id, meta: { name: a.name } });
   res.json({ ok: true });
 }));
 
@@ -227,11 +292,12 @@ function canManage(me, target) {
   return me.role === 'agence_proprio' && target.role === 'agence_employe' && target.agency_id === me.agency_id;
 }
 app.post('/api/users', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
-  const v = await userInput(req, null);
+  const v = await userInput(req, null), nu = id();
   try {
     await query('insert into users (id,username,name,role,agency_id,profession,password_hash) values ($1,$2,$3,$4,$5,$6,$7)',
-      [id(), v.username, v.name, v.role, v.agencyId, v.profession, await bcrypt.hash(v.password, 10)]);
+      [nu, v.username, v.name, v.role, v.agencyId, v.profession, await bcrypt.hash(v.password, 10)]);
   } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'username_taken'); throw e; }
+  await logAct(req.user, 'user_create', { type: 'user', id: nu, agencyId: v.agencyId, meta: { name: v.name, role: v.role } });
   res.json({ ok: true });
 }));
 app.put('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
@@ -243,6 +309,7 @@ app.put('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(async 
     await query('update users set username=$1, name=$2, role=$3, agency_id=$4, profession=$5 where id=$6', [v.username, v.name, v.role, v.agencyId, v.profession, t.id]);
   } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'username_taken'); throw e; }
   if (v.password) await query('update users set password_hash=$1 where id=$2', [await bcrypt.hash(v.password, 10), t.id]);
+  await logAct(req.user, 'user_update', { type: 'user', id: t.id, agencyId: v.agencyId, meta: { name: v.name, role: v.role, ...(t.role !== v.role ? { from: t.role } : {}), ...(v.password ? { pw: true } : {}) } });
   res.json({ ok: true });
 }));
 app.delete('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
@@ -250,6 +317,7 @@ app.delete('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(asy
   if (!t) throw notFound();
   if (t.id === req.user.id || !canManage(req.user, t)) throw forbid();
   await query('delete from users where id = $1', [t.id]);
+  await logAct(req.user, 'user_delete', { type: 'user', id: t.id, agencyId: t.agency_id, meta: { name: t.name, role: t.role } });
   res.json({ ok: true });
 }));
 
@@ -317,15 +385,19 @@ async function tplInput(b) {
 app.post('/api/templates', auth, need('directeur'), wrap(async (req, res) => {
   const v = await tplInput(req.body), tid = id();
   await query('insert into templates (id,name,description,active,fields,kind,pdf) values ($1,$2,$3,$4,$5,$6,$7)', [tid, v.name, v.desc, v.active, JSON.stringify(v.fields), v.kind, v.pdf && JSON.stringify(v.pdf)]);
+  await logAct(req.user, 'tpl_create', { type: 'template', id: tid, meta: { name: v.name, n: v.fields.length } });
   res.json({ ok: true, id: tid });
 }));
 app.put('/api/templates/:id', auth, need('directeur'), wrap(async (req, res) => {
   const v = await tplInput(req.body);
   await query('update templates set name=$1, description=$2, active=$3, fields=$4, kind=$5, pdf=$6 where id=$7', [v.name, v.desc, v.active, JSON.stringify(v.fields), v.kind, v.pdf && JSON.stringify(v.pdf), req.params.id]);
+  await logAct(req.user, 'tpl_update', { type: 'template', id: req.params.id, meta: { name: v.name, n: v.fields.length } });
   res.json({ ok: true });
 }));
 app.delete('/api/templates/:id', auth, need('directeur'), wrap(async (req, res) => {
+  const t = (await query('select name from templates where id = $1', [req.params.id])).rows[0];
   await query('delete from templates where id = $1', [req.params.id]);
+  if (t) await logAct(req.user, 'tpl_delete', { type: 'template', id: req.params.id, meta: { name: t.name } });
   res.json({ ok: true });
 }));
 
@@ -363,6 +435,8 @@ function fieldValues(values, fields) {
 
 app.post('/api/sheets', auth, need('agence_employe'), wrap(async (req, res) => {
   const u = req.user;
+  const ag = (await query('select partner from agencies where id = $1', [u.agency_id])).rows[0];
+  if (ag && ag.partner === false) throw new HttpError(403, 'agency_inactive');
   const t = (await query('select * from templates where id = $1 and active = true', [req.body.templateId])).rows[0];
   if (!t) throw bad('template');
   const v = sheetFields(req.body, t.fields);
@@ -371,6 +445,7 @@ app.post('/api/sheets', auth, need('agence_employe'), wrap(async (req, res) => {
     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'a_confirmer',$16,$17,$18)`,
   [sid, u.id, u.name, u.agency_id, t.id, t.name, t.description, JSON.stringify(t.fields), v.profession, v.date, v.start, v.end, v.pause, v.hours, JSON.stringify(v.vals),
     JSON.stringify({ d: v.d, at, by: u.id }), JSON.stringify([{ at, by: u.id, action: 'submit' }]), t.kind === 'pdf' && t.pdf ? JSON.stringify(t.pdf) : null]);
+  await logAct(u, 'sheet_submit', { type: 'sheet', id: sid, agencyId: u.agency_id, meta: { emp: u.name, date: v.date, profession: v.profession } }, at);
   res.json({ ok: true, id: sid });
 }));
 
@@ -390,6 +465,7 @@ app.put('/api/sheets/:id', auth, need('agence_employe'), wrap(async (req, res) =
     status='a_confirmer', sig_emp=$12, sig_coord=null, sig_dir=null, history=$13, tpl_pdf=$14, updated_at=now() where id=$15`,
   [tpl.id, tpl.name, tpl.description, JSON.stringify(fields), v.profession, v.date, v.start, v.end, v.pause, v.hours, JSON.stringify(v.vals), JSON.stringify({ d: v.d, at, by: req.user.id }), JSON.stringify(history),
     tpl.kind === 'pdf' && tpl.pdf ? JSON.stringify(tpl.pdf) : null, s.id]);
+  await logAct(req.user, 'sheet_resubmit', { type: 'sheet', id: s.id, agencyId: s.agency_id, meta: { emp: s.emp_name, date: v.date, profession: v.profession } }, at);
   res.json({ ok: true, id: s.id });
 }));
 
@@ -411,6 +487,7 @@ app.post('/api/sheets/:id/:action(confirm|approve|return)', auth, need('coordonn
     if (action === 'confirm') await query(`update sheets set status='a_verifier', sig_coord=$1, history=$2, vals=$3, updated_at=now() where id=$4`, [JSON.stringify({ d, at, by: u.id }), history, vals, s.id]);
     else await query(`update sheets set status='approuve', sig_dir=$1, history=$2, vals=$3, updated_at=now() where id=$4`, [JSON.stringify({ d, at, by: u.id }), history, vals, s.id]);
   }
+  await logAct(u, 'sheet_' + action, { type: 'sheet', id: s.id, agencyId: s.agency_id, meta: { ...sheetMeta(s), ...(note ? { note: note.slice(0, 200) } : {}) } }, at);
   res.json({ ok: true });
 }));
 
@@ -433,7 +510,9 @@ app.get('/api/sheets/:id/pdf', auth, wrap(async (req, res) => {
 }));
 
 app.delete('/api/sheets/:id', auth, need('directeur'), wrap(async (req, res) => {
-  await query('delete from sheets where id = $1', [req.params.id]);
+  const s = await loadSheet(req.params.id);
+  await query('delete from sheets where id = $1', [s.id]);
+  await logAct(req.user, 'sheet_delete', { type: 'sheet', id: s.id, agencyId: s.agency_id, meta: sheetMeta(s) });
   res.json({ ok: true });
 }));
 
@@ -443,15 +522,12 @@ async function loadAgency(aid) {
   if (!r.rows[0]) throw notFound();
   return r.rows[0];
 }
-// the director sets the hourly rate agreed for each profession
+// the director sets the hourly rate agreed with the residence for each profession (overrides the agency's listed rate)
 app.put('/api/agencies/:id/rates', auth, need('directeur'), wrap(async (req, res) => {
   const a = await loadAgency(req.params.id);
-  const rates = {};
-  for (const [k, v] of Object.entries(req.body.rates || {}).slice(0, 50)) {
-    const n = Number(v);
-    if (str(k, 80) && Number.isFinite(n) && n > 0 && n < 1000) rates[str(k, 80)] = cents(n);
-  }
+  const rates = ratesIn(req.body.rates);
   await query('update agencies set billing = $1 where id = $2', [JSON.stringify({ ...(a.billing || {}), rates }), a.id]);
+  await logAct(req.user, 'ag_rates', { type: 'agency', id: a.id, agencyId: a.id, meta: { name: a.name } });
   res.json({ ok: true });
 }));
 // the agency owner fills in what goes on the invoice header
@@ -460,6 +536,7 @@ app.put('/api/agencies/:id/billing', auth, need('directeur', 'agence_proprio'), 
   if (req.user.role === 'agence_proprio' && req.user.agency_id !== a.id) throw forbid();
   const b = { ...(a.billing || {}), address: str(req.body.address, 300), tps: str(req.body.tps, 40), tvq: str(req.body.tvq, 40), email: str(req.body.email, 120) };
   await query('update agencies set billing = $1 where id = $2', [JSON.stringify(b), a.id]);
+  await logAct(req.user, 'ag_billing', { type: 'agency', id: a.id, agencyId: a.id, meta: { name: a.name } });
   res.json({ ok: true });
 }));
 
@@ -489,6 +566,10 @@ async function nextNumber(agencyId) {
   for (const { number } of r.rows) { const m = String(number).match(new RegExp('^' + y + '-(\\d+)$')); if (m) max = Math.max(max, +m[1]); }
   return `${y}-${String(max + 1).padStart(3, '0')}`;
 }
+async function logInv(u, action, v, note) {
+  const ag = (await query('select name from agencies where id = $1', [v.agency_id])).rows[0];
+  await logAct(u, action, { type: 'invoice', id: v.id, agencyId: v.agency_id, meta: { ...invMeta(v, ag?.name), ...(note ? { note: String(note).slice(0, 200) } : {}) } });
+}
 const hist = (v, entry) => JSON.stringify([...(v.history || []), { at: now(), ...entry }]);
 
 app.post('/api/invoices', auth, need('agence_proprio'), wrap(async (req, res) => {
@@ -497,7 +578,7 @@ app.post('/api/invoices', auth, need('agence_proprio'), wrap(async (req, res) =>
   const ag = await loadAgency(u.agency_id);
   const taken = await billedElsewhere(u.agency_id, null);
   const sh = (await query(`select * from sheets where agency_id = $1 and status = 'approuve' and date >= $2 and date <= $3 order by date, start_time`, [u.agency_id, from, to])).rows;
-  const lines = sh.filter(s => !taken.has(s.id)).map(s => lineFromSheet(s, ag.billing?.rates));
+  const lines = sh.filter(s => !taken.has(s.id)).map(s => lineFromSheet(s, { ...(ag.rates || {}), ...(ag.billing?.rates || {}) }));
   const t = totals(lines, true), iid = id();
   await query(`insert into invoices (id,agency_id,number,period_from,period_to,status,lines,taxable,subtotal,tps,tvq,total,history,created_by)
     values ($1,$2,$3,$4,$5,'brouillon',$6,true,$7,$8,$9,$10,$11,$12)`,
@@ -565,6 +646,7 @@ app.post('/api/invoices/:id/send', auth, need('agence_proprio'), wrap(async (req
   const note = str(req.body.note, 1000);
   await query(`update invoices set status='envoyee', history=$1, updated_at=now() where id=$2`,
     [hist(v, { by: u.id, action: v.status === 'a_corriger' ? 'resend' : 'send', ...(note ? { note } : {}) }), v.id]);
+  await logInv(u, v.status === 'a_corriger' ? 'inv_resend' : 'inv_send', v, note);
   res.json({ ok: true });
 }));
 
@@ -579,6 +661,7 @@ app.post('/api/invoices/:id/return', auth, need('directeur'), wrap(async (req, r
   if (!note && !comments.length) throw bad('note_required');
   await query(`update invoices set status='a_corriger', history=$1, updated_at=now() where id=$2`,
     [hist(v, { by: req.user.id, action: 'return', ...(note ? { note } : {}), ...(comments.length ? { comments } : {}) }), v.id]);
+  await logInv(req.user, 'inv_return', v, note || comments[0]?.text);
   res.json({ ok: true });
 }));
 
@@ -587,6 +670,7 @@ app.post('/api/invoices/:id/approve', auth, need('directeur'), wrap(async (req, 
   if (v.status !== 'envoyee') throw new HttpError(409, 'wrong_status');
   const note = str(req.body.note, 1000);
   await query(`update invoices set status='approuvee', history=$1, updated_at=now() where id=$2`, [hist(v, { by: req.user.id, action: 'approve', ...(note ? { note } : {}) }), v.id]);
+  await logInv(req.user, 'inv_approve', v, note);
   res.json({ ok: true });
 }));
 
@@ -595,6 +679,7 @@ app.post('/api/invoices/:id/paid', auth, need('directeur'), wrap(async (req, res
   if (v.status !== 'approuvee') throw new HttpError(409, 'wrong_status');
   const note = str(req.body.note, 200);
   await query(`update invoices set status='payee', history=$1, updated_at=now() where id=$2`, [hist(v, { by: req.user.id, action: 'paid', ...(note ? { note } : {}) }), v.id]);
+  await logInv(req.user, 'inv_paid', v, note);
   res.json({ ok: true });
 }));
 
@@ -604,7 +689,33 @@ app.post('/api/invoices/:id/message', auth, need('directeur', 'agence_proprio'),
   const note = str(req.body.note, 1000);
   if (!note) throw bad('note_required');
   await query(`update invoices set history=$1, updated_at=now() where id=$2`, [hist(v, { by: req.user.id, action: 'message', note }), v.id]);
+  if (v.status !== 'brouillon') await logInv(req.user, 'inv_message', v, note);
   res.json({ ok: true });
+}));
+
+/* ---------- activity log (director) ---------- */
+app.get('/api/activity', auth, need('directeur'), wrap(async (req, res) => {
+  const q = req.query, where = [], p = [];
+  const add = (sql, v) => { p.push(v); where.push(sql.replace('?', '$' + p.length)); };
+  if (CATS.includes(q.cat)) add('cat = ?', q.cat);
+  if (typeof q.actor === 'string' && q.actor) add('actor_id = ?', str(q.actor, 80));
+  if (typeof q.role === 'string' && q.role) add('actor_role = ?', str(q.role, 40));
+  if (typeof q.agency === 'string' && q.agency) add('agency_id = ?', str(q.agency, 80));
+  if (typeof q.target === 'string' && q.target) add('target_id = ?', str(q.target, 80));
+  if (typeof q.action === 'string' && ACTIONS[q.action]) add('action = ?', q.action);
+  if (isDate(q.from)) add('at >= ?::timestamptz', q.from + 'T00:00:00');
+  if (isDate(q.to)) add('at < (?::date + 1)::timestamptz', q.to);
+  const base = where.length ? 'where ' + where.join(' and ') : '';
+  const counts = (await query(`select action, count(*)::int as n from activity ${base} group by action`, p)).rows;
+  // next page: everything older than the last row shown ("<iso time>|<id>")
+  const bm = typeof q.before === 'string' && q.before.match(/^([0-9T:.\-+Z]{10,40})\|(\d{1,18})$/);
+  if (bm && !isNaN(Date.parse(bm[1]))) { p.push(bm[1], bm[2]); where.push(`(at, id) < ($${p.length - 1}::timestamptz, $${p.length}::bigint)`); }
+  const limit = Math.min(200, Math.max(10, parseInt(q.limit, 10) || 80));
+  const rows = (await query(`select * from activity ${where.length ? 'where ' + where.join(' and ') : ''} order by at desc, id desc limit ${limit + 1}`, p)).rows;
+  res.json({
+    items: rows.slice(0, limit).map(r => ({ id: String(r.id), at: r.at, cursor: new Date(r.at).toISOString() + '|' + r.id, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, cat: r.cat, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, meta: r.meta })),
+    more: rows.length > limit, counts: Object.fromEntries(counts.map(c => [c.action, c.n])),
+  });
 }));
 
 /* ---------- static front end ---------- */
@@ -625,4 +736,5 @@ if (process.env.SEED_DEMO === 'true') {
   const r = await query('select count(*)::int as n from users');
   if (r.rows[0].n === 0) { await seedDemo(); console.log('Données de démo ajoutées (SEED_DEMO=true).'); }
 }
+await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));

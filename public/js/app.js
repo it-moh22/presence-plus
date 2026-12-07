@@ -69,7 +69,29 @@ fieldDlg:'Champ',close:'Fermer',fieldTitle:'Titre du champ',fieldTitlePh:'Ex. He
 m_fill:'À remplir',m_auto:'Automatique',m_sig:'Signature',mh_fill:'Une personne le remplit dans l’application : choisissez qui.',mh_auto:'L’application l’écrit toute seule à partir du quart (date, heures, noms, agence…).',mh_sig:'La signature faite au doigt dans l’application.',
 showAs:'Afficher',asText:'Le texte',asCheck:'Une case cochée si…',mk_x:'Croix',mk_circle:'Cercle',done2:'OK',cbHint:'Pour cocher une case selon la profession (ex. PAB) ou le quart (nuit, jour, soir), choisissez plutôt « Automatique ».',
 prevCap_employe:'Ce que voit l’employé(e) sur son téléphone',prevCap_coord:'Ce que voit la coordination au moment de confirmer',prevCap_dir:'Ce que voit la direction au moment d’approuver',prevSheetOf:'Feuille à vérifier',
-fr_coord:'Coordonnateur / superviseur',fr_dir:'Direction / résidence'
+fr_coord:'Coordonnateur / superviseur',fr_dir:'Direction / résidence',
+activity:'Activité',sh_activity:'Activité',agProfile:'Profil de l’agence',sh_agprofile:'Profil',email:'Courriel',csv:'Exporter CSV',person:'Personne',hourL:'Heure',actionL:'Action',allRoles:'Tous les rôles',region:'Région',since:'depuis',
+mkSub:'Comparez les agences et leurs tarifs, puis choisissez celles qui travaillent dans votre résidence.',inviteAg:'Ajouter une agence',mkMine:'Mes agences',mkFind:'Découvrir',mkCmp:'Comparer les tarifs',
+cmpFor:'Taux pour',sortL:'Trier',sortPrice:'Taux le plus bas',sortName:'Nom',allRegions:'Toutes les régions',searchAg:'Rechercher une agence…',seeProfile:'Voir le profil',noRegion:'Région non précisée',
+partner:'Partenaire',notPartner:'Pas encore partenaire',notOffered:'non offert',lowest:'Le plus bas',agreedVs:'Taux convenu {a} (affiché {l})',avail247:'Disponible 24/7',noticeS:'Préavis {n}',empsS:'employé(e)s',
+addToRes:'Ajouter à ma résidence',removeFromRes:'Retirer de ma résidence',addedToRes:'{n} ajoutée à votre résidence',removedFromRes:'{n} retirée de votre résidence',noPartners:'Aucune agence ne travaille encore dans votre résidence.',noAgFound:'Aucune agence ne correspond à ces filtres.',
+avgL:'moyenne',cmpH:'Taux horaires affichés par chaque agence, ou le taux convenu avec vous s’il y en a un. Le plus bas de chaque ligne est en vert.',
+addNow:'Ajouter tout de suite à ma résidence',ownerAcc:'Compte du propriétaire (facultatif)',ownerAccH:'Avec ce compte, l’agence complète elle-même son profil et ses tarifs, ajoute ses employé(e)s et envoie ses factures.',inviteBtn:'Ajouter l’agence',ownerNeed:'Indiquez le nom et le nom d’utilisateur du propriétaire.',agInvited:'Agence ajoutée',
+empsL:'Employé(e)s',shifts30:'Quarts, 30 derniers jours',hours30:'Heures approuvées, 30 jours',billedL:'Factures approuvées',ratesT:'Tarifs horaires',listedR:'Affiché par l’agence',agreedR:'Convenu avec vous',vsAvg:'vs moyenne',
+agreedH:'Le taux convenu remplace le taux affiché sur les factures de cette agence. Laissez vide pour utiliser le taux affiché.',saveRates:'Enregistrer les taux convenus',ratesSaved:'Taux convenus enregistrés',recentAct:'Activité récente',
+aboutAg:'À propos',noAbout:'L’agence n’a pas encore rempli sa présentation.',agContact:'Coordonnées',agHasUsersH:'Cette agence a des comptes : elle ne peut pas être supprimée. Retirez-la plutôt de votre résidence.',
+agProfileSub:'Ce que voit la direction de {r} quand elle compare les agences.',identity:'Identité',chooseLogo:'Choisir un logo',removeLogo:'Retirer le logo',logoH:'PNG, JPEG ou WebP. Il est réduit automatiquement.',logoBad:'Image non reconnue. Choisissez un PNG, un JPEG ou un WebP.',
+aboutPh:'Vos services, votre expérience, ce qui vous distingue…',regionsL:'Régions desservies',regionsH:'Séparées par des virgules.',contactL:'Contact',website:'Site web',availL:'Disponibilité',noticeL:'Préavis habituel',noticePh:'Ex. 2 heures',
+myRates:'Vos tarifs horaires',myRatesH:'Affichés aux résidences. Laissez vide pour un poste que vous n’offrez pas.',agreedWith:'Taux convenus avec {r}',agreedWithH:'Fixés par la direction. Ce sont eux qui s’appliquent sur vos factures.',previewCard:'Aperçu de votre fiche',
+youArePartner:'Votre agence travaille avec {r}.',notPartnerYet:'Votre agence n’est pas encore partenaire de cette résidence.',e_agency_inactive:'Votre agence ne travaille plus avec cette résidence. Contactez votre agence.',
+actSub:'Qui a fait quoi, et quand, dans votre résidence.',everyone:'Tout le monde',actType:'Type d’action',allActs:'Tout',ac_sheets:'Feuilles',ac_invoices:'Factures',ac_agencies:'Agences',ac_forms:'Formulaires',ac_users:'Comptes',ac_logins:'Connexions',
+k_empSig:'Signatures d’employé(e)s',k_coordSig:'Confirmations (coordination)',k_dirSig:'Approbations (direction)',k_returns:'Retours pour correction',noAct:'Aucune activité pour ces filtres.',loadMore:'Voir plus',todayL:'Aujourd’hui',yesterday:'Hier',
+actOneSheet:'Historique d’une feuille :',showAll:'tout afficher',seeInAct:'Voir dans l’activité',sigsT:'Signatures',signedAt:'a signé le',confirmedAt:'a confirmé le',approvedAt:'a approuvé le',waitingSig:'En attente de signature',waitFix:'Retournée : en attente de correction',notYet:'Pas encore',
+a_sheet_submit:'a signé et envoyé sa feuille du {date}',a_sheet_resubmit:'a corrigé et renvoyé sa feuille du {date}',a_sheet_confirm:'a confirmé et signé la feuille de {emp} du {date}',a_sheet_approve:'a approuvé et signé la feuille de {emp} du {date}',a_sheet_return:'a retourné la feuille de {emp} du {date}',a_sheet_delete:'a supprimé la feuille de {emp} du {date}',a_sheet_pdf:'a téléchargé la feuille de {emp} du {date}',
+a_inv_send:'a envoyé la facture {number} ({total})',a_inv_resend:'a renvoyé la facture corrigée {number}',a_inv_return:'a retourné la facture {number} de {agency} pour correction',a_inv_approve:'a approuvé la facture {number} de {agency}',a_inv_paid:'a marqué payée la facture {number} de {agency}',a_inv_message:'a écrit sur la facture {number}',
+a_tpl_create:'a créé le formulaire {name}',a_tpl_update:'a modifié le formulaire {name}',a_tpl_delete:'a supprimé le formulaire {name}',a_settings_update:'a modifié les réglages de la résidence',
+a_user_create:'a créé le compte de {name} ({role})',a_user_update:'a modifié le compte de {name}',a_pw:', avec un nouveau mot de passe',a_user_delete:'a supprimé le compte de {name}',a_pw_change:'a changé son mot de passe',
+a_ag_invite:'a ajouté l’agence {name}',a_ag_update:'a modifié les coordonnées de {name}',a_ag_partner_add:'a ajouté {name} à la résidence',a_ag_partner_remove:'a retiré {name} de la résidence',a_ag_rates:'a modifié les taux convenus avec {name}',a_ag_profile:'a mis à jour le profil et les tarifs de {name}',a_ag_billing:'a modifié les informations de facturation de {name}',a_ag_delete:'a supprimé l’agence {name}',a_login:'s’est connecté(e)'
 },en:{
 importPdf:'Import a PDF',pdfBadge:'PDF',pdfEdH:'Pick a field type, then click or draw a box on the sheet. Drag to move, pull the corner to resize.',phonePrevS:'Phone',
 paletteH:'Pick a field above, then click on the sheet to place it.',placeH:'Click or draw a box on the sheet. Esc to cancel.',pdfSelH:'Tap a field on the sheet to edit it.',fieldSel:'Selected field',
@@ -134,7 +156,29 @@ fieldDlg:'Field',close:'Close',fieldTitle:'Field title',fieldTitlePh:'E.g. Arriv
 m_fill:'To fill in',m_auto:'Automatic',m_sig:'Signature',mh_fill:'Someone fills it in in the app: choose who.',mh_auto:'The app writes it by itself from the shift (date, times, names, agency…).',mh_sig:'The finger signature made in the app.',
 showAs:'Show',asText:'The text',asCheck:'A checked box if…',mk_x:'Cross',mk_circle:'Circle',done2:'OK',cbHint:'To check a box from the profession (e.g. PAB) or the shift (night, day, evening), choose “Automatic” instead.',
 prevCap_employe:'What the employee sees on their phone',prevCap_coord:'What the coordinator sees when confirming',prevCap_dir:'What the director sees when approving',prevSheetOf:'Sheet to check',
-fr_coord:'Coordinator / supervisor',fr_dir:'Director / residence'
+fr_coord:'Coordinator / supervisor',fr_dir:'Director / residence',
+activity:'Activity',sh_activity:'Activity',agProfile:'Agency profile',sh_agprofile:'Profile',email:'Email',csv:'Export CSV',person:'Person',hourL:'Time',actionL:'Action',allRoles:'All roles',region:'Region',since:'since',
+mkSub:'Compare agencies and their rates, then choose the ones that work in your residence.',inviteAg:'Add an agency',mkMine:'My agencies',mkFind:'Discover',mkCmp:'Compare rates',
+cmpFor:'Rate for',sortL:'Sort',sortPrice:'Lowest rate',sortName:'Name',allRegions:'All regions',searchAg:'Search an agency…',seeProfile:'See profile',noRegion:'Region not specified',
+partner:'Partner',notPartner:'Not a partner yet',notOffered:'not offered',lowest:'Lowest',agreedVs:'Agreed rate {a} (listed {l})',avail247:'Available 24/7',noticeS:'{n} notice',empsS:'employees',
+addToRes:'Add to my residence',removeFromRes:'Remove from my residence',addedToRes:'{n} added to your residence',removedFromRes:'{n} removed from your residence',noPartners:'No agency works in your residence yet.',noAgFound:'No agency matches these filters.',
+avgL:'average',cmpH:'Hourly rates listed by each agency, or the rate agreed with you when there is one. The lowest in each row is green.',
+addNow:'Add to my residence now',ownerAcc:'Owner account (optional)',ownerAccH:'With this account the agency fills in its own profile and rates, adds its employees and sends its invoices.',inviteBtn:'Add agency',ownerNeed:'Enter the owner’s name and username.',agInvited:'Agency added',
+empsL:'Employees',shifts30:'Shifts, last 30 days',hours30:'Approved hours, 30 days',billedL:'Approved invoices',ratesT:'Hourly rates',listedR:'Listed by the agency',agreedR:'Agreed with you',vsAvg:'vs average',
+agreedH:'The agreed rate replaces the listed rate on this agency’s invoices. Leave empty to use the listed rate.',saveRates:'Save agreed rates',ratesSaved:'Agreed rates saved',recentAct:'Recent activity',
+aboutAg:'About',noAbout:'The agency has not written its description yet.',agContact:'Contact details',agHasUsersH:'This agency has accounts, so it cannot be deleted. Remove it from your residence instead.',
+agProfileSub:'What the director of {r} sees when comparing agencies.',identity:'Identity',chooseLogo:'Choose a logo',removeLogo:'Remove logo',logoH:'PNG, JPEG or WebP. It is resized automatically.',logoBad:'Image not recognized. Choose a PNG, JPEG or WebP.',
+aboutPh:'Your services, experience, what sets you apart…',regionsL:'Regions served',regionsH:'Separated by commas.',contactL:'Contact',website:'Website',availL:'Availability',noticeL:'Usual notice',noticePh:'E.g. 2 hours',
+myRates:'Your hourly rates',myRatesH:'Shown to residences. Leave empty for a job you do not offer.',agreedWith:'Rates agreed with {r}',agreedWithH:'Set by the director. These apply on your invoices.',previewCard:'Preview of your listing',
+youArePartner:'Your agency works with {r}.',notPartnerYet:'Your agency is not a partner of this residence yet.',e_agency_inactive:'Your agency no longer works with this residence. Contact your agency.',
+actSub:'Who did what, and when, in your residence.',everyone:'Everyone',actType:'Action type',allActs:'All',ac_sheets:'Sheets',ac_invoices:'Invoices',ac_agencies:'Agencies',ac_forms:'Forms',ac_users:'Accounts',ac_logins:'Sign-ins',
+k_empSig:'Employee signatures',k_coordSig:'Confirmations (coordinator)',k_dirSig:'Approvals (director)',k_returns:'Returned for correction',noAct:'No activity for these filters.',loadMore:'Show more',todayL:'Today',yesterday:'Yesterday',
+actOneSheet:'History of one sheet:',showAll:'show everything',seeInAct:'See in activity',sigsT:'Signatures',signedAt:'signed on',confirmedAt:'confirmed on',approvedAt:'approved on',waitingSig:'Waiting for signature',waitFix:'Returned: waiting for a fix',notYet:'Not yet',
+a_sheet_submit:'signed and sent their sheet for {date}',a_sheet_resubmit:'fixed and resent their sheet for {date}',a_sheet_confirm:'confirmed and signed {emp}’s sheet for {date}',a_sheet_approve:'approved and signed {emp}’s sheet for {date}',a_sheet_return:'returned {emp}’s sheet for {date}',a_sheet_delete:'deleted {emp}’s sheet for {date}',a_sheet_pdf:'downloaded {emp}’s sheet for {date}',
+a_inv_send:'sent invoice {number} ({total})',a_inv_resend:'resent corrected invoice {number}',a_inv_return:'returned invoice {number} from {agency} for correction',a_inv_approve:'approved invoice {number} from {agency}',a_inv_paid:'marked invoice {number} from {agency} as paid',a_inv_message:'wrote on invoice {number}',
+a_tpl_create:'created the form {name}',a_tpl_update:'edited the form {name}',a_tpl_delete:'deleted the form {name}',a_settings_update:'changed the residence settings',
+a_user_create:'created an account for {name} ({role})',a_user_update:'edited {name}’s account',a_pw:', with a new password',a_user_delete:'deleted {name}’s account',a_pw_change:'changed their password',
+a_ag_invite:'added the agency {name}',a_ag_update:'edited {name}’s contact details',a_ag_partner_add:'added {name} to the residence',a_ag_partner_remove:'removed {name} from the residence',a_ag_rates:'changed the rates agreed with {name}',a_ag_profile:'updated {name}’s profile and rates',a_ag_billing:'changed {name}’s billing details',a_ag_delete:'deleted the agency {name}',a_login:'signed in'
 }};
 const t=k=>D[L][k]??D.fr[k]??k;
 const loc=()=>L==='fr'?'fr-CA':'en-CA';
@@ -164,7 +208,7 @@ const chip=s=>`<span class="chip st-${esc(s)}">${esc(t('s_'+s))}</span>`;
 const sigSvg=d=>d?`<svg viewBox="0 0 300 100" aria-hidden="true"><path d="${String(d).replace(/[^ML0-9. -]/g,'')}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
-const IC={dash:'M4 20V11M10 20V4M16 20v-8M21 20H3',queue:'M3 13h5l2 3h4l2-3h5M5.5 5h13l2.5 8v6H3v-6z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',new:'M12 5v14M5 12h14',forms:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',agencies:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',account:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.5 20a7 7 0 0 1 13 0',back:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',minus:'M5 12h14',alert:'M12 8v5M12 16.5h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',chev:'M9 6l6 6-6 6',invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',more:'M5 12h.01M12 12h.01M19 12h.01',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',check:'M5 12.5l4.5 4.5L19 7',info:'M12 11v6M12 7.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',msg:'M4 5h16v11H9l-5 4z'};
+const IC={activity:'M3 12h4l3-8 4 16 3-8h4',agprofile:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',mail:'M3 6h18v12H3zM3 7l9 6 9-6',web:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9',dash:'M4 20V11M10 20V4M16 20v-8M21 20H3',queue:'M3 13h5l2 3h4l2-3h5M5.5 5h13l2.5 8v6H3v-6z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',new:'M12 5v14M5 12h14',forms:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',agencies:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',account:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.5 20a7 7 0 0 1 13 0',back:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',minus:'M5 12h14',alert:'M12 8v5M12 16.5h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',chev:'M9 6l6 6-6 6',invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',more:'M5 12h.01M12 12h.01M19 12h.01',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',check:'M5 12.5l4.5 4.5L19 7',info:'M12 11v6M12 7.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',msg:'M4 5h16v11H9l-5 4z'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const navbar=(act,v)=>`<div class="navbar"><button class="btn plain" ${act==='go'?`data-act="go" data-v="${v}"`:'data-act="back"'}>${ic('back')}${esc(t('back').replace(/^←\s*/,''))}</button></div>`;
 const logo=`<svg class="logo" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 2h18l6 6v26H3z" fill="#f9d3df"/><path d="M21 2v6h6" fill="#eeb1c4"/><path d="M7 14h16M7 19h16M7 24h10" stroke="#c2185b" stroke-width="2"/><path d="M7 30c3-4 5 2 8-1s4 1 7-1" stroke="#3d1838" stroke-width="1.6" fill="none"/></svg>`;
@@ -181,9 +225,9 @@ function visible(){const u=me();if(!u)return[];const s=S.data.sheets;
  if(u.role==='agence_proprio')return s.filter(x=>x.agencyId===u.agencyId);return s}
 function navFor(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;const qi=s=>S.data.invoices.filter(x=>x.status===s).length;
  // 5th item: 'w' = computer only (moved under "Plus" on phones), 'n' = phone only
- if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['invoices',t('invoices'),qi('envoyee'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms'),'w'],['users',t('users'),0,t('sh_users'),'w'],['agencies',t('agencies'),0,t('sh_agencies'),'w'],['more',t('more'),0,t('more'),'n']];
+ if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['invoices',t('invoices'),qi('envoyee'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms'),'w'],['users',t('users'),0,t('sh_users'),'w'],['agencies',t('agencies'),0,t('sh_agencies'),'w'],['activity',t('activity'),0,t('sh_activity'),'w'],['more',t('more'),0,t('more'),'n']];
  if(u.role==='coordonnateur')return[['queue',t('confirm'),q('a_confirmer'),t('sh_queue_c')],['list',t('all'),0,t('sh_list')]];
- if(u.role==='agence_proprio')return[['dash',t('myAg'),0,t('sh_myag')],['invoices',t('invoices'),qi('a_corriger'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['users',t('emps'),0,t('sh_emps')]];
+ if(u.role==='agence_proprio')return[['dash',t('myAg'),0,t('sh_myag')],['invoices',t('invoices'),qi('a_corriger'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['users',t('emps'),0,t('sh_emps')],['agprofile',t('agProfile'),0,t('sh_agprofile')]];
  return[['list',t('mine'),visible().filter(x=>x.status==='retourne').length,t('sh_mine')],['new',t('newS'),0,t('sh_new')]]}
 
 /* period */
@@ -202,20 +246,20 @@ function render(){
  if(!S.ready){app.innerHTML=`<main><p class="mute">${esc(t('loading'))}</p></main>`;return}
  if(!S.meU)return S.needsSetup?vSetup():vLogin();
  const u=me();
- const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew'].includes(S.view)))S.view=nav[0][0];
- const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':['inv','invnew'].includes(S.view)?'invoices':S.view;
-document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew'].includes(S.view)&&!(u.role==='agence_employe'&&S.view==='new');
+ const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew','agency'].includes(S.view)))S.view=nav[0][0];
+ const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view==='agency'?'agencies':['inv','invnew'].includes(S.view)?'invoices':S.view;
+document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew','agency'].includes(S.view)&&!(u.role==='agence_employe'&&S.view==='new');
  app.innerHTML=`${S.offline?`<div class="banner">${esc(t('offline'))}</div>`:''}
  <header class="top"><div class="row1"><div class="brand">${logo}<span>${esc(t('app'))}</span>${S.settings?.name?`<span class="res">· ${esc(S.settings.name)}</span>`:''}</div>
  <div class="who only-wide"><b>${esc(u.name)}</b><br>${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</div>
  <button class="btn s only-wide" data-act="lang">${L==='fr'?'English':'Français'}</button>
  <button class="iconbtn" data-act="go" data-v="account" aria-label="${esc(t('account'))}" title="${esc(t('account'))}">${ic('account')}</button></div>
- <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${tabsCur===n[0]||(n[0]==='more'&&['forms','users','agencies','tpl'].includes(S.view))?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
+ <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${tabsCur===n[0]||(n[0]==='more'&&['forms','users','agencies','tpl','activity','agency'].includes(S.view))?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
  <main id="main"></main>`;
  const m=$('#main');S.editing=false;
- ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
+ ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
 }
-function go(v,arg){if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;if(v!=='sheet')S.shv=null;S.sel=null;S.place=null;S.fedit=null;document.body.classList.remove('dlg');S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
+function go(v,arg){if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;if(v!=='sheet')S.shv=null;S.sel=null;S.place=null;S.fedit=null;S.agDlg=false;if(v!=='agprofile'){S.agLogo=undefined;S.agKeep=null}document.body.classList.remove('dlg');S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
 
 /* setup + login */
 function vSetup(){app.innerHTML=`<div class="login"><div class="l">${logo.replace('class="logo"','class="logo" style="width:60px;height:72px"')}<h1>${esc(t('app'))}</h1><p>${esc(t('tag'))}</p></div>
@@ -328,7 +372,7 @@ function vSheet(m,u){const x=byId('sheets',S.arg);if(!x){m.innerHTML=`<p class="
  if(u.role==='directeur')act+=`<p style="margin-top:16px"><button class="btn s d" data-act="delsheet">${esc(t('del'))}</button></p>`;
  const pdfv=isPdfSheet(x);const shv=S.shv||(matchMedia('(max-width:760px)').matches?'sum':'pdf');
  m.innerHTML=`${navbar('back')}${pdfv?`<div class="seg" style="margin-bottom:12px"><button data-act="shv" data-v="pdf" aria-pressed="${shv==='pdf'}">${esc(t('viewSheet'))}</button><button data-act="shv" data-v="sum" aria-pressed="${shv==='sum'}">${esc(t('summary'))}</button></div>`:''}<div class="split"><div>${pdfv&&shv==='pdf'?pdfSheetView(x):sheetDoc(x)}</div>
- <aside class="stackf"><div class="card">${act}</div><div class="card"><h3>${esc(t('history'))}</h3><ul class="hist">${hist(x).map(h=>`<li><b>${esc(uname(h.by))}</b> ${esc(t('h_'+h.action))}<br><span class="mute">${esc(fdt(h.at))}</span>${h.note?`<br>« ${esc(h.note)} »`:''}</li>`).join('')}</ul></div></aside></div>`;
+ <aside class="stackf"><div class="card">${act}</div><div class="card"><h3>${esc(t('sigsT'))}</h3>${sigSteps(x)}<h3 style="margin-top:18px">${esc(t('history'))}</h3><ul class="hist">${hist(x).map(h=>`<li><b>${esc(uname(h.by))}</b> ${esc(t('h_'+h.action))}<br><span class="mute">${esc(new Date(h.at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</span>${h.note?`<br>« ${esc(h.note)} »`:''}</li>`).join('')}</ul>${u.role==='directeur'?`<button class="btn s plain" data-act="sheetact" data-id="${esc(x.id)}" style="margin-top:6px">${ic('activity')}${esc(t('seeInAct'))}</button>`:''}</div></aside></div>`;
  if(pdfv&&shv==='pdf')mountSheetPdf(x);
  if($('#padA')){pad('padA');S.editing=true}}
 
@@ -445,7 +489,7 @@ const ichip=s=>`<span class="chip ist-${esc(s)}">${esc(t('i_'+s))}</span>`;
 const fshort=s=>s?pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short'}):'';
 const fper=v=>`${fshort(v.from)} – ${fdate(v.to)}`;
 function invTotals(lines,tax){const sub=cents(lines.reduce((s,l)=>s+cents((+l.hours||0)*(+l.rate||0)),0));const tps=tax?cents(sub*TPS):0,tvq=tax?cents(sub*TVQ):0;return{subtotal:sub,tps,tvq,total:cents(sub+tps+tvq)}}
-const rateFor=(agId,prof)=>byId('agencies',agId)?.billing?.rates?.[prof];
+const rateFor=(agId,prof)=>{const a=byId('agencies',agId);return a?.billing?.rates?.[prof]??a?.rates?.[prof]};
 function billedSet(inv){const s=new Set();for(const v of S.data.invoices)if(v.id!==inv.id&&v.agencyId===inv.agencyId&&v.status!=='brouillon')for(const l of v.lines||[])if(l.sheetId)s.add(l.sheetId);return s}
 // automatic check of every line against the approved pink sheets and the agreed rates
 function invChecks(inv){const taken=billedSet(inv),per={},seen=new Set();let err=0,warn=0,hrs=0,n=0;
@@ -485,7 +529,7 @@ function vInvoices(m,u){const own=u.role==='agence_proprio';const pri=own?['a_co
   <div class="row"><label for="b_mail">${esc(t('billEmail'))}</label><input id="b_mail" name="email" type="email" maxlength="120" value="${esc(b.email||'')}"></div>
   <div class="row"><div class="two"><label>${esc(t('tpsNo'))}<input name="tps" maxlength="40" value="${esc(b.tps||'')}"></label><label>${esc(t('tvqNo'))}<input name="tvq" maxlength="40" value="${esc(b.tvq||'')}"></label></div></div></div>
   <p style="margin-top:12px"><button class="btn p">${esc(t('save'))}</button></p>
-  <div class="gh">${esc(t('rates'))}</div><div class="group">${Object.keys(b.rates||{}).length?Object.entries(b.rates).map(([p,r])=>`<div class="row inline"><span>${esc(p)}</span><b>${money(r)} / h</b></div>`).join(''):`<div class="row"><span class="mute">${esc(t('noRates'))}</span></div>`}</div><p class="gf">${esc(t('ratesH'))}</p></form>`:''}`}
+  <div class="gh">${esc(t('rates'))}</div><div class="group">${Object.keys({...(ag?.rates||{}),...(b.rates||{})}).length?Object.entries({...(ag?.rates||{}),...(b.rates||{})}).map(([p,r])=>`<div class="row inline"><span>${esc(p)}</span><b>${money(r)} / h</b></div>`).join(''):`<div class="row"><span class="mute">${esc(t('noRates'))}</span></div>`}</div><p class="gf">${esc(t('ratesH'))}</p></form>`:''}`}
 function vInvNew(m,u){const n=S.invNew||(S.invNew=presetRange('last'));
  const ag=byId('agencies',u.agencyId);const taken=new Set();for(const v of S.data.invoices)if(v.status!=='brouillon')for(const l of v.lines||[])if(l.sheetId)taken.add(l.sheetId);
  const sh=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.status==='approuve'&&s.date>=n.from&&s.date<=n.to&&!taken.has(s.id));
@@ -570,7 +614,7 @@ function printInv(){const v=S.inv&&S.inv.id===S.arg?S.inv:byId('invoices',S.arg)
  <table class="tt"><tr><td>${esc(t('subtotal'))}</td><td class="r">${money(tt.subtotal)}</td></tr><tr><td>TPS (5 %) ${esc(b.tps||'')}</td><td class="r">${money(tt.tps)}</td></tr><tr><td>TVQ (9,975 %) ${esc(b.tvq||'')}</td><td class="r">${money(tt.tvq)}</td></tr><tr class="g"><td>${esc(t('total'))}</td><td class="r">${money(tt.total)}</td></tr></table>
  ${v.notes?`<p class="nt">${esc(v.notes)}</p>`:''}<p class="ft">${esc(t('app'))}</p></div>`;
  window.print()}
-function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['users',t('users')],['agencies',t('agencies')],['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
+function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['users',t('users')],['agencies',t('agencies')],['activity',t('activity')],['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
 
 /* ---------- residence PDF sheets ---------- */
 let PJ=null;const pdfDocs={};
@@ -746,13 +790,172 @@ async function saveUser(u){const f=$('#fUser'),fd=new FormData(f),e=S.arg?byId('
  if((!e||body.password)&&body.password.length<8){err.textContent=t('pwMin');return}
  if(!body.password)delete body.password;
  if(await write(()=>api(e?'PUT':'POST',e?'/api/users/'+e.id:'/api/users',body),t('saved'))){S.arg=null;render()}}
-/* agencies */
-function vAgencies(m){const cnt=id=>S.data.users.filter(x=>x.agencyId===id).length;const e=S.arg?byId('agencies',S.arg):null;
- m.innerHTML=`<div class="head"><h1>${esc(t('agencies'))}</h1></div><div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)"><div class="card">
- ${S.data.agencies.length?`<table class="stack"><thead><tr><th>${esc(t('agName'))}</th><th>${esc(t('phone'))}</th><th class="r">${esc(t('people'))}</th><th></th></tr></thead><tbody>${[...S.data.agencies].sort((a,b)=>a.name.localeCompare(b.name)).map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.phone||'')}</td><td class="r">${cnt(a.id)}</td><td class="r"><button class="btn s" data-act="editag" data-id="${esc(a.id)}">${esc(t('edit'))}</button> <button class="btn s d" data-act="delag" data-id="${esc(a.id)}">${esc(t('del'))}</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">—</p>'}</div>
- <form class="card stackf" id="fAg"><h2>${esc(e?e.name:t('newA'))}</h2><label>${esc(t('agName'))}<input name="name" required maxlength="80" value="${esc(e?.name||'')}"></label><label>${esc(t('phone'))}<input name="phone" maxlength="30" value="${esc(e?.phone||'')}"></label>
- <fieldset class="rates"><legend>${esc(t('ratesF'))}</legend>${profs().map((p,i)=>`<label class="rrow"><span>${esc(p)}</span><input type="number" inputmode="decimal" step="0.01" min="0" name="rate_${i}" value="${esc(e?.billing?.rates?.[p]??'')}" placeholder="—"></label>`).join('')}<span class="mute small" style="font-weight:400">${esc(t('ratesFH'))}</span></fieldset>
- <div class="filters"><button class="btn p">${esc(t('save'))}</button>${e?`<button type="button" class="btn" data-act="go" data-v="agencies">${esc(t('cancel'))}</button>`:''}</div></form></div>`}
+/* ---------- agencies: marketplace (director) ---------- */
+const listedRate=(a,p)=>a?.rates?.[p];
+const agreedRate=(a,p)=>a?.billing?.rates?.[p];
+const effRate=(a,p)=>agreedRate(a,p)??listedRate(a,p);
+const profShort=p=>{const m=String(p).match(/\(([A-Z0-9]{2,6})\)\s*$/);return m?m[1]:String(p)};
+const AGC=['#c2185b','#3756a8','#18804f','#a35a00','#6b3fa0','#00838f','#8d4b2f'];
+function agAvatar(a,big){const pr=a?.profile||{};const sz=big?' big':'';if(pr.logo)return`<span class="agav${sz}"><img src="${esc(pr.logo)}" alt=""></span>`;
+ let h=0;for(const ch of String(a?.name||''))h=(h*31+ch.charCodeAt(0))>>>0;const ini=String(a?.name||'?').split(/\s+/).filter(w=>/^[A-Za-zÀ-ÿ]/.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+ return`<span class="agav${sz}" style="--ac:${AGC[h%AGC.length]}">${esc(ini||'?')}</span>`}
+const rateTxt=n=>n==null?'—':money(n);
+function agStats(id){const [a]=range('30');const sh=S.data.sheets.filter(x=>x.agencyId===id);const r=sh.filter(x=>x.date>=a);
+ return{emps:S.data.users.filter(x=>x.agencyId===id&&x.role==='agence_employe').length,shifts:r.length,hours:r.filter(x=>x.status==='approuve').reduce((s,x)=>s+(+x.hours||0),0),
+  billed:S.data.invoices.filter(v=>v.agencyId===id&&['approuvee','payee'].includes(v.status)).reduce((s,v)=>s+v.total,0),all:sh.length}}
+function mkState(){if(!S.mk)S.mk={tab:'mine',prof:profs()[0],sort:'price',region:'',q:''};if(!profs().includes(S.mk.prof))S.mk.prof=profs()[0];return S.mk}
+function mkList(){const k=mkState(),q=k.q.trim().toLowerCase();
+ let l=S.data.agencies.filter(a=>(k.tab==='mine'?a.partner:k.tab==='find'?!a.partner:true)&&(!k.region||(a.profile?.regions||[]).includes(k.region))&&(!q||(a.name+' '+(a.profile?.regions||[]).join(' ')+' '+(a.profile?.about||'')).toLowerCase().includes(q)));
+ const r=a=>effRate(a,k.prof);
+ l.sort((x,y)=>k.sort==='name'?x.name.localeCompare(y.name):(r(x)==null)-(r(y)==null)||(r(x)??0)-(r(y)??0)||x.name.localeCompare(y.name));
+ return l}
+function agCard(a,minR){const k=S.mk,pr=a.profile||{},st=agStats(a.id),r=effRate(a,k.prof),ag=agreedRate(a,k.prof),li=listedRate(a,k.prof);
+ const others=profs().filter(p=>p!==k.prof&&effRate(a,p)!=null);
+ return`<article class="agc${a.partner?' on':''}"><button class="agc-hit" data-act="go" data-v="agency" data-id="${esc(a.id)}" aria-label="${esc(t('seeProfile'))} ${esc(a.name)}"></button>
+ <div class="agc-h">${agAvatar(a)}<div class="agc-t"><h3>${esc(a.name)}</h3><p>${esc((pr.regions||[]).join(' · ')||t('noRegion'))}</p></div>${a.partner?`<span class="badge ok">${ic('check')}${esc(t('partner'))}</span>`:''}</div>
+ <div class="agc-rate"><span class="k">${esc(profShort(k.prof))}</span><span class="v"><b>${r==null?'—':esc(money(r))}</b>${r==null?`<span class="mute small">${esc(t('notOffered'))}</span>`:'<span class="u">/ h</span>'}</span>${r!=null&&minR!=null&&r<=minR?`<span class="badge best">${esc(t('lowest'))}</span>`:''}</div>
+ ${ag!=null&&li!=null&&ag!==li?`<p class="agc-note">${esc(t('agreedVs').replace('{a}',money(ag)).replace('{l}',money(li)))}</p>`:''}
+ ${others.length?`<ul class="agc-rates">${others.slice(0,5).map(p=>`<li><span>${esc(profShort(p))}</span><b>${esc(money(effRate(a,p)))}</b></li>`).join('')}</ul>`:''}
+ <div class="agc-meta">${pr.avail247?`<span>${esc(t('avail247'))}</span>`:''}${pr.notice?`<span>${esc(t('noticeS').replace('{n}',pr.notice))}</span>`:''}${a.partner?`<span>${st.emps} ${esc(t('empsS'))}</span><span>${esc(fh(st.hours))} · 30 j</span>`:''}</div>
+ <div class="agc-f">${a.partner?`<button class="btn s" data-act="go" data-v="agency" data-id="${esc(a.id)}">${esc(t('seeProfile'))}</button>`:`<button class="btn s p" data-act="agpartner" data-id="${esc(a.id)}" data-on="1">${ic('new')}${esc(t('addToRes'))}</button><button class="btn s" data-act="go" data-v="agency" data-id="${esc(a.id)}">${esc(t('seeProfile'))}</button>`}</div></article>`}
+function agCompare(list){const ps=profs();if(!list.length)return`<p class="empty">${esc(t('noAgFound'))}</p>`;
+ return`<div class="card cmpw"><div class="scroll"><table class="cmp"><thead><tr><th>${esc(t('profession'))}</th>${list.map(a=>`<th><button class="cmph" data-act="go" data-v="agency" data-id="${esc(a.id)}">${agAvatar(a)}<span>${esc(a.name)}</span>${a.partner?`<i class="dot" title="${esc(t('partner'))}"></i>`:''}</button></th>`).join('')}</tr></thead>
+ <tbody>${ps.map(p=>{const vals=list.map(a=>effRate(a,p));const nums=vals.filter(v=>v!=null);const mn=nums.length?Math.min(...nums):null;const avg=nums.length?nums.reduce((s,v)=>s+v,0)/nums.length:null;
+  return`<tr${S.mk.prof===p?' class="sel"':''}><th scope="row"><b>${esc(profShort(p))}</b>${profShort(p)!==p?`<span class="mute small">${esc(p)}</span>`:''}${avg!=null?`<span class="mute small">${esc(t('avgL'))} ${esc(money(avg))}</span>`:''}</th>${vals.map(v=>`<td class="r${v!=null&&v===mn&&nums.length>1?' best':''}">${v==null?'<span class="mute">—</span>':esc(money(v))}</td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>
+ <p class="gf">${esc(t('cmpH'))}</p>`}
+function vAgencies(m,u){const k=mkState();const list=mkList();const all=S.data.agencies;
+ const regions=[...new Set(all.flatMap(a=>a.profile?.regions||[]))].sort((a,b)=>a.localeCompare(b));
+ const nums=list.map(a=>effRate(a,k.prof)).filter(v=>v!=null);const minR=nums.length>1?Math.min(...nums):null;
+ const cnt=on=>all.filter(a=>!!a.partner===on).length;
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('agencies'))}</h1><p class="sub">${esc(t('mkSub'))}</p></div><button class="btn p" data-act="aginvite">${ic('new')}${esc(t('inviteAg'))}</button></div>
+ <div class="seg mktabs" role="tablist"><button data-act="mktab" data-v="mine" aria-pressed="${k.tab==='mine'}">${esc(t('mkMine'))} <span class="mute">${cnt(true)}</span></button><button data-act="mktab" data-v="find" aria-pressed="${k.tab==='find'}">${esc(t('mkFind'))} <span class="mute">${cnt(false)}</span></button><button data-act="mktab" data-v="cmp" aria-pressed="${k.tab==='cmp'}">${esc(t('mkCmp'))}</button></div>
+ <div class="filters mkf"><label class="mkprof"><span>${esc(t('cmpFor'))}</span><select data-mk="prof">${profs().map(p=>opt(p,p,k.prof===p)).join('')}</select></label>
+ ${k.tab!=='cmp'?`<select data-mk="sort" aria-label="${esc(t('sortL'))}">${opt('price',t('sortPrice'),k.sort==='price')}${opt('name',t('sortName'),k.sort==='name')}</select>`:''}
+ <select data-mk="region" aria-label="${esc(t('region'))}">${opt('',t('allRegions'),!k.region)}${regions.map(r=>opt(r,r,k.region===r)).join('')}</select>
+ <input type="search" data-mk="q" value="${esc(k.q)}" placeholder="${esc(t('searchAg'))}" aria-label="${esc(t('searchAg'))}"></div>
+ ${k.tab==='cmp'?agCompare(list):list.length?`<div class="agrid">${list.map(a=>agCard(a,minR)).join('')}</div>`:`<div class="emptyc">${ic('agencies')}<p>${esc(k.tab==='mine'?t('noPartners'):t('noAgFound'))}</p>${k.tab==='mine'?`<button class="btn" data-act="mktab" data-v="find">${esc(t('mkFind'))}</button>`:''}</div>`}
+ <div id="agDlg"></div>`;
+ if(S.agDlg)agInviteDlg()}
+function agInviteDlg(){const w=$('#agDlg');if(!w)return;if(!S.agDlg){w.innerHTML='';document.body.classList.remove('dlg');return}document.body.classList.add('dlg');S.editing=true;
+ w.innerHTML=`<div class="fdlg-back" data-act="agdlgx"></div><form class="fdlg" id="fInvite" role="dialog" aria-modal="true" aria-labelledby="invT">
+ <div class="fdlg-h"><h2 id="invT">${esc(t('inviteAg'))}</h2><button type="button" class="iconbtn" data-act="agdlgx" aria-label="${esc(t('close'))}">✕</button></div>
+ <div class="group"><div class="row"><label for="ia_n">${esc(t('agName'))}</label><input id="ia_n" name="name" required maxlength="80"></div>
+ <div class="row"><div class="two"><label>${esc(t('phone'))}<input name="phone" maxlength="30" inputmode="tel"></label><label>${esc(t('email'))}<input name="email" type="email" maxlength="120"></label></div></div>
+ <div class="row inline"><label for="ia_p">${esc(t('addNow'))}</label><input id="ia_p" name="partner" type="checkbox" class="switch" checked></div></div>
+ <div class="gh">${esc(t('ownerAcc'))}</div><div class="group"><div class="row"><label for="ia_on">${esc(t('name'))}</label><input id="ia_on" name="oname" maxlength="80"></div>
+ <div class="row"><div class="two"><label>${esc(t('username'))}<input name="ouser" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label>${esc(t('password'))}<input name="opw" type="password" minlength="8" autocomplete="new-password" placeholder="${esc(t('pwMin'))}"></label></div></div></div>
+ <p class="gf">${esc(t('ownerAccH'))}</p>
+ <div class="fdlg-f"><button type="button" class="btn" data-act="agdlgx">${esc(t('cancel'))}</button><span style="flex:1"></span><button class="btn p">${esc(t('inviteBtn'))}</button></div></form>`;
+ setTimeout(()=>$('#ia_n')?.focus(),30)}
+
+/* one agency: profile, rates (listed and agreed with the residence), stats, recent activity */
+function vAgency(m,u){const a=byId('agencies',S.arg);if(!a){m.innerHTML=`${navbar('go','agencies')}<p class="empty">${esc(t('noData'))}</p>`;return}
+ const pr=a.profile||{},st=agStats(a.id),ps=profs(),hasUsers=S.data.users.some(x=>x.agencyId===a.id);
+ const mkAvg=p=>{const v=S.data.agencies.map(x=>listedRate(x,p)).filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+ m.innerHTML=`${navbar('go','agencies')}<div class="agp-h card">${agAvatar(a,true)}<div class="agp-t"><h1>${esc(a.name)}</h1><p class="sub">${esc((pr.regions||[]).join(' · ')||t('noRegion'))}</p>
+  <div class="agp-tags">${a.partner?`<span class="badge ok">${ic('check')}${esc(t('partner'))}${a.partnerSince?' · '+esc(t('since'))+' '+esc(new Date(a.partnerSince).toLocaleDateString(loc(),{month:'long',year:'numeric'})):''}</span>`:`<span class="badge">${esc(t('notPartner'))}</span>`}${pr.avail247?`<span class="badge">${esc(t('avail247'))}</span>`:''}${pr.notice?`<span class="badge">${esc(t('noticeS').replace('{n}',pr.notice))}</span>`:''}</div></div>
+  <div class="agp-a">${a.partner?`<button class="btn d" data-act="agpartner" data-id="${esc(a.id)}" data-on="0">${esc(t('removeFromRes'))}</button>`:`<button class="btn p" data-act="agpartner" data-id="${esc(a.id)}" data-on="1">${ic('new')}${esc(t('addToRes'))}</button>`}</div></div>
+ <div class="split agp">
+ <div>
+  ${a.partner?`<div class="kpis"><div class="kpi"><b>${st.emps}</b><span>${esc(t('empsL'))}</span></div><div class="kpi"><b>${st.shifts}</b><span>${esc(t('shifts30'))}</span></div><div class="kpi"><b>${esc(fh(st.hours))}</b><span>${esc(t('hours30'))}</span></div><div class="kpi"><b>${esc(money(st.billed))}</b><span>${esc(t('billedL'))}</span></div></div>`:''}
+  <form id="fAgr"><div class="gh">${esc(t('ratesT'))}</div><div class="group ratest"><div class="row rth"><span>${esc(t('profession'))}</span><span>${esc(t('listedR'))}</span><span>${esc(t('agreedR'))}</span></div>
+  ${ps.map((p,i)=>{const li=listedRate(a,p),ag=agreedRate(a,p),av=mkAvg(p);const d=li!=null&&av!=null?li-av:null;
+   return`<div class="row rtr"><span><b>${esc(profShort(p))}</b>${profShort(p)!==p?`<span class="mute small">${esc(p)}</span>`:''}</span><span class="lr">${li==null?'<span class="mute">—</span>':`<b>${esc(money(li))}</b>${d!=null&&Math.abs(d)>=0.25?`<span class="small ${d<0?'ok':'mute'}">${d<0?'−':'+'}${esc(money(Math.abs(d)))} ${esc(t('vsAvg'))}</span>`:''}`}</span>
+   <span><input type="number" inputmode="decimal" step="0.01" min="0" name="ar_${i}" value="${esc(ag??'')}" placeholder="${esc(li!=null?String(li):'—')}" aria-label="${esc(t('agreedR'))} ${esc(p)}"></span></div>`}).join('')}</div>
+  <p class="gf">${esc(t('agreedH'))}</p><p style="margin-top:10px"><button class="btn p">${esc(t('saveRates'))}</button></p></form>
+  <div class="gh">${esc(t('recentAct'))}</div><div class="group" id="agAct"><div class="row"><span class="mute">${esc(t('loading'))}</span></div></div>
+ </div>
+ <aside class="stackf">
+  <div class="card"><h3>${esc(t('aboutAg'))}</h3><p class="pre">${esc(pr.about||t('noAbout'))}</p>
+  <ul class="contact">${a.phone?`<li>${ic('phone')}<a href="tel:${esc(a.phone.replace(/[^0-9+]/g,''))}">${esc(a.phone)}</a></li>`:''}${pr.email?`<li>${ic('mail')}<a href="mailto:${esc(pr.email)}">${esc(pr.email)}</a></li>`:''}${pr.website?`<li>${ic('web')}<a href="${esc(pr.website)}" target="_blank" rel="noopener noreferrer">${esc(pr.website.replace(/^https?:\/\//,''))}</a></li>`:''}</ul></div>
+  <form class="card stackf" id="fAg"><h3>${esc(t('agContact'))}</h3><label>${esc(t('agName'))}<input name="name" required maxlength="80" value="${esc(a.name)}"></label><label>${esc(t('phone'))}<input name="phone" maxlength="30" value="${esc(a.phone||'')}"></label>
+  <div class="filters" style="margin:0"><button class="btn">${esc(t('save'))}</button>${hasUsers?'':`<button type="button" class="btn d" data-act="delag" data-id="${esc(a.id)}">${esc(t('del'))}</button>`}</div>${hasUsers?`<p class="small mute" style="margin:0">${esc(t('agHasUsersH'))}</p>`:''}</form>
+ </aside></div>`;
+ actFetch({agency:a.id,limit:8}).then(d=>{const el=$('#agAct');if(el&&S.view==='agency'&&S.arg===a.id)el.innerHTML=d.items.length?d.items.map(evRow).join(''):`<div class="row"><span class="mute">${esc(t('noAct'))}</span></div>`}).catch(()=>{const el=$('#agAct');if(el)el.innerHTML=`<div class="row"><span class="mute">${esc(t('err'))}</span></div>`})}
+
+/* the agency owner's public profile and listed rates */
+function vAgProfile(m,u){const a=byId('agencies',u.agencyId);if(!a){m.innerHTML=`<p class="empty">${esc(t('noData'))}</p>`;return}S.editing=true;
+ const pr=S.agLogo!==undefined?{...(a.profile||{}),logo:S.agLogo}:(a.profile||{});
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('agProfile'))}</h1><p class="sub">${esc(t('agProfileSub').replace('{r}',S.settings?.name||''))}</p></div></div>
+ <div class="split agpf"><form id="fProf">
+  <div class="gh">${esc(t('identity'))}</div><div class="group">
+   <div class="row logo-row">${agAvatar({...a,profile:pr},true)}<div class="stackf" style="gap:6px"><label class="btn s" style="width:max-content">${esc(t('chooseLogo'))}<input type="file" accept="image/png,image/jpeg,image/webp" data-logo hidden></label>${pr.logo?`<button type="button" class="btn s plain" data-act="logodel">${esc(t('removeLogo'))}</button>`:''}<span class="small mute">${esc(t('logoH'))}</span></div></div>
+   <div class="row"><label for="pf_n">${esc(t('agName'))}</label><input id="pf_n" name="name" required maxlength="80" value="${esc(a.name)}"></div>
+   <div class="row"><label for="pf_a">${esc(t('aboutAg'))}</label><textarea id="pf_a" name="about" rows="4" maxlength="1200" placeholder="${esc(t('aboutPh'))}">${esc(pr.about||'')}</textarea></div>
+   <div class="row"><label for="pf_r">${esc(t('regionsL'))}</label><input id="pf_r" name="regions" maxlength="400" value="${esc((pr.regions||[]).join(', '))}" placeholder="Montréal, Laval"><span class="small mute" style="font-weight:400">${esc(t('regionsH'))}</span></div></div>
+  <div class="gh">${esc(t('contactL'))}</div><div class="group">
+   <div class="row"><div class="two"><label>${esc(t('phone'))}<input name="phone" maxlength="30" inputmode="tel" value="${esc(a.phone||'')}"></label><label>${esc(t('email'))}<input name="email" type="email" maxlength="120" value="${esc(pr.email||'')}"></label></div></div>
+   <div class="row"><label for="pf_w">${esc(t('website'))}</label><input id="pf_w" name="website" type="url" maxlength="200" value="${esc(pr.website||'')}" placeholder="https://"></div></div>
+  <div class="gh">${esc(t('availL'))}</div><div class="group">
+   <div class="row inline"><label for="pf_247">${esc(t('avail247'))}</label><input id="pf_247" name="avail247" type="checkbox" class="switch"${pr.avail247?' checked':''}></div>
+   <div class="row"><label for="pf_no">${esc(t('noticeL'))}</label><input id="pf_no" name="notice" maxlength="60" value="${esc(pr.notice||'')}" placeholder="${esc(t('noticePh'))}"></div></div>
+  <div class="gh">${esc(t('myRates'))}</div><div class="group">${profs().map((p,i)=>`<div class="row inline rrow2"><label for="pr_${i}">${esc(p)}</label><span class="ratein"><input id="pr_${i}" type="number" inputmode="decimal" step="0.01" min="0" name="rate_${i}" value="${esc(listedRate(a,p)??'')}" placeholder="—"><span>$ / h</span></span></div>`).join('')}</div>
+  <p class="gf">${esc(t('myRatesH'))}</p>
+  ${Object.keys(a.billing?.rates||{}).length?`<div class="gh">${esc(t('agreedWith').replace('{r}',S.settings?.name||''))}</div><div class="group">${Object.entries(a.billing.rates).map(([p,r])=>`<div class="row inline"><span>${esc(p)}</span><b>${esc(money(r))} / h</b></div>`).join('')}</div><p class="gf">${esc(t('agreedWithH'))}</p>`:''}
+  <div class="actbar"><button class="btn p big">${esc(t('save'))}</button></div></form>
+ <aside><div class="gh">${esc(t('previewCard'))}</div><div id="agPrev"></div><p class="gf">${esc(a.partner?t('youArePartner').replace('{r}',S.settings?.name||''):t('notPartnerYet'))}</p></aside></div>`;
+ agPrev()}
+function profFromForm(f){const fd=new FormData(f);const rates={};profs().forEach((p,i)=>{const v=parseFloat(String(fd.get('rate_'+i)||'').replace(',','.'));if(v>0)rates[p]=v});
+ return{name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim(),email:(fd.get('email')||'').trim(),website:(fd.get('website')||'').trim(),about:fd.get('about')||'',regions:String(fd.get('regions')||'').split(',').map(s=>s.trim()).filter(Boolean),avail247:!!fd.get('avail247'),notice:(fd.get('notice')||'').trim(),rates}}
+function agPrev(){const f=$('#fProf'),w=$('#agPrev');if(!f||!w)return;const a=byId('agencies',me().agencyId);const v=profFromForm(f);
+ const fake={...a,name:v.name||a.name,phone:v.phone,rates:v.rates,billing:{},partner:false,profile:{...(a.profile||{}),...v,logo:S.agLogo!==undefined?S.agLogo:a.profile?.logo}};
+ const keep=S.mk;S.mk={...mkState(),prof:profs().find(p=>v.rates[p]!=null)||profs()[0]};w.innerHTML=agCard(fake,null).replace(/<button class="agc-hit"[^>]*><\/button>/,'').replace(/<div class="agc-f">[\s\S]*?<\/div><\/article>$/,'</article>');S.mk=keep}
+async function pickLogo(file){if(!file)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type)){toast(t('logoBad'));return}
+ const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+  const s=160,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,s,s);const r=Math.min(s/img.width,s/img.height);const w=img.width*r,h=img.height*r;x.drawImage(img,(s-w)/2,(s-h)/2,w,h);
+  S.agLogo=c.toDataURL('image/jpeg',0.86);S.agKeep=profFromForm($('#fProf'));vAgProfile($('#main'),me());restoreProf()}catch(e){toast(t('logoBad'))}finally{URL.revokeObjectURL(url)}}
+function restoreProf(){const v=S.agKeep,f=$('#fProf');if(!v||!f)return;S.agKeep=null;const E=f.elements;E.name.value=v.name;E.phone.value=v.phone;E.email.value=v.email;E.website.value=v.website;E.about.value=v.about;E.regions.value=v.regions.join(', ');E.avail247.checked=v.avail247;E.notice.value=v.notice;profs().forEach((p,i)=>{E['rate_'+i].value=v.rates[p]??''});agPrev()}
+
+/* ---------- activity (director) ---------- */
+const ACATS=['sheets','invoices','agencies','forms','users','logins'];
+const roCls=r=>({directeur:'ro-dir',coordonnateur:'ro-coord',agence_employe:'ro-employe',agence_proprio:'ro-own'})[r]||'ro-auto';
+const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+async function actFetch(p){const qs=new URLSearchParams(Object.entries(p).filter(([,v])=>v!==''&&v!=null)).toString();return api('GET','/api/activity?'+qs)}
+function actParams(){const a=S.act,[f,to]=a.period==='all'?['','']:a.period==='today'?[today(),today()]:range(a.period);return{cat:a.cat,actor:a.actor,role:a.role,agency:a.agency,target:a.target||'',from:f,to:a.period==='all'?'':to,limit:80}}
+async function actLoad(more){const a=S.act;const p=actParams();const key=JSON.stringify(p);if(!more){a.key=key;a.loading=true}
+ try{const d=await actFetch({...p,...(more&&a.items.length?{before:a.items[a.items.length-1].cursor}:{})});if(a.key!==key)return;a.items=more?[...a.items,...d.items]:d.items;a.more=d.more;if(!more)a.counts=d.counts;a.err=false}
+ catch(e){a.err=true}finally{a.loading=false}if(S.view==='activity')actBody()}
+function evText(e){const m=e.meta||{};const fill=s=>s.replace(/\{(\w+)\}/g,(_,k)=>k==='date'?(m.date?pd(m.date).toLocaleDateString(loc(),{day:'numeric',month:'short'}):''):k==='total'?money(m.total):k==='role'?t('r_'+(m.role||'')):`<b>${esc(m[k]??'')}</b>`);
+ return fill(esc(t('a_'+e.action)))+(e.action==='user_update'&&m.pw?esc(t('a_pw')):'')}
+function evTarget(e){if(e.targetType==='sheet'&&byId('sheets',e.targetId))return['open',e.targetId];if(e.targetType==='invoice'&&byId('invoices',e.targetId))return['openinv',e.targetId];if(e.targetType==='agency'&&byId('agencies',e.targetId))return['agency',e.targetId];return null}
+function evRow(e){const tg=evTarget(e),m=e.meta||{};const agn=e.agencyId&&e.actorRole?.startsWith('agence')?agname(e.agencyId):'';
+ const tag=tg?(tg[0]==='agency'?`button class="ev" data-act="go" data-v="agency" data-id="${esc(tg[1])}"`:`button class="ev" data-act="${tg[0]}" data-id="${esc(tg[1])}"`):'div class="ev"';
+ return`<${tag}><span class="av ${roCls(e.actorRole)}">${esc(initials(e.actorName))}</span><span class="evm"><span class="evt"><b>${esc(e.actorName||'—')}</b> ${evText(e)}</span><span class="evs">${esc(e.actorRole?t('r_'+e.actorRole):'')}${agn&&agn!=='—'?' · '+esc(agn):''}${m.note?` · « ${esc(m.note)} »`:''}</span></span><time datetime="${esc(e.at)}">${esc(new Date(e.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}))}</time>${tg?ic('chev'):''}</${tag.split(' ')[0]}>`}
+function dayLabel(d){const k=ymd(d),td=today(),y=ymd(new Date(Date.now()-864e5));if(k===td)return t('todayL');if(k===y)return t('yesterday');return d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined})}
+function vActivity(m,u){if(!S.act)S.act={period:'30',cat:'',actor:'',role:'',agency:'',target:'',items:[],more:false,counts:{},key:''};const a=S.act;
+ const people=[...S.data.users].sort((x,y)=>ROLES.indexOf(x.role)-ROLES.indexOf(y.role)||x.name.localeCompare(y.name));
+ const tsheet=a.target?byId('sheets',a.target):null;
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('activity'))}</h1><p class="sub">${esc(t('actSub'))}</p></div><button class="btn s" data-act="actcsv">${ic('down')}${esc(t('csv'))}</button></div>
+ ${a.target?`<button class="alert" data-act="acttarget">${ic('list')}<span>${esc(t('actOneSheet'))} ${tsheet?`<b>${esc(byId('users',tsheet.employeeId)?.name||tsheet.empName)}</b> · ${esc(fdate(tsheet.date))}`:''} · <u>${esc(t('showAll'))}</u></span></button>`:''}
+ <div class="filters"><select data-af="period" aria-label="${esc(t('period'))}">${['today','week','30','90','all'].map(p=>opt(p,p==='today'?t('todayL'):t('p_'+p),a.period===p)).join('')}</select>
+ <select data-af="actor" aria-label="${esc(t('person'))}">${opt('',t('everyone'),!a.actor)}${ROLES.map(r=>{const g=people.filter(x=>x.role===r);return g.length?`<optgroup label="${esc(t('r_'+r))}">${g.map(x=>opt(x.id,x.name+(x.agencyId?' · '+agname(x.agencyId):''),a.actor===x.id)).join('')}</optgroup>`:''}).join('')}</select>
+ <select data-af="role" aria-label="${esc(t('role'))}">${opt('',t('allRoles'),!a.role)}${ROLES.map(r=>opt(r,t('r_'+r),a.role===r)).join('')}</select>
+ <select data-af="agency" aria-label="${esc(t('agency'))}">${opt('',t('allAg'),!a.agency)}${S.data.agencies.filter(x=>x.partner||S.data.users.some(y=>y.agencyId===x.id)).map(x=>opt(x.id,x.name,a.agency===x.id)).join('')}</select></div>
+ <div class="chipbar" role="group" aria-label="${esc(t('actType'))}"><button data-act="acat" data-c="" aria-pressed="${!a.cat}">${esc(t('allActs'))}</button>${ACATS.map(c=>`<button data-act="acat" data-c="${c}" aria-pressed="${a.cat===c}">${esc(t('ac_'+c))}</button>`).join('')}</div>
+ <div id="actBody"></div>`;
+ const key=JSON.stringify(actParams());if(a.key!==key)actLoad(false);else actBody()}
+function actBody(){const el=$('#actBody');if(!el)return;const a=S.act,c=a.counts||{};
+ const n=(...k)=>k.reduce((s,x)=>s+(c[x]||0),0);
+ const kp=[[n('sheet_submit','sheet_resubmit'),t('k_empSig'),'ro-employe'],[n('sheet_confirm'),t('k_coordSig'),'ro-coord'],[n('sheet_approve'),t('k_dirSig'),'ro-dir'],[n('sheet_return','inv_return'),t('k_returns'),'']];
+ if(a.loading&&!a.items.length){el.innerHTML=`<p class="mute">${esc(t('loading'))}</p>`;return}
+ if(a.err&&!a.items.length){el.innerHTML=`<p class="empty">${esc(t('err'))}</p>`;return}
+ const groups=[];for(const e of a.items){const d=new Date(e.at),k=ymd(d);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,d,l:[]};groups.push(g)}g.l.push(e)}
+ el.innerHTML=`<div class="kpis actk">${kp.map(k=>`<div class="kpi ${k[2]}"><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
+ ${groups.length?groups.map(g=>`<div class="gh">${esc(dayLabel(g.d))}</div><div class="group evs">${g.l.map(evRow).join('')}</div>`).join(''):`<div class="emptyc">${ic('activity')}<p>${esc(t('noAct'))}</p></div>`}
+ ${a.more?`<p style="text-align:center;margin-top:16px"><button class="btn" data-act="actmore">${esc(t('loadMore'))}</button></p>`:''}`}
+function actCsv(){const rows=[[t('date'),t('hourL'),t('person'),t('role'),t('agency'),t('actionL'),t('note')],...S.act.items.map(e=>{const d=new Date(e.at);const tmp=document.createElement('div');tmp.innerHTML=evText(e);
+ return[ymd(d),d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}),e.actorName,e.actorRole?t('r_'+e.actorRole):'',e.agencyId?agname(e.agencyId):'',tmp.textContent,e.meta?.note||'']})];
+ const csv='﻿'+rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(';')).join('\r\n');
+ const b=new Blob([csv],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='activite-'+today()+'.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},500)}
+
+/* sheet: who signed when, as steps */
+function sigSteps(x){const H=hist(x);const lastOf=a=>[...H].reverse().find(h=>h.action===a);
+ const ret=x.status==='retourne'?[...H].reverse().find(h=>h.action==='return'):null;
+ const full=s=>s?new Date(s).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+ const steps=[['employe',t('sec_employe'),x.sigEmp,x.sigEmp?.by||x.employeeId,lastOf('resubmit')||lastOf('submit')],['coord',t('sec_coord'),x.sigCoord,x.sigCoord?.by,lastOf('confirm')],['dir',t('sec_dir'),x.sigDir,x.sigDir?.by,lastOf('approve')]];
+ let cur=x.status==='a_confirmer'?1:x.status==='a_verifier'?2:x.status==='retourne'?0:3;
+ return`<ol class="steps">${steps.map(([r,lab,sg,by,h],i)=>{const done=!!sg&&!(x.status==='retourne'&&i>0);const now=!done&&i===cur;
+  return`<li class="ro-${r}${done?' done':now?' now':''}"><span class="sd">${done?ic('check'):i+1}</span><span class="sm"><span class="small mute">${esc(lab)}</span>${done?`<b>${esc(uname(by)!=='—'?uname(by):x.empName)}</b><span class="small">${esc(t(i===0?'signedAt':i===1?'confirmedAt':'approvedAt'))} ${esc(full(sg.at||h?.at))}</span>`:now?`<span class="small">${esc(i===0&&ret?t('waitFix'):t('waitingSig'))}</span>`:`<span class="small mute">${esc(t('notYet'))}</span>`}</span></li>`}).join('')}</ol>`}
 
 /* ---------- events ---------- */
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
@@ -807,11 +1010,23 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='deltpl'){if(!armed(b))return;if(await write(()=>api('DELETE','/api/templates/'+S.arg),t('deleted')))go('forms');return}
  if(a==='edituser'){S.arg=b.dataset.id;render();return}
  if(a==='deluser'){if(!armed(b))return;await write(()=>api('DELETE','/api/users/'+b.dataset.id),t('deleted'));return}
- if(a==='editag'){S.arg=b.dataset.id;render();return}
- if(a==='delag'){if(!armed(b))return;await write(()=>api('DELETE','/api/agencies/'+b.dataset.id),t('deleted'));return}
+ if(a==='delag'){if(!armed(b))return;if(await write(()=>api('DELETE','/api/agencies/'+b.dataset.id),t('deleted')))go('agencies');return}
+ if(a==='mktab'){mkState().tab=b.dataset.v;render();return}
+ if(a==='agpartner'){const on=b.dataset.on==='1';const ag=byId('agencies',b.dataset.id);if(!on&&!armed(b))return;await write(()=>api('POST','/api/agencies/'+b.dataset.id+'/partner',{partner:on}),(on?t('addedToRes'):t('removedFromRes')).replace('{n}',ag?.name||''));return}
+ if(a==='aginvite'){S.agDlg=true;agInviteDlg();return}
+ if(a==='agdlgx'){S.agDlg=false;S.editing=false;agInviteDlg();return}
+ if(a==='logodel'){S.agKeep=profFromForm($('#fProf'));S.agLogo='';vAgProfile($('#main'),u);restoreProf();return}
+ if(a==='acat'){S.act.cat=b.dataset.c;vActivity($('#main'),u);return}
+ if(a==='actmore'){b.disabled=true;await actLoad(true);return}
+ if(a==='actcsv'){actCsv();return}
+ if(a==='acttarget'){S.act.target='';vActivity($('#main'),u);return}
+ if(a==='sheetact'){go('activity');S.act={...(S.act||{period:'all',cat:'',actor:'',role:'',agency:'',items:[],more:false,counts:{}}),period:'all',cat:'',actor:'',role:'',agency:'',target:b.dataset.id,key:''};vActivity($('#main'),u);return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.click'))e.target.dataset.act==='openinv'?go('inv',e.target.dataset.id):go('sheet',e.target.dataset.id)});
 document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.mk){mkState()[el.dataset.mk]=el.value;if(el.dataset.mk!=='q'){render()}else{clearTimeout(S.qt);S.qt=setTimeout(()=>{const pos=el.selectionStart;render();const n=document.querySelector('[data-mk=q]');if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}return}
+ if(el.dataset.af){S.act[el.dataset.af]=el.value;vActivity($('#main'),me());return}
+ if(el.closest('#fProf')&&!el.dataset.logo){clearTimeout(S.pt);S.pt=setTimeout(agPrev,120);return}
  if(el.dataset.filt){S.filt[el.dataset.filt]=el.value;if(el.dataset.filt!=='q'){render()}else{clearTimeout(S.qt);S.qt=setTimeout(()=>{const pos=el.selectionStart;render();const n=document.querySelector('[data-filt=q]');if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}return}
  if(el.dataset.nk&&S.invNew){S.invNew[el.dataset.nk]=el.value;S.invNew.p='';clearTimeout(S.nt);S.nt=setTimeout(()=>{if(S.view==='invnew'&&el.value)vInvNew($('#main'),me())},400);return}
  if(el.dataset.lc!=null){S.invc[el.dataset.lc]=el.value;const r=document.querySelector('[data-act=invret]');if(r){const n=Object.values(S.invc).filter(x=>String(x).trim()).length;r.textContent=t('returnInv')+(n?` (${n})`:'')}return}
@@ -828,7 +1043,7 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.closest('#fSheet')&&$('#pdfPrev')&&!$('#pdfPrev').hidden){formPreview()}
  if(S.tpl){if(el.dataset.tk){S.tpl[el.dataset.tk]=el.type==='checkbox'?el.checked:el.value;prevTpl();return}
   if(el.dataset.fi!=null){const f=S.tpl.fields[+el.dataset.fi],k=el.dataset.fk;if(k==='req')f.req=el.checked;else if(k==='opts')f.opts=el.value.split(',').map(s=>s.trim());else f[k]=el.value;if(k==='type')vTpl($('#main'));else prevTpl()}}});
-document.addEventListener('change',e=>{const el=e.target;if(el.dataset.up){uploadPdf(el.files?.[0],el.dataset.up);el.value=''}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.up){uploadPdf(el.files?.[0],el.dataset.up);el.value=''}if(el.dataset.logo!=null){pickLogo(el.files?.[0]);el.value=''}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,u=me(),fd=new FormData(f);
  if(f.id==='fLogin'){const btn=f.querySelector('.btn.p');btn.disabled=true;try{await api('POST','/api/login',{username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')});S.view=null;S.editing=false;await load()}catch(er){$('#pinErr').textContent=er.code==='too_many_attempts'?t('e_too_many_attempts'):t('badpin')}finally{if(btn.isConnected)btn.disabled=false}return}
  if(f.id==='fSetup'){const body={residence:fd.get('res'),name:fd.get('dir'),username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')};if(String(body.password).length<8){toast(t('pwMin'));return}
@@ -836,9 +1051,13 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(f.id==='fPw'){if(await write(()=>api('POST','/api/me/password',{current:fd.get('current'),password:fd.get('password')}),t('pwChanged')))f.reset();return}
  if(f.id==='fSheet'){const btn=f.querySelector('.btn.p');btn.disabled=true;await submitSheet(u);if(btn.isConnected)btn.disabled=false;return}
  if(f.id==='fUser'){await saveUser(u);return}
- if(f.id==='fAg'){const e2=S.arg?byId('agencies',S.arg):null;
-  const rates={};profs().forEach((p,i)=>{const v=parseFloat(String(fd.get('rate_'+i)||'').replace(',','.'));if(v>0)rates[p]=v});
-  if(await write(async()=>{const j=await api(e2?'PUT':'POST',e2?'/api/agencies/'+e2.id:'/api/agencies',{name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim()});await api('PUT','/api/agencies/'+(e2?e2.id:j.id)+'/rates',{rates})},t('saved'))){S.arg=null;render()}return}
+ if(f.id==='fAg'){await write(()=>api('PUT','/api/agencies/'+S.arg,{name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim()}),t('saved'));return}
+ if(f.id==='fAgr'){const rates={};profs().forEach((p,i)=>{const v=parseFloat(String(fd.get('ar_'+i)||'').replace(',','.'));if(v>0)rates[p]=v});await write(()=>api('PUT','/api/agencies/'+S.arg+'/rates',{rates}),t('ratesSaved'));return}
+ if(f.id==='fInvite'){const body={name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim(),email:(fd.get('email')||'').trim(),partner:!!fd.get('partner')};
+  const on=(fd.get('oname')||'').trim(),ou=String(fd.get('ouser')||'').trim().toLowerCase(),op=fd.get('opw')||'';
+  if(on||ou||op){if(!on||!ou){toast(t('ownerNeed'));return}if(op.length<8){toast(t('pwMin'));return}body.owner={name:on,username:ou,password:op}}
+  let nid;if(await write(async()=>{const j=await api('POST','/api/agencies',body);nid=j.id},t('agInvited'))){S.agDlg=false;S.editing=false;document.body.classList.remove('dlg');go('agency',nid)}return}
+ if(f.id==='fProf'){const v=profFromForm(f);if(S.agLogo!==undefined)v.logo=S.agLogo;if(await write(()=>api('PUT','/api/agencies/'+u.agencyId+'/profile',v),t('saved'))){S.agLogo=undefined}return}
  if(f.id==='fBill'){await write(()=>api('PUT','/api/agencies/'+u.agencyId+'/billing',{address:fd.get('address')||'',email:fd.get('email')||'',tps:fd.get('tps')||'',tvq:fd.get('tvq')||''}),t('saved'));return}
  if(f.id==='fSet'){const list=(fd.get('profs')||'').split('\n').map(s=>s.trim()).filter(Boolean);await write(()=>api('PUT','/api/settings',{name:(fd.get('name')||'').trim(),professions:list}),t('saved'));return}
 });
