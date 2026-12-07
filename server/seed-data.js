@@ -3,6 +3,8 @@
 import bcrypt from 'bcryptjs';
 import { query } from './db.js';
 import { totals, lineFromSheet } from './billing.js';
+import { demoSheet } from './demo-sheet.js';
+import crypto from 'node:crypto';
 
 export const DEMO_PASSWORD = 'demo1234';
 const J = v => JSON.stringify(v);
@@ -20,6 +22,12 @@ export async function seedDemo() {
   ];
   const tpl = { id: 'tpl-rose', name: 'Feuille de temps, personnel d’agence', desc: 'À remplir à la fin de chaque quart' };
   await query('insert into templates (id,name,description,fields) values ($1,$2,$3,$4) on conflict (id) do nothing', [tpl.id, tpl.name, tpl.desc, J(fields)]);
+  // the residence's own PDF sheet with fields placed on it (shown first, so employees get it by default)
+  const pdfDemo = await demoSheet('Résidence Bellagio', professions);
+  const pdfBuf = Buffer.from(pdfDemo.bytes), pdfId = crypto.createHash('sha256').update(pdfBuf).digest('hex').slice(0, 32);
+  await query('insert into files (id,mime,name,data,pages) values ($1,$2,$3,$4,$5) on conflict (id) do nothing', [pdfId, 'application/pdf', 'feuille-rose.pdf', pdfBuf.toString('base64'), J(pdfDemo.pages)]);
+  const tplPdf = { id: 'tpl-pdf', name: 'Feuille rose (PDF de la résidence)', desc: 'Un formulaire par quart remplacé', pdf: { fileId: pdfId, pages: pdfDemo.pages } };
+  await query(`insert into templates (id,name,description,fields,kind,pdf,created_at) values ($1,$2,$3,$4,'pdf',$5,'2020-01-01') on conflict (id) do nothing`, [tplPdf.id, tplPdf.name, tplPdf.desc, J(pdfDemo.fields), J(tplPdf.pdf)]);
   const agencies = [['ag-soins', 'Soins Plus Montréal', '514 555-0141'], ['ag-relais', 'Relais Santé Laval', '450 555-0177'], ['ag-aide', 'Aide Pro Québec', '418 555-0193']];
   for (const a of agencies) await query('insert into agencies (id,name,phone) values ($1,$2,$3) on conflict (id) do nothing', a);
   const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
@@ -59,11 +67,14 @@ export async function seedDemo() {
     if (status === 'a_verifier' || status === 'approuve') { sc = { d: sigs[1], at: at(17), by: coord }; hist.push({ at: at(17), by: coord, action: 'confirm' }); }
     if (status === 'approuve') { sd = { d: sigs[2], at: at(20), by: 'u-dir' }; hist.push({ at: at(20), by: 'u-dir', action: 'approve' }); }
     if (status === 'retourne') hist.push({ at: at(17), by: coord, action: 'return', note: 'L’heure de fin ne correspond pas au registre de présence. Merci de corriger.' });
-    const vals = { unite: fields[0].opts[k % 4], remplace: k % 4 === 1 ? 'Line Beaulieu' : '', remarques: k % 5 === 2 ? 'Résident chambre 214 : chute sans blessure, rapport rempli.' : '' };
-    await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,sig_coord,sig_dir,history,created_at,updated_at)
-      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$21) on conflict (id) do nothing`,
-    ['demo-' + String(k + 1).padStart(3, '0'), e[0], e[2], e[4], tpl.id, tpl.name, tpl.desc, J(fields), e[5], date, sh[0], sh[1], sh[2], hours(sh[0], sh[1], sh[2]),
-      J(vals), status, J({ d: sigs[0], at: at(16), by: e[0] }), sc && J(sc), sd && J(sd), J(hist), at(16)]);
+    const usePdf = k >= 22;
+    const vals = usePdf ? { urgence: true, ...(status === 'approuve' ? { paie: true, note: k % 3 === 0 ? 'Arrivée à l’heure, bon travail.' : '' } : {}) }
+      : { unite: fields[0].opts[k % 4], remplace: k % 4 === 1 ? 'Line Beaulieu' : '', remarques: k % 5 === 2 ? 'Résident chambre 214 : chute sans blessure, rapport rempli.' : '' };
+    const T = usePdf ? { ...tplPdf, fields: pdfDemo.fields } : { ...tpl, fields };
+    await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,sig_coord,sig_dir,history,created_at,updated_at,tpl_pdf)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$21,$22) on conflict (id) do nothing`,
+    ['demo-' + String(k + 1).padStart(3, '0'), e[0], e[2], e[4], T.id, T.name, T.desc, J(T.fields), e[5], date, sh[0], sh[1], sh[2], hours(sh[0], sh[1], sh[2]),
+      J(vals), status, J({ d: sigs[0], at: at(16), by: e[0] }), sc && J(sc), sd && J(sd), J(hist), at(16), usePdf ? J(tplPdf.pdf) : null]);
   }
 
   // agreed hourly rates and invoice details per agency

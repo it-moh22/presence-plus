@@ -9,6 +9,12 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - **Directeur(trice)** : approuve et signe ; crée les formulaires, les utilisateurs et les agences ; consulte le tableau de bord (heures approuvées et en attente, par jour, agence, profession, employé ; copie CSV).
 - **Propriétaire d'agence** : voit les heures de son agence et gère ses employé(e)s.
 
+**Votre propre feuille en PDF**
+- Dans *Formulaires > Importer un PDF*, la direction téléverse la feuille papier de la résidence (6 pages au maximum), puis place les champs dessus à la souris : données du quart (profession, date, heures, nom, agence…), cases cochées automatiquement (ex. profession = PAB, quart = Nuit, entouré ou coché), signatures (employé·e, coordination, direction) et champs à remplir par l'employé·e, la coordination ou la direction.
+- Sur son téléphone, l'employé·e remplit un formulaire simple (pas un PDF minuscule) et peut voir sa feuille telle qu'elle sera imprimée.
+- Chaque feuille peut être ouverte ou téléchargée en PDF rempli et signé, pour l'impression et l'archivage.
+- Profession, date, début, fin et pause restent toujours demandés : le calcul des heures, le tableau de bord et la facturation ne changent pas.
+
 **Facturation (agences → résidence)**
 - La direction fixe, dans *Agences*, le **taux horaire convenu** par profession pour chaque agence.
 - Le propriétaire d'agence crée une facture pour une période : les **quarts approuvés** non encore facturés sont ajoutés automatiquement, au taux convenu (TPS 5 % et TVQ 9,975 % calculées). Il peut ajouter des lignes (prime, frais).

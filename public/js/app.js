@@ -6,6 +6,15 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let L=LS.get('ft-lang')==='en'?'en':'fr';
 const D={fr:{
+importPdf:'Importer un PDF',pdfBadge:'PDF',pdfEdH:'Choisissez un type de champ, puis cliquez ou tracez un rectangle sur la feuille. Glissez pour déplacer, tirez le coin pour redimensionner.',phonePrevS:'Téléphone',
+paletteH:'Choisissez un champ ci-dessus, puis cliquez sur la feuille pour le placer.',placeH:'Cliquez ou tracez un rectangle sur la feuille. Échap pour annuler.',pdfSelH:'Touchez un champ sur la feuille pour le modifier.',fieldSel:'Champ sélectionné',
+source:'Information affichée',whenEq:'Cocher quand la valeur est',markL:'Marque',whoSigns:'Qui signe',whoFills:'Qui remplit',duplicate:'Dupliquer',pdfFile:'Fichier PDF',replacePdf:'Remplacer…',
+coreNote:'Profession, date, heures et pause sont toujours demandées à l’employé(e) : elles servent au calcul des heures et à la facturation. Placez-les sur la feuille avec « Donnée du quart ».',
+pt_data:'Donnée du quart',pt_check:'Case auto',pt_sig:'Signature',pt_text:'Texte',pt_textarea:'Texte long',pt_number:'Nombre',pt_date:'Date',pt_time:'Heure',pt_checkbox:'Case à cocher',pt_select:'Liste',
+fr_employe:'Employé(e)',fr_coord:'Coordination',fr_dir:'Direction',sg_sig_emp:'Signature employé(e)',sg_sig_coord:'Signature coordination',sg_sig_dir:'Signature direction',
+src_profession:'Profession',src_date:'Date du quart',src_start:'Heure d’arrivée',src_end:'Heure de départ',src_pause:'Pause',src_hours:'Total des heures',src_shift:'Quart (nuit, jour, soir)',src_empName:'Nom complet de l’employé(e)',src_empFirst:'Prénom',src_empLast:'Nom de famille',src_empInitials:'Initiales de l’employé(e)',src_agency:'Agence',src_empSignDate:'Date de signature, employé(e)',src_coordName:'Nom, coordination',src_coordInitials:'Initiales, coordination',src_coordDate:'Date, coordination',src_dirName:'Nom, direction',src_dirInitials:'Initiales, direction',src_dirDate:'Date, direction',
+uploading:'Téléversement du PDF…',pdfReplaced:'PDF remplacé. Vérifiez la position des champs.',pdfTooBig:'Le PDF dépasse 12 Mo.',e_pdf_invalid:'Ce fichier n’est pas un PDF lisible (6 pages au maximum).',e_pdf_missing:'Le PDF est introuvable. Importez-le de nouveau.',e_field_box:'Un champ est mal placé sur la feuille.',
+viewForm:'Formulaire',viewSheet:'Feuille',sheetPrevH:'Voici votre feuille telle qu’elle sera imprimée.',openPdf:'Ouvrir le PDF',dlPdf:'Télécharger',summary:'Résumé',needLabel:'Donnez un libellé à chaque champ à remplir.',
 invoices:'Factures',sh_inv:'Factures',more:'Plus',invN:'Facture',invNo:'No de facture',period:'Période',updated:'Mise à jour',noInv:'Aucune facture pour l’instant.',
 i_brouillon:'Brouillon',i_envoyee:'Envoyée',i_a_corriger:'À corriger',i_approuvee:'Approuvée',i_payee:'Payée',
 invSubO:'Créées à partir de vos feuilles roses approuvées, au taux convenu.',invSubD:'Chaque ligne est vérifiée automatiquement avec les feuilles roses approuvées.',newInv:'Nouvelle facture',toFixInv:'à corriger : la direction a laissé des commentaires',
@@ -53,6 +62,15 @@ newA:'Nouvelle agence',agName:'Nom de l’agence',phone:'Téléphone',people:'pe
 yes:'Oui',no:'Non',sh_dash:'Bilan',sh_queue_d:'À vérifier',sh_queue_c:'À confirmer',sh_list:'Feuilles',sh_mine:'Mes feuilles',sh_new:'Nouvelle',sh_forms:'Formulaires',sh_users:'Comptes',sh_emps:'Employés',sh_agencies:'Agences',sh_myag:'Agence',tplInfo:'Informations',always:'Toujours inclus',custom:'Champs personnalisés',noFields:'Aucun champ personnalisé pour l’instant.',preview:'Aperçu',editTab:'Modifier',phonePrev:'Ce que voit l’employé(e) sur son téléphone',optsH:'Séparez les choix par des virgules',shift:'Quart de travail',details:'Détails',signature:'Signature',toFix:'à corriger : touchez pour voir le commentaire',langL:'Langue',pick:'Choisir…',fieldN:'Champ',choicesL:'Choix',signedAs:'Connecté(e) en tant que',username:'Nom d’utilisateur',unameH:'3 à 30 caractères : lettres minuscules, chiffres, point, tiret',password:'Mot de passe',signin:'Connexion',demoT:'Comptes de démonstration',demoH:'Mot de passe pour tous : demo1234. Cliquez sur un compte pour entrer.',account:'Mon compte',changePw:'Changer mon mot de passe',curPw:'Mot de passe actuel',newPw:'Nouveau mot de passe',pwKeep:'Laisser vide pour ne pas changer',pwMin:'8 caractères minimum',pwChanged:'Mot de passe changé',offline:'Connexion au serveur perdue. Nouvel essai automatique…',
 e_username_taken:'Ce nom d’utilisateur est déjà pris.',e_bad_username:'Nom d’utilisateur invalide : 3 à 30 caractères (lettres minuscules, chiffres, point, tiret).',e_invalid:'Vérifiez les champs du formulaire.',e_weak_password:'Le mot de passe doit avoir au moins 8 caractères.',e_bad_credentials:'Mot de passe actuel incorrect.',e_agency_has_users:'Cette agence a encore des utilisateurs. Retirez-les d’abord.',e_wrong_status:'Cette feuille a déjà été traitée par quelqu’un d’autre.',e_locked:'Cette feuille ne peut plus être modifiée.',e_signature:'La signature est requise.',e_forbidden:'Action non permise pour votre rôle.',e_too_many_attempts:'Trop d’essais. Réessayez dans 15 minutes.',e_agency_required:'Choisissez une agence pour ce rôle.',e_cannot_change_own_role:'Vous ne pouvez pas changer votre propre rôle.',e_template:'Ce formulaire n’est plus actif.',e_time:'Vérifiez la date et les heures.',e_note_required:'Ajoutez un commentaire pour expliquer le retour.',hint:'Les heures de nuit qui finissent après minuit sont calculées automatiquement.',sample:'Données d’exemple pour la démo.'
 },en:{
+importPdf:'Import a PDF',pdfBadge:'PDF',pdfEdH:'Pick a field type, then click or draw a box on the sheet. Drag to move, pull the corner to resize.',phonePrevS:'Phone',
+paletteH:'Pick a field above, then click on the sheet to place it.',placeH:'Click or draw a box on the sheet. Esc to cancel.',pdfSelH:'Tap a field on the sheet to edit it.',fieldSel:'Selected field',
+source:'Information shown',whenEq:'Check when the value is',markL:'Mark',whoSigns:'Who signs',whoFills:'Who fills it in',duplicate:'Duplicate',pdfFile:'PDF file',replacePdf:'Replace…',
+coreNote:'Profession, date, times and break are always asked of the employee: they drive the hours and the invoices. Place them on the sheet with “Shift data”.',
+pt_data:'Shift data',pt_check:'Auto check',pt_sig:'Signature',pt_text:'Text',pt_textarea:'Long text',pt_number:'Number',pt_date:'Date',pt_time:'Time',pt_checkbox:'Checkbox',pt_select:'Choice list',
+fr_employe:'Employee',fr_coord:'Coordinator',fr_dir:'Director',sg_sig_emp:'Employee signature',sg_sig_coord:'Coordinator signature',sg_sig_dir:'Director signature',
+src_profession:'Profession',src_date:'Shift date',src_start:'Arrival time',src_end:'Departure time',src_pause:'Break',src_hours:'Total hours',src_shift:'Shift (night, day, evening)',src_empName:'Employee full name',src_empFirst:'First name',src_empLast:'Last name',src_empInitials:'Employee initials',src_agency:'Agency',src_empSignDate:'Employee signing date',src_coordName:'Coordinator name',src_coordInitials:'Coordinator initials',src_coordDate:'Coordinator date',src_dirName:'Director name',src_dirInitials:'Director initials',src_dirDate:'Director date',
+uploading:'Uploading the PDF…',pdfReplaced:'PDF replaced. Check where the fields sit.',pdfTooBig:'The PDF is over 12 MB.',e_pdf_invalid:'This file is not a readable PDF (6 pages at most).',e_pdf_missing:'The PDF is missing. Import it again.',e_field_box:'A field is placed outside the sheet.',
+viewForm:'Form',viewSheet:'Sheet',sheetPrevH:'This is your sheet as it will be printed.',openPdf:'Open PDF',dlPdf:'Download',summary:'Summary',needLabel:'Give every field to fill in a label.',
 invoices:'Invoices',sh_inv:'Invoices',more:'More',invN:'Invoice',invNo:'Invoice no.',period:'Period',updated:'Updated',noInv:'No invoices yet.',
 i_brouillon:'Draft',i_envoyee:'Sent',i_a_corriger:'To fix',i_approuvee:'Approved',i_payee:'Paid',
 invSubO:'Built from your approved pink sheets, at the agreed rate.',invSubD:'Every line is checked automatically against the approved pink sheets.',newInv:'New invoice',toFixInv:'to fix: the director left comments',
@@ -106,6 +124,7 @@ const ROLES=['directeur','coordonnateur','agence_proprio','agence_employe'];
 const STS=['a_confirmer','a_verifier','approuve','retourne'];
 const FTYPES=['text','textarea','number','select','checkbox','date','time'];
 const DEFPROF=['Préposé(e) aux bénéficiaires (PAB)','Infirmier(ère) auxiliaire','Infirmier(ère)','Aide de service','Cuisinier(ère)','Entretien ménager'];
+let FM=null;
 const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
 
 /* helpers */
@@ -178,7 +197,7 @@ document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew'
  const m=$('#main');S.editing=false;
  ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
 }
-function go(v,arg){if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
+function go(v,arg){if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;if(v!=='sheet')S.shv=null;S.sel=null;S.place=null;S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
 
 /* setup + login */
 function vSetup(){app.innerHTML=`<div class="login"><div class="l">${logo.replace('class="logo"','class="logo" style="width:60px;height:72px"')}<h1>${esc(t('app'))}</h1><p>${esc(t('tag'))}</p></div>
@@ -269,7 +288,7 @@ function vList(m,u){const f=S.filt;const q=f.q.trim().toLowerCase();
  ${sheetBlock(list,t('noData'))}`}
 
 /* the sheet, read view */
-function sheetDoc(x){const fs=x.tplFields||byId('templates',x.templateId)?.fields||[];const v=x.values||{};
+function sheetDoc(x){const fs=(x.tplFields||byId('templates',x.templateId)?.fields||[]).filter(f=>!f.type||FM.fillable(f));const v=x.values||{};
  const val=(f)=>{const r=v[f.id];if(f.type==='checkbox')return r?t('yes'):t('no');if(f.type==='date')return fdate(r);return r??''};
  const sig=(o,cap)=>`<div><div class="sig">${o?.d?sigSvg(o.d):o?.at?'<b>✓</b>':''}</div><div class="sigcap"><b>${esc(cap)}</b>${o?.at?`<br>${esc(uname(o.by||(o===x.sigEmp?x.employeeId:'')))} · ${esc(fdt(o.at))}`:''}</div></div>`;
  return`<article class="sheet"><div class="sh-head"><div><h2>${esc(x.tplName||byId('templates',x.templateId)?.name||t('form'))}</h2><small>${esc(S.settings?.name||'')}${x.tplDesc?' · '+esc(x.tplDesc):''}</small></div>${chip(x.status)}</div>
@@ -284,13 +303,15 @@ function sheetDoc(x){const fs=x.tplFields||byId('templates',x.templateId)?.field
 function padHtml(id){return`<div class="pad" id="${id}"><canvas></canvas><span>${esc(t('signHere'))}</span></div><div class="padtools"><button type="button" class="btn s plain" data-act="clearpad" data-pad="${id}">${esc(t('clear'))}</button></div>`}
 function vSheet(m,u){const x=byId('sheets',S.arg);if(!x){m.innerHTML=`<p class="empty">${esc(t('noData'))}</p>`;return}
  let act='';const last=hist(x).filter(h=>h.action==='return').pop();
- if(u.role==='coordonnateur'&&x.status==='a_confirmer')act=`<p>${esc(t('coordCan'))}</p>${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="confirm">${esc(t('confirmBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
- else if(u.role==='directeur'&&x.status==='a_verifier')act=`<p>${esc(t('dirCan'))}</p>${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="approve">${esc(t('approveBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
+ if(u.role==='coordonnateur'&&x.status==='a_confirmer')act=`<p>${esc(t('coordCan'))}</p>${roleFieldsHtml(x,'coord')}${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="confirm">${esc(t('confirmBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
+ else if(u.role==='directeur'&&x.status==='a_verifier')act=`<p>${esc(t('dirCan'))}</p>${roleFieldsHtml(x,'dir')}${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="approve">${esc(t('approveBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
  else if(u.role==='agence_employe'&&(x.status==='retourne'||x.status==='a_confirmer'))act=`${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:`<p>${esc(t('waitC'))}</p>`}<button class="btn p big block" data-act="go" data-v="edit" data-id="${esc(x.id)}">${esc(t('edit'))}</button>`;
  else act=`<p>${esc(x.status==='approuve'?t('done'):x.status==='a_confirmer'?t('waitC'):x.status==='a_verifier'?t('waitD'):t('s_retourne'))}</p>${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:''}`;
  if(u.role==='directeur')act+=`<p style="margin-top:16px"><button class="btn s d" data-act="delsheet">${esc(t('del'))}</button></p>`;
- m.innerHTML=`${navbar('back')}<div class="split">${sheetDoc(x)}
+ const pdfv=isPdfSheet(x);const shv=S.shv||(matchMedia('(max-width:760px)').matches?'sum':'pdf');
+ m.innerHTML=`${navbar('back')}${pdfv?`<div class="seg" style="margin-bottom:12px"><button data-act="shv" data-v="pdf" aria-pressed="${shv==='pdf'}">${esc(t('viewSheet'))}</button><button data-act="shv" data-v="sum" aria-pressed="${shv==='sum'}">${esc(t('summary'))}</button></div>`:''}<div class="split"><div>${pdfv&&shv==='pdf'?pdfSheetView(x):sheetDoc(x)}</div>
  <aside class="stackf"><div class="card">${act}</div><div class="card"><h3>${esc(t('history'))}</h3><ul class="hist">${hist(x).map(h=>`<li><b>${esc(uname(h.by))}</b> ${esc(t('h_'+h.action))}<br><span class="mute">${esc(fdt(h.at))}</span>${h.note?`<br>« ${esc(h.note)} »`:''}</li>`).join('')}</ul></div></aside></div>`;
+ if(pdfv&&shv==='pdf')mountSheetPdf(x);
  if($('#padA')){pad('padA');S.editing=true}}
 
 function hist(x){if(x.history?.length)return x.history;const h=[];if(x.sigEmp)h.push({at:x.sigEmp.at,by:x.sigEmp.by||x.employeeId,action:'submit'});if(x.sigCoord)h.push({at:x.sigCoord.at,by:x.sigCoord.by,action:'confirm'});if(x.sigDir)h.push({at:x.sigDir.at,by:x.sigDir.by,action:'approve'});return h}
@@ -312,7 +333,7 @@ function pad(id){const el=document.getElementById(id),c=el.querySelector('canvas
 function vEdit(m,u){S.editing=true;const ex=S.view==='edit'?byId('sheets',S.arg):null;
  const tpls=S.data.templates.filter(x=>x.active!==false);
  const tid=S.formTpl&&tpls.some(x=>x.id===S.formTpl)?S.formTpl:ex?.templateId&&tpls.some(x=>x.id===ex.templateId)?ex.templateId:tpls[0]?.id;
- const tp=ex&&(ex.templateId===tid||!tid)?{name:ex.tplName,desc:ex.tplDesc,fields:ex.tplFields||byId('templates',ex.templateId)?.fields||[]}:byId('templates',tid);
+ const tp=ex&&(ex.templateId===tid||!tid)?{name:ex.tplName,desc:ex.tplDesc,fields:ex.tplFields||byId('templates',ex.templateId)?.fields||[],pdf:ex.tplPdf}:byId('templates',tid);
  if(!tp&&!ex){m.innerHTML=`<div class="card empty">${esc(t('noTpl'))}</div>`;return}
  const keep=S.formKeep||{};const v=Object.assign({},ex?.values||{},keep.values||{});const g=k=>keep[k]??ex?.[k];
  const fld=f=>{const id='f_'+f.id,val=v[f.id]??'',rq=f.req?' required':'';
@@ -321,10 +342,11 @@ function vEdit(m,u){S.editing=true;const ex=S.view==='edit'?byId('sheets',S.arg)
   if(f.type==='checkbox')return`<input type="checkbox" class="switch" id="${id}" name="${esc(f.id)}"${val?' checked':''}>`;
   return`<input id="${id}" name="${esc(f.id)}" type="${f.type==='number'?'number':f.type==='date'?'date':f.type==='time'?'time':'text'}"${f.type==='number'?' inputmode="decimal"':''} value="${esc(val)}"${rq} maxlength="300">`};
  const pr=g('profession')||u.profession||'';
- const cf=(tp.fields||[]);
+ const cf=FM.fieldsFor(tp.fields,'employe');const isPdf=tp.kind==='pdf'||!!(ex&&ex.tplPdf&&tp.pdf);
  const frow=f=>f.type==='checkbox'?`<div class="row inline"><label for="f_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fld(f)}</div>`:`<div class="row"><label for="f_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fld(f)}</div>`;
  m.innerHTML=`<div style="max-width:640px;margin:0 auto">${navbar('back')}
  <h1>${esc(ex?tp.name:t('newS'))}</h1><p class="sub">${esc(S.settings?.name||'')}${tp.desc?' · '+esc(tp.desc):''}</p>${ex?`<p>${chip(ex.status)}</p>`:''}
+ ${isPdf&&tp.pdf?`<div class="seg fview" role="group"><button type="button" data-act="fview" data-v="form" aria-pressed="true">${esc(t('viewForm'))}</button><button type="button" data-act="fview" data-v="sheet" aria-pressed="false">${esc(t('viewSheet'))}</button></div><p class="gf" id="pvH" hidden>${esc(t('sheetPrevH'))}</p><div id="pdfPrev" class="card flush pdfcard" hidden></div>`:''}
  ${tpls.length>1&&!ex?`<div class="gh">${esc(t('form'))}</div><div class="group"><div class="row"><select id="tplSel" aria-label="${esc(t('tpl'))}">${tpls.map(x=>opt(x.id,x.name,x.id===tid)).join('')}</select></div></div>`:''}
  <form id="fSheet" novalidate>
  <div class="gh">${esc(t('shift'))}</div><div class="group">
@@ -341,29 +363,30 @@ function vEdit(m,u){S.editing=true;const ex=S.view==='edit'?byId('sheets',S.arg)
  S.formTpl=tid;S.formKeep=null;pad('padE');upTot()}
 function upTot(){const f=$('#fSheet');if(!f)return;const E=f.elements,h=calcH(E.start.value,E.end.value,E.pause.value);$('#tot').textContent=E.start.value&&E.end.value?fh(h):'—'}
 function readSheetForm(){const f=$('#fSheet'),fd=new FormData(f);const values={};const tp=curTpl();
- for(const x of tp.fields||[])values[x.id]=x.type==='checkbox'?!!f.elements[x.id]?.checked:(fd.get(x.id)||'').toString().trim();
+ for(const x of FM.fieldsFor(tp.fields,'employe'))values[x.id]=x.type==='checkbox'?!!f.elements[x.id]?.checked:(fd.get(x.id)||'').toString().trim();
  return{profession:fd.get('profession')||'',date:fd.get('date')||'',start:fd.get('start')||'',end:fd.get('end')||'',pause:+fd.get('pause')||0,values}}
-function curTpl(){const ex=S.view==='edit'?byId('sheets',S.arg):null;if(ex&&(ex.templateId===S.formTpl||!S.formTpl))return{name:ex.tplName,desc:ex.tplDesc,fields:ex.tplFields||byId('templates',ex.templateId)?.fields||[]};return byId('templates',S.formTpl)||{fields:[]}}
+function curTpl(){const ex=S.view==='edit'?byId('sheets',S.arg):null;if(ex&&(ex.templateId===S.formTpl||!S.formTpl))return{name:ex.tplName,desc:ex.tplDesc,fields:ex.tplFields||byId('templates',ex.templateId)?.fields||[],pdf:ex.tplPdf};return byId('templates',S.formTpl)||{fields:[]}}
 async function submitSheet(u){const r=readSheetForm(),tp=curTpl(),err=$('#fErr');
- const miss=[[!r.profession,t('profession')],[!r.date,t('date')],[!r.start,t('start')],[!r.end,t('end')],...(tp.fields||[]).filter(f=>f.req&&f.type!=='checkbox').map(f=>[!r.values[f.id],f.label])].find(x=>x[0]);
- if(miss){err.textContent=t('needF')+miss[1];return}
- const sig=pads.padE.path();if(!sig){err.textContent=t('needSig');return}
+ const miss=[[!r.profession,t('profession')],[!r.date,t('date')],[!r.start,t('start')],[!r.end,t('end')],...FM.fieldsFor(tp.fields,'employe').filter(f=>f.req).map(f=>[!r.values[f.id],f.label])].find(x=>x[0]);
+ if(miss){$('[data-act=fview][data-v=form]')?.click();err.textContent=t('needF')+miss[1];return}
+ const sig=pads.padE.path();if(!sig){$('[data-act=fview][data-v=form]')?.click();err.textContent=t('needSig');return}
  const ex=S.view==='edit'?byId('sheets',S.arg):null;let newId=ex?.id;
  const body={templateId:S.formTpl,...r,signature:sig};
  if(await write(async()=>{const j=await api(ex?'PUT':'POST',ex?'/api/sheets/'+ex.id:'/api/sheets',body);newId=j.id},t('sent'))){S.formTpl=null;go('sheet',newId)}}
 async function decide(kind,u){const x=byId('sheets',S.arg);if(!x)return;const note=($('#note')?.value||'').trim();
  if(kind==='return'){if(!note){toast(t('needNote'));$('#note').focus();return}
   if(await write(()=>api('POST','/api/sheets/'+x.id+'/return',{note}),t('returned')))render();return}
+ const rv=readRoleFields(x,kind==='confirm'?'coord':'dir');if(rv.miss){toast(t('needF')+rv.miss);return}
  const sig=pads.padA.path();if(!sig){toast(t('needSig'));return}
- if(await write(()=>api('POST','/api/sheets/'+x.id+'/'+kind,{signature:sig,note}),kind==='confirm'?t('confirmed'):t('approvedT')))go('queue')}
+ if(await write(()=>api('POST','/api/sheets/'+x.id+'/'+kind,{signature:sig,note,values:rv.values}),kind==='confirm'?t('confirmed'):t('approvedT')))go('queue')}
 /* forms (templates) */
 function vForms(m){const cnt=id=>S.data.sheets.filter(x=>x.templateId===id).length;
- m.innerHTML=`<div class="head"><h1>${esc(t('forms'))}</h1><button class="btn p" data-act="newtpl">${esc(t('newTpl'))}</button></div>
- <div class="grid g2">${S.data.templates.map(x=>`<div class="card"><div class="head" style="margin-bottom:6px"><h3>${esc(x.name)}</h3><span class="chip ${x.active===false?'':'st-approuve'}">${esc(x.active===false?t('inactive'):t('active'))}</span></div>
- <p class="mute small">${esc(x.desc||'')}</p><p class="small">${(x.fields||[]).length+5} ${esc(t('fields').toLowerCase())} · ${cnt(x.id)} ${esc(t('used'))}</p><button class="btn s" data-act="edittpl" data-id="${esc(x.id)}">${esc(t('edit'))}</button></div>`).join('')||`<p class="empty">${esc(t('noTpl'))}</p>`}</div>
+ m.innerHTML=`<div class="head"><h1>${esc(t('forms'))}</h1><div class="filters" style="margin:0"><label class="btn p" style="display:inline-flex">${ic('forms')}${esc(t('importPdf'))}<input type="file" accept="application/pdf" data-up="new" hidden></label><button class="btn s" data-act="newtpl">${esc(t('newTpl'))}</button></div></div>
+ <div class="grid g2">${S.data.templates.map(x=>`<div class="card"><div class="head" style="margin-bottom:6px"><h3>${esc(x.name)}${x.kind==='pdf'?` <span class="chip st-a_verifier">${esc(t('pdfBadge'))}</span>`:''}</h3><span class="chip ${x.active===false?'':'st-approuve'}">${esc(x.active===false?t('inactive'):t('active'))}</span></div>
+ <p class="mute small">${esc(x.desc||'')}</p><p class="small">${x.kind==='pdf'?(x.fields||[]).length:(x.fields||[]).length+5} ${esc(t('fields').toLowerCase())} · ${cnt(x.id)} ${esc(t('used'))}</p><button class="btn s" data-act="edittpl" data-id="${esc(x.id)}">${esc(t('edit'))}</button></div>`).join('')||`<p class="empty">${esc(t('noTpl'))}</p>`}</div>
  <form class="card stackf" id="fSet" style="margin-top:24px;max-width:640px"><h2>${esc(t('settings'))}</h2><label>${esc(t('resName'))}<input name="name" value="${esc(S.settings?.name||'')}" maxlength="80"></label>
  <label>${esc(t('profs'))}<textarea name="profs" rows="6">${esc(profs().join('\n'))}</textarea><span class="mute small" style="font-weight:400">${esc(t('profsH'))}</span></label><button class="btn p" style="justify-self:start">${esc(t('save'))}</button></form>`}
-function vTpl(m){S.editing=true;if(!S.tpl){const x=S.arg?byId('templates',S.arg):null;S.tpl=x?JSON.parse(JSON.stringify(x)):{name:'',desc:'',active:true,fields:[]}}const T=S.tpl;const pane=S.pane||'edit';
+function vTpl(m){S.editing=true;if(!S.tpl){const x=S.arg?byId('templates',S.arg):null;S.tpl=x?JSON.parse(JSON.stringify(x)):{name:'',desc:'',active:true,fields:[]}}const T=S.tpl;if(T.kind==='pdf')return vTplPdf(m);const pane=S.pane||'edit';
  const core=[t('profession'),t('date'),t('start'),t('end'),t('pause'),t('signature')];const n=T.fields.length;
  m.innerHTML=`${navbar('go','forms')}<div class="head" style="align-items:center"><h1>${esc(T.name||t('newTpl'))}</h1>
  <span class="seg only-tpl-narrow"><button data-act="pane" data-p="edit" aria-pressed="${pane==='edit'}">${esc(t('editTab'))}</button><button data-act="pane" data-p="prev" aria-pressed="${pane==='prev'}">${esc(t('preview'))}</button></span></div>
@@ -385,7 +408,7 @@ function vTpl(m){S.editing=true;if(!S.tpl){const x=S.arg?byId('templates',S.arg)
  </div>
  <aside class="tpl-prev"><div class="cap">${esc(t('phonePrev'))}</div><div class="phone"><div class="scr" id="tPrev"></div></div></aside></div>
  <div class="actionbar">${S.arg?`<button class="btn d" data-act="deltpl" aria-label="${esc(t('del'))}">${ic('trash')}<span class="only-wide">${esc(t('del'))}</span></button><span style="flex:1"></span>`:''}<button class="btn" data-act="go" data-v="forms">${esc(t('cancel'))}</button><button class="btn p" data-act="savetpl">${esc(t('save'))}</button></div>`;prevTpl()}
-function prevTpl(){const T=S.tpl,el=$('#tPrev');if(!el)return;const L2=k=>esc(t(k));
+function prevTpl(){const T0=S.tpl,el=$('#tPrev');if(!el)return;const T={...T0,fields:FM.fieldsFor(T0.fields,'employe')};const L2=k=>esc(t(k));
  const fake=(f)=>f.type==='checkbox'?`<div class="row inline"><span>${esc(f.label||t('fieldN'))}${f.req?' <span class="req">*</span>':''}</span><span class="fsw"></span></div>`:`<div class="row"><span class="small mute" style="font-weight:600">${esc(f.label||t('fieldN'))}${f.req?' <span class="req">*</span>':''}</span><div class="fake${f.type==='textarea'?' ta':''}"><span>${f.type==='select'?esc((f.opts||[]).filter(Boolean)[0]||t('pick')):f.type==='date'?esc(today()):f.type==='time'?'--:--':''}</span>${f.type==='select'?'<span>⌄</span>':''}</div></div>`;
  el.innerHTML=`<h3>${esc(T.name||t('newTpl'))}</h3><p class="sub">${esc(T.desc||'')}</p>
  <div class="gh">${L2('shift')}</div><div class="group"><div class="row"><span class="small mute" style="font-weight:600">${L2('profession')}</span><div class="fake"><span>${esc(profs()[0]||'')}</span><span>⌄</span></div></div><div class="row"><div class="two"><div><span class="small mute" style="font-weight:600">${L2('start')}</span><div class="fake">07:00</div></div><div><span class="small mute" style="font-weight:600">${L2('end')}</span><div class="fake">15:00</div></div></div></div></div>
@@ -528,6 +551,118 @@ function printInv(){const v=S.inv&&S.inv.id===S.arg?S.inv:byId('invoices',S.arg)
  window.print()}
 function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['users',t('users')],['agencies',t('agencies')],['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
 
+/* ---------- residence PDF sheets ---------- */
+let PJ=null;const pdfDocs={};
+async function pdfjs(){if(!PJ){PJ=await import('/vendor/pdfjs/pdf.min.mjs');PJ.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.mjs'}return PJ}
+function getPdf(fileId){if(!pdfDocs[fileId])pdfDocs[fileId]=pdfjs().then(p=>p.getDocument({url:'/api/files/'+fileId,withCredentials:true}).promise).catch(e=>{delete pdfDocs[fileId];throw e});return pdfDocs[fileId]}
+const pdfObs=new Set();
+// draws the pages of a PDF in el (canvas per page); the overlay layer of each page is .ov
+function mountPdf(el,pdf,onReady){const pages=pdf?.pages||[];el.classList.add('pdfv');
+ el.innerHTML=pages.map((p,i)=>`<div class="pg" data-pg="${i}" style="aspect-ratio:${p.w}/${p.h}"><canvas></canvas><div class="ov"></div></div>`).join('')||`<p class="empty">PDF</p>`;
+ const draw=async()=>{try{const doc=await getPdf(pdf.fileId);for(const pg of el.querySelectorAll('.pg')){const i=+pg.dataset.pg,c=pg.querySelector('canvas');const W=pg.clientWidth;if(!W||c.dataset.w==W)continue;c.dataset.w=W;
+   const page=await doc.getPage(i+1),vp1=page.getViewport({scale:1}),dpr=Math.min(2.5,window.devicePixelRatio||1),vp=page.getViewport({scale:W*dpr/vp1.width});
+   c.width=Math.round(vp.width);c.height=Math.round(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}catch(e){console.error(e);el.querySelectorAll('.pg').forEach(p=>p.classList.add('err'))}};
+ const ro2=new ResizeObserver(()=>{clearTimeout(ro2.t);ro2.t=setTimeout(()=>{if(!el.isConnected){ro2.disconnect();pdfObs.delete(ro2);return}draw()},120)});ro2.observe(el);pdfObs.add(ro2);
+ if(onReady)onReady(el)}
+const box=f=>`left:${f.x*100}%;top:${f.y*100}%;width:${f.w*100}%;height:${f.h*100}%`;
+// a filled field drawn over the page (the same rules as the stamped PDF on the server)
+function ovItem(f,ctx,fields,pg){const r=FM.resolveField(f,ctx,fields);if(!r)return'';
+ if(r.kind==='sig')return`<div class="fo fo-sig" style="${box(f)}"><svg viewBox="0 0 300 100" preserveAspectRatio="xMidYMid meet"><path d="${String(r.d).replace(/[^ML0-9. -]/g,'')}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+ if(r.kind==='check')return r.on?`<div class="fo fo-chk fo-${r.mark}" style="${box(f)}">${r.mark==='x'?'<svg viewBox="0 0 10 10" preserveAspectRatio="none"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>':''}</div>`:'';
+ if(!r.text)return'';const pt=Math.min(12,f.h*pg.h*(f.type==='textarea'?.3:.62));
+ return`<div class="fo fo-txt${f.type==='textarea'?' multi':''}" style="${box(f)};font-size:${(pt/pg.w*100).toFixed(3)}cqw">${esc(r.text)}</div>`}
+function paintOverlay(el,pdf,fields,ctx){el.querySelectorAll('.pg').forEach(pgEl=>{const i=+pgEl.dataset.pg,pg=pdf.pages[i];pgEl.querySelector('.ov').innerHTML=fields.filter(f=>(f.page||0)===i).map(f=>ovItem(f,ctx,fields,pg)).join('')})}
+function sheetCtx(x){return{profession:x.profession,date:x.date,start:x.start,end:x.end,pause:x.pause,hours:+x.hours||0,values:x.values||{},empName:byId('users',x.employeeId)?.name||x.empName,agency:agname(x.agencyId),
+ coordName:x.sigCoord?uname(x.sigCoord.by):'',dirName:x.sigDir?uname(x.sigDir.by):'',sigEmp:x.sigEmp,sigCoord:x.sigCoord,sigDir:x.sigDir}}
+const isPdfSheet=x=>!!x?.tplPdf?.fileId;
+const SRC_LIST=()=>[...FM.SOURCES.map(s=>[s,t('src_'+s)]),...(S.tpl?.fields||[]).filter(f=>FM.fillable(f)).map(f=>['f:'+f.id,(f.label||t('fieldN'))+' ('+t('fieldN').toLowerCase()+')'])];
+function matchOpts(src){if(src==='profession')return profs();if(src==='shift')return FM.SHIFTS;if(String(src).startsWith('f:')){const f=S.tpl?.fields.find(x=>x.id===src.slice(2));if(f?.type==='select')return(f.opts||[]).filter(Boolean);if(f?.type==='checkbox')return['Oui']}return null}
+const PDF_TYPES=['data','check','sig','text','textarea','number','date','time','checkbox','select'];
+function newPdfField(type,page,x,y,w,h){const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const base={id,type,page,x,y,w,h,label:''};
+ if(type==='data')return{...base,src:'profession'};if(type==='check')return{...base,src:'profession',match:profs()[0]||'',mark:'x'};if(type==='sig')return{...base,src:'sig_emp'};
+ return{...base,label:t('pt_'+type),role:'employe',req:false,...(type==='select'?{opts:[]}:{})}}
+const DEF_SIZE={data:[.24,.022],check:[.022,.017],sig:[.3,.045],text:[.24,.022],textarea:[.5,.07],number:[.12,.022],date:[.16,.022],time:[.1,.022],checkbox:[.022,.017],select:[.2,.022]};
+function edLabel(f){if(f.type==='data')return t('src_'+f.src)!=='src_'+f.src?t('src_'+f.src):(S.tpl.fields.find(x=>'f:'+x.id===f.src)?.label||'');if(f.type==='check')return`${t('src_'+f.src)!=='src_'+f.src?t('src_'+f.src):'…'} = ${f.match||'?'}`;if(f.type==='sig')return t('sg_'+f.src);return f.label||t('pt_'+f.type)}
+function edBoxes(pdf){const T=S.tpl;document.querySelectorAll('#edPages .pg').forEach(pgEl=>{const i=+pgEl.dataset.pg;
+ pgEl.querySelector('.ov').innerHTML=T.fields.map((f,k)=>[f,k]).filter(([f])=>(f.page||0)===i).map(([f,k])=>`<div class="eb t-${f.type}${FM.fillable(f)?' r-'+FM.roleOf(f):''}${S.sel===f.id?' on':''}" data-fid="${esc(f.id)}" style="${box(f)}" title="${esc(edLabel(f))}"><span class="lb">${esc(edLabel(f))}</span>${S.sel===f.id?'<span class="rz" data-rz="1"></span>':''}</div>`).join('')})}
+function vTplPdf(m){S.editing=true;const T=S.tpl,pane=S.pane||'edit';const f=T.fields.find(x=>x.id===S.sel);
+ const roles=FM.ROLES.map(r=>[r,t('fr_'+r)]);
+ const props=!f?`<p class="mute small" style="margin:0">${esc(t('pdfSelH'))}</p>`:`<div class="group">
+  <div class="row"><label for="pf_type">${esc(t('type'))}</label><select id="pf_type" data-pk="type">${PDF_TYPES.map(y=>opt(y,t('pt_'+y),f.type===y)).join('')}</select></div>
+  ${f.type==='data'||f.type==='check'?`<div class="row"><label for="pf_src">${esc(t('source'))}</label><select id="pf_src" data-pk="src">${SRC_LIST().map(([v,l])=>opt(v,l,f.src===v)).join('')}</select></div>`:''}
+  ${f.type==='check'?(()=>{const mo=matchOpts(f.src);return`<div class="row"><label for="pf_m">${esc(t('whenEq'))}</label>${mo?`<select id="pf_m" data-pk="match">${opt('',t('pick'),!f.match)}${mo.map(o=>opt(o,o,f.match===o)).join('')}</select>`:`<input id="pf_m" data-pk="match" value="${esc(f.match||'')}" maxlength="80">`}</div>
+   <div class="row inline"><span>${esc(t('markL'))}</span><span class="seg"><button data-act="pmark" data-v="x" aria-pressed="${f.mark!=='circle'}">✕</button><button data-act="pmark" data-v="circle" aria-pressed="${f.mark==='circle'}">◯</button></span></div>`})():''}
+  ${f.type==='sig'?`<div class="row"><label for="pf_sg">${esc(t('whoSigns'))}</label><select id="pf_sg" data-pk="src">${FM.SIGS.map(s=>opt(s,t('sg_'+s),f.src===s)).join('')}</select></div>`:''}
+  ${FM.fillable(f)?`<div class="row"><label for="pf_l">${esc(t('label'))}</label><input id="pf_l" data-pk="label" value="${esc(f.label||'')}" maxlength="80"></div>
+   <div class="row"><label for="pf_r">${esc(t('whoFills'))}</label><select id="pf_r" data-pk="role">${roles.map(([v,l])=>opt(v,l,FM.roleOf(f)===v)).join('')}</select></div>
+   <div class="row inline"><label for="pf_q">${esc(t('required'))}</label><input id="pf_q" type="checkbox" class="switch" data-pk="req"${f.req?' checked':''}></div>
+   ${f.type==='select'?`<div class="row"><label for="pf_o">${esc(t('choicesL'))}</label><input id="pf_o" data-pk="opts" value="${esc((f.opts||[]).join(', '))}" placeholder="${esc(t('optsH'))}"></div>`:''}`:''}
+  <div class="row"><div class="filters" style="margin:0"><button class="btn s" data-act="pdup">${esc(t('duplicate'))}</button><button class="btn s d" data-act="pdel">${ic('trash')}${esc(t('del'))}</button></div></div></div>`;
+ m.innerHTML=`${navbar('go','forms')}<div class="head" style="align-items:center"><div><h1>${esc(T.name||t('newTpl'))}</h1><p class="sub">${esc(t('pdfEdH'))}</p></div>
+ <span class="seg"><button data-act="pane" data-p="edit" aria-pressed="${pane==='edit'}">${esc(t('editTab'))}</button><button data-act="pane" data-p="prev" aria-pressed="${pane==='prev'}">${esc(t('phonePrevS'))}</button></span></div>
+ <div class="pdfed" data-pane="${pane}"><div class="pdfed-doc">
+  <div class="palette" role="toolbar" aria-label="${esc(t('addF'))}">${PDF_TYPES.map(y=>`<button data-act="place" data-t="${y}" aria-pressed="${S.place===y}" class="t-${y}"><i></i>${esc(t('pt_'+y))}</button>`).join('')}</div>
+  <p class="small mute" id="placeHint" style="margin:6px 4px 10px">${esc(S.place?t('placeH'):t('paletteH'))}</p>
+  <div id="edPages" class="${S.place?'placing':''}"></div></div>
+ <aside class="pdfed-side">
+  <div class="only-prev"><div class="cap">${esc(t('phonePrev'))}</div><div class="phone"><div class="scr" id="tPrev"></div></div></div>
+  <div class="only-edit">
+  <div class="gh">${esc(t('fieldSel'))}</div>${props}
+  <div class="gh">${esc(t('tplInfo'))}</div><div class="group">
+   <div class="row"><label for="t_name">${esc(t('tplName'))}</label><input id="t_name" data-tk="name" value="${esc(T.name)}" maxlength="80"></div>
+   <div class="row"><label for="t_desc">${esc(t('tplDesc'))}</label><input id="t_desc" data-tk="desc" value="${esc(T.desc||'')}" maxlength="160"></div>
+   <div class="row inline"><label for="t_act">${esc(t('active'))}</label><input id="t_act" type="checkbox" class="switch" data-tk="active"${T.active!==false?' checked':''}></div>
+   <div class="row inline"><span>${esc(t('pdfFile'))}</span><label class="btn s" style="display:inline-flex">${esc(t('replacePdf'))}<input type="file" accept="application/pdf" data-up="replace" hidden></label></div></div>
+  <div class="gh">${esc(t('fields'))} (${T.fields.length})</div><div class="group flist">${T.fields.length?T.fields.map(x=>`<button class="row inline link${S.sel===x.id?' on':''}" data-act="psel" data-id="${esc(x.id)}"><span class="ln"><i class="dot t-${x.type}"></i>${esc(edLabel(x))}</span><span class="mute small">${esc(t('pt_'+x.type))}${FM.fillable(x)?' · '+esc(t('fr_'+FM.roleOf(x))):''}</span></button>`).join(''):`<div class="row"><span class="mute">${esc(t('noFields'))}</span></div>`}</div>
+  <p class="gf">${esc(t('coreNote'))}</p>
+  <p id="tErr" role="alert" style="color:var(--acc);font-weight:600;margin:12px 4px 0"></p></div>
+ </aside></div>
+ <div class="actionbar">${S.arg?`<button class="btn d" data-act="deltpl" aria-label="${esc(t('del'))}">${ic('trash')}<span class="only-wide">${esc(t('del'))}</span></button><span style="flex:1"></span>`:''}<button class="btn" data-act="go" data-v="forms">${esc(t('cancel'))}</button><button class="btn p" data-act="savetpl">${esc(t('save'))}</button></div>`;
+ const pages=$('#edPages');mountPdf(pages,T.pdf);edBoxes(T.pdf);prevTpl()}
+// direct manipulation on the page: draw a new box, move a box (keeping the grab offset), resize from the corner
+let drag=null;
+document.addEventListener('pointerdown',e=>{const pgEl=e.target.closest('#edPages .pg');if(!pgEl||!S.tpl)return;const r=pgEl.getBoundingClientRect(),i=+pgEl.dataset.pg;
+ const fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;const eb=e.target.closest('.eb');
+ if(S.place){e.preventDefault();drag={mode:'new',pgEl,r,i,x0:fx,y0:fy,type:S.place,ghost:null,id:e.pointerId};pgEl.setPointerCapture(e.pointerId);return}
+ if(eb){e.preventDefault();const f=S.tpl.fields.find(x=>x.id===eb.dataset.fid);if(!f)return;if(S.sel!==f.id){S.sel=f.id;vTplPdf($('#main'));const nb=document.querySelector(`#edPages .eb[data-fid="${f.id}"]`);if(!nb)return;drag={mode:'move',f,el:nb,r,dx:fx-f.x,dy:fy-f.y,moved:false};nb.setPointerCapture?.(e.pointerId);return}
+  drag={mode:e.target.dataset.rz?'size':'move',f,el:eb,r,dx:fx-f.x,dy:fy-f.y,moved:false};eb.setPointerCapture(e.pointerId);return}
+ if(S.sel){S.sel=null;vTplPdf($('#main'))}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const {r}=drag;const fx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),fy=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+ if(drag.mode==='new'){if(!drag.ghost){drag.ghost=document.createElement('div');drag.ghost.className='eb ghost t-'+drag.type;drag.pgEl.querySelector('.ov').appendChild(drag.ghost)}
+  const x=Math.min(drag.x0,fx),y=Math.min(drag.y0,fy),w=Math.abs(fx-drag.x0),h=Math.abs(fy-drag.y0);drag.box={x,y,w,h};Object.assign(drag.ghost.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'});return}
+ const f=drag.f;drag.moved=true;
+ if(drag.mode==='move'){f.x=Math.min(1-f.w,Math.max(0,fx-drag.dx));f.y=Math.min(1-f.h,Math.max(0,fy-drag.dy))}else{f.w=Math.max(.008,Math.min(1-f.x,fx-f.x));f.h=Math.max(.006,Math.min(1-f.y,fy-f.y))}
+ Object.assign(drag.el.style,{left:f.x*100+'%',top:f.y*100+'%',width:f.w*100+'%',height:f.h*100+'%'})});
+const endDrag=()=>{if(!drag)return;const d=drag;drag=null;
+ if(d.mode==='new'){const [dw,dh]=DEF_SIZE[d.type]||[.2,.022];let b=d.box;if(!b||b.w<.006||b.h<.005)b={x:Math.min(1-dw,Math.max(0,d.x0-dw/2)),y:Math.min(1-dh,Math.max(0,d.y0-dh/2)),w:dw,h:dh};
+  const f=newPdfField(d.type,d.i,+b.x.toFixed(4),+b.y.toFixed(4),+b.w.toFixed(4),+b.h.toFixed(4));S.tpl.fields.push(f);S.sel=f.id;S.place=null;vTplPdf($('#main'));return}
+ if(d.moved){for(const k of['x','y','w','h'])d.f[k]=+d.f[k].toFixed(4);prevTpl()}};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.place&&S.view==='tpl'){S.place=null;vTplPdf($('#main'));return}
+ if(S.view!=='tpl'||S.tpl?.kind!=='pdf'||!S.sel||e.target.matches('input,textarea,select'))return;const f=S.tpl.fields.find(x=>x.id===S.sel);if(!f)return;
+ if(e.key==='Escape'){S.sel=null;vTplPdf($('#main'));return}
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();S.tpl.fields=S.tpl.fields.filter(x=>x!==f);S.sel=null;vTplPdf($('#main'));return}
+ const st=e.shiftKey?.01:.002;const mv={ArrowLeft:['x',-st],ArrowRight:['x',st],ArrowUp:['y',-st],ArrowDown:['y',st]}[e.key];if(!mv)return;e.preventDefault();f[mv[0]]=+Math.min(1-f[mv[0]==='x'?'w':'h'],Math.max(0,f[mv[0]]+mv[1])).toFixed(4);edBoxes(S.tpl.pdf)});
+async function uploadPdf(file,mode){if(!file)return;if(file.type&&file.type!=='application/pdf'){toast(t('e_pdf_invalid'));return}if(file.size>12e6){toast(t('pdfTooBig'));return}
+ toast(t('uploading'));try{const r=await fetch('/api/files',{method:'POST',headers:{'Content-Type':'application/pdf','X-File-Name':encodeURIComponent(file.name||'')},body:file,credentials:'same-origin'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error),{code:j.error});
+  const pdf={fileId:j.id,pages:j.pages};
+  if(mode==='replace'&&S.tpl){S.tpl.pdf=pdf;S.tpl.fields.forEach(f=>{if((f.page||0)>=pdf.pages.length)f.page=pdf.pages.length-1});vTplPdf($('#main'));toast(t('pdfReplaced'));return}
+  go('tpl');S.tpl={kind:'pdf',name:String(file.name||'').replace(/\.pdf$/i,'').replace(/^[0-9a-f]{8}-/,'').replace(/[_]+/g,' ').trim().slice(0,80),desc:'',active:true,fields:[],pdf};S.place='data';render()}catch(e){toast(errMsg(e))}}
+// employee / coordinator / director: inputs for the fields of their role
+function fieldInput(f,val,prefix){const id=prefix+f.id,rq=f.req?' required':'';
+ if(f.type==='textarea')return`<textarea id="${id}" data-rf="${esc(f.id)}"${rq} maxlength="1000">${esc(val||'')}</textarea>`;
+ if(f.type==='select')return`<select id="${id}" data-rf="${esc(f.id)}"${rq}>${opt('','—',!val)}${(f.opts||[]).map(o=>opt(o,o,val===o)).join('')}</select>`;
+ if(f.type==='checkbox')return`<input type="checkbox" class="switch" id="${id}" data-rf="${esc(f.id)}"${val?' checked':''}>`;
+ return`<input id="${id}" data-rf="${esc(f.id)}" type="${f.type==='number'?'number':f.type==='date'?'date':f.type==='time'?'time':'text'}" value="${esc(val||'')}"${rq} maxlength="300">`}
+function roleFieldsHtml(x,role){const fs=FM.fieldsFor(x.tplFields,role);if(!fs.length)return'';const v=x.values||{};
+ return`<div class="group" style="margin:12px 0">${fs.map(f=>f.type==='checkbox'?`<div class="row inline"><label for="rf_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fieldInput(f,v[f.id],'rf_')}</div>`:`<div class="row"><label for="rf_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fieldInput(f,v[f.id],'rf_')}</div>`).join('')}</div>`}
+function readRoleFields(x,role){const out={};let miss=null;for(const f of FM.fieldsFor(x.tplFields,role)){const el=document.getElementById('rf_'+f.id);if(!el)continue;const val=f.type==='checkbox'?el.checked:el.value.trim();out[f.id]=val;if(f.req&&f.type!=='checkbox'&&!val&&!miss)miss=f.label}return{values:out,miss}}
+function pdfSheetView(x){return`<div class="card flush pdfcard"><div id="shPdf"></div></div><div class="filters" style="margin-top:10px"><a class="btn s" href="/api/sheets/${esc(x.id)}/pdf" target="_blank" rel="noopener">${ic('forms')}${esc(t('openPdf'))}</a><a class="btn s" href="/api/sheets/${esc(x.id)}/pdf?dl=1">${ic('down')}${esc(t('dlPdf'))}</a></div>`}
+function mountSheetPdf(x){const el=$('#shPdf');if(!el)return;mountPdf(el,x.tplPdf);paintOverlay(el,x.tplPdf,x.tplFields||[],sheetCtx(x))}
+function formPreview(){const el=$('#pdfPrev');if(!el||el.hidden)return;const tp=curTpl();if(!tp.pdf)return;const u=me(),r=readSheetForm(),path=pads.padE?.path();
+ if(!el.dataset.m){mountPdf(el,tp.pdf);el.dataset.m='1'}
+ paintOverlay(el,tp.pdf,tp.fields||[],{...r,hours:calcH(r.start,r.end,r.pause),empName:u.name,agency:agname(u.agencyId),sigEmp:path?{d:path,at:now()}:null})}
+
 /* users */
 function vUsers(m,u){const own=u.role==='agence_proprio';const list=S.data.users.filter(x=>!own||(x.agencyId===u.agencyId&&x.role==='agence_employe')).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||a.name.localeCompare(b.name));
  const e=S.arg?byId('users',S.arg):null;
@@ -582,12 +717,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='setlang'){if(L!==b.dataset.l){L=b.dataset.l;LS.set('ft-lang',L);document.documentElement.lang=L;render()}return}
  if(a==='confirm'||a==='approve'||a==='return'){b.disabled=true;await decide(a,u);b.disabled=false;return}
  if(a==='delsheet'){if(!armed(b))return;if(await write(()=>api('DELETE','/api/sheets/'+S.arg),t('deleted')))go('list');return}
+ if(a==='place'){S.place=S.place===b.dataset.t?null:b.dataset.t;S.sel=null;vTplPdf($('#main'));return}
+ if(a==='psel'){S.sel=b.dataset.id;S.place=null;vTplPdf($('#main'));document.querySelector(`#edPages .eb[data-fid="${b.dataset.id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'});return}
+ if(a==='pdel'){S.tpl.fields=S.tpl.fields.filter(x=>x.id!==S.sel);S.sel=null;vTplPdf($('#main'));return}
+ if(a==='pdup'){const f=S.tpl.fields.find(x=>x.id===S.sel);if(!f)return;const c={...JSON.parse(JSON.stringify(f)),id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),y:Math.min(1-f.h,+(f.y+f.h+.006).toFixed(4))};S.tpl.fields.push(c);S.sel=c.id;vTplPdf($('#main'));return}
+ if(a==='pmark'){const f=S.tpl.fields.find(x=>x.id===S.sel);if(f){f.mark=b.dataset.v;vTplPdf($('#main'))}return}
+ if(a==='shv'){S.shv=b.dataset.v;vSheet($('#main'),u);return}
+ if(a==='fview'){const pv=$('#pdfPrev'),fm=$('#fSheet');const sheet=b.dataset.v==='sheet';pv.hidden=!sheet;fm.hidden=sheet;$('#pvH').hidden=!sheet;document.querySelectorAll('[data-act=fview]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(sheet)formPreview();return}
  if(a==='newtpl'){go('tpl');return}if(a==='edittpl'){go('tpl',b.dataset.id);return}
  if(a==='fadd'){S.tpl.fields.push({id:'c'+Date.now().toString(36),label:'',type:'text',req:false});vTpl($('#main'));return}
  if(a==='fdel'){S.tpl.fields.splice(+b.dataset.i,1);vTpl($('#main'));return}
  if(a==='fup'||a==='fdn'){const i=+b.dataset.i,j=a==='fup'?i-1:i+1,F=S.tpl.fields;if(j<0||j>=F.length)return;[F[i],F[j]]=[F[j],F[i]];vTpl($('#main'));return}
- if(a==='savetpl'){const T=S.tpl;if(!T.name.trim()){$('#tErr').textContent=t('needF')+t('tplName');return}const bad=T.fields.find(f=>!f.label.trim());if(bad){$('#tErr').textContent=t('needF')+t('label');return}
-  const doc={name:T.name.trim(),desc:(T.desc||'').trim(),active:T.active!==false,fields:T.fields.map(f=>({id:f.id,label:f.label.trim(),type:f.type,req:!!f.req,...(f.type==='select'?{opts:(f.opts||[]).filter(Boolean)}:{})}))};
+ if(a==='savetpl'){const T=S.tpl;if(!T.name.trim()){$('#tErr').textContent=t('needF')+t('tplName');return}const bad=T.fields.find(f=>(T.kind!=='pdf'||FM.fillable(f))&&!String(f.label||'').trim());if(bad){$('#tErr').textContent=T.kind==='pdf'?t('needLabel'):t('needF')+t('label');if(T.kind==='pdf'){S.sel=bad.id;vTplPdf($('#main'));$('#tErr').textContent=t('needLabel')}return}
+  const doc=T.kind==='pdf'?{name:T.name.trim(),desc:(T.desc||'').trim(),active:T.active!==false,kind:'pdf',pdf:{fileId:T.pdf.fileId},fields:T.fields.map(f=>({...f,label:String(f.label||'').trim(),...(f.type==='select'?{opts:(f.opts||[]).filter(Boolean)}:{})}))}
+   :{name:T.name.trim(),desc:(T.desc||'').trim(),active:T.active!==false,fields:T.fields.map(f=>({id:f.id,label:f.label.trim(),type:f.type,req:!!f.req,...(f.type==='select'?{opts:(f.opts||[]).filter(Boolean)}:{})}))};
   if(await write(()=>api(S.arg?'PUT':'POST',S.arg?'/api/templates/'+S.arg:'/api/templates',doc),t('saved')))go('forms');return}
  if(a==='deltpl'){if(!armed(b))return;if(await write(()=>api('DELETE','/api/templates/'+S.arg),t('deleted')))go('forms');return}
  if(a==='edituser'){S.arg=b.dataset.id;render();return}
@@ -604,8 +747,16 @@ document.addEventListener('input',e=>{const el=e.target;
  if(S.inv&&el.dataset.ik){S.inv[el.dataset.ik]=el.type==='checkbox'?el.checked:el.value;invUpdateLive();return}
  if(el.id==='tplSel'){S.formKeep=readSheetForm();S.formTpl=el.value;vEdit($('#main'),me());return}
  if(el.closest('#fSheet')&&['start','end','pause'].includes(el.name)){upTot();return}
+ if(S.tpl&&el.dataset.pk){const f=S.tpl.fields.find(x=>x.id===S.sel);if(!f)return;const k=el.dataset.pk;
+  if(k==='type'){const n=newPdfField(el.value,f.page,f.x,f.y,f.w,f.h);Object.assign(f,{...n,id:f.id,label:f.label||n.label});for(const z of['src','match','mark','role','req','opts'])if(!(z in n))delete f[z];vTplPdf($('#main'));return}
+  if(k==='req')f.req=el.checked;else if(k==='opts')f.opts=el.value.split(',').map(x=>x.trim());else f[k]=el.value;
+  if(k==='src'&&f.type==='check'){const mo=matchOpts(f.src);f.match=mo?mo[0]||'':'';vTplPdf($('#main'));return}
+  if(k==='role'){vTplPdf($('#main'));return}
+  edBoxes(S.tpl.pdf);prevTpl();const it=document.querySelector(`.flist [data-id="${f.id}"] .ln`);if(it)it.lastChild.textContent=edLabel(f);return}
+ if(el.closest('#fSheet')&&$('#pdfPrev')&&!$('#pdfPrev').hidden){formPreview()}
  if(S.tpl){if(el.dataset.tk){S.tpl[el.dataset.tk]=el.type==='checkbox'?el.checked:el.value;prevTpl();return}
   if(el.dataset.fi!=null){const f=S.tpl.fields[+el.dataset.fi],k=el.dataset.fk;if(k==='req')f.req=el.checked;else if(k==='opts')f.opts=el.value.split(',').map(s=>s.trim());else f[k]=el.value;if(k==='type')vTpl($('#main'));else prevTpl()}}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.up){uploadPdf(el.files?.[0],el.dataset.up);el.value=''}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,u=me(),fd=new FormData(f);
  if(f.id==='fLogin'){const btn=f.querySelector('.btn.p');btn.disabled=true;try{await api('POST','/api/login',{username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')});S.view=null;S.editing=false;await load()}catch(er){$('#pinErr').textContent=er.code==='too_many_attempts'?t('e_too_many_attempts'):t('badpin')}finally{if(btn.isConnected)btn.disabled=false}return}
  if(f.id==='fSetup'){const body={residence:fd.get('res'),name:fd.get('dir'),username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')};if(String(body.password).length<8){toast(t('pwMin'));return}
@@ -622,7 +773,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 
 /* ---------- data ---------- */
 function onData(){S.offline=false;if(S.editing){const u=me();if(u){const nav=navFor(u);document.querySelectorAll('.tabs button').forEach((b,i)=>{const n=nav[i];if(!n)return;const s=b.querySelector('.n');const v=n[2]||0;if(s){if(v)s.textContent=v;else s.remove()}else if(v)b.insertAdjacentHTML('beforeend',`<span class="n">${v}</span>`)})}return}render()}
-(async()=>{document.documentElement.lang=L;render();await load();
+(async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs');await load();
  // refresh every 20 s so everyone sees new sheets; skipped while someone is typing or signing
  setInterval(()=>{if(S.meU&&!S.busy&&document.visibilityState==='visible'&&!S.editing)load()},20000);
  document.addEventListener('visibilitychange',()=>{if(S.meU&&document.visibilityState==='visible'&&!S.editing)load()})})();

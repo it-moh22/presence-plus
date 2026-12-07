@@ -108,6 +108,18 @@ const SCHEMA = [
      created_at timestamptz not null default now(),
      updated_at timestamptz not null default now()
    )`,
+  // residence PDF sheets: the uploaded file, and on templates the fields placed on top of it
+  `create table if not exists files (
+     id text primary key,
+     mime text not null,
+     name text not null default '',
+     data text not null,
+     pages jsonb not null default '[]'::jsonb,
+     created_at timestamptz not null default now()
+   )`,
+  `alter table templates add column if not exists kind text not null default 'form'`,
+  `alter table templates add column if not exists pdf jsonb`,
+  `alter table sheets add column if not exists tpl_pdf jsonb`,
   `create index if not exists invoices_agency_idx on invoices(agency_id)`,
   `create index if not exists invoices_status_idx on invoices(status)`,
 ];
@@ -125,5 +137,5 @@ export async function migrate() {
 }
 
 export async function dropAll() {
-  for (const t of ['invoices', 'sheets', 'users', 'templates', 'agencies', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { initDb, query } from './db.js';
 import { seedDemo } from './seed-data.js';
 import { totals, lineFromSheet, cents } from './billing.js';
+import { inspectPdf, stampPdf } from './pdf.js';
+import { SOURCES, SIGS, FILL_TYPES, ROLES as FROLES, fieldsFor } from '../public/js/fieldmap.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -24,7 +26,7 @@ const DEFPROF = ['Préposé(e) aux bénéficiaires (PAB)', 'Infirmier(ère) auxi
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
-app.use(express.json({ limit: '300kb' }));
+app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
@@ -55,10 +57,10 @@ const sheetOut = r => ({
   id: r.id, employeeId: r.employee_id, empName: r.emp_name, agencyId: r.agency_id, templateId: r.template_id,
   tplName: r.tpl_name, tplDesc: r.tpl_desc, tplFields: r.tpl_fields, profession: r.profession, date: r.date,
   start: r.start_time, end: r.end_time, pause: r.pause, hours: Number(r.hours), values: r.vals, status: r.status,
-  sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, history: r.history, createdAt: r.created_at, updatedAt: r.updated_at,
+  sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, history: r.history, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
 });
 const userOut = (r, withLogin) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', profession: r.profession, ...(withLogin ? { username: r.username } : {}) });
-const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, createdAt: r.created_at });
+const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, kind: r.kind || 'form', pdf: r.pdf || null, createdAt: r.created_at });
 const agOut = (r, full) => ({ id: r.id, name: r.name, phone: r.phone, createdAt: r.created_at, ...(full ? { billing: r.billing || {} } : {}) });
 const invOut = r => ({
   id: r.id, agencyId: r.agency_id, number: r.number, from: r.period_from, to: r.period_to, status: r.status, lines: r.lines, taxable: r.taxable,
@@ -251,25 +253,75 @@ app.delete('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(asy
   res.json({ ok: true });
 }));
 
+/* ---------- uploaded PDF sheets ---------- */
+app.post('/api/files', auth, need('directeur'), express.raw({ type: 'application/pdf', limit: '12mb' }), wrap(async (req, res) => {
+  const buf = req.body;
+  if (!Buffer.isBuffer(buf) || buf.length < 100 || buf.subarray(0, 5).toString() !== '%PDF-') throw bad('pdf_invalid');
+  const pages = await inspectPdf(buf);
+  if (!pages) throw bad('pdf_invalid');
+  const fid = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 32);
+  await query('insert into files (id,mime,name,data,pages) values ($1,$2,$3,$4,$5) on conflict (id) do nothing',
+    [fid, 'application/pdf', str(req.get('x-file-name') ? decodeURIComponent(req.get('x-file-name')) : '', 120), buf.toString('base64'), JSON.stringify(pages)]);
+  res.json({ ok: true, id: fid, pages });
+}));
+async function fileBuf(fid) {
+  const r = await query('select data from files where id = $1', [fid]);
+  if (!r.rows[0]) throw notFound();
+  return Buffer.from(r.rows[0].data, 'base64');
+}
+app.get('/api/files/:id', auth, wrap(async (req, res) => {
+  const buf = await fileBuf(req.params.id);
+  res.set('Content-Type', 'application/pdf');
+  res.set('Cache-Control', 'private, max-age=31536000, immutable'); // the id is a hash of the content
+  res.send(buf);
+}));
+
 /* ---------- templates (custom forms) ---------- */
-function tplInput(b) {
+const frac = v => { const n = Number(v); if (!Number.isFinite(n)) throw bad('field_box'); return Math.round(Math.min(1, Math.max(0, n)) * 10000) / 10000; };
+async function tplInput(b) {
   const name = str(b.name, 80); if (!name) throw bad();
-  const fields = (Array.isArray(b.fields) ? b.fields : []).slice(0, 40).map(f => {
-    const label = str(f.label, 80), type = FTYPES.includes(f.type) ? f.type : 'text';
+  const kind = b.kind === 'pdf' ? 'pdf' : 'form';
+  let pdf = null;
+  if (kind === 'pdf') {
+    const fr = await query('select id, pages from files where id = $1', [str(b.pdf?.fileId, 80)]);
+    if (!fr.rows[0]) throw bad('pdf_missing');
+    pdf = { fileId: fr.rows[0].id, pages: fr.rows[0].pages };
+  }
+  const ids = new Set();
+  const fields = (Array.isArray(b.fields) ? b.fields : []).slice(0, kind === 'pdf' ? 150 : 40).map(f => {
+    let fid = /^[a-zA-Z0-9_-]{1,40}$/.test(f.id) ? f.id : 'c' + crypto.randomBytes(4).toString('hex');
+    if (ids.has(fid)) fid = 'c' + crypto.randomBytes(4).toString('hex');
+    ids.add(fid);
+    if (kind === 'form') {
+      const label = str(f.label, 80), type = FTYPES.includes(f.type) ? f.type : 'text';
+      if (!label) throw bad('field_label');
+      return { id: fid, label, type, req: !!f.req, ...(type === 'select' ? { opts: (Array.isArray(f.opts) ? f.opts : []).map(o => str(o, 80)).filter(Boolean).slice(0, 40) } : {}) };
+    }
+    // a field placed on the PDF
+    const type = ['data', 'check', 'sig', ...FILL_TYPES].includes(f.type) ? f.type : 'text';
+    const page = Math.max(0, Math.min(pdf.pages.length - 1, parseInt(f.page, 10) || 0));
+    const box = { page, x: frac(f.x), y: frac(f.y), w: frac(f.w), h: frac(f.h) };
+    if (box.w < 0.005 || box.h < 0.004) throw bad('field_box');
+    const label = str(f.label, 80);
+    if (type === 'sig') return { id: fid, type, label, ...box, src: SIGS.includes(f.src) ? f.src : 'sig_emp' };
+    if (type === 'data' || type === 'check') {
+      const src = SOURCES.includes(f.src) || (/^f:[a-zA-Z0-9_-]{1,40}$/.test(f.src || '')) ? f.src : 'profession';
+      return { id: fid, type, label, ...box, src, ...(type === 'check' ? { match: str(f.match, 80), mark: f.mark === 'circle' ? 'circle' : 'x' } : {}) };
+    }
     if (!label) throw bad('field_label');
-    const fid = /^[a-zA-Z0-9_-]{1,40}$/.test(f.id) ? f.id : 'c' + crypto.randomBytes(4).toString('hex');
-    return { id: fid, label, type, req: !!f.req, ...(type === 'select' ? { opts: (Array.isArray(f.opts) ? f.opts : []).map(o => str(o, 80)).filter(Boolean).slice(0, 40) } : {}) };
+    return { id: fid, type, label, ...box, role: FROLES.includes(f.role) ? f.role : 'employe', req: !!f.req,
+      ...(type === 'select' ? { opts: (Array.isArray(f.opts) ? f.opts : []).map(o => str(o, 80)).filter(Boolean).slice(0, 40) } : {}) };
   });
-  return { name, desc: str(b.desc, 160), active: b.active !== false, fields };
+  return { name, desc: str(b.desc, 160), active: b.active !== false, fields, kind, pdf };
 }
 app.post('/api/templates', auth, need('directeur'), wrap(async (req, res) => {
-  const v = tplInput(req.body);
-  await query('insert into templates (id,name,description,active,fields) values ($1,$2,$3,$4,$5)', [id(), v.name, v.desc, v.active, JSON.stringify(v.fields)]);
-  res.json({ ok: true });
+  const v = await tplInput(req.body), tid = id();
+  await query('insert into templates (id,name,description,active,fields,kind,pdf) values ($1,$2,$3,$4,$5,$6,$7)', [tid, v.name, v.desc, v.active, JSON.stringify(v.fields), v.kind, v.pdf && JSON.stringify(v.pdf)]);
+  res.json({ ok: true, id: tid });
 }));
 app.put('/api/templates/:id', auth, need('directeur'), wrap(async (req, res) => {
-  const v = tplInput(req.body);
-  await query('update templates set name=$1, description=$2, active=$3, fields=$4 where id=$5', [v.name, v.desc, v.active, JSON.stringify(v.fields), req.params.id]);
+  const v = await tplInput(req.body);
+  await query('update templates set name=$1, description=$2, active=$3, fields=$4, kind=$5, pdf=$6 where id=$7', [v.name, v.desc, v.active, JSON.stringify(v.fields), v.kind, v.pdf && JSON.stringify(v.pdf), req.params.id]);
   res.json({ ok: true });
 }));
 app.delete('/api/templates/:id', auth, need('directeur'), wrap(async (req, res) => {
@@ -288,10 +340,17 @@ function sheetFields(b, fields) {
   const pause = Math.max(0, Math.min(240, parseInt(b.pause, 10) || 0));
   if (!profession) throw bad('profession');
   if (!isDate(date) || !isTime(start) || !isTime(end)) throw bad('time');
+  const vals = fieldValues(b.values, fieldsFor(fields, 'employe'));
+  const d = sig(b.signature);
+  if (!d) throw bad('signature');
+  return { profession, date, start, end, pause, vals, hours: calcHours(start, end, pause), d };
+}
+// values typed in for the given fields (the employee's, or on a PDF sheet the coordinator's or director's)
+function fieldValues(values, fields) {
   const vals = {};
   for (const f of fields) {
-    const raw = b.values?.[f.id];
-    if (f.type === 'checkbox') vals[f.id] = !!raw;
+    const raw = values?.[f.id];
+    if (f.type === 'checkbox') { if (f.req && !raw) throw bad('required:' + f.label); vals[f.id] = !!raw; }
     else {
       const v = str(raw == null ? '' : String(raw), 1000);
       if (f.req && !v) throw bad('required:' + f.label);
@@ -299,9 +358,7 @@ function sheetFields(b, fields) {
       vals[f.id] = v;
     }
   }
-  const d = sig(b.signature);
-  if (!d) throw bad('signature');
-  return { profession, date, start, end, pause, vals, hours: calcHours(start, end, pause), d };
+  return vals;
 }
 
 app.post('/api/sheets', auth, need('agence_employe'), wrap(async (req, res) => {
@@ -310,10 +367,10 @@ app.post('/api/sheets', auth, need('agence_employe'), wrap(async (req, res) => {
   if (!t) throw bad('template');
   const v = sheetFields(req.body, t.fields);
   const at = now(), sid = id();
-  await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,history)
-    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'a_confirmer',$16,$17)`,
+  await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,history,tpl_pdf)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'a_confirmer',$16,$17,$18)`,
   [sid, u.id, u.name, u.agency_id, t.id, t.name, t.description, JSON.stringify(t.fields), v.profession, v.date, v.start, v.end, v.pause, v.hours, JSON.stringify(v.vals),
-    JSON.stringify({ d: v.d, at, by: u.id }), JSON.stringify([{ at, by: u.id, action: 'submit' }])]);
+    JSON.stringify({ d: v.d, at, by: u.id }), JSON.stringify([{ at, by: u.id, action: 'submit' }]), t.kind === 'pdf' && t.pdf ? JSON.stringify(t.pdf) : null]);
   res.json({ ok: true, id: sid });
 }));
 
@@ -321,7 +378,7 @@ app.put('/api/sheets/:id', auth, need('agence_employe'), wrap(async (req, res) =
   const s = await loadSheet(req.params.id);
   if (s.employee_id !== req.user.id) throw forbid();
   if (!['retourne', 'a_confirmer'].includes(s.status)) throw new HttpError(409, 'locked');
-  let fields = s.tpl_fields, tpl = { id: s.template_id, name: s.tpl_name, description: s.tpl_desc };
+  let fields = s.tpl_fields, tpl = { id: s.template_id, name: s.tpl_name, description: s.tpl_desc, kind: s.tpl_pdf ? 'pdf' : 'form', pdf: s.tpl_pdf };
   if (req.body.templateId && req.body.templateId !== s.template_id) {
     const t = (await query('select * from templates where id = $1 and active = true', [req.body.templateId])).rows[0];
     if (!t) throw bad('template');
@@ -330,8 +387,9 @@ app.put('/api/sheets/:id', auth, need('agence_employe'), wrap(async (req, res) =
   const v = sheetFields(req.body, fields), at = now();
   const history = [...(s.history || []), { at, by: req.user.id, action: 'resubmit' }];
   await query(`update sheets set template_id=$1, tpl_name=$2, tpl_desc=$3, tpl_fields=$4, profession=$5, date=$6, start_time=$7, end_time=$8, pause=$9, hours=$10, vals=$11,
-    status='a_confirmer', sig_emp=$12, sig_coord=null, sig_dir=null, history=$13, updated_at=now() where id=$14`,
-  [tpl.id, tpl.name, tpl.description, JSON.stringify(fields), v.profession, v.date, v.start, v.end, v.pause, v.hours, JSON.stringify(v.vals), JSON.stringify({ d: v.d, at, by: req.user.id }), JSON.stringify(history), s.id]);
+    status='a_confirmer', sig_emp=$12, sig_coord=null, sig_dir=null, history=$13, tpl_pdf=$14, updated_at=now() where id=$15`,
+  [tpl.id, tpl.name, tpl.description, JSON.stringify(fields), v.profession, v.date, v.start, v.end, v.pause, v.hours, JSON.stringify(v.vals), JSON.stringify({ d: v.d, at, by: req.user.id }), JSON.stringify(history),
+    tpl.kind === 'pdf' && tpl.pdf ? JSON.stringify(tpl.pdf) : null, s.id]);
   res.json({ ok: true, id: s.id });
 }));
 
@@ -348,10 +406,30 @@ app.post('/api/sheets/:id/:action(confirm|approve|return)', auth, need('coordonn
     await query(`update sheets set status='retourne', sig_coord=null, sig_dir=null, history=$1, updated_at=now() where id=$2`, [history, s.id]);
   } else {
     const d = sig(req.body.signature); if (!d) throw bad('signature');
-    if (action === 'confirm') await query(`update sheets set status='a_verifier', sig_coord=$1, history=$2, updated_at=now() where id=$3`, [JSON.stringify({ d, at, by: u.id }), history, s.id]);
-    else await query(`update sheets set status='approuve', sig_dir=$1, history=$2, updated_at=now() where id=$3`, [JSON.stringify({ d, at, by: u.id }), history, s.id]);
+    // on a PDF sheet the coordinator and the director may have their own fields to fill in (initials, notes...)
+    const vals = JSON.stringify({ ...(s.vals || {}), ...fieldValues(req.body.values, fieldsFor(s.tpl_fields, action === 'confirm' ? 'coord' : 'dir')) });
+    if (action === 'confirm') await query(`update sheets set status='a_verifier', sig_coord=$1, history=$2, vals=$3, updated_at=now() where id=$4`, [JSON.stringify({ d, at, by: u.id }), history, vals, s.id]);
+    else await query(`update sheets set status='approuve', sig_dir=$1, history=$2, vals=$3, updated_at=now() where id=$4`, [JSON.stringify({ d, at, by: u.id }), history, vals, s.id]);
   }
   res.json({ ok: true });
+}));
+
+// the completed sheet, stamped on the residence's PDF
+app.get('/api/sheets/:id/pdf', auth, wrap(async (req, res) => {
+  const s = await loadSheet(req.params.id), u = req.user;
+  if (u.role === 'agence_employe' && s.employee_id !== u.id) throw notFound();
+  if (u.role === 'agence_proprio' && s.agency_id !== u.agency_id) throw notFound();
+  if (!s.tpl_pdf?.fileId) throw notFound();
+  const names = new Map((await query('select id, name from users where id = any($1)', [[s.sig_coord?.by, s.sig_dir?.by, s.employee_id].filter(Boolean)])).rows.map(r => [r.id, r.name]));
+  const ag = s.agency_id ? (await query('select name from agencies where id = $1', [s.agency_id])).rows[0] : null;
+  const ctx = { profession: s.profession, date: s.date, start: s.start_time, end: s.end_time, pause: s.pause, hours: Number(s.hours), values: s.vals,
+    empName: names.get(s.employee_id) || s.emp_name, agency: ag?.name || '', coordName: names.get(s.sig_coord?.by) || '', dirName: names.get(s.sig_dir?.by) || '',
+    sigEmp: s.sig_emp, sigCoord: s.sig_coord, sigDir: s.sig_dir };
+  const out = await stampPdf(await fileBuf(s.tpl_pdf.fileId), s.tpl_fields, ctx);
+  const fname = `feuille-${s.date}-${(s.emp_name || 'employe').normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()}.pdf`;
+  res.set('Content-Type', 'application/pdf');
+  res.set('Content-Disposition', `${req.query.dl ? 'attachment' : 'inline'}; filename="${fname}"`);
+  res.send(Buffer.from(out));
 }));
 
 app.delete('/api/sheets/:id', auth, need('directeur'), wrap(async (req, res) => {
@@ -531,6 +609,7 @@ app.post('/api/invoices/:id/message', auth, need('directeur', 'agence_proprio'),
 
 /* ---------- static front end ---------- */
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
+app.use('/vendor/pdfjs', express.static(path.join(__dirname, '..', 'node_modules', 'pdfjs-dist', 'legacy', 'build'), { maxAge: '7d' }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
 

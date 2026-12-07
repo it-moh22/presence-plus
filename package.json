@@ -10,7 +10,9 @@
     "seed": "node server/seed.js",
     "seed:reset": "node server/seed.js --reset"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@electric-sql/pglite": "^0.2.17",
     "bcryptjs": "^2.4.3",
@@ -18,6 +20,8 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38",
     "pg": "^8.13.1"
   }
 }
