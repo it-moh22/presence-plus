@@ -84,6 +84,13 @@ agProfileSub:'Ce que voit la direction de {r} quand elle compare les agences.',i
 aboutPh:'Vos services, votre expérience, ce qui vous distingue…',regionsL:'Régions desservies',regionsH:'Séparées par des virgules.',contactL:'Contact',website:'Site web',availL:'Disponibilité',noticeL:'Préavis habituel',noticePh:'Ex. 2 heures',
 myRates:'Vos tarifs horaires',myRatesH:'Affichés aux résidences. Laissez vide pour un poste que vous n’offrez pas.',agreedWith:'Taux convenus avec {r}',agreedWithH:'Fixés par la direction. Ce sont eux qui s’appliquent sur vos factures.',previewCard:'Aperçu de votre fiche',
 youArePartner:'Votre agence travaille avec {r}.',notPartnerYet:'Votre agence n’est pas encore partenaire de cette résidence.',e_agency_inactive:'Votre agence ne travaille plus avec cette résidence. Contactez votre agence.',
+residence:'Résidence',residences:'Résidences',byRes:'Heures par résidence',noPartnerRes:'Aucune résidence ne travaille encore avec votre agence. Une directrice doit d’abord vous ajouter à son marché.',staffSub:'Les comptes de la direction et de la coordination de votre résidence.',empAccounts:'Comptes des employés',asgFromTo:'du {a} au {b}',asgFrom:'depuis le {a}',
+assignments:'Affectations',newAsg:'Nouvelle affectation',editAsg:'Modifier l’affectation',assignBtn:'Affecter',asgAdded:'Affectation ajoutée',noAsg:'Aucune affectation pour l’instant.',asgH:'Un employé ne peut remplir une feuille que pour les résidences où vous l’avez affecté, aux dates prévues.',asgToH:'Laissez « Au » vide pour une affectation sans date de fin.',asgNotePh:'Ex. remplacement de nuit, aile B',asgNow:'En cours',asgSoon:'À venir',asgPast:'Terminée',asgDelQ:'Retirer l’affectation de {n} à {r} ?',
+myAsg:'Mes affectations',fillHere:'Remplir',noAsgEmp:'Vous n’êtes affecté à aucune résidence pour l’instant.',noAsgEmpH:'Votre agence vous affecte aux résidences où vous travaillez. Une fois affecté, vous pourrez remplir la feuille de cette résidence.',resPickH:'Chaque résidence a sa propre feuille. Choisissez celle où vous avez travaillé.',
+resSub:'Toutes les résidences de la plateforme. Chacune a sa direction, ses formulaires, ses agences et ses factures.',newRes:'Nouvelle résidence',resDir:'Directrice ou directeur',resNewH:'Un formulaire de départ est créé. La direction ajoute ensuite ses agences et sa feuille.',createRes:'Créer la résidence',resCreated:'Résidence créée',yours:'La vôtre',dirL:'Direction :',staffN:'employés',agN:'agences',sheetsN:'feuilles',
+agOwnedH:'Cette agence gère elle-même son nom et ses coordonnées depuis son compte.',agreedNP:'Ajoutez d’abord cette agence à votre résidence pour fixer des tarifs convenus.',
+ac_assignments:'Affectations',a_res_create:'a créé la résidence {name}',a_asg_create:'a affecté {name} à {residence}',a_asg_update:'a modifié l’affectation de {name} à {residence}',a_asg_delete:'a retiré {name} de {residence}',
+e_not_assigned:'Vous n’êtes pas affecté à cette résidence à cette date. Demandez à votre agence.',e_asg_employee:'Choisissez un employé de votre agence.',e_asg_residence:'Votre agence ne travaille pas avec cette résidence.',e_inv_residence:'Choisissez une résidence partenaire.',e_agency_owned:'Cette agence gère elle-même ses coordonnées.',e_agency_elsewhere:'Cette agence travaille avec d’autres résidences : retirez-la plutôt de la vôtre.',e_not_partner:'Ajoutez d’abord cette agence à votre résidence.',
 actSub:'Qui a fait quoi, et quand, dans votre résidence.',everyone:'Tout le monde',actType:'Type d’action',allActs:'Tout',ac_sheets:'Feuilles',ac_invoices:'Factures',ac_agencies:'Agences',ac_forms:'Formulaires',ac_users:'Comptes',ac_logins:'Connexions',
 k_empSig:'Signatures d’employé(e)s',k_coordSig:'Confirmations (coordination)',k_dirSig:'Approbations (direction)',k_returns:'Retours pour correction',noAct:'Aucune activité pour ces filtres.',loadMore:'Voir plus',todayL:'Aujourd’hui',yesterday:'Hier',
 actOneSheet:'Historique d’une feuille :',showAll:'tout afficher',seeInAct:'Voir dans l’activité',sigsT:'Signatures',signedAt:'a signé le',confirmedAt:'a confirmé le',approvedAt:'a approuvé le',waitingSig:'En attente de signature',waitFix:'Retournée : en attente de correction',notYet:'Pas encore',
@@ -172,6 +179,13 @@ agProfileSub:'What the director of {r} sees when comparing agencies.',identity:'
 aboutPh:'Your services, experience, what sets you apart…',regionsL:'Regions served',regionsH:'Separated by commas.',contactL:'Contact',website:'Website',availL:'Availability',noticeL:'Usual notice',noticePh:'E.g. 2 hours',
 myRates:'Your hourly rates',myRatesH:'Shown to residences. Leave empty for a job you do not offer.',agreedWith:'Rates agreed with {r}',agreedWithH:'Set by the director. These apply on your invoices.',previewCard:'Preview of your listing',
 youArePartner:'Your agency works with {r}.',notPartnerYet:'Your agency is not a partner of this residence yet.',e_agency_inactive:'Your agency no longer works with this residence. Contact your agency.',
+residence:'Residence',residences:'Residences',byRes:'Hours by residence',noPartnerRes:'No residence works with your agency yet. A director must first add you to their marketplace.',staffSub:'Management and coordination accounts for your residence.',empAccounts:'Employee accounts',asgFromTo:'{a} to {b}',asgFrom:'since {a}',
+assignments:'Assignments',newAsg:'New assignment',editAsg:'Edit assignment',assignBtn:'Assign',asgAdded:'Assignment added',noAsg:'No assignments yet.',asgH:'An employee can only fill a sheet for the residences you assigned them to, on the planned dates.',asgToH:'Leave “To” empty for an assignment with no end date.',asgNotePh:'E.g. night replacement, wing B',asgNow:'Current',asgSoon:'Upcoming',asgPast:'Ended',asgDelQ:'Remove {n}’s assignment to {r}?',
+myAsg:'My assignments',fillHere:'Fill in',noAsgEmp:'You are not assigned to any residence yet.',noAsgEmpH:'Your agency assigns you to the residences where you work. Once assigned, you can fill in that residence’s sheet.',resPickH:'Each residence has its own sheet. Pick the one where you worked.',
+resSub:'Every residence on the platform. Each has its own management, forms, agencies and invoices.',newRes:'New residence',resDir:'Director',resNewH:'A starter form is created. The director then adds their agencies and their sheet.',createRes:'Create residence',resCreated:'Residence created',yours:'Yours',dirL:'Director:',staffN:'staff',agN:'agencies',sheetsN:'sheets',
+agOwnedH:'This agency manages its own name and contact details from its account.',agreedNP:'Add this agency to your residence first to set agreed rates.',
+ac_assignments:'Assignments',a_res_create:'created the residence {name}',a_asg_create:'assigned {name} to {residence}',a_asg_update:'edited {name}’s assignment to {residence}',a_asg_delete:'removed {name} from {residence}',
+e_not_assigned:'You are not assigned to this residence on that date. Ask your agency.',e_asg_employee:'Pick an employee of your agency.',e_asg_residence:'Your agency does not work with this residence.',e_inv_residence:'Pick a partner residence.',e_agency_owned:'This agency manages its own contact details.',e_agency_elsewhere:'This agency works with other residences: remove it from yours instead.',e_not_partner:'Add this agency to your residence first.',
 actSub:'Who did what, and when, in your residence.',everyone:'Everyone',actType:'Action type',allActs:'All',ac_sheets:'Sheets',ac_invoices:'Invoices',ac_agencies:'Agencies',ac_forms:'Forms',ac_users:'Accounts',ac_logins:'Sign-ins',
 k_empSig:'Employee signatures',k_coordSig:'Confirmations (coordinator)',k_dirSig:'Approvals (director)',k_returns:'Returned for correction',noAct:'No activity for these filters.',loadMore:'Show more',todayL:'Today',yesterday:'Yesterday',
 actOneSheet:'History of one sheet:',showAll:'show everything',seeInAct:'See in activity',sigsT:'Signatures',signedAt:'signed on',confirmedAt:'confirmed on',approvedAt:'approved on',waitingSig:'Waiting for signature',waitFix:'Returned: waiting for a fix',notYet:'Not yet',
@@ -189,7 +203,7 @@ const STS=['a_confirmer','a_verifier','approuve','retourne'];
 const FTYPES=['text','textarea','number','select','checkbox','date','time'];
 const DEFPROF=['Préposé(e) aux bénéficiaires (PAB)','Infirmier(ère) auxiliaire','Infirmier(ère)','Aide de service','Cuisinier(ère)','Entretien ménager'];
 let FM=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
-const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
+const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
 
 /* helpers */
 const p2=n=>String(n).padStart(2,'0');
@@ -204,13 +218,18 @@ const fdt=s=>{try{return new Date(s).toLocaleString(loc(),{day:'numeric',month:'
 const byId=(c,id)=>S.data[c].find(x=>x.id===id);
 const uname=id=>byId('users',id)?.name||'—';
 const agname=id=>byId('agencies',id)?.name||'—';
-const profs=()=>(S.settings?.professions?.length?S.settings.professions:DEFPROF);
+const resName=id=>byId('residences',id)?.name||'—';
+// the job list: the residence's for its staff; for agency people, every job of the residences they work with
+const profs=()=>{if(S.settings?.professions?.length)return S.settings.professions;const all=[...new Set(S.data.residences.flatMap(r=>r.professions||[]))];return all.length?all:DEFPROF};
+const fdShort=s=>s?pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short'}):'';
+const asgDates=a=>a.to?t('asgFromTo').replace('{a}',fdShort(a.from)).replace('{b}',fdShort(a.to)):t('asgFrom').replace('{a}',fdShort(a.from));
+const asgActive=(a,d)=>a.from<=d&&(!a.to||a.to>=d);
 const me=()=>S.meU;
 const chip=s=>`<span class="chip st-${esc(s)}">${esc(t('s_'+s))}</span>`;
 const sigSvg=d=>d?`<svg viewBox="0 0 300 100" aria-hidden="true"><path d="${String(d).replace(/[^ML0-9. -]/g,'')}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
-const IC={activity:'M3 12h4l3-8 4 16 3-8h4',agprofile:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',mail:'M3 6h18v12H3zM3 7l9 6 9-6',web:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9',dash:'M4 20V11M10 20V4M16 20v-8M21 20H3',queue:'M3 13h5l2 3h4l2-3h5M5.5 5h13l2.5 8v6H3v-6z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',new:'M12 5v14M5 12h14',forms:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',agencies:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',account:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.5 20a7 7 0 0 1 13 0',back:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',minus:'M5 12h14',alert:'M12 8v5M12 16.5h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',chev:'M9 6l6 6-6 6',invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',more:'M5 12h.01M12 12h.01M19 12h.01',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',check:'M5 12.5l4.5 4.5L19 7',info:'M12 11v6M12 7.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',msg:'M4 5h16v11H9l-5 4z'};
+const IC={residences:'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01',activity:'M3 12h4l3-8 4 16 3-8h4',agprofile:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',mail:'M3 6h18v12H3zM3 7l9 6 9-6',web:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9',dash:'M4 20V11M10 20V4M16 20v-8M21 20H3',queue:'M3 13h5l2 3h4l2-3h5M5.5 5h13l2.5 8v6H3v-6z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',new:'M12 5v14M5 12h14',forms:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',agencies:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',account:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.5 20a7 7 0 0 1 13 0',back:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',minus:'M5 12h14',alert:'M12 8v5M12 16.5h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',chev:'M9 6l6 6-6 6',invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',more:'M5 12h.01M12 12h.01M19 12h.01',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',check:'M5 12.5l4.5 4.5L19 7',info:'M12 11v6M12 7.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',msg:'M4 5h16v11H9l-5 4z'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const navbar=(act,v)=>`<div class="navbar"><button class="btn plain" ${act==='go'?`data-act="go" data-v="${v}"`:'data-act="back"'}>${ic('back')}${esc(t('back').replace(/^←\s*/,''))}</button></div>`;
 const logo=`<svg class="logo" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 2h18l6 6v26H3z" fill="#f9d3df"/><path d="M21 2v6h6" fill="#eeb1c4"/><path d="M7 14h16M7 19h16M7 24h10" stroke="#c2185b" stroke-width="2"/><path d="M7 30c3-4 5 2 8-1s4 1 7-1" stroke="#3d1838" stroke-width="1.6" fill="none"/></svg>`;
@@ -218,7 +237,7 @@ async function api(method,url,body){const r=await fetch(url,{method,headers:body
  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'http_'+r.status);er.status=r.status;er.code=j.error;throw er}return j}
 const errMsg=e=>{const c=String(e?.code||'');if(c.startsWith('required:'))return t('needF')+c.slice(9);return t('e_'+c)!=='e_'+c?t('e_'+c):t('err')};
 async function write(fn,okMsg){if(S.busy)return false;S.busy=true;try{await fn();if(okMsg)toast(okMsg);await load();return true}catch(e){console.error(e);if(e.status===401){S.meU=null;render()}else toast(errMsg(e));return false}finally{S.busy=false}}
-async function load(){try{const d=await api('GET','/api/data');S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[]};S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
+async function load(){try{const d=await api('GET','/api/data');S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[],residences:d.residences||[],assignments:d.assignments||[]};S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
 const now=()=>new Date().toISOString();
 
 /* visibility */
@@ -227,7 +246,7 @@ function visible(){const u=me();if(!u)return[];const s=S.data.sheets;
  if(u.role==='agence_proprio')return s.filter(x=>x.agencyId===u.agencyId);return s}
 function navFor(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;const qi=s=>S.data.invoices.filter(x=>x.status===s).length;
  // 5th item: 'w' = computer only (moved under "Plus" on phones), 'n' = phone only
- if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['invoices',t('invoices'),qi('envoyee'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms'),'w'],['users',t('users'),0,t('sh_users'),'w'],['agencies',t('agencies'),0,t('sh_agencies'),'w'],['activity',t('activity'),0,t('sh_activity'),'w'],['more',t('more'),0,t('more'),'n']];
+ if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['invoices',t('invoices'),qi('envoyee'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms'),'w'],['users',t('users'),0,t('sh_users'),'w'],['agencies',t('agencies'),0,t('sh_agencies'),'w'],['activity',t('activity'),0,t('sh_activity'),'w'],...(u.isAdmin?[['residences',t('residences'),0,t('residences'),'w']]:[]),['more',t('more'),0,t('more'),'n']];
  if(u.role==='coordonnateur')return[['queue',t('confirm'),q('a_confirmer'),t('sh_queue_c')],['list',t('all'),0,t('sh_list')]];
  if(u.role==='agence_proprio')return[['dash',t('myAg'),0,t('sh_myag')],['invoices',t('invoices'),qi('a_corriger'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['users',t('emps'),0,t('sh_emps')],['agprofile',t('agProfile'),0,t('sh_agprofile')]];
  return[['list',t('mine'),visible().filter(x=>x.status==='retourne').length,t('sh_mine')],['new',t('newS'),0,t('sh_new')]]}
@@ -256,10 +275,10 @@ document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew'
  <div class="who only-wide"><b>${esc(u.name)}</b><br>${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</div>
  <button class="btn s only-wide" data-act="lang">${L==='fr'?'English':'Français'}</button>
  <button class="iconbtn" data-act="go" data-v="account" aria-label="${esc(t('account'))}" title="${esc(t('account'))}">${ic('account')}</button></div>
- <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${tabsCur===n[0]||(n[0]==='more'&&['forms','users','agencies','tpl','activity','agency'].includes(S.view))?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
+ <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${tabsCur===n[0]||(n[0]==='more'&&['forms','users','agencies','tpl','activity','agency','residences'].includes(S.view))?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
  <main id="main"></main>`;
  const m=$('#main');S.editing=false;
- ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
+ ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
 }
 function go(v,arg){if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;if(v!=='sheet')S.shv=null;S.sel=null;S.place=null;S.fedit=null;S.agDlg=false;if(v!=='agprofile'){S.agLogo=undefined;S.agKeep=null}document.body.classList.remove('dlg');S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
 
@@ -277,7 +296,7 @@ app.innerHTML=`<div class="login"><div class="l">${logo.replace('class="logo"','
 <label>${esc(t('username'))}<input name="username" required maxlength="120" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
 <label>${esc(t('password'))}<input name="password" type="password" required autocomplete="current-password"></label>
 <button class="btn p big block">${esc(t('enter'))}</button><p id="pinErr" class="small" style="color:var(--acc);margin:0" role="alert"></p>
-${demo?`<div class="note"><b>${esc(t('demoT'))}</b><p class="small mute" style="margin:4px 0 0">${esc(t('demoH'))}</p><div class="demo-list">${[['sylvie','r_directeur'],['karine','r_coordonnateur'],['fatou','r_agence_employe'],['nadia','r_agence_proprio']].map(x=>`<button type="button" data-act="demo" data-e="${x[0]}"><b>${x[0]}</b><span class="mute small">${esc(t(x[1]))}</span></button>`).join('')}</div></div>`:''}
+${demo?`<div class="note"><b>${esc(t('demoT'))}</b><p class="small mute" style="margin:4px 0 0">${esc(t('demoH'))}</p><div class="demo-list">${[['sylvie','r_directeur','Bellagio'],['isabelle','r_directeur','Jardins du Fleuve'],['karine','r_coordonnateur','Bellagio'],['fatou','r_agence_employe'],['nadia','r_agence_proprio']].map(x=>`<button type="button" data-act="demo" data-e="${x[0]}"><b>${x[0]}</b><span class="mute small">${esc(t(x[1]))}${x[2]?' · '+esc(x[2]):''}</span></button>`).join('')}</div></div>`:''}
 </form></div></div>`}
 function vAccount(m,u){S.editing=true;m.innerHTML=`${navbar('back')}<h1>${esc(t('account'))}</h1>
 <div style="max-width:560px"><div class="gh">${esc(t('signedAs'))}</div><div class="group"><div class="row"><b style="font-size:1.0625rem">${esc(u.name)}</b><span class="mute">${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</span></div><div class="row inline"><span>${esc(t('username'))}</span><b>${esc(u.username||'')}</b></div></div>
@@ -306,7 +325,7 @@ function vDash(m,u){const f=S.filt,force=u.role==='agence_proprio'?u.agencyId:''
  ${invTodo.length?`<div class="head" style="margin:22px 0 10px;align-items:center"><h2>${esc(u.role==='directeur'?t('toVerifyInv'):t('invoices'))}</h2><button class="btn s plain" data-act="go" data-v="invoices">${esc(t('seeAll'))}</button></div><div style="margin-bottom:22px">${invBlock(invTodo,u)}</div>`:''}
  ${todo.length?`<div class="head" style="margin:22px 0 10px;align-items:center"><h2>${esc(t('toVerify'))}</h2><button class="btn s plain" data-act="go" data-v="queue">${esc(t('seeAll'))}</button></div><div style="margin-bottom:22px">${sheetBlock(todo)}</div>`:''}
  <div class="card" style="margin-bottom:16px"><div class="head" style="margin-bottom:8px"><h2 id="chT">${esc(t('byDay'))}</h2><div class="legend"><span><i style="background:var(--acc)"></i>${esc(t('approved'))}</span><span><i style="background:var(--accSoft)"></i>${esc(t('pending'))}</span></div></div><div class="fig" id="fig"><svg id="chart" role="img" aria-label="${esc(t('byDay'))}"></svg></div></div>
- <div class="grid g2" style="margin-bottom:16px">${force?'':`<div class="card"><h2>${esc(t('byAg'))}</h2>${bars(grp(x=>x.agencyId,agname))}</div>`}<div class="card"><h2>${esc(t('byProf'))}</h2>${bars(grp(x=>x.profession||'—',k=>k))}</div></div>
+ <div class="grid g2" style="margin-bottom:16px">${force?`<div class="card"><h2>${esc(t('byRes'))}</h2>${bars(grp(x=>x.residenceId,resName))}</div>`:`<div class="card"><h2>${esc(t('byAg'))}</h2>${bars(grp(x=>x.agencyId,agname))}</div>`}<div class="card"><h2>${esc(t('byProf'))}</h2>${bars(grp(x=>x.profession||'—',k=>k))}</div></div>
  <div class="card"><div class="head" style="margin-bottom:8px;align-items:center"><h2>${esc(t('byEmp'))}</h2><button class="btn s" data-act="csv">${esc(t('copyCsv'))}</button></div>
  ${emps.length?`<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('emp'))}</th>${force?'':`<th>${esc(t('agency'))}</th>`}<th>${esc(t('profession'))}</th><th class="r">${esc(t('shifts'))}</th><th class="r">${esc(t('approved'))}</th><th class="r">${esc(t('pending'))}</th></tr></thead><tbody>
  ${emps.map(e=>`<tr><td><b>${esc(e.l)}</b></td>${force?'':`<td>${esc(agname(e.ag))}</td>`}<td>${esc([...e.profs].join(' / '))}</td><td class="r">${e.n}</td><td class="r">${fh(e.a)}</td><td class="r">${e.p?fh(e.p):'—'}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">${esc(t('noData'))}</p>`}</div>
@@ -329,10 +348,10 @@ function chart(rows,a,b){const s=$('#chart');if(!s)return;const days=Math.round(
  ro=new ResizeObserver(draw);ro.observe(s)}
 
 /* lists */
-function sheetTable(list){return`<div class="scroll"><table><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('emp'))}</th><th>${esc(t('agency'))}</th><th>${esc(t('profession'))}</th><th class="r">${esc(t('start'))}–${esc(t('end'))}</th><th class="r">${esc(t('hours'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>
- ${list.map(x=>`<tr class="click" data-act="open" data-id="${esc(x.id)}" tabindex="0"><td>${esc(fdate(x.date))}</td><td><b>${esc(byId('users',x.employeeId)?.name||x.empName||'—')}</b></td><td>${esc(agname(x.agencyId))}</td><td>${esc(x.profession)}</td><td class="r">${esc(x.start)}–${esc(x.end)}</td><td class="r">${fh(+x.hours||0)}</td><td>${chip(x.status)}</td></tr>`).join('')}</tbody></table></div>`}
+function sheetTable(list){const ag=me()?.role?.startsWith('agence');return`<div class="scroll"><table><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('emp'))}</th><th>${esc(ag?t('residence'):t('agency'))}</th><th>${esc(t('profession'))}</th><th class="r">${esc(t('start'))}–${esc(t('end'))}</th><th class="r">${esc(t('hours'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>
+ ${list.map(x=>`<tr class="click" data-act="open" data-id="${esc(x.id)}" tabindex="0"><td>${esc(fdate(x.date))}</td><td><b>${esc(byId('users',x.employeeId)?.name||x.empName||'—')}</b></td><td>${esc(ag?resName(x.residenceId):agname(x.agencyId))}</td><td>${esc(x.profession)}</td><td class="r">${esc(x.start)}–${esc(x.end)}</td><td class="r">${fh(+x.hours||0)}</td><td>${chip(x.status)}</td></tr>`).join('')}</tbody></table></div>`}
 function sheetCards(list,showName){return`<div class="cards">${list.map(x=>{const d=pd(x.date);const nm=byId('users',x.employeeId)?.name||x.empName||'—';
- return`<button class="sc" data-act="open" data-id="${esc(x.id)}"><span class="d"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(loc(),{month:'short'}).replace('.',''))}</span></span><span class="m"><b>${esc(showName?nm:x.profession)}</b><span>${esc(x.start)}–${esc(x.end)} · ${esc(showName?x.profession:d.toLocaleDateString(loc(),{weekday:'long'}))}</span></span><span class="h"><b>${fh(+x.hours||0)}</b>${chip(x.status)}</span></button>`}).join('')}</div>`}
+ return`<button class="sc" data-act="open" data-id="${esc(x.id)}"><span class="d"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(loc(),{month:'short'}).replace('.',''))}</span></span><span class="m"><b>${esc(showName?nm:x.profession)}</b><span>${esc(x.start)}–${esc(x.end)} · ${esc(me()?.role?.startsWith('agence')?resName(x.residenceId):showName?x.profession:d.toLocaleDateString(loc(),{weekday:'long'}))}</span></span><span class="h"><b>${fh(+x.hours||0)}</b>${chip(x.status)}</span></button>`}).join('')}</div>`}
 function sheetBlock(list,empty,showName=true){if(!list.length)return`<div class="card"><p class="empty">${esc(empty||t('noQueue'))}</p></div>`;
  return`<div class="card flush only-wide">${sheetTable(list)}</div><div class="only-narrow">${sheetCards(list,showName)}</div>`}
 function vQueue(m,u){const s=u.role==='directeur'?'a_verifier':'a_confirmer';const list=S.data.sheets.filter(x=>x.status===s).sort((a,b)=>a.date.localeCompare(b.date));
@@ -340,7 +359,7 @@ function vQueue(m,u){const s=u.role==='directeur'?'a_verifier':'a_confirmer';con
 function vList(m,u){const f=S.filt;const q=f.q.trim().toLowerCase();
  const list=visible().filter(x=>(!f.status||x.status===f.status)&&(!f.agency||u.role==='agence_proprio'||x.agencyId===f.agency)&&(!q||(byId('users',x.employeeId)?.name||x.empName||'').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt).localeCompare(String(a.createdAt)));
  if(u.role==='agence_employe'){const ret=visible().filter(x=>x.status==='retourne');
-  m.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="head"><div><h1>${esc(t('mine'))}</h1><p class="sub">${esc(u.name)} · ${esc(agname(u.agencyId))}</p></div></div>
+  m.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="head"><div><h1>${esc(t('mine'))}</h1><p class="sub">${esc(u.name)} · ${esc(agname(u.agencyId))}</p></div></div>${myAsgCard(u)}
   <button class="btn p big block" data-act="go" data-v="new" style="margin-bottom:16px">${ic('new')}${esc(t('newS'))}</button>
   ${ret.map(x=>`<button class="alert" data-act="open" data-id="${esc(x.id)}">${ic('alert')}<span><b>${esc(fdate(x.date))}</b> ${esc(t('toFix'))}</span></button>`).join('')}
   <div class="filters"><select data-filt="status" aria-label="${esc(t('status'))}" style="max-width:none">${opt('',t('allSt'),!f.status)}${STS.map(s=>opt(s,t('s_'+s),f.status===s)).join('')}</select></div>
@@ -355,9 +374,10 @@ function vList(m,u){const f=S.filt;const q=f.q.trim().toLowerCase();
 function sheetDoc(x){const fs=(x.tplFields||byId('templates',x.templateId)?.fields||[]).filter(f=>!f.type||FM.fillable(f));const v=x.values||{};
  const val=(f)=>{const r=v[f.id];if(f.type==='checkbox')return r?t('yes'):t('no');if(f.type==='date')return fdate(r);return r??''};
  const sig=(o,cap)=>`<div><div class="sig">${o?.d?sigSvg(o.d):o?.at?'<b>✓</b>':''}</div><div class="sigcap"><b>${esc(cap)}</b>${o?.at?`<br>${esc(uname(o.by||(o===x.sigEmp?x.employeeId:'')))} · ${esc(fdt(o.at))}`:''}</div></div>`;
- return`<article class="sheet"><div class="sh-head"><div><h2>${esc(x.tplName||byId('templates',x.templateId)?.name||t('form'))}</h2><small>${esc(S.settings?.name||'')}${x.tplDesc?' · '+esc(x.tplDesc):''}</small></div>${chip(x.status)}</div>
+ return`<article class="sheet"><div class="sh-head"><div><h2>${esc(x.tplName||byId('templates',x.templateId)?.name||t('form'))}</h2><small>${esc(resName(x.residenceId))}${x.tplDesc?' · '+esc(x.tplDesc):''}</small></div>${chip(x.status)}</div>
  <div class="line"><span class="k">${esc(t('emp'))}</span><span class="val">${esc(byId('users',x.employeeId)?.name||x.empName||'—')}</span></div>
  <div class="line"><span class="k">${esc(t('agency'))}</span><span class="val">${esc(agname(x.agencyId))}</span></div>
+ <div class="line"><span class="k">${esc(t('residence'))}</span><span class="val">${esc(resName(x.residenceId))}</span></div>
  <div class="line"><span class="k">${esc(t('profession'))}</span><span class="val">${esc(x.profession)}</span></div>
  <div class="line"><span class="k">${esc(t('date'))}</span><span class="val">${esc(fdate(x.date))}</span></div>
  <div class="line"><span class="k">${esc(t('start'))} · ${esc(t('end'))} · ${esc(t('pause'))}</span><span class="val">${esc(x.start)} → ${esc(x.end)} · ${esc(x.pause||0)} min</span></div>
@@ -398,7 +418,11 @@ function pad(id){const el=document.getElementById(id),c=el.querySelector('canvas
 
 /* employee form */
 function vEdit(m,u){S.editing=true;const ex=S.view==='edit'?byId('sheets',S.arg):null;
- const tpls=S.data.templates.filter(x=>x.active!==false);
+ /* which residence: an existing sheet keeps its own; a new one goes to a residence the agency assigned the employee to */
+ const td=today();const myRes=ex?[ex.residenceId]:[...new Set(S.data.assignments.filter(a=>a.employeeId===u.id&&asgActive(a,td)).map(a=>a.residenceId))].filter(id=>S.data.templates.some(x=>x.residenceId===id&&x.active!==false));
+ if(!ex&&!myRes.length){m.innerHTML=`<div style="max-width:640px;margin:0 auto">${navbar('back')}<h1>${esc(t('newS'))}</h1><div class="card asgcard"><b>${esc(t('noAsgEmp'))}</b><p class="small mute" style="margin:4px 0 0">${esc(t('noAsgEmpH'))}</p></div></div>`;return}
+ const rid=ex?ex.residenceId:myRes.includes(S.formRes)?S.formRes:myRes[0];S.formRes=rid;
+ const tpls=S.data.templates.filter(x=>x.active!==false&&(!rid||x.residenceId===rid));
  const tid=S.formTpl&&tpls.some(x=>x.id===S.formTpl)?S.formTpl:ex?.templateId&&tpls.some(x=>x.id===ex.templateId)?ex.templateId:tpls[0]?.id;
  const tp=ex&&(ex.templateId===tid||!tid)?{name:ex.tplName,desc:ex.tplDesc,fields:ex.tplFields||byId('templates',ex.templateId)?.fields||[],pdf:ex.tplPdf}:byId('templates',tid);
  if(!tp&&!ex){m.innerHTML=`<div class="card empty">${esc(t('noTpl'))}</div>`;return}
@@ -412,7 +436,8 @@ function vEdit(m,u){S.editing=true;const ex=S.view==='edit'?byId('sheets',S.arg)
  const cf=FM.fieldsFor(tp.fields,'employe');const isPdf=tp.kind==='pdf'||!!(ex&&ex.tplPdf&&tp.pdf);
  const frow=f=>f.type==='checkbox'?`<div class="row inline"><label for="f_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fld(f)}</div>`:`<div class="row"><label for="f_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fld(f)}</div>`;
  m.innerHTML=`<div style="max-width:640px;margin:0 auto">${navbar('back')}
- <h1>${esc(ex?tp.name:t('newS'))}</h1><p class="sub">${esc(S.settings?.name||'')}${tp.desc?' · '+esc(tp.desc):''}</p>${ex?`<p>${chip(ex.status)}</p>`:''}
+ <h1>${esc(ex?tp.name:t('newS'))}</h1><p class="sub">${esc(resName(rid)||S.settings?.name||'')}${tp.desc?' · '+esc(tp.desc):''}</p>
+ ${!ex&&myRes.length>1?`<div class="gh">${esc(t('residence'))}</div><div class="group"><div class="row"><select id="resSel" aria-label="${esc(t('residence'))}">${myRes.map(id=>opt(id,resName(id),id===rid)).join('')}</select></div></div><p class="gf">${esc(t('resPickH'))}</p>`:''}${ex?`<p>${chip(ex.status)}</p>`:''}
  ${isPdf&&tp.pdf?`<div class="seg fview" role="group"><button type="button" data-act="fview" data-v="form" aria-pressed="true">${esc(t('viewForm'))}</button><button type="button" data-act="fview" data-v="sheet" aria-pressed="false">${esc(t('viewSheet'))}</button></div><p class="gf" id="pvH" hidden>${esc(t('sheetPrevH'))}</p><div id="pdfPrev" class="card flush pdfcard" hidden></div>`:''}
  ${tpls.length>1&&!ex?`<div class="gh">${esc(t('form'))}</div><div class="group"><div class="row"><select id="tplSel" aria-label="${esc(t('tpl'))}">${tpls.map(x=>opt(x.id,x.name,x.id===tid)).join('')}</select></div></div>`:''}
  <form id="fSheet" novalidate>
@@ -439,7 +464,7 @@ async function submitSheet(u){const r=readSheetForm(),tp=curTpl(),err=$('#fErr')
  const sig=pads.padE.path();if(!sig){$('[data-act=fview][data-v=form]')?.click();err.textContent=t('needSig');return}
  const ex=S.view==='edit'?byId('sheets',S.arg):null;let newId=ex?.id;
  const body={templateId:S.formTpl,...r,signature:sig};
- if(await write(async()=>{const j=await api(ex?'PUT':'POST',ex?'/api/sheets/'+ex.id:'/api/sheets',body);newId=j.id},t('sent'))){S.formTpl=null;go('sheet',newId)}}
+ if(await write(async()=>{const j=await api(ex?'PUT':'POST',ex?'/api/sheets/'+ex.id:'/api/sheets',body);newId=j.id},t('sent'))){S.formTpl=null;S.formRes=null;go('sheet',newId)}}
 async function decide(kind,u){const x=byId('sheets',S.arg);if(!x)return;const note=($('#note')?.value||'').trim();
  if(kind==='return'){if(!note){toast(t('needNote'));$('#note').focus();return}
   if(await write(()=>api('POST','/api/sheets/'+x.id+'/return',{note}),t('returned')))render();return}
@@ -495,8 +520,8 @@ const ichip=s=>`<span class="chip ist-${esc(s)}">${esc(t('i_'+s))}</span>`;
 const fshort=s=>s?pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short'}):'';
 const fper=v=>`${fshort(v.from)} – ${fdate(v.to)}`;
 function invTotals(lines,tax){const sub=cents(lines.reduce((s,l)=>s+cents((+l.hours||0)*(+l.rate||0)),0));const tps=tax?cents(sub*TPS):0,tvq=tax?cents(sub*TVQ):0;return{subtotal:sub,tps,tvq,total:cents(sub+tps+tvq)}}
-const rateFor=(agId,prof)=>{const a=byId('agencies',agId);return a?.billing?.rates?.[prof]??a?.rates?.[prof]};
-function billedSet(inv){const s=new Set();for(const v of S.data.invoices)if(v.id!==inv.id&&v.agencyId===inv.agencyId&&v.status!=='brouillon')for(const l of v.lines||[])if(l.sheetId)s.add(l.sheetId);return s}
+const rateFor=(agId,prof,resId)=>{const a=byId('agencies',agId);const ag=(resId&&a?.agreedBy?.[resId])||a?.agreed||{};return ag[prof]??a?.rates?.[prof]};
+function billedSet(inv){const s=new Set();/* a shift belongs to one residence, so one invoice */for(const v of S.data.invoices)if(v.id!==inv.id&&v.agencyId===inv.agencyId&&v.status!=='brouillon')for(const l of v.lines||[])if(l.sheetId)s.add(l.sheetId);return s}
 // automatic check of every line against the approved pink sheets and the agreed rates
 function invChecks(inv){const taken=billedSet(inv),per={},seen=new Set();let err=0,warn=0,hrs=0,n=0;
  for(const l of inv.lines){const f=[];
@@ -505,18 +530,18 @@ function invChecks(inv){const taken=billedSet(inv),per={},seen=new Set();let err
     if(Math.abs((+l.hours||0)-(+s.hours||0))>0.001)f.push(['w',t('c_hours').replace('{h}',fh(+s.hours||0))]);
     if(s.date<inv.from||s.date>inv.to)f.push(['w',t('c_period')])}
    if(taken.has(l.sheetId)||seen.has(l.sheetId))f.push(['e',t('c_dup')]);seen.add(l.sheetId);
-   const r=rateFor(inv.agencyId,l.profession);if(r==null)f.push(['w',t('c_norate')]);else if(Math.abs(r-(+l.rate||0))>0.001)f.push(['w',t('c_rate').replace('{r}',money(r))])}
+   const r=rateFor(inv.agencyId,l.profession,inv.residenceId);if(r==null)f.push(['w',t('c_norate')]);else if(Math.abs(r-(+l.rate||0))>0.001)f.push(['w',t('c_rate').replace('{r}',money(r))])}
   else if(!String(l.desc||'').trim())f.push(['e',t('c_desc')]);
   per[l.id]=f;for(const x of f)x[0]==='e'?err++:warn++}
  const onInv=new Set(inv.lines.map(l=>l.sheetId).filter(Boolean));
- const missing=S.data.sheets.filter(s=>s.agencyId===inv.agencyId&&s.status==='approuve'&&s.date>=inv.from&&s.date<=inv.to&&!onInv.has(s.id)&&!taken.has(s.id)).sort((a,b)=>a.date.localeCompare(b.date));
+ const missing=S.data.sheets.filter(s=>s.agencyId===inv.agencyId&&s.residenceId===inv.residenceId&&s.status==='approuve'&&s.date>=inv.from&&s.date<=inv.to&&!onInv.has(s.id)&&!taken.has(s.id)).sort((a,b)=>a.date.localeCompare(b.date));
  return{per,err,warn,missing,n,hrs}}
 const lastReturn=v=>[...(v.history||[])].reverse().find(h=>h.action==='return');
 const invEditable=(v,u)=>u.role==='agence_proprio'&&['brouillon','a_corriger'].includes(v.status);
 function invCards(list,u){return`<div class="cards">${list.map(v=>{const d=pd(v.to);const n=(v.lines||[]).filter(l=>l.kind==='shift').length;
- return`<button class="sc" data-act="openinv" data-id="${esc(v.id)}"><span class="d"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(loc(),{month:'short'}).replace('.',''))}</span></span><span class="m"><b>${esc(u.role==='directeur'?agname(v.agencyId):t('invN')+' '+v.number)}</b><span>${esc(u.role==='directeur'?v.number+' · ':'')}${esc(fshort(v.from))} – ${esc(fshort(v.to))} · ${n} ${esc(t('shifts').toLowerCase())}</span></span><span class="h"><b>${money(v.total)}</b>${ichip(v.status)}</span></button>`}).join('')}</div>`}
-function invTable(list,u){return`<div class="scroll"><table><thead><tr><th>${esc(t('invNo'))}</th>${u.role==='directeur'?`<th>${esc(t('agency'))}</th>`:''}<th>${esc(t('period'))}</th><th class="r">${esc(t('shifts'))}</th><th class="r">${esc(t('total'))}</th><th>${esc(t('status'))}</th><th>${esc(t('updated'))}</th></tr></thead><tbody>
- ${list.map(v=>`<tr class="click" data-act="openinv" data-id="${esc(v.id)}" tabindex="0"><td><b>${esc(v.number)}</b></td>${u.role==='directeur'?`<td>${esc(agname(v.agencyId))}</td>`:''}<td>${esc(fper(v))}</td><td class="r">${(v.lines||[]).filter(l=>l.kind==='shift').length}</td><td class="r"><b>${money(v.total)}</b></td><td>${ichip(v.status)}</td><td class="mute">${esc(fdt(v.updatedAt))}</td></tr>`).join('')}</tbody></table></div>`}
+ return`<button class="sc" data-act="openinv" data-id="${esc(v.id)}"><span class="d"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(loc(),{month:'short'}).replace('.',''))}</span></span><span class="m"><b>${esc(u.role==='directeur'?agname(v.agencyId):t('invN')+' '+v.number)}</b><span>${esc(u.role==='directeur'?v.number+' · ':resName(v.residenceId)+' · ')}${esc(fshort(v.from))} – ${esc(fshort(v.to))} · ${n} ${esc(t('shifts').toLowerCase())}</span></span><span class="h"><b>${money(v.total)}</b>${ichip(v.status)}</span></button>`}).join('')}</div>`}
+function invTable(list,u){return`<div class="scroll"><table><thead><tr><th>${esc(t('invNo'))}</th>${u.role==='directeur'?`<th>${esc(t('agency'))}</th>`:`<th>${esc(t('residence'))}</th>`}<th>${esc(t('period'))}</th><th class="r">${esc(t('shifts'))}</th><th class="r">${esc(t('total'))}</th><th>${esc(t('status'))}</th><th>${esc(t('updated'))}</th></tr></thead><tbody>
+ ${list.map(v=>`<tr class="click" data-act="openinv" data-id="${esc(v.id)}" tabindex="0"><td><b>${esc(v.number)}</b></td>${u.role==='directeur'?`<td>${esc(agname(v.agencyId))}</td>`:`<td>${esc(resName(v.residenceId))}</td>`}<td>${esc(fper(v))}</td><td class="r">${(v.lines||[]).filter(l=>l.kind==='shift').length}</td><td class="r"><b>${money(v.total)}</b></td><td>${ichip(v.status)}</td><td class="mute">${esc(fdt(v.updatedAt))}</td></tr>`).join('')}</tbody></table></div>`}
 function invBlock(list,u,empty){if(!list.length)return`<div class="card"><p class="empty">${esc(empty||t('noInv'))}</p></div>`;
  return`<div class="card flush only-wide">${invTable(list,u)}</div><div class="only-narrow">${invCards(list,u)}</div>`}
 function vInvoices(m,u){const own=u.role==='agence_proprio';const pri=own?['a_corriger','brouillon','envoyee','approuvee','payee']:['envoyee','approuvee','a_corriger','payee'];const all=[...S.data.invoices].sort((a,b)=>pri.indexOf(a.status)-pri.indexOf(b.status)||String(b.updatedAt).localeCompare(String(a.updatedAt)));
@@ -537,16 +562,18 @@ function vInvoices(m,u){const own=u.role==='agence_proprio';const pri=own?['a_co
   <p style="margin-top:12px"><button class="btn p">${esc(t('save'))}</button></p>
   <div class="gh">${esc(t('rates'))}</div><div class="group">${Object.keys({...(ag?.rates||{}),...(b.rates||{})}).length?Object.entries({...(ag?.rates||{}),...(b.rates||{})}).map(([p,r])=>`<div class="row inline"><span>${esc(p)}</span><b>${money(r)} / h</b></div>`).join(''):`<div class="row"><span class="mute">${esc(t('noRates'))}</span></div>`}</div><p class="gf">${esc(t('ratesH'))}</p></form>`:''}`}
 function vInvNew(m,u){const n=S.invNew||(S.invNew=presetRange('last'));
- const ag=byId('agencies',u.agencyId);const taken=new Set();for(const v of S.data.invoices)if(v.status!=='brouillon')for(const l of v.lines||[])if(l.sheetId)taken.add(l.sheetId);
- const sh=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.status==='approuve'&&s.date>=n.from&&s.date<=n.to&&!taken.has(s.id));
- const pend=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.status!=='approuve'&&s.date>=n.from&&s.date<=n.to).length;
- const est=invTotals(sh.map(s=>({hours:s.hours,rate:ag?.billing?.rates?.[s.profession]||0})),true);
+ const ag=byId('agencies',u.agencyId);const rs=(ag?.partnerOf||[]).map(id=>byId('residences',id)).filter(Boolean);if(!rs.some(r=>r.id===n.res))n.res=rs[0]?.id||'';
+ const taken=new Set();for(const v of S.data.invoices)if(v.status!=='brouillon')for(const l of v.lines||[])if(l.sheetId)taken.add(l.sheetId);
+ const sh=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.residenceId===n.res&&s.status==='approuve'&&s.date>=n.from&&s.date<=n.to&&!taken.has(s.id));
+ const pend=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.residenceId===n.res&&s.status!=='approuve'&&s.date>=n.from&&s.date<=n.to).length;
+ const est=invTotals(sh.map(s=>({hours:s.hours,rate:rateFor(u.agencyId,s.profession,n.res)||0})),true);
  m.innerHTML=`<div style="max-width:640px;margin:0 auto">${navbar('go','invoices')}<h1>${esc(t('newInv'))}</h1><p class="sub">${esc(t('newInvH'))}</p>
+ <div class="gh">${esc(t('billTo'))}</div><div class="group"><div class="row">${rs.length?`<select data-nk="res" aria-label="${esc(t('residence'))}">${rs.map(r=>opt(r.id,r.name,n.res===r.id)).join('')}</select>`:`<span class="mute">${esc(t('noPartnerRes'))}</span>`}</div></div>
  <div class="gh">${esc(t('period'))}</div><div class="group"><div class="row"><span class="seg wrap">${['last','month','2w'].map(p=>`<button data-act="invpreset" data-p="${p}" aria-pressed="${n.p===p}">${esc(t('pr_'+p))}</button>`).join('')}</span></div>
  <div class="row"><div class="two"><label>${esc(t('from'))}<input type="date" data-nk="from" value="${esc(n.from)}"></label><label>${esc(t('to'))}<input type="date" data-nk="to" value="${esc(n.to)}"></label></div></div></div>
  <div class="gh">${esc(t('willInclude'))}</div><div class="group"><div class="row inline"><span>${esc(t('apprShifts'))}</span><b>${sh.length}</b></div><div class="row inline"><span>${esc(t('hours'))}</span><b>${fh(sh.reduce((s,x)=>s+(+x.hours||0),0))}</b></div><div class="row inline"><span>${esc(t('estTotal'))}</span><b>${money(est.total)}</b></div></div>
  ${pend?`<p class="gf">${esc(t('pendNote').replace('{n}',pend))}</p>`:''}
- <div class="actionbar"><button class="btn" data-act="go" data-v="invoices">${esc(t('cancel'))}</button><button class="btn p big" data-act="mkinv"${n.from>n.to?' disabled':''}>${esc(t('createInv'))}</button></div></div>`}
+ <div class="actionbar"><button class="btn" data-act="go" data-v="invoices">${esc(t('cancel'))}</button><button class="btn p big" data-act="mkinv"${n.from>n.to||!n.res?' disabled':''}>${esc(t('createInv'))}</button></div></div>`}
 function presetRange(p){const d=new Date(),y=d.getFullYear(),mo=d.getMonth();
  if(p==='month')return{p,from:ymd(new Date(y,mo,1)),to:today()};
  if(p==='2w')return{p,from:ymd(new Date(y,mo,d.getDate()-13)),to:today()};
@@ -599,7 +626,7 @@ function invUpdateLive(){const v=S.inv;if(!v)return;const ck=invChecks(v),tt=inv
  const set=(id,x)=>{const e=document.getElementById(id);if(e)e.textContent=money(x)};set('t_sub',tt.subtotal);set('t_tps',tt.tps);set('t_tvq',tt.tvq);set('t_tot',tt.total);
  const c=$('#chk');if(c)c.innerHTML=chkHtml(ck,v,true)}
 const invBody=v=>({number:v.number,from:v.from,to:v.to,taxable:v.taxable!==false,notes:v.notes||'',lines:v.lines.map(l=>({id:l.id,kind:l.kind,sheetId:l.sheetId,date:l.date,empName:l.empName,profession:l.profession,desc:l.desc||'',hours:+l.hours||0,rate:+l.rate||0}))});
-function lineFromSheet(s,agId){return{id:'l-'+s.id,kind:'shift',sheetId:s.id,date:s.date,empName:byId('users',s.employeeId)?.name||s.empName,profession:s.profession,hours:+s.hours||0,rate:rateFor(agId,s.profession)??0,desc:''}}
+function lineFromSheet(s,agId){return{id:'l-'+s.id,kind:'shift',sheetId:s.id,date:s.date,empName:byId('users',s.employeeId)?.name||s.empName,profession:s.profession,hours:+s.hours||0,rate:rateFor(agId,s.profession,s.residenceId)??0,desc:''}}
 async function invAction(kind,b){const u=me(),v=byId('invoices',S.arg);if(!v)return;const note=($('#invNote')?.value||'').trim();
  if(kind==='save'){if(await write(()=>api('PUT','/api/invoices/'+v.id,invBody(S.inv)),t('saved'))){S.inv=null;vInv($('#main'),u)}return}
  if(kind==='send'){const ck=invChecks(S.inv);if(!S.inv.lines.length){toast(t('e_inv_empty'));return}if(ck.err){toast(t('fixErrors'));$('#chk')?.scrollIntoView({behavior:'smooth',block:'center'});return}
@@ -614,13 +641,13 @@ async function invAction(kind,b){const u=me(),v=byId('invoices',S.arg);if(!v)ret
 function printInv(){const v=S.inv&&S.inv.id===S.arg?S.inv:byId('invoices',S.arg);if(!v)return;const ag=byId('agencies',v.agencyId),b=ag?.billing||{},tt=invTotals(v.lines,v.taxable!==false);
  let el=document.getElementById('printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
  el.innerHTML=`<div class="invdoc"><div class="ih"><div><h1>${esc(ag?.name||'')}</h1><p>${esc(b.address||'').replace(/\n/g,'<br>')}${ag?.phone?'<br>'+esc(ag.phone):''}${b.email?'<br>'+esc(b.email):''}</p></div><div class="r"><h2>${esc(t('invoiceDoc'))}</h2><p><b>${esc(t('invNo'))} :</b> ${esc(v.number)}<br><b>${esc(t('date'))} :</b> ${esc(fdate(String(v.updatedAt||'').slice(0,10)||today()))}<br><b>${esc(t('period'))} :</b> ${esc(fper(v))}<br><b>${esc(t('status'))} :</b> ${esc(t('i_'+v.status))}</p></div></div>
- <p><b>${esc(t('billTo'))} :</b> ${esc(S.settings?.name||'')}</p>
+ <p><b>${esc(t('billTo'))} :</b> ${esc(resName(v.residenceId))}</p>
  <table><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('descL'))}</th><th class="r">${esc(t('hours'))}</th><th class="r">${esc(t('rateH'))}</th><th class="r">${esc(t('amount'))}</th></tr></thead><tbody>
  ${v.lines.map(l=>`<tr><td>${esc(l.date?fshort(l.date):'')}</td><td>${l.kind==='extra'?esc(l.desc):`${esc(l.empName)} · ${esc(l.profession)}`}</td><td class="r">${esc(String(+l.hours||0).replace('.',','))}</td><td class="r">${money(l.rate)}</td><td class="r">${money(cents((+l.hours||0)*(+l.rate||0)))}</td></tr>`).join('')}</tbody></table>
  <table class="tt"><tr><td>${esc(t('subtotal'))}</td><td class="r">${money(tt.subtotal)}</td></tr><tr><td>TPS (5 %) ${esc(b.tps||'')}</td><td class="r">${money(tt.tps)}</td></tr><tr><td>TVQ (9,975 %) ${esc(b.tvq||'')}</td><td class="r">${money(tt.tvq)}</td></tr><tr class="g"><td>${esc(t('total'))}</td><td class="r">${money(tt.total)}</td></tr></table>
  ${v.notes?`<p class="nt">${esc(v.notes)}</p>`:''}<p class="ft">${esc(t('app'))}</p></div>`;
  window.print()}
-function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['users',t('users')],['agencies',t('agencies')],['activity',t('activity')],['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
+function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['users',t('users')],['agencies',t('agencies')],['activity',t('activity')],...(u.isAdmin?[['residences',t('residences')]]:[]),['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
 
 /* ---------- residence PDF sheets ---------- */
 let PJ=null;const pdfDocs={};
@@ -807,28 +834,60 @@ function formPreview(){const el=$('#pdfPrev');if(!el||el.hidden)return;const tp=
  paintOverlay(el,tp.pdf,tp.fields||[],{...r,hours:calcH(r.start,r.end,r.pause),empName:u.name,agency:agname(u.agencyId),sigEmp:path?{d:path,at:now()}:null})}
 
 /* users */
-function vUsers(m,u){const own=u.role==='agence_proprio';const list=S.data.users.filter(x=>!own||(x.agencyId===u.agencyId&&x.role==='agence_employe')).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||a.name.localeCompare(b.name));
+function vUsers(m,u){const own=u.role==='agence_proprio';const list=S.data.users.filter(x=>own?(x.agencyId===u.agencyId&&x.role==='agence_employe'):x.residenceId===u.residenceId).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||a.name.localeCompare(b.name));
  const e=S.arg?byId('users',S.arg):null;
- m.innerHTML=`<div class="head"><h1>${esc(own?t('emps'):t('users'))}</h1></div><div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)">
- <div class="card">${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('name'))}</th>${own?'':`<th>${esc(t('role'))}</th><th>${esc(t('agency'))}</th>`}<th>${esc(t('profession'))}</th><th></th></tr></thead><tbody>
- ${list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.username?`<br><span class="mute small">${esc(x.username)}</span>`:''}${x.id===u.id?` <span class="mute small">(${esc(t('self'))})</span>`:''}</td>${own?'':`<td>${esc(t('r_'+x.role))}</td><td>${x.agencyId?esc(agname(x.agencyId)):''}</td>`}<td>${esc(x.profession||'')}</td><td class="r"><button class="btn s" data-act="edituser" data-id="${esc(x.id)}">${esc(t('edit'))}</button>${x.id!==u.id?` <button class="btn s d" data-act="deluser" data-id="${esc(x.id)}">${esc(t('del'))}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">—</p>`}</div>
+ m.innerHTML=`<div class="head"><div><h1>${esc(own?t('emps'):t('users'))}</h1>${own?'':`<p class="sub">${esc(t('staffSub'))}</p>`}</div></div>${own?asgSection(u):''}${own?`<div class="gh" style="margin-top:28px">${esc(t('empAccounts'))}</div>`:''}<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)">
+ <div class="card">${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('name'))}</th>${own?`<th>${esc(t('residences'))}</th>`:`<th>${esc(t('role'))}</th>`}${own?`<th>${esc(t('profession'))}</th>`:''}<th></th></tr></thead><tbody>
+ ${list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.username?`<br><span class="mute small">${esc(x.username)}</span>`:''}${x.id===u.id?` <span class="mute small">(${esc(t('self'))})</span>`:''}</td>${own?`<td>${S.data.assignments.filter(a=>a.employeeId===x.id&&asgActive(a,today())).map(a=>`<span class="badge">${esc(resName(a.residenceId))}</span>`).join(' ')||'<span class="mute small">—</span>'}</td><td>${esc(x.profession||'')}</td>`:`<td>${esc(t('r_'+x.role))}</td>`}<td class="r"><button class="btn s" data-act="edituser" data-id="${esc(x.id)}">${esc(t('edit'))}</button>${x.id!==u.id?` <button class="btn s d" data-act="deluser" data-id="${esc(x.id)}">${esc(t('del'))}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">—</p>`}</div>
  <form class="card stackf" id="fUser"><h2>${esc(e?e.name:t('newU'))}</h2><label>${esc(t('name'))}<input name="name" required maxlength="80" value="${esc(e?.name||'')}"></label>
- ${own?'':`<label>${esc(t('role'))}<select name="role">${ROLES.map(r=>opt(r,t('r_'+r),(e?.role||'agence_employe')===r)).join('')}</select></label>
- <label>${esc(t('agency'))}<select name="agencyId">${opt('','—',!e?.agencyId)}${S.data.agencies.map(a=>opt(a.id,a.name,e?.agencyId===a.id)).join('')}</select></label>`}
- <label>${esc(t('profession'))}<select name="profession">${opt('','—',!e?.profession)}${profs().map(p=>opt(p,p,e?.profession===p)).join('')}</select></label>
+ ${own?'':`<label>${esc(t('role'))}<select name="role">${['coordonnateur','directeur'].map(r=>opt(r,t('r_'+r),(e?.role||'coordonnateur')===r)).join('')}</select></label>`}
+ ${own?`<label>${esc(t('profession'))}<select name="profession">${opt('','—',!e?.profession)}${profs().map(p=>opt(p,p,e?.profession===p)).join('')}</select></label>`:''}
  <label>${esc(t('username'))}<input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(e?.username||'')}" autocomplete="off"><span class="mute small" style="font-weight:400">${esc(t('unameH'))}</span></label>
  <label>${esc(e?t('newPw'):t('password'))}<input name="password" type="password" ${e?'':'required '}minlength="8" autocomplete="new-password" placeholder="${e?esc(t('pwKeep')):esc(t('pwMin'))}"></label>
  <p id="uErr" role="alert" style="color:var(--acc);font-weight:600;margin:0"></p>
  <div class="filters"><button class="btn p">${esc(t('save'))}</button>${e?`<button type="button" class="btn" data-act="go" data-v="users">${esc(t('cancel'))}</button>`:''}</div></form></div>`}
 async function saveUser(u){const f=$('#fUser'),fd=new FormData(f),e=S.arg?byId('users',S.arg):null,err=$('#uErr');const own=u.role==='agence_proprio';
- const body={name:(fd.get('name')||'').trim(),username:(fd.get('username')||'').trim().toLowerCase(),role:own?'agence_employe':fd.get('role'),agencyId:own?u.agencyId:(fd.get('agencyId')||''),profession:fd.get('profession')||'',password:fd.get('password')||''};
- if(!body.name)return;if(body.role.startsWith('agence')&&!body.agencyId){err.textContent=t('needAg');return}
+ const body={name:(fd.get('name')||'').trim(),username:(fd.get('username')||'').trim().toLowerCase(),role:own?'agence_employe':fd.get('role'),profession:fd.get('profession')||'',password:fd.get('password')||''};
+ if(!body.name)return;
  if((!e||body.password)&&body.password.length<8){err.textContent=t('pwMin');return}
  if(!body.password)delete body.password;
  if(await write(()=>api(e?'PUT':'POST',e?'/api/users/'+e.id:'/api/users',body),t('saved'))){S.arg=null;render()}}
+/* ---------- assignments: the agency owner sends employees to residences ---------- */
+function asgSection(u){const ag=byId('agencies',u.agencyId);const rs=(ag?.partnerOf||[]).map(id=>byId('residences',id)).filter(Boolean);
+ const emps=S.data.users.filter(x=>x.agencyId===u.agencyId&&x.role==='agence_employe').sort((a,b)=>a.name.localeCompare(b.name));
+ const e=S.asgEdit?byId('assignments',S.asgEdit):null;const td=today();
+ const list=[...S.data.assignments].sort((a,b)=>(!asgActive(a,td))-(!asgActive(b,td))||(byId('users',a.employeeId)?.name||'').localeCompare(byId('users',b.employeeId)?.name||'')||a.from.localeCompare(b.from));
+ const st=a=>a.to&&a.to<td?['past',t('asgPast')]:a.from>td?['soon',t('asgSoon')]:['now',t('asgNow')];
+ return`<div class="split asgs" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)"><div><div class="gh" style="margin-top:0">${esc(t('assignments'))}</div>
+ ${list.length?`<div class="group">${list.map(a=>{const s2=st(a);return`<div class="row inline asgrow${s2[0]==='past'?' past':''}"><span class="asgm"><b>${esc(byId('users',a.employeeId)?.name||'—')}</b><span class="small mute">${esc(resName(a.residenceId))} · ${esc(asgDates(a))}${a.note?' · '+esc(a.note):''}</span></span><span class="asga"><span class="badge ${s2[0]==='now'?'ok':''}">${esc(s2[1])}</span><button class="btn s" data-act="asgedit" data-id="${esc(a.id)}">${esc(t('edit'))}</button><button class="btn s d" data-act="asgdel" data-id="${esc(a.id)}">${esc(t('del'))}</button></span></div>`}).join('')}</div>`:`<div class="card"><p class="empty">${esc(t('noAsg'))}</p></div>`}
+ <p class="gf">${esc(t('asgH'))}</p></div>
+ <form class="card stackf" id="fAsg"><h2>${esc(e?t('editAsg'):t('newAsg'))}</h2>
+ ${rs.length?`<label>${esc(t('emp'))}<select name="employeeId" required>${opt('',t('pick'),!e)}${emps.map(x=>opt(x.id,x.name+(x.profession?' · '+profShort(x.profession):''),e?.employeeId===x.id)).join('')}</select></label>
+ <label>${esc(t('residence'))}<select name="residenceId" required>${rs.map(r=>opt(r.id,r.name,e?.residenceId===r.id)).join('')}</select></label>
+ <div class="two"><label>${esc(t('from'))}<input type="date" name="from" required value="${esc(e?.from||td)}"></label><label>${esc(t('to'))}<input type="date" name="to" value="${esc(e?.to||'')}"></label></div>
+ <span class="small mute">${esc(t('asgToH'))}</span>
+ <label>${esc(t('note'))}<input name="note" maxlength="200" value="${esc(e?.note||'')}" placeholder="${esc(t('asgNotePh'))}"></label>
+ <div class="filters" style="margin:0"><button class="btn p">${esc(e?t('save'):t('assignBtn'))}</button>${e?`<button type="button" class="btn" data-act="asgcancel">${esc(t('cancel'))}</button>`:''}</div>`:`<p class="mute">${esc(t('noPartnerRes'))}</p>`}</form></div>`}
+
+/* the employee: where they are assigned */
+function myAsgCard(u){const td=today();const list=S.data.assignments.filter(a=>!a.to||a.to>=td).sort((a,b)=>a.from.localeCompare(b.from));
+ if(!list.length)return`<div class="card asgcard"><b>${esc(t('noAsgEmp'))}</b><p class="small mute" style="margin:4px 0 0">${esc(t('noAsgEmpH'))}</p></div>`;
+ return`<div class="gh">${esc(t('myAsg'))}</div><div class="group" style="margin-bottom:16px">${list.map(a=>`<div class="row inline asgrow"><span class="asgm"><b>${esc(resName(a.residenceId))}</b><span class="small mute">${esc(asgDates(a))}${a.note?' · '+esc(a.note):''}</span></span>${asgActive(a,td)?`<button class="btn s p" data-act="fillres" data-id="${esc(a.residenceId)}">${esc(t('fillHere'))}</button>`:`<span class="badge">${esc(t('asgSoon'))}</span>`}</div>`).join('')}</div>`}
+
+/* ---------- residences on the platform (administrator) ---------- */
+async function vResidences(m,u){m.innerHTML=`<div class="head"><div><h1>${esc(t('residences'))}</h1><p class="sub">${esc(t('resSub'))}</p></div></div><div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)"><div id="resList"><p class="mute">${esc(t('loading'))}</p></div>
+ <form class="card stackf" id="fRes"><h2>${esc(t('newRes'))}</h2><label>${esc(t('resName'))}<input name="name" required maxlength="80"></label><label>${esc(t('address'))}<input name="address" maxlength="200"></label>
+ <div class="gh" style="margin:6px 0 0">${esc(t('resDir'))}</div><label>${esc(t('name'))}<input name="dname" required maxlength="80"></label>
+ <label>${esc(t('username'))}<input name="duser" required minlength="3" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+ <label>${esc(t('password'))}<input name="dpw" type="password" required minlength="8" autocomplete="new-password" placeholder="${esc(t('pwMin'))}"></label>
+ <p class="small mute" style="margin:0">${esc(t('resNewH'))}</p><button class="btn p">${esc(t('createRes'))}</button></form></div>`;
+ try{const d=await api('GET','/api/residences');const el=$('#resList');if(!el)return;
+  el.innerHTML=`<div class="group">${d.residences.map(r=>`<div class="row inline asgrow"><span class="asgm"><b>${esc(r.name)}${r.id===u.residenceId?` <span class="badge ok">${esc(t('yours'))}</span>`:''}</b><span class="small mute">${esc(r.address||'')}${r.address?' · ':''}${esc(t('dirL'))} ${esc(r.directors||'—')}</span></span><span class="small mute resn">${r.staff} ${esc(t('staffN'))} · ${r.agencies} ${esc(t('agN'))} · ${r.sheets} ${esc(t('sheetsN'))}</span></div>`).join('')}</div>`}
+ catch(e){const el=$('#resList');if(el)el.innerHTML=`<p class="empty">${esc(t('err'))}</p>`}}
+
 /* ---------- agencies: marketplace (director) ---------- */
 const listedRate=(a,p)=>a?.rates?.[p];
-const agreedRate=(a,p)=>a?.billing?.rates?.[p];
+const agreedRate=(a,p)=>a?.agreed?.[p];
 const effRate=(a,p)=>agreedRate(a,p)??listedRate(a,p);
 const profShort=p=>{const m=String(p).match(/\(([A-Z0-9]{2,6})\)\s*$/);return m?m[1]:String(p)};
 const AGC=['#c2185b','#3756a8','#18804f','#a35a00','#6b3fa0','#00838f','#8d4b2f'];
@@ -898,21 +957,21 @@ function vAgency(m,u){const a=byId('agencies',S.arg);if(!a){m.innerHTML=`${navba
   ${ps.map((p,i)=>{const li=listedRate(a,p),ag=agreedRate(a,p),av=mkAvg(p);const d=li!=null&&av!=null?li-av:null;
    return`<div class="row rtr"><span><b>${esc(profShort(p))}</b>${profShort(p)!==p?`<span class="mute small">${esc(p)}</span>`:''}</span><span class="lr">${li==null?'<span class="mute">—</span>':`<b>${esc(money(li))}</b>${d!=null&&Math.abs(d)>=0.25?`<span class="small ${d<0?'ok':'mute'}">${d<0?'−':'+'}${esc(money(Math.abs(d)))} ${esc(t('vsAvg'))}</span>`:''}`}</span>
    <span><input type="number" inputmode="decimal" step="0.01" min="0" name="ar_${i}" value="${esc(ag??'')}" placeholder="${esc(li!=null?String(li):'—')}" aria-label="${esc(t('agreedR'))} ${esc(p)}"></span></div>`}).join('')}</div>
-  <p class="gf">${esc(t('agreedH'))}</p><p style="margin-top:10px"><button class="btn p">${esc(t('saveRates'))}</button></p></form>
+  <p class="gf">${esc(a.partner?t('agreedH'):t('agreedNP'))}</p><p style="margin-top:10px"><button class="btn p"${a.partner?'':' disabled'}>${esc(t('saveRates'))}</button></p></form>
   <div class="gh">${esc(t('recentAct'))}</div><div class="group" id="agAct"><div class="row"><span class="mute">${esc(t('loading'))}</span></div></div>
  </div>
  <aside class="stackf">
   <div class="card"><h3>${esc(t('aboutAg'))}</h3><p class="pre">${esc(pr.about||t('noAbout'))}</p>
   <ul class="contact">${a.phone?`<li>${ic('phone')}<a href="tel:${esc(a.phone.replace(/[^0-9+]/g,''))}">${esc(a.phone)}</a></li>`:''}${pr.email?`<li>${ic('mail')}<a href="mailto:${esc(pr.email)}">${esc(pr.email)}</a></li>`:''}${pr.website?`<li>${ic('web')}<a href="${esc(pr.website)}" target="_blank" rel="noopener noreferrer">${esc(pr.website.replace(/^https?:\/\//,''))}</a></li>`:''}</ul></div>
-  <form class="card stackf" id="fAg"><h3>${esc(t('agContact'))}</h3><label>${esc(t('agName'))}<input name="name" required maxlength="80" value="${esc(a.name)}"></label><label>${esc(t('phone'))}<input name="phone" maxlength="30" value="${esc(a.phone||'')}"></label>
-  <div class="filters" style="margin:0"><button class="btn">${esc(t('save'))}</button>${hasUsers?'':`<button type="button" class="btn d" data-act="delag" data-id="${esc(a.id)}">${esc(t('del'))}</button>`}</div>${hasUsers?`<p class="small mute" style="margin:0">${esc(t('agHasUsersH'))}</p>`:''}</form>
+  ${hasUsers?`<div class="card"><h3>${esc(t('agContact'))}</h3><p class="small mute" style="margin:0">${esc(t('agOwnedH'))}</p></div>`:`<form class="card stackf" id="fAg"><h3>${esc(t('agContact'))}</h3><label>${esc(t('agName'))}<input name="name" required maxlength="80" value="${esc(a.name)}"></label><label>${esc(t('phone'))}<input name="phone" maxlength="30" value="${esc(a.phone||'')}"></label>
+  <div class="filters" style="margin:0"><button class="btn">${esc(t('save'))}</button>${hasUsers?'':`<button type="button" class="btn d" data-act="delag" data-id="${esc(a.id)}">${esc(t('del'))}</button>`}</div></form>`}
  </aside></div>`;
  actFetch({agency:a.id,limit:8}).then(d=>{const el=$('#agAct');if(el&&S.view==='agency'&&S.arg===a.id)el.innerHTML=d.items.length?d.items.map(evRow).join(''):`<div class="row"><span class="mute">${esc(t('noAct'))}</span></div>`}).catch(()=>{const el=$('#agAct');if(el)el.innerHTML=`<div class="row"><span class="mute">${esc(t('err'))}</span></div>`})}
 
 /* the agency owner's public profile and listed rates */
 function vAgProfile(m,u){const a=byId('agencies',u.agencyId);if(!a){m.innerHTML=`<p class="empty">${esc(t('noData'))}</p>`;return}S.editing=true;
  const pr=S.agLogo!==undefined?{...(a.profile||{}),logo:S.agLogo}:(a.profile||{});
- m.innerHTML=`<div class="head"><div><h1>${esc(t('agProfile'))}</h1><p class="sub">${esc(t('agProfileSub').replace('{r}',S.settings?.name||''))}</p></div></div>
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('agProfile'))}</h1><p class="sub">${esc(t('agProfileSub'))}</p></div></div>
  <div class="split agpf"><form id="fProf">
   <div class="gh">${esc(t('identity'))}</div><div class="group">
    <div class="row logo-row">${agAvatar({...a,profile:pr},true)}<div class="stackf" style="gap:6px"><label class="btn s" style="width:max-content">${esc(t('chooseLogo'))}<input type="file" accept="image/png,image/jpeg,image/webp" data-logo hidden></label>${pr.logo?`<button type="button" class="btn s plain" data-act="logodel">${esc(t('removeLogo'))}</button>`:''}<span class="small mute">${esc(t('logoH'))}</span></div></div>
@@ -928,7 +987,7 @@ function vAgProfile(m,u){const a=byId('agencies',u.agencyId);if(!a){m.innerHTML=
   <div class="gh">${esc(t('myRates'))}</div><div class="group">${profs().map((p,i)=>`<div class="row inline rrow2"><label for="pr_${i}">${esc(p)}</label><span class="ratein"><input id="pr_${i}" type="number" inputmode="decimal" step="0.01" min="0" name="rate_${i}" value="${esc(listedRate(a,p)??'')}" placeholder="—"><span>$ / h</span></span></div>`).join('')}</div>
   <p class="gf">${esc(t('myRatesH'))}</p>
   <div class="actbar"><button class="btn p big">${esc(t('save'))}</button></div></form>
- <aside><div class="gh">${esc(t('previewCard'))}</div><div id="agPrev"></div><p class="gf">${esc(a.partner?t('youArePartner').replace('{r}',S.settings?.name||''):t('notPartnerYet'))}</p></aside></div>`;
+ <aside><div class="gh">${esc(t('previewCard'))}</div><div id="agPrev"></div><p class="gf">${esc((a.partnerOf||[]).length?t('youArePartner').replace('{r}',(a.partnerOf||[]).map(resName).join(', ')):t('notPartnerYet'))}</p></aside></div>`;
  agPrev()}
 function profFromForm(f){const fd=new FormData(f);const rates={};profs().forEach((p,i)=>{const v=parseFloat(String(fd.get('rate_'+i)||'').replace(',','.'));if(v>0)rates[p]=v});
  return{name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim(),email:(fd.get('email')||'').trim(),website:(fd.get('website')||'').trim(),about:fd.get('about')||'',regions:String(fd.get('regions')||'').split(',').map(s=>s.trim()).filter(Boolean),avail247:!!fd.get('avail247'),notice:(fd.get('notice')||'').trim(),rates}}
@@ -942,7 +1001,7 @@ async function pickLogo(file){if(!file)return;if(!/^image\/(png|jpeg|webp)$/.tes
 function restoreProf(){const v=S.agKeep,f=$('#fProf');if(!v||!f)return;S.agKeep=null;const E=f.elements;E.name.value=v.name;E.phone.value=v.phone;E.email.value=v.email;E.website.value=v.website;E.about.value=v.about;E.regions.value=v.regions.join(', ');E.avail247.checked=v.avail247;E.notice.value=v.notice;profs().forEach((p,i)=>{E['rate_'+i].value=v.rates[p]??''});agPrev()}
 
 /* ---------- activity (director) ---------- */
-const ACATS=['sheets','invoices','agencies','forms','users','logins'];
+const ACATS=['sheets','assignments','invoices','agencies','forms','users','logins'];
 const roCls=r=>({directeur:'ro-dir',coordonnateur:'ro-coord',agence_employe:'ro-employe',agence_proprio:'ro-own'})[r]||'ro-auto';
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 async function actFetch(p){const qs=new URLSearchParams(Object.entries(p).filter(([,v])=>v!==''&&v!=null)).toString();return api('GET','/api/activity?'+qs)}
@@ -996,15 +1055,19 @@ function sigSteps(x){const H=hist(x);const lastOf=a=>[...H].reverse().find(h=>h.
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=me();
  if(a==='lang'){L=L==='fr'?'en':'fr';LS.set('ft-lang',L);document.documentElement.lang=L;if(S.view==='tpl'||S.view==='new'||S.view==='edit'){S.formKeep=$('#fSheet')?readSheetForm():null}render();return}
- if(a==='logout'){S.editing=false;S.filt={period:'30',agency:'',status:'',q:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[]};render();return}
+ if(a==='logout'){S.editing=false;S.filt={period:'30',agency:'',status:'',q:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[]};render();return}
  if(a==='demo'){const f=$('#fLogin');f.elements.username.value=b.dataset.e;f.elements.password.value='demo1234';f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return}
  if(a==='go'){go(b.dataset.v,b.dataset.id);return}
+ if(a==='fillres'){S.formRes=b.dataset.id;S.formTpl=null;go('new');return}
+ if(a==='asgedit'){S.asgEdit=b.dataset.id;render();$('#fAsg')?.scrollIntoView({block:'nearest'});return}
+ if(a==='asgcancel'){S.asgEdit=null;render();return}
+ if(a==='asgdel'){const x=byId('assignments',b.dataset.id);if(!x||!confirm(t('asgDelQ',{n:byId('users',x.employeeId)?.name||'',r:resName(x.residenceId)})))return;if(await write(()=>api('DELETE','/api/assignments/'+x.id),t('deleted'))&&S.asgEdit===x.id)S.asgEdit=null;render();return}
  if(a==='back'){if(S.retInv){go('inv',S.retInv);return}go(u.role==='agence_employe'?'list':S.prev||'list');return}
  if(a==='open'){const ri=S.view==='inv'?S.arg:null;go('sheet',b.dataset.id);S.retInv=ri;return}
  if(a==='openinv'){go('inv',b.dataset.id);return}
  if(a==='ifilt'){S.ifilt=b.dataset.s;render();return}
  if(a==='invpreset'){S.invNew=presetRange(b.dataset.p);vInvNew($('#main'),u);return}
- if(a==='mkinv'){const n=S.invNew;let nid;if(await write(async()=>{const j=await api('POST','/api/invoices',{from:n.from,to:n.to});nid=j.id}))go('inv',nid);return}
+ if(a==='mkinv'){const n=S.invNew;let nid;if(await write(async()=>{const j=await api('POST','/api/invoices',{from:n.from,to:n.to,residenceId:n.res});nid=j.id}))go('inv',nid);return}
  if(a==='ldel'){S.inv.lines.splice(+b.dataset.i,1);vInv($('#main'),u);return}
  if(a==='ladd'){S.inv.lines.push({id:'x'+Date.now().toString(36),kind:'extra',date:'',desc:'',hours:1,rate:0});vInv($('#main'),u);const ins=document.querySelectorAll('[data-lk=desc]');ins[ins.length-1]?.focus();return}
  if(a==='laddmiss'){const ck=invChecks(S.inv);for(const s of ck.missing)S.inv.lines.push(lineFromSheet(s,S.inv.agencyId));S.inv.lines.sort((x,y)=>(x.kind==='extra')-(y.kind==='extra')||String(x.date).localeCompare(String(y.date)));vInv($('#main'),u);return}
@@ -1069,10 +1132,11 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.af){S.act[el.dataset.af]=el.value;vActivity($('#main'),me());return}
  if(el.closest('#fProf')&&!el.dataset.logo){clearTimeout(S.pt);S.pt=setTimeout(agPrev,120);return}
  if(el.dataset.filt){S.filt[el.dataset.filt]=el.value;if(el.dataset.filt!=='q'){render()}else{clearTimeout(S.qt);S.qt=setTimeout(()=>{const pos=el.selectionStart;render();const n=document.querySelector('[data-filt=q]');if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}return}
- if(el.dataset.nk&&S.invNew){S.invNew[el.dataset.nk]=el.value;S.invNew.p='';clearTimeout(S.nt);S.nt=setTimeout(()=>{if(S.view==='invnew'&&el.value)vInvNew($('#main'),me())},400);return}
+ if(el.dataset.nk&&S.invNew){S.invNew[el.dataset.nk]=el.value;if(el.dataset.nk==='res'){vInvNew($('#main'),me());return}S.invNew.p='';clearTimeout(S.nt);S.nt=setTimeout(()=>{if(S.view==='invnew'&&el.value)vInvNew($('#main'),me())},400);return}
  if(el.dataset.lc!=null){S.invc[el.dataset.lc]=el.value;const r=document.querySelector('[data-act=invret]');if(r){const n=Object.values(S.invc).filter(x=>String(x).trim()).length;r.textContent=t('returnInv')+(n?` (${n})`:'')}return}
  if(S.inv&&el.dataset.li!=null){const l=S.inv.lines[+el.dataset.li],k=el.dataset.lk;l[k]=k==='desc'?el.value:(parseFloat(el.value)||0);invUpdateLive();return}
  if(S.inv&&el.dataset.ik){S.inv[el.dataset.ik]=el.type==='checkbox'?el.checked:el.value;invUpdateLive();return}
+ if(el.id==='resSel'){S.formKeep=readSheetForm();S.formRes=el.value;S.formTpl=null;vEdit($('#main'),me());return}
  if(el.id==='tplSel'){S.formKeep=readSheetForm();S.formTpl=el.value;vEdit($('#main'),me());return}
  if(el.closest('#fSheet')&&['start','end','pause'].includes(el.name)){upTot();return}
  if(S.tpl&&el.dataset.pk){const f=S.tpl.fields.find(x=>x.id===S.fedit);if(!f)return;const k=el.dataset.pk;
@@ -1092,6 +1156,10 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(f.id==='fPw'){if(await write(()=>api('POST','/api/me/password',{current:fd.get('current'),password:fd.get('password')}),t('pwChanged')))f.reset();return}
  if(f.id==='fSheet'){const btn=f.querySelector('.btn.p');btn.disabled=true;await submitSheet(u);if(btn.isConnected)btn.disabled=false;return}
  if(f.id==='fUser'){await saveUser(u);return}
+ if(f.id==='fAsg'){const body={employeeId:fd.get('employeeId'),residenceId:fd.get('residenceId'),from:fd.get('from'),to:fd.get('to')||null,note:(fd.get('note')||'').trim()};if(body.to&&body.to<body.from){toast(t('e_period'));return}
+  const id=S.asgEdit;if(await write(()=>api(id?'PUT':'POST','/api/assignments'+(id?'/'+id:''),body),t(id?'saved':'asgAdded'))){S.asgEdit=null;render()}return}
+ if(f.id==='fRes'){const body={name:(fd.get('name')||'').trim(),address:(fd.get('address')||'').trim(),director:{name:(fd.get('dname')||'').trim(),username:String(fd.get('duser')||'').trim().toLowerCase(),password:fd.get('dpw')}};
+  if(await write(()=>api('POST','/api/residences',body),t('resCreated'))){S.view='residences';render()}return}
  if(f.id==='fAg'){await write(()=>api('PUT','/api/agencies/'+S.arg,{name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim()}),t('saved'));return}
  if(f.id==='fAgr'){const rates={};profs().forEach((p,i)=>{const v=parseFloat(String(fd.get('ar_'+i)||'').replace(',','.'));if(v>0)rates[p]=v});await write(()=>api('PUT','/api/agencies/'+S.arg+'/rates',{rates}),t('ratesSaved'));return}
  if(f.id==='fInvite'){const body={name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim(),email:(fd.get('email')||'').trim(),partner:!!fd.get('partner')};

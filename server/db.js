@@ -146,6 +146,46 @@ const SCHEMA = [
   `create index if not exists activity_at_idx on activity(at desc)`,
   `create index if not exists activity_actor_idx on activity(actor_id)`,
   `create index if not exists activity_target_idx on activity(target_id)`,
+  // several residences on one platform: each has its own staff, forms, sheets, invoices and activity.
+  // Agencies are shared; partners links an agency to a residence (with the hourly rates agreed between them).
+  // An agency owner assigns each employee to a residence for a period; the employee fills that residence's sheet.
+  `create table if not exists residences (
+     id text primary key,
+     name text not null,
+     address text not null default '',
+     professions jsonb not null default '[]'::jsonb,
+     created_at timestamptz not null default now()
+   )`,
+  `alter table users add column if not exists residence_id text references residences(id) on delete set null`,
+  `alter table users add column if not exists is_admin boolean not null default false`,
+  `alter table templates add column if not exists residence_id text`,
+  `alter table sheets add column if not exists residence_id text`,
+  `alter table invoices add column if not exists residence_id text`,
+  `alter table activity add column if not exists residence_id text`,
+  `create table if not exists partners (
+     residence_id text not null references residences(id) on delete cascade,
+     agency_id text not null references agencies(id) on delete cascade,
+     since timestamptz not null default now(),
+     rates jsonb not null default '{}'::jsonb,
+     primary key (residence_id, agency_id)
+   )`,
+  `create table if not exists assignments (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     agency_id text not null references agencies(id) on delete cascade,
+     employee_id text not null references users(id) on delete cascade,
+     date_from text not null,
+     date_to text,
+     note text not null default '',
+     created_by text,
+     created_at timestamptz not null default now()
+   )`,
+  `create index if not exists assignments_emp_idx on assignments(employee_id)`,
+  `create index if not exists assignments_res_idx on assignments(residence_id)`,
+  `create index if not exists sheets_res_idx on sheets(residence_id)`,
+  `create index if not exists templates_res_idx on templates(residence_id)`,
+  `create index if not exists invoices_res_idx on invoices(residence_id)`,
+  `create index if not exists activity_res_idx on activity(residence_id)`,
   `create index if not exists invoices_status_idx on invoices(status)`,
 ];
 
@@ -159,8 +199,29 @@ export async function migrate() {
     console.log('Migration : connexion par nom d’utilisateur (ancienne colonne email renommée).');
   }
   for (const s of SCHEMA) await query(s);
+  await toMultiResidence();
+}
+
+// A database from the single-residence version: everything moves under one residence, named as before.
+async function toMultiResidence() {
+  if ((await query('select 1 from residences limit 1')).rows.length) return;
+  if (!(await query('select 1 from users limit 1')).rows.length) return;
+  const st = (await query('select data from settings where id = 1')).rows[0]?.data || {};
+  const rid = 'res-1';
+  await query('insert into residences (id, name, professions) values ($1, $2, $3)', [rid, st.name || 'Ma résidence', JSON.stringify(st.professions || [])]);
+  await query(`update users set residence_id = $1 where role in ('directeur', 'coordonnateur') and residence_id is null`, [rid]);
+  await query(`update users set is_admin = true where id = (select id from users where role = 'directeur' order by created_at limit 1)`);
+  for (const t of ['templates', 'sheets', 'invoices', 'activity']) await query(`update ${t} set residence_id = $1 where residence_id is null`, [rid]);
+  await query(`insert into partners (residence_id, agency_id, since, rates)
+    select $1, id, coalesce(partner_since, created_at), case when jsonb_typeof(billing->'rates') = 'object' then billing->'rates' else '{}'::jsonb end from agencies where partner
+    on conflict do nothing`, [rid]);
+  // employees keep working where they worked: an open-ended assignment to the residence
+  await query(`insert into assignments (id, residence_id, agency_id, employee_id, date_from)
+    select 'as-' || u.id, $1, u.agency_id, u.id, coalesce((select min(date) from sheets where employee_id = u.id), to_char(now(), 'YYYY-MM-DD'))
+    from users u where u.role = 'agence_employe' and u.agency_id is not null on conflict do nothing`, [rid]);
+  console.log(`Migration : plusieurs résidences. Les données existantes sont rattachées à « ${st.name || 'Ma résidence'} ».`);
 }
 
 export async function dropAll() {
-  for (const t of ['activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

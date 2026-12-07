@@ -15,7 +15,10 @@ const hours = (a, b, p) => { let d = mins(b) - mins(a); if (d <= 0) d += 1440; r
 
 export async function seedDemo() {
   const professions = ['Préposé(e) aux bénéficiaires (PAB)', 'Infirmier(ère) auxiliaire', 'Infirmier(ère)', 'Aide de service', 'Cuisinier(ère)', 'Entretien ménager'];
-  await query(`insert into settings (id, data) values (1, $1) on conflict (id) do update set data = excluded.data`, [J({ name: 'Résidence Bellagio', professions, demo: true })]);
+  await query(`insert into settings (id, data) values (1, $1) on conflict (id) do update set data = excluded.data`, [J({ demo: true })]);
+  // three residences on the platform; Bellagio has the most history
+  const RES = [['res-bellagio', 'Résidence Bellagio', '2100, boul. Saint-Joseph, Montréal'], ['res-jardins', 'Les Jardins du Fleuve', '45, rue du Quai, Longueuil'], ['res-manoir', 'Manoir Saint-Laurent', '310, rue Notre-Dame, Québec']];
+  for (const [rid, name, address] of RES) await query('insert into residences (id,name,address,professions) values ($1,$2,$3,$4) on conflict (id) do nothing', [rid, name, address, J(professions)]);
   const fields = [
     { id: 'unite', label: 'Unité / étage', type: 'select', req: true, opts: ['1er étage', '2e étage', '3e étage', 'Soins (unité prothétique)'] },
     { id: 'remplace', label: 'Remplace (nom de l’employé absent)', type: 'text', req: false },
@@ -132,9 +135,46 @@ export async function seedDemo() {
       values ($1,$2,$3,$4,$5,$6,$7,true,$8,$9,$10,$11,$12,$13,$14,$14) on conflict (id) do nothing`,
     [iid, aid, `${today.getFullYear()}-00${plan.findIndex(p => p[0] === iid) + 1}`, sh[0].date, cutoff, status, J(lines), tt.subtotal, tt.tps, tt.tvq, tt.total, J(history), owner, atDays(12)]);
   }
+  // everything above happened at Bellagio
+  for (const t of ['templates', 'sheets', 'invoices']) await query(`update ${t} set residence_id = 'res-bellagio' where residence_id is null`);
+  await query(`update users set residence_id = 'res-bellagio' where id in ('u-dir','u-coord1','u-coord2')`);
+  await query(`update users set is_admin = true where id = 'u-dir'`);
+  // the other residences' staff
+  const staff = [['u-dir2', 'isabelle', 'Isabelle Tremblay', 'directeur', 'res-jardins'], ['u-coord3', 'hugo', 'Hugo Gauthier', 'coordonnateur', 'res-jardins'], ['u-dir3', 'chantal', 'Chantal Leblanc', 'directeur', 'res-manoir']];
+  for (const [uid, un, name, role, rid] of staff) await query('insert into users (id,username,name,role,residence_id,password_hash) values ($1,$2,$3,$4,$5,$6) on conflict (id) do nothing', [uid, un, name, role, rid, hash]);
+  // which agency works where (Bellagio keeps the rates it agreed on)
+  const P = [['res-bellagio', 'ag-soins'], ['res-bellagio', 'ag-relais'], ['res-bellagio', 'ag-aide'], ['res-jardins', 'ag-soins'], ['res-jardins', 'ag-relais'], ['res-jardins', 'ag-vigie'], ['res-manoir', 'ag-aide'], ['res-manoir', 'ag-estrie']];
+  for (const [rid, aid] of P) await query('insert into partners (residence_id, agency_id, since, rates) values ($1,$2,$3,$4) on conflict do nothing', [rid, aid, atDays(rid === 'res-bellagio' ? 400 : 60), J(rid === 'res-bellagio' ? billing[aid]?.rates || {} : {})]);
+  // each agency owner sends employees to residences: most stay at Bellagio, some also go to Les Jardins or the Manoir
+  const A = [['u-e1', 'res-bellagio', 60, null], ['u-e1', 'res-jardins', 10, 14], ['u-e2', 'res-bellagio', 60, null], ['u-e3', 'res-bellagio', 60, null], ['u-e3', 'res-jardins', 12, null],
+    ['u-e4', 'res-bellagio', 60, null], ['u-e4', 'res-jardins', 8, 6], ['u-e5', 'res-bellagio', 60, null], ['u-e5', 'res-manoir', 3, 20], ['u-e6', 'res-bellagio', 60, null], ['u-e7', 'res-bellagio', 60, null]];
+  const dayStr = n => ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
+  for (const [eid, rid, back, ahead] of A) {
+    const e = users.find(x => x[0] === eid);
+    await query('insert into assignments (id,residence_id,agency_id,employee_id,date_from,date_to,created_by,created_at) values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict (id) do nothing',
+      [`as-${eid}-${rid}`, rid, e[4], eid, dayStr(-back), ahead == null ? null : dayStr(ahead), users.find(x => x[3] === 'agence_proprio' && x[4] === e[4])[0], atDays(back + 1)]);
+  }
+  // simple forms for the two other residences, and a few shifts at Les Jardins
+  const jf = [{ id: 'aile', label: 'Aile', type: 'select', req: true, opts: ['Aile Est', 'Aile Ouest', 'Soins continus'] }, { id: 'remarques', label: 'Remarques', type: 'textarea', req: false }];
+  await query('insert into templates (id,name,description,fields,residence_id) values ($1,$2,$3,$4,$5) on conflict (id) do nothing', ['tpl-jardins', 'Feuille de présence – Jardins du Fleuve', 'Une feuille par quart', J(jf), 'res-jardins']);
+  await query('insert into templates (id,name,description,fields,residence_id) values ($1,$2,$3,$4,$5) on conflict (id) do nothing', ['tpl-manoir', 'Feuille de temps – Manoir', 'À remplir avant de partir', J([{ id: 'etage', label: 'Étage', type: 'select', req: true, opts: ['RDC', '1er', '2e'] }]), 'res-manoir']);
+  const J2 = [['u-e1', 6, 'a_verifier'], ['u-e1', 3, 'a_confirmer'], ['u-e3', 9, 'approuve'], ['u-e3', 5, 'approuve'], ['u-e3', 2, 'a_confirmer'], ['u-e4', 7, 'approuve'], ['u-e4', 4, 'a_verifier']];
+  for (const [k, [eid, back, status]] of J2.entries()) {
+    const e = users.find(x => x[0] === eid), d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back), date = ymd(d);
+    const at = h => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h).toISOString();
+    const hist = [{ at: at(16), by: eid, action: 'submit' }];
+    let sc = null, sd = null;
+    if (status !== 'a_confirmer') { sc = { d: sigs[1], at: at(17), by: 'u-coord3' }; hist.push({ at: at(17), by: 'u-coord3', action: 'confirm' }); }
+    if (status === 'approuve') { sd = { d: sigs[2], at: at(19), by: 'u-dir2' }; hist.push({ at: at(19), by: 'u-dir2', action: 'approve' }); }
+    await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,sig_coord,sig_dir,history,created_at,updated_at,residence_id)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$21,'res-jardins') on conflict (id) do nothing`,
+    ['jdf-' + String(k + 1).padStart(3, '0'), eid, e[2], e[4], 'tpl-jardins', 'Feuille de présence – Jardins du Fleuve', 'Une feuille par quart', J(jf), e[5], date, '07:00', '15:00', 30, 7.5,
+      J({ aile: jf[0].opts[k % 3], remarques: '' }), status, J({ d: sigs[0], at: at(16), by: eid }), sc && J(sc), sd && J(sd), J(hist), at(16)]);
+  }
+
   // the activity log, rebuilt from the sheets and invoices above, plus a few other things people did
   await backfillActivity();
-  const U = Object.fromEntries(users.map(u => [u[0], { id: u[0], name: u[2], role: u[3], agency_id: u[4] }]));
+  const U = Object.fromEntries(users.map(u => [u[0], { id: u[0], name: u[2], role: u[3], agency_id: u[4], residence_id: ['u-dir', 'u-coord1', 'u-coord2'].includes(u[0]) ? 'res-bellagio' : null }]));
   await logAct(U['u-dir'], 'tpl_update', { type: 'template', id: 'tpl-pdf', meta: { name: tplPdf.name, n: pdfDemo.fields.length } }, atDays(20, 9));
   await logAct(U['u-dir'], 'ag_rates', { type: 'agency', id: 'ag-aide', agencyId: 'ag-aide', meta: { name: 'Aide Pro Québec' } }, atDays(18, 14));
   await logAct(U['u-own1'], 'user_create', { type: 'user', id: 'u-e7', agencyId: 'ag-soins', meta: { name: 'Mélanie Ouellet', role: 'agence_employe' } }, atDays(16, 11));

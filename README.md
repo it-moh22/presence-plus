@@ -7,7 +7,15 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - **Employé(e) d'agence** : remplit le formulaire (profession, date, début, fin, pause, champs personnalisés) et signe au doigt ou à la souris.
 - **Coordonnateur(trice)** : confirme et signe, ou retourne la feuille avec un commentaire.
 - **Directeur(trice)** : approuve et signe ; crée les formulaires, les utilisateurs et les agences ; consulte le tableau de bord (heures approuvées et en attente, par jour, agence, profession, employé ; copie CSV).
-- **Propriétaire d'agence** : voit les heures de son agence et gère ses employé(e)s.
+- **Propriétaire d'agence** : voit les heures de son agence, gère ses employé(e)s et les **affecte aux résidences** où ils travaillent.
+
+**Plusieurs résidences**
+- Chaque résidence a sa propre direction, sa coordination, ses formulaires (sa feuille PDF), ses agences partenaires et leurs taux convenus, son journal d'activité et ses factures. Une direction ne voit que sa résidence.
+- Une agence peut travailler avec plusieurs résidences (partenariat créé par chaque direction depuis son marché).
+- Le ou la propriétaire d'agence affecte un·e employé·e à une résidence, avec une date de début et, au besoin, une date de fin (*Employés > Affectations*). L'employé·e voit *Mes affectations* et ne peut remplir que la feuille des résidences où il ou elle est affecté·e, aux dates prévues ; le serveur refuse les autres (`not_assigned`).
+- Les factures se font par résidence : l'agence choisit la résidence à facturer.
+- La première direction (administratrice de la plateforme) a une page *Résidences* pour créer une résidence avec le compte de sa direction et un formulaire de départ.
+- Mise à jour d'une ancienne base : au démarrage, les données existantes sont rattachées automatiquement à une première résidence (le nom de la configuration actuelle) ; chaque employé·e d'agence y reçoit une affectation sans date de fin.
 
 **Votre propre feuille en PDF**
 - Dans *Formulaires > Importer un PDF*, la direction téléverse la feuille papier de la résidence (6 pages au maximum), puis place les champs dessus à la souris : données du quart (profession, date, heures, nom, agence…), cases cochées automatiquement (ex. profession = PAB, quart = Nuit, entouré ou coché), signatures (employé·e, coordination, direction) et champs à remplir par l'employé·e, la coordination ou la direction.
@@ -70,12 +78,16 @@ Vous n'avez **pas besoin d'installer PostgreSQL** : en local, l'application util
 
 | Rôle | Nom d'utilisateur |
 |---|---|
-| Directrice | `sylvie` |
-| Coordonnateurs | `karine`, `marc` |
+| Directrice (Résidence Bellagio, administratrice) | `sylvie` |
+| Directrice (Les Jardins du Fleuve) | `isabelle` |
+| Directrice (Manoir Saint-Laurent) | `chantal` |
+| Coordonnateurs | `karine`, `marc` (Bellagio), `hugo` (Jardins) |
 | Propriétaires d'agence | `nadia` (Soins Plus), `luc` (Relais Santé), `sophie` (Aide Pro) |
 | Employé(e)s | `fatou`, `jp`, `melanie`, `rosa`, `kevin`, `amira`, `olivier` |
 
 Les noms d'utilisateur ont de 3 à 30 caractères : lettres minuscules, chiffres, point, tiret ou trait de soulignement (ex. `marie.tremblay`). Les majuscules sont converties en minuscules.
+
+**fatou** est affectée à Bellagio et aux Jardins du Fleuve : elle choisit la résidence en créant sa feuille. **nadia** gère les affectations de Soins Plus.
 
 Pour tester le flux complet : connectez-vous comme **fatou**, créez une feuille et signez → déconnectez-vous, connectez-vous comme **karine** et confirmez → puis **sylvie** pour approuver et voir le tableau de bord.
 
@@ -174,6 +186,8 @@ Les tables sont créées automatiquement au démarrage (`server/db.js`).
 | PUT | `/api/agencies/:id/rates` : taux convenus | directeur |
 | GET | `/api/activity` : journal (filtres `cat`, `actor`, `role`, `agency`, `target`, `from`, `to`, `before`) | directeur |
 | CRUD | `/api/users` | directeur ; propriétaire d'agence pour ses employé(e)s |
+| GET/POST | `/api/residences` : lister / créer une résidence et sa direction | administrateur |
+| POST/PUT/DELETE | `/api/assignments` : affecter un·e employé·e à une résidence | propriétaire d'agence |
 
 Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve`, ou `retourne` (l'employé corrige et renvoie).
 
