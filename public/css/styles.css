@@ -683,3 +683,31 @@ button.ev:active { background: var(--fill) }
   .evs { white-space: normal }
 }
 .split.agp .kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)) }
+
+/* ---------- PDF editor: phone-form order (drag handles) and sub-headings ---------- */
+.frow { display: flex; align-items: stretch; background: var(--panel); border-left: 3px solid transparent; position: relative }
+.frow + .frow, .fdrag + .frow { border-top: 1px solid var(--line) }
+.frow.on { background: var(--accTint); border-left-color: var(--fc, var(--acc)) }
+.frb { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; padding: 12px 16px 12px 4px; min-height: 46px; cursor: pointer }
+.frb .ln { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.frb .small { flex: none }
+.frow.notitle .ln { color: var(--warn); font-style: italic }
+.frow.ishead .frb .ln { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--fc) }
+.frow.ishead { background: color-mix(in srgb, var(--fc) 7%, var(--panel)) }
+.dh { flex: none; width: 34px; display: grid; place-items: center; cursor: grab; touch-action: none; color: var(--mute); border-radius: 8px; user-select: none; -webkit-user-select: none }
+.dh svg { width: 10px; height: 17px; fill: currentColor; opacity: .55; transition: opacity .15s }
+.frow:hover .dh svg, .dh:focus-visible svg { opacity: 1 }
+.dh.none { cursor: default }
+.frow.dragging { z-index: 5; box-shadow: 0 12px 28px -8px rgba(40, 10, 30, .35), 0 0 0 1.5px var(--fc, var(--acc)); border-radius: 12px; background: var(--panel); transition: box-shadow .15s var(--ease) }
+.frow.dragging .dh { cursor: grabbing }
+.fdrag.sorting .frow:not(.dragging) { transition: transform .18s var(--ease) }
+.fdrag.sorting { user-select: none; -webkit-user-select: none }
+.frow.dropped { animation: dropped .6s var(--ease) }
+@keyframes dropped { from { background: color-mix(in srgb, var(--fc, var(--acc)) 22%, var(--panel)) } }
+.addhead { display: flex; width: 100%; gap: 6px; align-items: center; justify-content: center; border: 0; border-top: 1px dashed var(--line); background: transparent; color: var(--fc, var(--acc)); font: inherit; font-size: .875rem; font-weight: 600; padding: 11px; cursor: pointer }
+.addhead .i { width: 16px; height: 16px }
+.addhead:hover { background: var(--panel2) }
+.sech .resetord { margin-left: auto; font-size: .75rem; text-transform: none; letter-spacing: 0; min-height: 0; padding: 2px 6px }
+.gf.flh { margin: -2px 4px 6px }
+@media (pointer: coarse) { .dh { width: 44px } .dh svg { opacity: .8 } }
+@media (prefers-reduced-motion: reduce) { .frow.dropped { animation: none } .fdrag.sorting .frow { transition: none } }

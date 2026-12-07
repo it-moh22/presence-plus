@@ -91,7 +91,8 @@ a_sheet_submit:'a signé et envoyé sa feuille du {date}',a_sheet_resubmit:'a co
 a_inv_send:'a envoyé la facture {number} ({total})',a_inv_resend:'a renvoyé la facture corrigée {number}',a_inv_return:'a retourné la facture {number} de {agency} pour correction',a_inv_approve:'a approuvé la facture {number} de {agency}',a_inv_paid:'a marqué payée la facture {number} de {agency}',a_inv_message:'a écrit sur la facture {number}',
 a_tpl_create:'a créé le formulaire {name}',a_tpl_update:'a modifié le formulaire {name}',a_tpl_delete:'a supprimé le formulaire {name}',a_settings_update:'a modifié les réglages de la résidence',
 a_user_create:'a créé le compte de {name} ({role})',a_user_update:'a modifié le compte de {name}',a_pw:', avec un nouveau mot de passe',a_user_delete:'a supprimé le compte de {name}',a_pw_change:'a changé son mot de passe',
-a_ag_invite:'a ajouté l’agence {name}',a_ag_update:'a modifié les coordonnées de {name}',a_ag_partner_add:'a ajouté {name} à la résidence',a_ag_partner_remove:'a retiré {name} de la résidence',a_ag_rates:'a modifié les taux convenus avec {name}',a_ag_profile:'a mis à jour le profil et les tarifs de {name}',a_ag_billing:'a modifié les informations de facturation de {name}',a_ag_delete:'a supprimé l’agence {name}',a_login:'s’est connecté(e)'
+a_ag_invite:'a ajouté l’agence {name}',a_ag_update:'a modifié les coordonnées de {name}',a_ag_partner_add:'a ajouté {name} à la résidence',a_ag_partner_remove:'a retiré {name} de la résidence',a_ag_rates:'a modifié les taux convenus avec {name}',a_ag_profile:'a mis à jour le profil et les tarifs de {name}',a_ag_billing:'a modifié les informations de facturation de {name}',a_ag_delete:'a supprimé l’agence {name}',a_login:'s’est connecté(e)',
+dragH:'Glisser pour changer l’ordre (ou flèches haut/bas)',dragHint:'Glissez les champs par la poignée ⋮⋮ pour choisir l’ordre sur le téléphone.',resetOrd:'Ordre de la feuille',ordReset:'Ordre remis comme sur la feuille',addHead:'Ajouter un intertitre',pt_head:'Intertitre',untitledHead:'Intertitre sans titre',headTitle:'Texte de l’intertitre',headPh:'Ex. Votre poste, Heures, Confirmation',headH:'Affiché sur le téléphone au-dessus des champs qui le suivent. Il n’apparaît pas sur le PDF.',headFor:'Dans le formulaire de'
 },en:{
 importPdf:'Import a PDF',pdfBadge:'PDF',pdfEdH:'Pick a field type, then click or draw a box on the sheet. Drag to move, pull the corner to resize.',phonePrevS:'Phone',
 paletteH:'Pick a field above, then click on the sheet to place it.',placeH:'Click or draw a box on the sheet. Esc to cancel.',pdfSelH:'Tap a field on the sheet to edit it.',fieldSel:'Selected field',
@@ -178,7 +179,8 @@ a_sheet_submit:'signed and sent their sheet for {date}',a_sheet_resubmit:'fixed 
 a_inv_send:'sent invoice {number} ({total})',a_inv_resend:'resent corrected invoice {number}',a_inv_return:'returned invoice {number} from {agency} for correction',a_inv_approve:'approved invoice {number} from {agency}',a_inv_paid:'marked invoice {number} from {agency} as paid',a_inv_message:'wrote on invoice {number}',
 a_tpl_create:'created the form {name}',a_tpl_update:'edited the form {name}',a_tpl_delete:'deleted the form {name}',a_settings_update:'changed the residence settings',
 a_user_create:'created an account for {name} ({role})',a_user_update:'edited {name}’s account',a_pw:', with a new password',a_user_delete:'deleted {name}’s account',a_pw_change:'changed their password',
-a_ag_invite:'added the agency {name}',a_ag_update:'edited {name}’s contact details',a_ag_partner_add:'added {name} to the residence',a_ag_partner_remove:'removed {name} from the residence',a_ag_rates:'changed the rates agreed with {name}',a_ag_profile:'updated {name}’s profile and rates',a_ag_billing:'changed {name}’s billing details',a_ag_delete:'deleted the agency {name}',a_login:'signed in'
+a_ag_invite:'added the agency {name}',a_ag_update:'edited {name}’s contact details',a_ag_partner_add:'added {name} to the residence',a_ag_partner_remove:'removed {name} from the residence',a_ag_rates:'changed the rates agreed with {name}',a_ag_profile:'updated {name}’s profile and rates',a_ag_billing:'changed {name}’s billing details',a_ag_delete:'deleted the agency {name}',a_login:'signed in',
+dragH:'Drag to change the order (or up/down arrows)',dragHint:'Drag fields by the ⋮⋮ handle to choose their order on the phone.',resetOrd:'Sheet order',ordReset:'Order reset to match the sheet',addHead:'Add a sub-heading',pt_head:'Sub-heading',untitledHead:'Untitled sub-heading',headTitle:'Sub-heading text',headPh:'E.g. Your job, Hours, Confirmation',headH:'Shown on the phone above the fields that follow it. It does not appear on the PDF.',headFor:'In the form of'
 }};
 const t=k=>D[L][k]??D.fr[k]??k;
 const loc=()=>L==='fr'?'fr-CA':'en-CA';
@@ -417,7 +419,7 @@ function vEdit(m,u){S.editing=true;const ex=S.view==='edit'?byId('sheets',S.arg)
  <div class="row"><div class="two"><label>${esc(t('start'))} <input type="time" name="start" required value="${esc(g('start')||'')}"></label><label>${esc(t('end'))} <input type="time" name="end" required value="${esc(g('end')||'')}"></label></div></div>
  <div class="row inline"><label for="c_pause">${esc(t('pause'))}</label><div class="stepper"><button type="button" class="iconbtn" data-act="pstep" data-d="-15" aria-label="−15">${ic('minus')}</button><input id="c_pause" type="number" name="pause" min="0" max="240" step="5" inputmode="numeric" value="${esc(g('pause')??30)}"><button type="button" class="iconbtn" data-act="pstep" data-d="15" aria-label="+15">${ic('new')}</button></div></div>
  </div><p class="gf">${esc(t('hint'))}</p>
- ${cf.length?`<div class="gh">${esc(t('details'))}</div><div class="group">${cf.map(frow).join('')}</div>`:''}
+ ${FM.formGroups(tp.fields,'employe').map((g,i)=>`<div class="gh">${esc(g.title||(i?'':t('details')))}</div>${g.fields.length?`<div class="group">${g.fields.map(frow).join('')}</div>`:''}`).join('')}
  <div class="gh">${esc(t('sigEmp'))} <span class="req">*</span></div><div class="group"><div class="row">${padHtml('padE')}</div></div>
  <p id="fErr" role="alert" style="color:var(--acc);font-weight:600;margin:12px 4px 0"></p>
  <div class="actionbar"><div class="sum"><span>${esc(t('total'))}</span><b id="tot">—</b></div><button class="btn p big">${esc(ex?t('resubmit'):t('submit'))}</button></div>
@@ -470,14 +472,15 @@ function vTpl(m){S.editing=true;if(!S.tpl){const x=S.arg?byId('templates',S.arg)
  </div>
  <aside class="tpl-prev"><div class="cap">${esc(t('phonePrev'))}</div><div class="phone"><div class="scr" id="tPrev"></div></div></aside></div>
  <div class="actionbar">${S.arg?`<button class="btn d" data-act="deltpl" aria-label="${esc(t('del'))}">${ic('trash')}<span class="only-wide">${esc(t('del'))}</span></button><span style="flex:1"></span>`:''}<button class="btn" data-act="go" data-v="forms">${esc(t('cancel'))}</button><button class="btn p" data-act="savetpl">${esc(t('save'))}</button></div>`;prevTpl()}
-function prevTpl(){const T0=S.tpl,el=$('#tPrev');if(!el)return;const role=T0.kind==='pdf'?(S.prevRole||'employe'):'employe';const T={...T0,fields:FM.fieldsFor(T0.fields,role)};const L2=k=>esc(t(k));const cap=$('#prevCap');if(cap)cap.textContent=t('prevCap_'+role);
+function prevTpl(){const T0=S.tpl,el=$('#tPrev');if(!el)return;const role=T0.kind==='pdf'?(S.prevRole||'employe'):'employe';const T={...T0,fields:FM.fieldsFor(T0.fields,role)};const G=FM.formGroups(T0.fields,role);
+ const groupsHtml=first=>G.map((g,i)=>`${i||first?`<div class="gh">${esc(g.title||(i?'':first))}</div>`:''}${g.fields.length?`<div class="group">${g.fields.map(fake).join('')}</div>`:''}`).join('');const L2=k=>esc(t(k));const cap=$('#prevCap');if(cap)cap.textContent=t('prevCap_'+role);
  const fake=(f)=>f.type==='checkbox'?`<div class="row inline"><span>${esc(f.label||t('fieldN'))}${f.req?' <span class="req">*</span>':''}</span><span class="fsw"></span></div>`:`<div class="row"><span class="small mute" style="font-weight:600">${esc(f.label||t('fieldN'))}${f.req?' <span class="req">*</span>':''}</span><div class="fake${f.type==='textarea'?' ta':''}"><span>${f.type==='select'?esc((f.opts||[]).filter(Boolean)[0]||t('pick')):f.type==='date'?esc(today()):f.type==='time'?'--:--':''}</span>${f.type==='select'?'<span>⌄</span>':''}</div></div>`;
  if(role!=='employe'){el.innerHTML=`<h3>${esc(T.name||t('newTpl'))}</h3><p class="sub">${esc(t('prevSheetOf'))}</p><div class="group"><div class="row inline"><span>${L2('emp')}</span><b>Fatou Diallo</b></div><div class="row inline"><span>${L2('total')}</span><b>7,5 h</b></div></div>
-  <p class="small" style="margin:12px 4px 6px">${esc(t(role==='coord'?'coordCan':'dirCan'))}</p>${T.fields.length?`<div class="group">${T.fields.map(fake).join('')}</div>`:`<p class="small mute" style="margin:0 4px">${esc(t('noSecFields'))}</p>`}
+  <p class="small" style="margin:12px 4px 6px">${esc(t(role==='coord'?'coordCan':'dirCan'))}</p>${T.fields.length||G.length?groupsHtml(''):`<p class="small mute" style="margin:0 4px">${esc(t('noSecFields'))}</p>`}
   <div class="gh">${L2('signature')}</div><div class="group"><div class="row"><div class="fpad"></div></div></div><div class="fbtn">${esc(t(role==='coord'?'confirmBtn':'approveBtn'))}</div>`;return}
  el.innerHTML=`<h3>${esc(T.name||t('newTpl'))}</h3><p class="sub">${esc(T.desc||'')}</p>
  <div class="gh">${L2('shift')}</div><div class="group"><div class="row"><span class="small mute" style="font-weight:600">${L2('profession')}</span><div class="fake"><span>${esc(profs()[0]||'')}</span><span>⌄</span></div></div><div class="row"><div class="two"><div><span class="small mute" style="font-weight:600">${L2('start')}</span><div class="fake">07:00</div></div><div><span class="small mute" style="font-weight:600">${L2('end')}</span><div class="fake">15:00</div></div></div></div></div>
- ${T.fields.length?`<div class="gh">${L2('details')}</div><div class="group">${T.fields.map(fake).join('')}</div>`:''}
+ ${G.length?groupsHtml(t('details')):''}
  <div class="gh">${L2('signature')}</div><div class="group"><div class="row"><div class="fpad"></div></div></div><div class="fbtn">${L2('submit')}</div>`}
 
 /* ---------- invoices ---------- */
@@ -636,7 +639,7 @@ function ovItem(f,ctx,fields,pg){const r=FM.resolveField(f,ctx,fields);if(!r)ret
  if(r.kind==='check')return r.on?`<div class="fo fo-chk fo-${r.mark}" style="${box(f)}">${r.mark==='x'?'<svg viewBox="0 0 10 10" preserveAspectRatio="none"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>':''}</div>`:'';
  if(!r.text)return'';const pt=Math.min(12,f.h*pg.h*(f.type==='textarea'?.3:.62));
  return`<div class="fo fo-txt${f.type==='textarea'?' multi':''}" style="${box(f)};font-size:${(pt/pg.w*100).toFixed(3)}cqw">${esc(r.text)}</div>`}
-function paintOverlay(el,pdf,fields,ctx){el.querySelectorAll('.pg').forEach(pgEl=>{const i=+pgEl.dataset.pg,pg=pdf.pages[i];pgEl.querySelector('.ov').innerHTML=fields.filter(f=>(f.page||0)===i).map(f=>ovItem(f,ctx,fields,pg)).join('')})}
+function paintOverlay(el,pdf,fields,ctx){el.querySelectorAll('.pg').forEach(pgEl=>{const i=+pgEl.dataset.pg,pg=pdf.pages[i];pgEl.querySelector('.ov').innerHTML=fields.filter(f=>f.type!=='head'&&(f.page||0)===i).map(f=>ovItem(f,ctx,fields,pg)).join('')})}
 function sheetCtx(x){return{profession:x.profession,date:x.date,start:x.start,end:x.end,pause:x.pause,hours:+x.hours||0,values:x.values||{},empName:byId('users',x.employeeId)?.name||x.empName,agency:agname(x.agencyId),
  coordName:x.sigCoord?uname(x.sigCoord.by):'',dirName:x.sigDir?uname(x.sigDir.by):'',sigEmp:x.sigEmp,sigCoord:x.sigCoord,sigDir:x.sigDir}}
 const isPdfSheet=x=>!!x?.tplPdf?.fileId;
@@ -653,10 +656,10 @@ function newPdfField(type,page,x,y,w,h){const id='c'+Date.now().toString(36)+Mat
  return{...base,role:sec,req:false,...(type==='select'?{opts:[]}:{})}}
 const DEF_SIZE={data:[.24,.022],check:[.022,.017],sig:[.3,.045],text:[.24,.022],textarea:[.5,.07],number:[.12,.022],date:[.16,.022],time:[.1,.022],checkbox:[.022,.017],select:[.2,.022]};
 const srcName=src=>t('src_'+src)!=='src_'+src?t('src_'+src):(S.tpl?.fields.find(x=>'f:'+x.id===src)?.label||'…');
-function edLabel(f){if(f.label)return f.label;if(f.type==='data')return srcName(f.src);if(f.type==='check')return`${srcName(f.src)} = ${f.match||'?'}`;if(f.type==='sig')return t('sg_'+f.src);return t('untitled')}
-const edKind=f=>f.type==='data'?t('src_'+f.src)!=='src_'+f.src?t('autoK')+' · '+srcName(f.src):t('autoK'):f.type==='check'?t('autoCheckK'):t('pt_'+f.type);
+function edLabel(f){if(f.label)return f.label;if(f.type==='head')return t('untitledHead');if(f.type==='data')return srcName(f.src);if(f.type==='check')return`${srcName(f.src)} = ${f.match||'?'}`;if(f.type==='sig')return t('sg_'+f.src);return t('untitled')}
+const edKind=f=>f.type==='head'?t('pt_head'):f.type==='data'?t('src_'+f.src)!=='src_'+f.src?t('autoK')+' · '+srcName(f.src):t('autoK'):f.type==='check'?t('autoCheckK'):t('pt_'+f.type);
 function edBoxes(){const T=S.tpl;document.querySelectorAll('#edPages .pg').forEach(pgEl=>{const i=+pgEl.dataset.pg;
- pgEl.querySelector('.ov').innerHTML=T.fields.filter(f=>(f.page||0)===i).map(f=>`<div class="eb ro-${secOf(f)}${!f.label&&FM.fillable(f)?' notitle':''}${S.sel===f.id?' on':''}" data-fid="${esc(f.id)}" style="${box(f)}" title="${esc(edLabel(f))}"><span class="lb">${esc(edLabel(f))}</span><span class="rz" data-rz="1"></span></div>`).join('')})}
+ pgEl.querySelector('.ov').innerHTML=T.fields.filter(f=>f.type!=='head'&&(f.page||0)===i).map(f=>`<div class="eb ro-${secOf(f)}${!f.label&&FM.fillable(f)?' notitle':''}${S.sel===f.id?' on':''}" data-fid="${esc(f.id)}" style="${box(f)}" title="${esc(edLabel(f))}"><span class="lb">${esc(edLabel(f))}</span><span class="rz" data-rz="1"></span></div>`).join('')})}
 function edSelect(id){S.sel=id;document.querySelectorAll('#edPages .eb').forEach(b=>b.classList.toggle('on',b.dataset.fid===id));edSide()}
 const SECS=['employe','coord','dir'];
 function edSide(){const el=$('#edSide');if(!el)return;const T=S.tpl,f=T.fields.find(x=>x.id===S.sel);
@@ -664,7 +667,12 @@ function edSide(){const el=$('#edSide');if(!el)return;const T=S.tpl,f=T.fields.f
  el.innerHTML=`${f?`<div class="selcard ro-${secOf(f)}"><div><span class="mute small">${esc(t('fieldSel'))}</span><b>${esc(edLabel(f))}</b><span class="small mute">${esc(edKind(f))}${secOf(f)!=='auto'?' · '+esc(t('sec_'+secOf(f))):''}</span></div>
   <div class="filters" style="margin:10px 0 0"><button class="btn s p" data-act="fopen">${esc(t('editField'))}</button><button class="btn s" data-act="pdup">${esc(t('duplicate'))}</button><button class="btn s d" data-act="pdel" aria-label="${esc(t('del'))}">${ic('trash')}</button></div></div>`
   :`<div class="selcard empty"><b>${esc(t('howT'))}</b><ol class="small"><li>${esc(t('how1'))}</li><li>${esc(t('how2'))}</li><li>${esc(t('how3'))}</li></ol></div>`}
- ${[...SECS,'auto'].map(s=>{const g=grp(s);return`<div class="gh sech ro-${s}"><i></i>${esc(t('sec_'+s))} <span class="mute">${g.length}</span></div><div class="group flist ro-${s}">${g.length?g.map(x=>`<button class="row inline link${S.sel===x.id?' on':''}${!x.label&&FM.fillable(x)?' notitle':''}" data-act="psel" data-id="${esc(x.id)}"><span class="ln">${esc(edLabel(x))}</span><span class="mute small">${esc(edKind(x))}</span></button>`).join(''):`<div class="row"><span class="mute small">${esc(t(s==='auto'?'noAuto':'noSecFields'))}</span></div>`}</div>`}).join('')}
+ ${[...SECS,'auto'].map(s=>{const g=grp(s);const items=s==='auto'?[]:FM.formItems(T.fields,s);const sigs=s==='auto'?g:g.filter(x=>x.type==='sig');const n=g.filter(x=>x.type!=='head').length;
+  const row=(x,drag)=>`<div class="frow${S.sel===x.id?' on':''}${x.type==='head'?' ishead':''}${!x.label&&(FM.fillable(x)||x.type==='head')?' notitle':''}" data-id="${esc(x.id)}">${drag?`<span class="dh" data-dh="${esc(x.id)}" tabindex="0" role="button" aria-label="${esc(t('dragH'))}" title="${esc(t('dragH'))}"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.6"/><circle cx="9" cy="4" r="1.6"/><circle cx="3" cy="10" r="1.6"/><circle cx="9" cy="10" r="1.6"/><circle cx="3" cy="16" r="1.6"/><circle cx="9" cy="16" r="1.6"/></svg></span>`:'<span class="dh none"></span>'}<button class="frb" data-act="psel" data-id="${esc(x.id)}"><span class="ln">${esc(edLabel(x))}</span><span class="mute small">${esc(edKind(x))}</span></button></div>`;
+  return`<div class="gh sech ro-${s}"><i></i>${esc(t('sec_'+s))} <span class="mute">${n}</span>${s!=='auto'&&items.some(x=>Number.isFinite(x.ord))?`<button class="btn s plain resetord" data-act="resetord" data-s="${s}">${esc(t('resetOrd'))}</button>`:''}</div>
+  ${s!=='auto'&&items.length>1?`<p class="gf flh">${esc(t('dragHint'))}</p>`:''}
+  <div class="group flist ro-${s}">${items.length||sigs.length?`<div class="fdrag" data-sec="${s}">${items.map(x=>row(x,true)).join('')}</div>${sigs.map(x=>row(x,false)).join('')}`:`<div class="row"><span class="mute small">${esc(t(s==='auto'?'noAuto':'noSecFields'))}</span></div>`}
+  ${s!=='auto'?`<button class="addhead" data-act="addhead" data-s="${s}">${ic('new')}${esc(t('addHead'))}</button>`:''}</div>`}).join('')}
  <div class="gh">${esc(t('tplInfo'))}</div><div class="group">
   <div class="row"><label for="t_name">${esc(t('tplName'))}</label><input id="t_name" data-tk="name" value="${esc(T.name)}" maxlength="80"></div>
   <div class="row"><label for="t_desc">${esc(t('tplDesc'))}</label><input id="t_desc" data-tk="desc" value="${esc(T.desc||'')}" maxlength="160"></div>
@@ -678,6 +686,13 @@ function edPalette(){const el=$('#edTools');if(!el)return;const sec=S.sec||'empl
  $('#edPages')?.classList.toggle('placing',!!S.place)}
 // the quick editor, opened by double-clicking a field (or right after placing one)
 function edDialog(){const w=$('#fdlgWrap');if(!w)return;const f=S.tpl.fields.find(x=>x.id===S.fedit);if(!f){w.innerHTML='';document.body.classList.remove('dlg');return}
+ if(f.type==='head'){document.body.classList.add('dlg');const sec=FM.roleOf(f);
+  w.innerHTML=`<div class="fdlg-back" data-act="fclose"></div><div class="fdlg ro-${sec}" role="dialog" aria-modal="true" aria-labelledby="fdT">
+  <div class="fdlg-h"><h2 id="fdT">${esc(t('pt_head'))}</h2><button class="iconbtn" data-act="fclose" aria-label="${esc(t('close'))}">✕</button></div>
+  <div class="group"><div class="row"><label for="fd_l">${esc(t('headTitle'))}</label><input id="fd_l" data-pk="label" value="${esc(f.label||'')}" maxlength="80" placeholder="${esc(t('headPh'))}" autocomplete="off"><span class="small mute" style="font-weight:400">${esc(t('headH'))}</span></div>
+  <div class="row"><span class="k">${esc(t('headFor'))}</span><span class="secpick">${SECS.map(s2=>`<button data-act="frole" data-s="${s2}" class="ro-${s2}" aria-pressed="${sec===s2}"><i></i>${esc(t('sec_'+s2))}</button>`).join('')}</span></div></div>
+  <div class="fdlg-f"><button class="btn d" data-act="pdel">${ic('trash')}${esc(t('del'))}</button><span style="flex:1"></span><button class="btn p" data-act="fclose">${esc(t('done2'))}</button></div></div>`;
+  const inp=$('#fd_l');if(inp&&!S.fdFocused){S.fdFocused=true;setTimeout(()=>{inp.focus();inp.select()},30)}return}
  const mode=modeOf(f),sec=secOf(f);document.body.classList.add('dlg');
  const secBtns=(act)=>`<span class="secpick">${SECS.map(s=>`<button data-act="${act}" data-s="${s}" class="ro-${s}" aria-pressed="${sec===s}"><i></i>${esc(t('sec_'+s))}</button>`).join('')}</span>`;
  const mo=f.type==='check'?matchOpts(f.src):null;
@@ -742,14 +757,32 @@ const endDrag=async()=>{if(!drag)return;const d=drag;drag=null;
   if(d.type!=='data'&&d.type!=='sig')f.label=await suggestLabel(f);openDlg(f.id);return}
  if(d.moved){for(const k of['x','y','w','h'])d.f[k]=+d.f[k].toFixed(4)}};
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
-document.addEventListener('dblclick',e=>{const eb=e.target.closest('#edPages .eb');if(eb){e.preventDefault();openDlg(eb.dataset.fid)}});
+/* reorder the phone form: drag a field by its handle in the side list (mouse or finger), or use the arrow keys on the handle */
+function applyOrder(list){[...list.querySelectorAll('.frow[data-id]')].forEach((r,i)=>{const f=S.tpl.fields.find(x=>x.id===r.dataset.id);if(f)f.ord=i});prevTpl()}
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-dh]');if(!h||!S.tpl)return;e.preventDefault();
+ const row=h.closest('.frow'),list=row.parentElement;const r0=row.getBoundingClientRect();
+ const D={row,list,y0:e.clientY,top0:r0.top,id:h.dataset.dh,moved:false};S.drag=D;row.classList.add('dragging');list.classList.add('sorting');try{h.setPointerCapture(e.pointerId)}catch(_){}
+ const move=ev=>{const dy=ev.clientY-D.y0;if(Math.abs(dy)>3)D.moved=true;
+  // keep the row under the finger; swap with a neighbour once its middle is crossed
+  const sibs=[...list.querySelectorAll('.frow:not(.dragging)')];let before=null;for(const s2 of sibs){const b=s2.getBoundingClientRect();if(ev.clientY<b.top+b.height/2){before=s2;break}}
+  if(before!==row.nextElementSibling||(!before&&row!==list.lastElementChild)){list.insertBefore(row,before)}
+  row.style.transform='';const r=row.getBoundingClientRect();row.style.transform=`translateY(${ev.clientY-D.y0-(r.top-D.top0)}px)`;
+  const sc=document.scrollingElement;if(ev.clientY<80)sc.scrollTop-=8;else if(ev.clientY>innerHeight-80)sc.scrollTop+=8};
+ const up=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+  row.style.transform='';row.classList.remove('dragging');list.classList.remove('sorting');S.drag=null;
+  if(D.moved){applyOrder(list);edSide();const nh=document.querySelector(`[data-dh="${D.id}"]`);nh?.closest('.frow')?.classList.add('dropped')}else{edSelect(D.id)}};
+ h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+document.addEventListener('keydown',e=>{const h=e.target.closest?.('[data-dh]');if(!h||!S.tpl||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();
+ const row=h.closest('.frow'),list=row.parentElement;const sib=e.key==='ArrowUp'?row.previousElementSibling:row.nextElementSibling;if(!sib)return;
+ list.insertBefore(row,e.key==='ArrowUp'?sib:sib.nextElementSibling);applyOrder(list);const id=h.dataset.dh;edSide();document.querySelector(`[data-dh="${id}"]`)?.focus()},true);
+document.addEventListener('dblclick',e=>{const fr=e.target.closest('.flist .frb');if(fr){e.preventDefault();openDlg(fr.dataset.id);return}const eb=e.target.closest('#edPages .eb');if(eb){e.preventDefault();openDlg(eb.dataset.fid)}});
 document.addEventListener('keydown',e=>{if(S.view!=='tpl'||S.tpl?.kind!=='pdf')return;
  if(e.key==='Escape'){if(S.fedit){closeDlg();return}if(S.place){S.place=null;edPalette();return}if(S.sel){edSelect(null);return}}
  if(S.fedit){if(e.key==='Enter'&&e.target.id==='fd_l'){e.preventDefault();closeDlg()}return}
- if(!S.sel||e.target.matches('input,textarea,select,button'))return;const f=S.tpl.fields.find(x=>x.id===S.sel);if(!f)return;
+ if(!S.sel||e.target.matches('input,textarea,select,button,[data-dh]'))return;const f=S.tpl.fields.find(x=>x.id===S.sel);if(!f)return;
  if(e.key==='Enter'){e.preventDefault();openDlg(f.id);return}
  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();S.tpl.fields=S.tpl.fields.filter(x=>x!==f);S.sel=null;edBoxes();edSide();return}
- const st=e.shiftKey?.01:.002;const mv={ArrowLeft:['x',-st],ArrowRight:['x',st],ArrowUp:['y',-st],ArrowDown:['y',st]}[e.key];if(!mv)return;e.preventDefault();f[mv[0]]=+Math.min(1-f[mv[0]==='x'?'w':'h'],Math.max(0,f[mv[0]]+mv[1])).toFixed(4);edBoxes()});
+ if(f.type==='head')return;const st=e.shiftKey?.01:.002;const mv={ArrowLeft:['x',-st],ArrowRight:['x',st],ArrowUp:['y',-st],ArrowDown:['y',st]}[e.key];if(!mv)return;e.preventDefault();f[mv[0]]=+Math.min(1-f[mv[0]==='x'?'w':'h'],Math.max(0,f[mv[0]]+mv[1])).toFixed(4);edBoxes()});
 async function uploadPdf(file,mode){if(!file)return;if(file.type&&file.type!=='application/pdf'){toast(t('e_pdf_invalid'));return}if(file.size>12e6){toast(t('pdfTooBig'));return}
  toast(t('uploading'));try{const r=await fetch('/api/files',{method:'POST',headers:{'Content-Type':'application/pdf','X-File-Name':encodeURIComponent(file.name||'')},body:file,credentials:'same-origin'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error),{code:j.error});
   const pdf={fileId:j.id,pages:j.pages};
@@ -762,7 +795,7 @@ function fieldInput(f,val,prefix){const id=prefix+f.id,rq=f.req?' required':'';
  if(f.type==='checkbox')return`<input type="checkbox" class="switch" id="${id}" data-rf="${esc(f.id)}"${val?' checked':''}>`;
  return`<input id="${id}" data-rf="${esc(f.id)}" type="${f.type==='number'?'number':f.type==='date'?'date':f.type==='time'?'time':'text'}" value="${esc(val||'')}"${rq} maxlength="300">`}
 function roleFieldsHtml(x,role){const fs=FM.fieldsFor(x.tplFields,role);if(!fs.length)return'';const v=x.values||{};
- return`<div class="group" style="margin:12px 0">${fs.map(f=>f.type==='checkbox'?`<div class="row inline"><label for="rf_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fieldInput(f,v[f.id],'rf_')}</div>`:`<div class="row"><label for="rf_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fieldInput(f,v[f.id],'rf_')}</div>`).join('')}</div>`}
+ return FM.formGroups(x.tplFields,role).map(g=>`${g.title?`<div class="gh" style="margin-top:12px">${esc(g.title)}</div>`:''}${g.fields.length?`<div class="group" style="margin:${g.title?'0 0 12px':'12px 0'}">${g.fields.map(f=>f.type==='checkbox'?`<div class="row inline"><label for="rf_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fieldInput(f,v[f.id],'rf_')}</div>`:`<div class="row"><label for="rf_${esc(f.id)}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>${fieldInput(f,v[f.id],'rf_')}</div>`).join('')}</div>`:''}`).join('')}
 function readRoleFields(x,role){const out={};let miss=null;for(const f of FM.fieldsFor(x.tplFields,role)){const el=document.getElementById('rf_'+f.id);if(!el)continue;const val=f.type==='checkbox'?el.checked:el.value.trim();out[f.id]=val;if(f.req&&f.type!=='checkbox'&&!val&&!miss)miss=f.label}return{values:out,miss}}
 function pdfSheetView(x){return`<div class="card flush pdfcard"><div id="shPdf"></div></div><div class="filters" style="margin-top:10px"><a class="btn s" href="/api/sheets/${esc(x.id)}/pdf" target="_blank" rel="noopener">${ic('forms')}${esc(t('openPdf'))}</a><a class="btn s" href="/api/sheets/${esc(x.id)}/pdf?dl=1">${ic('down')}${esc(t('dlPdf'))}</a></div>`}
 function mountSheetPdf(x){const el=$('#shPdf');if(!el)return;mountPdf(el,x.tplPdf);paintOverlay(el,x.tplPdf,x.tplFields||[],sheetCtx(x))}
@@ -988,6 +1021,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='psel'){edSelect(b.dataset.id);document.querySelector(`#edPages .eb[data-fid="${b.dataset.id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'});return}
  if(a==='fopen'){if(S.sel)openDlg(S.sel);return}
  if(a==='fclose'){closeDlg();return}
+ if(a==='addhead'){const sec=b.dataset.s,items=FM.formItems(S.tpl.fields,sec);const h={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'head',label:'',role:sec};
+  // a new heading goes first when nothing is ordered yet, so it can be dragged down to where it belongs
+  items.forEach((x,i)=>{x.ord=i+1});h.ord=0;S.tpl.fields.push(h);S.sel=h.id;openDlg(h.id);edSide();prevTpl();return}
+ if(a==='resetord'){S.tpl.fields.forEach(x=>{if(FM.roleOf(x)===b.dataset.s)delete x.ord});S.tpl.fields=S.tpl.fields.filter(x=>!(x.type==='head'&&FM.roleOf(x)===b.dataset.s&&!x.label));edSide();prevTpl();toast(t('ordReset'));return}
  if(a==='pdel'){S.tpl.fields=S.tpl.fields.filter(x=>x.id!==S.sel);S.sel=null;S.fedit=null;edDialog();edBoxes();edSide();prevTpl();return}
  if(a==='pdup'){const f=S.tpl.fields.find(x=>x.id===S.sel);if(!f)return;const c={...JSON.parse(JSON.stringify(f)),id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),y:Math.min(1-f.h,+(f.y+f.h+.006).toFixed(4))};S.tpl.fields.push(c);edBoxes();if(S.fedit)openDlg(c.id);else{edSelect(c.id)}return}
  if(a==='fmode'||a==='frole'||a==='fauto'||a==='pmark'){const f=S.tpl.fields.find(x=>x.id===S.fedit);if(!f)return;
@@ -995,7 +1032,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='frole'){if(f.type==='sig')f.src=SIG_OF[b.dataset.s];else f.role=b.dataset.s;S.sec=b.dataset.s}
   if(a==='fauto'&&f.type!==b.dataset.v){f.type=b.dataset.v;if(f.type==='check'){const mo=matchOpts(f.src);f.match=mo?mo[0]||'':'';f.mark=f.src==='shift'?'circle':'x'}else{delete f.match;delete f.mark}}
   if(a==='pmark')f.mark=b.dataset.v;
-  edDialog();edBoxes();return}
+  if(a==='frole'){delete f.ord}
+  edDialog();edBoxes();edSide();prevTpl();return}
  if(a==='prole'){S.prevRole=b.dataset.s;document.querySelectorAll('[data-act=prole]').forEach(x=>x.setAttribute('aria-pressed',x===b));prevTpl();return}
  if(a==='shv'){S.shv=b.dataset.v;vSheet($('#main'),u);return}
  if(a==='fview'){const pv=$('#pdfPrev'),fm=$('#fSheet');const sheet=b.dataset.v==='sheet';pv.hidden=!sheet;fm.hidden=sheet;$('#pvH').hidden=!sheet;document.querySelectorAll('[data-act=fview]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(sheet)formPreview();return}
@@ -1003,7 +1041,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='fadd'){S.tpl.fields.push({id:'c'+Date.now().toString(36),label:'',type:'text',req:false});vTpl($('#main'));return}
  if(a==='fdel'){S.tpl.fields.splice(+b.dataset.i,1);vTpl($('#main'));return}
  if(a==='fup'||a==='fdn'){const i=+b.dataset.i,j=a==='fup'?i-1:i+1,F=S.tpl.fields;if(j<0||j>=F.length)return;[F[i],F[j]]=[F[j],F[i]];vTpl($('#main'));return}
- if(a==='savetpl'){const T=S.tpl;if(!T.name.trim()){$('#tErr').textContent=t('needF')+t('tplName');return}const bad=T.fields.find(f=>(T.kind!=='pdf'||FM.fillable(f))&&!String(f.label||'').trim());if(bad){$('#tErr').textContent=T.kind==='pdf'?t('needLabel'):t('needF')+t('label');if(T.kind==='pdf'){openDlg(bad.id);toast(t('needLabel'))}return}
+ if(a==='savetpl'){const T=S.tpl;if(!T.name.trim()){$('#tErr').textContent=t('needF')+t('tplName');return}const bad=T.fields.find(f=>(T.kind!=='pdf'||FM.fillable(f)||f.type==='head')&&!String(f.label||'').trim());if(bad){$('#tErr').textContent=T.kind==='pdf'?t('needLabel'):t('needF')+t('label');if(T.kind==='pdf'){openDlg(bad.id);toast(t('needLabel'))}return}
   const doc=T.kind==='pdf'?{name:T.name.trim(),desc:(T.desc||'').trim(),active:T.active!==false,kind:'pdf',pdf:{fileId:T.pdf.fileId},fields:T.fields.map(f=>({...f,label:String(f.label||'').trim(),...(f.type==='select'?{opts:(f.opts||[]).filter(Boolean)}:{})}))}
    :{name:T.name.trim(),desc:(T.desc||'').trim(),active:T.active!==false,fields:T.fields.map(f=>({id:f.id,label:f.label.trim(),type:f.type,req:!!f.req,...(f.type==='select'?{opts:(f.opts||[]).filter(Boolean)}:{})}))};
   if(await write(()=>api(S.arg?'PUT':'POST',S.arg?'/api/templates/'+S.arg:'/api/templates',doc),t('saved')))go('forms');return}

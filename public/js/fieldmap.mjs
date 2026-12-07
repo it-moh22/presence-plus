@@ -5,6 +5,8 @@
 //   type 'check' : an X (or a circle) drawn when the source value equals match, e.g. profession = PAB, shift = Nuit
 //   type 'sig'   : a signature (src = sig_emp, sig_coord, sig_dir)
 //   any other type (text, textarea, number, date, time, checkbox, select) is filled in by role: employe, coord or dir
+//   type 'head'  : a sub-heading in the phone form of a role (no box on the PDF)
+//   ord          : position in the phone form, set by dragging in the editor (fields without it follow the sheet, top to bottom)
 
 export const SOURCES = ['profession', 'date', 'start', 'end', 'pause', 'hours', 'shift', 'empName', 'empFirst', 'empLast', 'empInitials', 'agency',
   'empSignDate', 'coordName', 'coordInitials', 'coordDate', 'dirName', 'dirInitials', 'dirDate'];
@@ -59,6 +61,7 @@ export function sourceText(src, ctx, fields) {
 
 // what to draw for one field: { kind: 'text', text } | { kind: 'check', on, mark } | { kind: 'sig', d } | null
 export function resolveField(f, ctx, fields) {
+  if (f.type === 'head') return null;
   if (f.type === 'sig') {
     const s = f.src === 'sig_coord' ? ctx.sigCoord : f.src === 'sig_dir' ? ctx.sigDir : ctx.sigEmp;
     return s?.d ? { kind: 'sig', d: s.d } : null;
@@ -77,5 +80,19 @@ export function resolveField(f, ctx, fields) {
 export const fillable = f => FILL_TYPES.includes(f.type);
 export const roleOf = f => (ROLES.includes(f.role) ? f.role : 'employe');
 // fields that a given role fills in (simple forms: every field belongs to the employee)
-export const fieldsFor = (fields, role) => (fields || []).filter(f => fillable(f) && roleOf(f) === role)
-  .sort((a, b) => (a.page || 0) - (b.page || 0) || (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0));
+const sheetOrder = (a, b) => (a.page || 0) - (b.page || 0) || (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0);
+const ordOf = f => (Number.isFinite(f.ord) ? f.ord : 1e6);
+export const byFormOrder = (a, b) => ordOf(a) - ordOf(b) || sheetOrder(a, b);
+// fields that a given role fills in, in the order of the phone form (simple forms: every field belongs to the employee)
+export const fieldsFor = (fields, role) => (fields || []).filter(f => fillable(f) && roleOf(f) === role).sort(byFormOrder);
+// the phone form of a role: its fields and sub-headings, in order
+export const formItems = (fields, role) => (fields || []).filter(f => (fillable(f) || f.type === 'head') && roleOf(f) === role).sort(byFormOrder);
+// the same, cut into groups at each sub-heading: [{ title, fields }]
+export function formGroups(fields, role) {
+  const out = [{ title: '', fields: [] }];
+  for (const f of formItems(fields, role)) {
+    if (f.type === 'head') out.push({ title: f.label || '', fields: [] });
+    else out[out.length - 1].fields.push(f);
+  }
+  return out.filter((g, i) => g.fields.length || (i > 0 && g.title));
+}

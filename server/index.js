@@ -365,6 +365,12 @@ async function tplInput(b) {
       if (!label) throw bad('field_label');
       return { id: fid, label, type, req: !!f.req, ...(type === 'select' ? { opts: (Array.isArray(f.opts) ? f.opts : []).map(o => str(o, 80)).filter(Boolean).slice(0, 40) } : {}) };
     }
+    // position in the phone form (set by dragging in the editor)
+    const ord = Number.isInteger(f.ord) && f.ord >= 0 && f.ord < 1000 ? { ord: f.ord } : {};
+    if (f.type === 'head') {
+      const label = str(f.label, 80); if (!label) throw bad('field_label');
+      return { id: fid, type: 'head', label, role: FROLES.includes(f.role) ? f.role : 'employe', ...ord };
+    }
     // a field placed on the PDF
     const type = ['data', 'check', 'sig', ...FILL_TYPES].includes(f.type) ? f.type : 'text';
     const page = Math.max(0, Math.min(pdf.pages.length - 1, parseInt(f.page, 10) || 0));
@@ -377,7 +383,7 @@ async function tplInput(b) {
       return { id: fid, type, label, ...box, src, ...(type === 'check' ? { match: str(f.match, 80), mark: f.mark === 'circle' ? 'circle' : 'x' } : {}) };
     }
     if (!label) throw bad('field_label');
-    return { id: fid, type, label, ...box, role: FROLES.includes(f.role) ? f.role : 'employe', req: !!f.req,
+    return { id: fid, type, label, ...box, ...ord, role: FROLES.includes(f.role) ? f.role : 'employe', req: !!f.req,
       ...(type === 'select' ? { opts: (Array.isArray(f.opts) ? f.opts : []).map(o => str(o, 80)).filter(Boolean).slice(0, 40) } : {}) };
   });
   return { name, desc: str(b.desc, 160), active: b.active !== false, fields, kind, pdf };
