@@ -92,7 +92,7 @@ a_inv_send:'a envoyé la facture {number} ({total})',a_inv_resend:'a renvoyé la
 a_tpl_create:'a créé le formulaire {name}',a_tpl_update:'a modifié le formulaire {name}',a_tpl_delete:'a supprimé le formulaire {name}',a_settings_update:'a modifié les réglages de la résidence',
 a_user_create:'a créé le compte de {name} ({role})',a_user_update:'a modifié le compte de {name}',a_pw:', avec un nouveau mot de passe',a_user_delete:'a supprimé le compte de {name}',a_pw_change:'a changé son mot de passe',
 a_ag_invite:'a ajouté l’agence {name}',a_ag_update:'a modifié les coordonnées de {name}',a_ag_partner_add:'a ajouté {name} à la résidence',a_ag_partner_remove:'a retiré {name} de la résidence',a_ag_rates:'a modifié les taux convenus avec {name}',a_ag_profile:'a mis à jour le profil et les tarifs de {name}',a_ag_billing:'a modifié les informations de facturation de {name}',a_ag_delete:'a supprimé l’agence {name}',a_login:'s’est connecté(e)',
-dragH:'Glisser pour changer l’ordre (ou flèches haut/bas)',dragHint:'Glissez les champs par la poignée ⋮⋮ pour choisir l’ordre sur le téléphone.',resetOrd:'Ordre de la feuille',ordReset:'Ordre remis comme sur la feuille',addHead:'Ajouter un intertitre',pt_head:'Intertitre',untitledHead:'Intertitre sans titre',headTitle:'Texte de l’intertitre',headPh:'Ex. Votre poste, Heures, Confirmation',headH:'Affiché sur le téléphone au-dessus des champs qui le suivent. Il n’apparaît pas sur le PDF.',headFor:'Dans le formulaire de'
+dragH:'Glisser pour changer l’ordre (ou flèches haut/bas)',dragHint:'Glissez les champs par la poignée ⋮⋮ pour choisir l’ordre sur le téléphone.',resetOrd:'Ordre de la feuille',ordReset:'Ordre remis comme sur la feuille',addHead:'Ajouter un intertitre',pt_head:'Intertitre',untitledHead:'Intertitre sans titre',headTitle:'Texte de l’intertitre',headPh:'Ex. Votre poste, Heures, Confirmation',headH:'Affiché sur le téléphone au-dessus des champs qui le suivent. Il n’apparaît pas sur le PDF.',headFor:'Dans le formulaire de',pauseDef:'écrite en bas de la feuille tant qu’elle n’est pas placée',placeIt:'Placer',pausePlaced:'Case Pause ajoutée : glissez-la au bon endroit'
 },en:{
 importPdf:'Import a PDF',pdfBadge:'PDF',pdfEdH:'Pick a field type, then click or draw a box on the sheet. Drag to move, pull the corner to resize.',phonePrevS:'Phone',
 paletteH:'Pick a field above, then click on the sheet to place it.',placeH:'Click or draw a box on the sheet. Esc to cancel.',pdfSelH:'Tap a field on the sheet to edit it.',fieldSel:'Selected field',
@@ -180,7 +180,7 @@ a_inv_send:'sent invoice {number} ({total})',a_inv_resend:'resent corrected invo
 a_tpl_create:'created the form {name}',a_tpl_update:'edited the form {name}',a_tpl_delete:'deleted the form {name}',a_settings_update:'changed the residence settings',
 a_user_create:'created an account for {name} ({role})',a_user_update:'edited {name}’s account',a_pw:', with a new password',a_user_delete:'deleted {name}’s account',a_pw_change:'changed their password',
 a_ag_invite:'added the agency {name}',a_ag_update:'edited {name}’s contact details',a_ag_partner_add:'added {name} to the residence',a_ag_partner_remove:'removed {name} from the residence',a_ag_rates:'changed the rates agreed with {name}',a_ag_profile:'updated {name}’s profile and rates',a_ag_billing:'changed {name}’s billing details',a_ag_delete:'deleted the agency {name}',a_login:'signed in',
-dragH:'Drag to change the order (or up/down arrows)',dragHint:'Drag fields by the ⋮⋮ handle to choose their order on the phone.',resetOrd:'Sheet order',ordReset:'Order reset to match the sheet',addHead:'Add a sub-heading',pt_head:'Sub-heading',untitledHead:'Untitled sub-heading',headTitle:'Sub-heading text',headPh:'E.g. Your job, Hours, Confirmation',headH:'Shown on the phone above the fields that follow it. It does not appear on the PDF.',headFor:'In the form of'
+dragH:'Drag to change the order (or up/down arrows)',dragHint:'Drag fields by the ⋮⋮ handle to choose their order on the phone.',resetOrd:'Sheet order',ordReset:'Order reset to match the sheet',addHead:'Add a sub-heading',pt_head:'Sub-heading',untitledHead:'Untitled sub-heading',headTitle:'Sub-heading text',headPh:'E.g. Your job, Hours, Confirmation',headH:'Shown on the phone above the fields that follow it. It does not appear on the PDF.',headFor:'In the form of',pauseDef:'written at the bottom of the sheet until you place it',placeIt:'Place',pausePlaced:'Break box added: drag it to the right spot'
 }};
 const t=k=>D[L][k]??D.fr[k]??k;
 const loc=()=>L==='fr'?'fr-CA':'en-CA';
@@ -188,7 +188,7 @@ const ROLES=['directeur','coordonnateur','agence_proprio','agence_employe'];
 const STS=['a_confirmer','a_verifier','approuve','retourne'];
 const FTYPES=['text','textarea','number','select','checkbox','date','time'];
 const DEFPROF=['Préposé(e) aux bénéficiaires (PAB)','Infirmier(ère) auxiliaire','Infirmier(ère)','Aide de service','Cuisinier(ère)','Entretien ménager'];
-let FM=null;
+let FM=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
 const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
 
 /* helpers */
@@ -639,7 +639,7 @@ function ovItem(f,ctx,fields,pg){const r=FM.resolveField(f,ctx,fields);if(!r)ret
  if(r.kind==='check')return r.on?`<div class="fo fo-chk fo-${r.mark}" style="${box(f)}">${r.mark==='x'?'<svg viewBox="0 0 10 10" preserveAspectRatio="none"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>':''}</div>`:'';
  if(!r.text)return'';const pt=Math.min(12,f.h*pg.h*(f.type==='textarea'?.3:.62));
  return`<div class="fo fo-txt${f.type==='textarea'?' multi':''}" style="${box(f)};font-size:${(pt/pg.w*100).toFixed(3)}cqw">${esc(r.text)}</div>`}
-function paintOverlay(el,pdf,fields,ctx){el.querySelectorAll('.pg').forEach(pgEl=>{const i=+pgEl.dataset.pg,pg=pdf.pages[i];pgEl.querySelector('.ov').innerHTML=fields.filter(f=>f.type!=='head'&&(f.page||0)===i).map(f=>ovItem(f,ctx,fields,pg)).join('')})}
+function paintOverlay(el,pdf,fields,ctx){fields=FM.withDefaults(fields);el.querySelectorAll('.pg').forEach(pgEl=>{const i=+pgEl.dataset.pg,pg=pdf.pages[i];pgEl.querySelector('.ov').innerHTML=fields.filter(f=>f.type!=='head'&&(f.page||0)===i).map(f=>ovItem(f,ctx,fields,pg)).join('')})}
 function sheetCtx(x){return{profession:x.profession,date:x.date,start:x.start,end:x.end,pause:x.pause,hours:+x.hours||0,values:x.values||{},empName:byId('users',x.employeeId)?.name||x.empName,agency:agname(x.agencyId),
  coordName:x.sigCoord?uname(x.sigCoord.by):'',dirName:x.sigDir?uname(x.sigDir.by):'',sigEmp:x.sigEmp,sigCoord:x.sigCoord,sigDir:x.sigDir}}
 const isPdfSheet=x=>!!x?.tplPdf?.fileId;
@@ -667,11 +667,11 @@ function edSide(){const el=$('#edSide');if(!el)return;const T=S.tpl,f=T.fields.f
  el.innerHTML=`${f?`<div class="selcard ro-${secOf(f)}"><div><span class="mute small">${esc(t('fieldSel'))}</span><b>${esc(edLabel(f))}</b><span class="small mute">${esc(edKind(f))}${secOf(f)!=='auto'?' · '+esc(t('sec_'+secOf(f))):''}</span></div>
   <div class="filters" style="margin:10px 0 0"><button class="btn s p" data-act="fopen">${esc(t('editField'))}</button><button class="btn s" data-act="pdup">${esc(t('duplicate'))}</button><button class="btn s d" data-act="pdel" aria-label="${esc(t('del'))}">${ic('trash')}</button></div></div>`
   :`<div class="selcard empty"><b>${esc(t('howT'))}</b><ol class="small"><li>${esc(t('how1'))}</li><li>${esc(t('how2'))}</li><li>${esc(t('how3'))}</li></ol></div>`}
- ${[...SECS,'auto'].map(s=>{const g=grp(s);const items=s==='auto'?[]:FM.formItems(T.fields,s);const sigs=s==='auto'?g:g.filter(x=>x.type==='sig');const n=g.filter(x=>x.type!=='head').length;
+ ${[...SECS,'auto'].map(s=>{const g=grp(s);const items=s==='auto'?[]:FM.formItems(T.fields,s);const dp=s==='auto'&&!FM.hasPauseBox(T.fields);const sigs=s==='auto'?g:g.filter(x=>x.type==='sig');const n=g.filter(x=>x.type!=='head').length;
   const row=(x,drag)=>`<div class="frow${S.sel===x.id?' on':''}${x.type==='head'?' ishead':''}${!x.label&&(FM.fillable(x)||x.type==='head')?' notitle':''}" data-id="${esc(x.id)}">${drag?`<span class="dh" data-dh="${esc(x.id)}" tabindex="0" role="button" aria-label="${esc(t('dragH'))}" title="${esc(t('dragH'))}"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.6"/><circle cx="9" cy="4" r="1.6"/><circle cx="3" cy="10" r="1.6"/><circle cx="9" cy="10" r="1.6"/><circle cx="3" cy="16" r="1.6"/><circle cx="9" cy="16" r="1.6"/></svg></span>`:'<span class="dh none"></span>'}<button class="frb" data-act="psel" data-id="${esc(x.id)}"><span class="ln">${esc(edLabel(x))}</span><span class="mute small">${esc(edKind(x))}</span></button></div>`;
   return`<div class="gh sech ro-${s}"><i></i>${esc(t('sec_'+s))} <span class="mute">${n}</span>${s!=='auto'&&items.some(x=>Number.isFinite(x.ord))?`<button class="btn s plain resetord" data-act="resetord" data-s="${s}">${esc(t('resetOrd'))}</button>`:''}</div>
   ${s!=='auto'&&items.length>1?`<p class="gf flh">${esc(t('dragHint'))}</p>`:''}
-  <div class="group flist ro-${s}">${items.length||sigs.length?`<div class="fdrag" data-sec="${s}">${items.map(x=>row(x,true)).join('')}</div>${sigs.map(x=>row(x,false)).join('')}`:`<div class="row"><span class="mute small">${esc(t(s==='auto'?'noAuto':'noSecFields'))}</span></div>`}
+  <div class="group flist ro-${s}">${dp?`<div class="frow defp"><span class="dh none"></span><span class="frb" style="cursor:default"><span class="ln">${esc(t('src_pause'))}<span class="small mute"> · ${esc(t('pauseDef'))}</span></span><button class="btn s" data-act="placepause">${esc(t('placeIt'))}</button></span></div>`:''}${items.length||sigs.length?`<div class="fdrag" data-sec="${s}">${items.map(x=>row(x,true)).join('')}</div>${sigs.map(x=>row(x,false)).join('')}`:`<div class="row"><span class="mute small">${esc(t(s==='auto'?'noAuto':'noSecFields'))}</span></div>`}
   ${s!=='auto'?`<button class="addhead" data-act="addhead" data-s="${s}">${ic('new')}${esc(t('addHead'))}</button>`:''}</div>`}).join('')}
  <div class="gh">${esc(t('tplInfo'))}</div><div class="group">
   <div class="row"><label for="t_name">${esc(t('tplName'))}</label><input id="t_name" data-tk="name" value="${esc(T.name)}" maxlength="80"></div>
@@ -1021,6 +1021,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='psel'){edSelect(b.dataset.id);document.querySelector(`#edPages .eb[data-fid="${b.dataset.id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'});return}
  if(a==='fopen'){if(S.sel)openDlg(S.sel);return}
  if(a==='fclose'){closeDlg();return}
+ if(a==='placepause'){const f={id:'c'+Date.now().toString(36),type:'data',src:'pause',label:'',page:0,x:.4,y:.45,w:.14,h:.025};S.tpl.fields.push(f);edBoxes();edSelect(f.id);prevTpl();toast(t('pausePlaced'));return}
  if(a==='addhead'){const sec=b.dataset.s,items=FM.formItems(S.tpl.fields,sec);const h={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:'head',label:'',role:sec};
   // a new heading goes first when nothing is ordered yet, so it can be dragged down to where it belongs
   items.forEach((x,i)=>{x.ord=i+1});h.ord=0;S.tpl.fields.push(h);S.sel=h.id;openDlg(h.id);edSide();prevTpl();return}
@@ -1102,7 +1103,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 
 /* ---------- data ---------- */
 function onData(){S.offline=false;if(S.editing){const u=me();if(u){const nav=navFor(u);document.querySelectorAll('.tabs button').forEach((b,i)=>{const n=nav[i];if(!n)return;const s=b.querySelector('.n');const v=n[2]||0;if(s){if(v)s.textContent=v;else s.remove()}else if(v)b.insertAdjacentHTML('beforeend',`<span class="n">${v}</span>`)})}return}render()}
-(async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs');await load();
+(async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs'+V0);await load();
  // refresh every 20 s so everyone sees new sheets; skipped while someone is typing or signing
  setInterval(()=>{if(S.meU&&!S.busy&&document.visibilityState==='visible'&&!S.editing)load()},20000);
  document.addEventListener('visibilitychange',()=>{if(S.meU&&document.visibilityState==='visible'&&!S.editing)load()})})();

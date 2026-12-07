@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initDb, query } from './db.js';
@@ -727,8 +728,14 @@ app.get('/api/activity', auth, need('directeur'), wrap(async (req, res) => {
 /* ---------- static front end ---------- */
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 app.use('/vendor/pdfjs', express.static(path.join(__dirname, '..', 'node_modules', 'pdfjs-dist', 'legacy', 'build'), { maxAge: '7d' }));
-app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
-app.get('*', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
+// index.html points to the current version of the CSS and JS, so a new release shows up without a hard refresh
+const PUB = path.join(__dirname, '..', 'public');
+const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js', 'js/fieldmap.mjs'].map(f => fs.readFileSync(path.join(PUB, f))).join('')).digest('hex').slice(0, 10);
+const INDEX = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').replace('/css/styles.css', `/css/styles.css?v=${VERSION}`).replace('/js/app.js', `/js/app.js?v=${VERSION}`);
+const sendIndex = (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(INDEX); };
+app.get(['/', '/index.html'], sendIndex);
+app.use(express.static(PUB, { extensions: ['html'], index: false, setHeaders: (res, p) => { if (/\.(css|m?js)$/.test(p)) res.set('Cache-Control', 'no-cache'); } }));
+app.get('*', sendIndex);
 
 app.use((err, req, res, next) => {
   if (err instanceof HttpError) return res.status(err.status).json({ error: err.code });

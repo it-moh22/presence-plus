@@ -1,6 +1,6 @@
 // Residence PDF sheets: read the page sizes of an uploaded PDF, and stamp a filled sheet onto it.
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
-import { resolveField } from '../public/js/fieldmap.mjs';
+import { resolveField, withDefaults } from '../public/js/fieldmap.mjs';
 
 const MAX_PAGES = 6;
 
@@ -39,6 +39,7 @@ function safe(font, s) {
 }
 
 export async function stampPdf(buf, fields, ctx) {
+  fields = withDefaults(fields);
   const doc = await PDFDocument.load(buf, { updateMetadata: false });
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const ink = rgb(0.05, 0.1, 0.45);

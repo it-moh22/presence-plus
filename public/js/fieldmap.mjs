@@ -70,7 +70,7 @@ export function resolveField(f, ctx, fields) {
     const t = sourceText(f.src, ctx, fields).trim().toLowerCase();
     return { kind: 'check', on: !!t && t === String(f.match || '').trim().toLowerCase(), mark: f.mark === 'circle' ? 'circle' : 'x' };
   }
-  if (f.type === 'data') return { kind: 'text', text: sourceText(f.src, ctx, fields) };
+  if (f.type === 'data') { const v = sourceText(f.src, ctx, fields); return { kind: 'text', text: v && f.prefix ? f.prefix + v : v }; }
   const r = (ctx.values || {})[f.id];
   if (f.type === 'checkbox') return { kind: 'check', on: !!r, mark: 'x' };
   if (f.type === 'date') return { kind: 'text', text: ymdSlash(r) };
@@ -96,3 +96,9 @@ export function formGroups(fields, role) {
   }
   return out.filter((g, i) => g.fields.length || (i > 0 && g.title));
 }
+
+// The break is always on the completed sheet: when the residence did not place a "Pause" box,
+// it is written in the bottom margin of the first page.
+export const hasPauseBox = fields => (fields || []).some(f => (f.type === 'data' || f.type === 'check') && f.src === 'pause');
+export const DEFAULT_PAUSE = { id: '_pause', type: 'data', src: 'pause', label: 'Pause', prefix: 'Pause : ', page: 0, x: 0.62, y: 0.962, w: 0.32, h: 0.022 };
+export const withDefaults = fields => (hasPauseBox(fields) ? fields || [] : [...(fields || []), DEFAULT_PAUSE]);
