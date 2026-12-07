@@ -927,7 +927,6 @@ function vAgProfile(m,u){const a=byId('agencies',u.agencyId);if(!a){m.innerHTML=
    <div class="row"><label for="pf_no">${esc(t('noticeL'))}</label><input id="pf_no" name="notice" maxlength="60" value="${esc(pr.notice||'')}" placeholder="${esc(t('noticePh'))}"></div></div>
   <div class="gh">${esc(t('myRates'))}</div><div class="group">${profs().map((p,i)=>`<div class="row inline rrow2"><label for="pr_${i}">${esc(p)}</label><span class="ratein"><input id="pr_${i}" type="number" inputmode="decimal" step="0.01" min="0" name="rate_${i}" value="${esc(listedRate(a,p)??'')}" placeholder="—"><span>$ / h</span></span></div>`).join('')}</div>
   <p class="gf">${esc(t('myRatesH'))}</p>
-  ${Object.keys(a.billing?.rates||{}).length?`<div class="gh">${esc(t('agreedWith').replace('{r}',S.settings?.name||''))}</div><div class="group">${Object.entries(a.billing.rates).map(([p,r])=>`<div class="row inline"><span>${esc(p)}</span><b>${esc(money(r))} / h</b></div>`).join('')}</div><p class="gf">${esc(t('agreedWithH'))}</p>`:''}
   <div class="actbar"><button class="btn p big">${esc(t('save'))}</button></div></form>
  <aside><div class="gh">${esc(t('previewCard'))}</div><div id="agPrev"></div><p class="gf">${esc(a.partner?t('youArePartner').replace('{r}',S.settings?.name||''):t('notPartnerYet'))}</p></aside></div>`;
  agPrev()}
