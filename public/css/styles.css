@@ -434,6 +434,49 @@ tr.click:hover td { background: var(--accTint) }
 .flist .row.link { min-height: 46px } .flist .row.link.on { background: var(--accTint) }
 .flist .ln { min-width: 0 } .flist .ln { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 
+
+/* PDF editor: sections by role, each with its color */
+.ro-employe { --fc: light-dark(#2f5bd3, #8fb0ff) } .ro-coord { --fc: light-dark(#18804f, #5fd39a) } .ro-dir { --fc: light-dark(#c2185b, #ff6fa3) } .ro-auto { --fc: light-dark(#7a6a76, #b9a9b5) }
+.edtools { display: grid; gap: 10px; background: var(--panel); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 14px; position: sticky; top: 118px; z-index: 5 }
+.tools-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.tools-row .tl { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); min-width: 64px }
+.secpick { display: flex; gap: 6px; flex-wrap: wrap }
+.secpick button { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid transparent; border-radius: 999px; padding: 7px 12px; min-height: 36px; background: var(--fill); font-weight: 600; font-size: .8125rem; color: var(--ink); cursor: pointer }
+.secpick button i, .sech i { width: 10px; height: 10px; border-radius: 50%; background: var(--fc); display: inline-block; flex: none }
+.secpick button[aria-pressed=true] { border-color: var(--fc); background: color-mix(in srgb, var(--fc) 14%, var(--panel)); color: var(--ink) }
+.palette button { border: 1.5px solid color-mix(in srgb, var(--fc) 45%, transparent); background: var(--panel); box-shadow: none; padding: 6px 12px; min-height: 34px }
+.palette button.auto { --fc: var(--mute); border-style: dashed }
+.palette button[aria-pressed=true] { background: var(--fc); color: #fff; border-color: var(--fc) }
+.eb.ro-employe, .eb.ro-coord, .eb.ro-dir, .eb.ro-auto { border-color: var(--fc); background: color-mix(in srgb, var(--fc) 14%, transparent) }
+.eb.ro-auto { border-style: dashed }
+.eb .rz { display: none } .eb.on .rz { display: block }
+.eb.notitle { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--fc) 22%, transparent) 0 4px, transparent 4px 8px) }
+.eb.on { outline: 2px solid var(--fc); outline-offset: 2px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--fc) 18%, transparent) }
+.selcard { background: var(--panel); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px; border-left: 5px solid var(--fc, var(--acc)); margin-bottom: 4px }
+.selcard > div:first-child { display: grid; gap: 2px } .selcard b { font-size: 1.0625rem }
+.selcard.empty { border-left-color: var(--acc) } .selcard ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; color: var(--mute) }
+.sech { display: flex; gap: 8px; align-items: center }
+.flist .row.link { border-left: 3px solid transparent } .flist .row.link.on { border-left-color: var(--fc, var(--acc)) }
+.flist .row.link.notitle .ln { color: var(--warn); font-style: italic }
+.sech + .flist .row.link { --fc: inherit }
+body.dlg { overflow: hidden }
+.fdlg-back { position: fixed; inset: 0; background: rgba(20, 8, 18, .38); z-index: 60; animation: fade .18s var(--ease) }
+.fdlg { position: fixed; z-index: 61; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto;
+  background: var(--bg); border-radius: 22px; padding: 18px 18px 14px; box-shadow: 0 30px 80px -20px rgba(30, 5, 25, .5); border-top: 6px solid var(--fc); animation: pop .22s var(--ease) }
+.fdlg-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px } .fdlg-h h2 { margin: 0 }
+.fdlg .row .k { font-size: .8125rem; font-weight: 600; color: var(--mute) }
+.fdlg .seg.wide2 { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
+.fdlg .seg.wide { display: grid; grid-template-columns: repeat(3, 1fr); width: 100% }
+.fdlg-f { display: flex; gap: 8px; align-items: center; margin-top: 16px; position: sticky; bottom: -14px; background: var(--bg); padding: 10px 0 4px }
+@keyframes pop { from { opacity: 0; transform: translate(-50%, -48%) scale(.97) } }
+@keyframes fade { from { opacity: 0 } }
+@media (max-width: 760px) {
+  .fdlg { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-height: 88vh; border-radius: 22px 22px 0 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); animation: up .25s var(--ease) }
+  .edtools { position: static }
+}
+@keyframes up { from { transform: translateY(30px); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .fdlg, .fdlg-back { animation: none } }
+
 /* ---------- responsive ---------- */
 .only-tpl-narrow { display: none !important }
 @media (max-width: 1000px) {
