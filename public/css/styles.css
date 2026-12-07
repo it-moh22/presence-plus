@@ -711,3 +711,6 @@ button.ev:active { background: var(--fill) }
 .gf.flh { margin: -2px 4px 6px }
 @media (pointer: coarse) { .dh { width: 44px } .dh svg { opacity: .8 } }
 @media (prefers-reduced-motion: reduce) { .frow.dropped { animation: none } .fdrag.sorting .frow { transition: none } }
+.fstep { display: inline-flex; align-items: center; gap: 10px; font-size: .9375rem }
+.fstep i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--acc); font-weight: 700 }
+.fstep b { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums }
