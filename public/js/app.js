@@ -49,7 +49,7 @@ submit:'Signer et envoyer',resubmit:'Corriger et renvoyer',save:'Enregistrer',ca
 needSig:'La signature est requise.',needF:'Champ requis : ',sent:'Feuille envoyée à la coordination',
 confirmBtn:'Confirmer et signer',approveBtn:'Approuver et signer',returnBtn:'Retourner à l’employé(e)',note:'Commentaire',needNote:'Ajoutez un commentaire pour expliquer le retour.',
 confirmed:'Feuille confirmée et envoyée à la direction',approvedT:'Feuille approuvée',returned:'Feuille retournée',
-history:'Historique',h_submit:'a signé et envoyé',h_confirm:'a confirmé et signé',h_approve:'a vérifié et approuvé',h_return:'a retourné la feuille',h_resubmit:'a corrigé et renvoyé',
+history:'Historique',rvYour:'Votre décision',returnShort:'Retourner',sigL:'Votre signature',h_submit:'a signé et envoyé',h_confirm:'a confirmé et signé',h_approve:'a vérifié et approuvé',h_return:'a retourné la feuille',h_resubmit:'a corrigé et renvoyé',
 coordCan:'Vérifiez les heures avec l’employé(e), puis signez pour confirmer.',dirCan:'Vérifiez la feuille confirmée par la coordination, puis approuvez.',
 waitC:'En attente de la coordination.',waitD:'En attente de la direction.',done:'Feuille approuvée. Aucune action requise.',retNote:'Retournée avec ce commentaire :',
 tpl:'Choisir le formulaire',noTpl:'Aucun formulaire actif. La direction doit en créer un.',
@@ -169,7 +169,7 @@ submit:'Sign and send',resubmit:'Fix and resend',save:'Save',cancel:'Cancel',del
 needSig:'Signature is required.',needF:'Required field: ',sent:'Sheet sent to the coordinator',
 confirmBtn:'Confirm and sign',approveBtn:'Approve and sign',returnBtn:'Return to employee',note:'Comment',needNote:'Add a comment explaining the return.',
 confirmed:'Sheet confirmed and sent to the director',approvedT:'Sheet approved',returned:'Sheet returned',
-history:'History',h_submit:'signed and sent',h_confirm:'confirmed and signed',h_approve:'verified and approved',h_return:'returned the sheet',h_resubmit:'fixed and resent',
+history:'History',rvYour:'Your decision',returnShort:'Send back',sigL:'Your signature',h_submit:'signed and sent',h_confirm:'confirmed and signed',h_approve:'verified and approved',h_return:'returned the sheet',h_resubmit:'fixed and resent',
 coordCan:'Check the hours with the employee, then sign to confirm.',dirCan:'Check the sheet the coordinator confirmed, then approve.',
 waitC:'Waiting for the coordinator.',waitD:'Waiting for the director.',done:'Sheet approved. Nothing to do.',retNote:'Returned with this comment:',
 tpl:'Choose the form',noTpl:'No active form. The director needs to create one.',
@@ -333,7 +333,9 @@ document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew'
  <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${tabsCur===n[0]||(n[0]==='more'&&['forms','users','agencies','tpl','activity','agency','planning'].includes(S.view))?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
  <main id="main"></main>${S.np?npHtml(u):''}`;
  if(S.np)npPlace();
- const m=$('#main');S.editing=false;
+ requestAnimationFrame(rvFit);
+ {const h=$('.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px')}
+ const m=$('#main');m.className='';S.editing=false;
  ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
 }
 function go(v,arg){if(v!=='myavail'){S.av=null;S.avHours=null}if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;if(v!=='sheet')S.shv=null;S.sel=null;S.place=null;S.fedit=null;S.agDlg=false;if(v!=='agprofile'){S.agLogo=undefined;S.agKeep=null}document.body.classList.remove('dlg');S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
@@ -471,18 +473,35 @@ function padHtml(id){return`<div class="pad" id="${id}"><canvas></canvas><span>$
 // the employee's shift, first thing the coordinator and the director check before signing
 function shiftBox(x){const L3=(k,v,b)=>`<div class="row inline"><span>${esc(t(k))}</span>${b?`<b>${esc(v)}</b>`:`<span>${esc(v)}</span>`}</div>`;
  return`<div class="gh" style="margin-top:0">${esc(t('empShift'))}</div><div class="group shiftbox">${L3('emp',byId('users',x.employeeId)?.name||x.empName||'—',1)}${L3('profession',x.profession)}${L3('date',fdate(x.date))}${L3('start',x.start)}${L3('end',x.end)}${L3('pause',(x.pause||0)+' min',1)}${L3('total',fh(+x.hours||0),1)}</div>`}
+function shiftStrip(x,u){const ag=u.role.startsWith('agence');const c=(k,v,cls='')=>`<div class="ss-c${cls?' '+cls:''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+ return`<div class="sstrip" role="group" aria-label="${esc(t('empShift'))}">${c(t('date'),fdate(x.date))}${c(t('start')+' – '+t('end'),x.start+' – '+x.end)}${c(t('pause').replace(/\s*\(.*\)/,''),(x.pause||0)+' min')}${c(ag?t('residence'):t('agency'),ag?resName(x.residenceId):agname(x.agencyId))}${c(t('total'),fh(+x.hours||0),'tot')}</div>`}
+function rvAct(x,role,lead,btns){return`<div class="card rv-act"><h2 class="rv-t">${esc(t('rvYour'))}</h2><p class="rv-lead">${esc(lead)}</p>
+ ${role?roleFieldsHtml(x,role):''}${role?`<div class="rv-l rv-sigl"><span>${esc(t('sigL'))}</span><button type="button" class="btn s plain" data-act="clearpad" data-pad="padA">${esc(t('clear'))}</button></div>${padHtml('padA')}`:''}
+ <label class="rv-l rv-note" for="note">${esc(t('note'))}</label><textarea id="note" rows="2" maxlength="500"${role?'':` placeholder="${esc(t('agNotePh'))}"`}></textarea>
+ <div class="rv-btns">${btns}</div></div>`}
+/* keep the decision panel inside the window: it may scroll on its own, its buttons stay pinned at its bottom */
+function rvFit(){const a=$('.rv-side');if(!a)return;if(innerWidth<=760){a.style.maxHeight='';return}const top=Math.max(a.getBoundingClientRect().top,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||0)+12);a.style.maxHeight=Math.max(320,innerHeight-top-12)+'px'}
+{let q=0;const f=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;rvFit()})};addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}
 function vSheet(m,u){const x=byId('sheets',S.arg);if(!x){m.innerHTML=`<p class="empty">${esc(t('noData'))}</p>`;return}
  let act='';const last=hist(x).filter(h=>h.action==='return'||h.action==='agreturn').pop();
- if(u.role==='coordonnateur'&&x.status==='a_confirmer')act=`${shiftBox(x)}<p>${esc(t('coordCan'))}</p>${roleFieldsHtml(x,'coord')}${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="confirm">${esc(t('confirmBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
- else if(u.role==='directeur'&&x.status==='a_verifier')act=`${shiftBox(x)}<p>${esc(t('dirCan'))}</p>${roleFieldsHtml(x,'dir')}${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="approve">${esc(t('approveBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
- else if(u.role==='agence_proprio'&&x.status==='approuve'&&x.agencyId===u.agencyId)act=`${shiftBox(x)}<p>${esc(t('agCan'))}</p><label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500" placeholder="${esc(t('agNotePh'))}"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="agvalidate">${esc(t('agValidateBtn'))}</button><button class="btn block" data-act="agreturn">${esc(t('agReturnBtn'))}</button></div>`;
- else if(u.role==='agence_employe'&&(x.status==='retourne'||x.status==='a_confirmer'))act=`${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:`<p>${esc(t('waitC'))}</p>`}<button class="btn p big block" data-act="go" data-v="edit" data-id="${esc(x.id)}">${esc(t('edit'))}</button>`;
- else act=`<p>${esc(x.status==='valide'?t('doneAg'):x.status==='approuve'?t('waitAg'):x.status==='a_confirmer'?t('waitC'):x.status==='a_verifier'?t('waitD'):t('s_retourne'))}</p>${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:''}`;
- if(u.role==='directeur')act+=`<p style="margin-top:16px"><button class="btn s d" data-act="delsheet">${esc(t('del'))}</button></p>`;
+ if(u.role==='coordonnateur'&&x.status==='a_confirmer')act=rvAct(x,'coord',t('coordCan'),`<button class="btn d" data-act="return" title="${esc(t('returnBtn'))}">${esc(t('returnShort'))}</button><button class="btn p" data-act="confirm">${esc(t('confirmBtn'))}</button>`);
+ else if(u.role==='directeur'&&x.status==='a_verifier')act=rvAct(x,'dir',t('dirCan'),`<button class="btn d" data-act="return" title="${esc(t('returnBtn'))}">${esc(t('returnShort'))}</button><button class="btn p" data-act="approve">${esc(t('approveBtn'))}</button>`);
+ else if(u.role==='agence_proprio'&&x.status==='approuve'&&x.agencyId===u.agencyId)act=rvAct(x,null,t('agCan'),`<button class="btn" data-act="agreturn" title="${esc(t('agReturnBtn'))}">${esc(t('returnShort'))}</button><button class="btn p" data-act="agvalidate">${esc(t('agValidateBtn'))}</button>`);
+ else if(u.role==='agence_employe'&&(x.status==='retourne'||x.status==='a_confirmer'))act=`<div class="card rv-act">${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:`<p class="rv-lead">${esc(t('waitC'))}</p>`}<div class="rv-btns"><button class="btn p" data-act="go" data-v="edit" data-id="${esc(x.id)}">${esc(t('edit'))}</button></div></div>`;
+ else act=`<div class="card rv-act rv-info"><p class="rv-lead">${esc(x.status==='valide'?t('doneAg'):x.status==='approuve'?t('waitAg'):x.status==='a_confirmer'?t('waitC'):x.status==='a_verifier'?t('waitD'):t('s_retourne'))}</p>${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:''}</div>`;
+ const H=hist(x);const emp=byId('users',x.employeeId)?.name||x.empName||'—';
  const pdfv=isPdfSheet(x);const shv=S.shv||(matchMedia('(max-width:760px)').matches?'sum':'pdf');
- m.innerHTML=`${navbar('back')}${pdfv?`<div class="seg" style="margin-bottom:12px"><button data-act="shv" data-v="pdf" aria-pressed="${shv==='pdf'}">${esc(t('viewSheet'))}</button><button data-act="shv" data-v="sum" aria-pressed="${shv==='sum'}">${esc(t('summary'))}</button></div>`:''}<div class="split"><div>${pdfv&&shv==='pdf'?pdfSheetView(x):sheetDoc(x)}</div>
- <aside class="stackf"><div class="card">${act}</div><div class="card"><h3>${esc(t('sigsT'))}</h3>${codeLine(x)}${sigSteps(x)}<h3 style="margin-top:18px">${esc(t('history'))}</h3><ul class="hist">${hist(x).map(h=>`<li><b>${esc(uname(h.by))}</b> ${esc(t('h_'+h.action))}<br><span class="mute">${esc(new Date(h.at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</span>${h.note?`<br>« ${esc(h.note)} »`:''}</li>`).join('')}</ul>${u.role==='directeur'?`<button class="btn s plain" data-act="sheetact" data-id="${esc(x.id)}" style="margin-top:6px">${ic('activity')}${esc(t('seeInAct'))}</button>`:''}</div></aside></div>`;
+ const hx=`<details class="card rv-hist"${S.rvHist?' open':''}><summary>${esc(t('history'))} <span class="mute">${H.length}</span>${ic('chev')}</summary><ul class="hist">${H.map(h=>`<li><b>${esc(uname(h.by))}</b> ${esc(t('h_'+h.action))}<br><span class="mute">${esc(new Date(h.at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>${h.note?`<br>« ${esc(h.note)} »`:''}</li>`).join('')}</ul>
+  ${u.role==='directeur'?`<div class="rv-hf"><button class="btn s plain" data-act="sheetact" data-id="${esc(x.id)}">${ic('activity')}${esc(t('seeInAct'))}</button><button class="btn s d" data-act="delsheet">${esc(t('del'))}</button></div>`:''}</details>`;
+ m.classList.add('rv');
+ m.innerHTML=`${navbar('back')}<div class="rv-grid"><div class="rv-main"><div class="rv-head"><div class="rv-id"><h1>${esc(emp)}</h1><p class="sub">${esc(x.profession)}${x.codeBy?`<span class="rv-dot"> · </span><span class="rv-code">${ic('code')}${esc(t('codeBy'))} ${esc(uname(x.codeBy))}</span>`:''}</p></div>
+  <div class="rv-tools">${chip(x.status)}${pdfv?`<div class="seg"><button data-act="shv" data-v="pdf" aria-pressed="${shv==='pdf'}">${esc(t('viewSheet'))}</button><button data-act="shv" data-v="sum" aria-pressed="${shv==='sum'}">${esc(t('summary'))}</button></div>`:''}</div></div>
+ ${shiftStrip(x,u)}
+ <div class="card rv-rail">${sigSteps(x,true)}</div>
+ <div class="rv-doc">${pdfv&&shv==='pdf'?pdfSheetView(x):sheetDoc(x)}</div></div>
+ <aside class="rv-side">${act}${hx}</aside></div>`;rvFit();
  if(pdfv&&shv==='pdf')mountSheetPdf(x);
+ const dt=$('.rv-hist');if(dt)dt.addEventListener('toggle',()=>{S.rvHist=dt.open});
  if($('#padA')){pad('padA');S.editing=true}}
 
 function hist(x){if(x.history?.length)return x.history;const h=[];if(x.sigEmp)h.push({at:x.sigEmp.at,by:x.sigEmp.by||x.employeeId,action:'submit'});if(x.sigCoord)h.push({at:x.sigCoord.at,by:x.sigCoord.by,action:'confirm'});if(x.sigDir)h.push({at:x.sigDir.at,by:x.sigDir.by,action:'approve'});return h}
@@ -560,8 +579,8 @@ async function submitSheet(u){const r=readSheetForm(),tp=curTpl(),err=$('#fErr')
 async function decide(kind,u){const x=byId('sheets',S.arg);if(!x)return;const note=($('#note')?.value||'').trim();
  if(kind==='return'){if(!note){toast(t('needNote'));$('#note').focus();return}
   if(await write(()=>api('POST','/api/sheets/'+x.id+'/return',{note}),t('returned')))render();return}
- const rv=readRoleFields(x,kind==='confirm'?'coord':'dir');if(rv.miss){toast(t('needF')+rv.miss);return}
- const sig=pads.padA.path();if(!sig){toast(t('needSig'));return}
+ const rv=readRoleFields(x,kind==='confirm'?'coord':'dir');if(rv.miss){toast(t('needF')+rv.miss);$('.rv-act')?.scrollIntoView({block:'start'});return}
+ const sig=pads.padA.path();if(!sig){toast(t('needSig'));$('#padA')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});return}
  if(await write(()=>api('POST','/api/sheets/'+x.id+'/'+kind,{signature:sig,note,values:rv.values}),kind==='confirm'?t('confirmed'):t('approvedT')))go('queue')}
 /* forms (templates) */
 function vForms(m){const cnt=id=>S.data.sheets.filter(x=>x.templateId===id).length;
@@ -679,10 +698,10 @@ function lineHtml(l,i,v,ck,ed,u,comm){const s=l.sheetId?byId('sheets',l.sheetId)
  const mine=S.invc?.[l.id];
  return`<div class="il" id="il-${esc(l.id)}"><div class="il-main">${tile}<span class="m">${x?(ed?`<input data-li="${i}" data-lk="desc" value="${esc(l.desc||'')}" placeholder="${esc(t('extraPh'))}" maxlength="200" aria-label="${esc(t('descL'))}">`:`<b>${esc(l.desc)}</b>`):`<b>${esc(l.empName||'—')}</b>`}<span>${x?esc(t('extraL')):`${esc(l.profession)}${s?` · ${esc(s.start)}–${esc(s.end)}`:''}`}</span></span><span class="amt" id="amt-${esc(l.id)}">${money(cents((+l.hours||0)*(+l.rate||0)))}</span></div>
  ${ed?`<div class="il-edit"><label>${esc(x?t('qty'):t('hours'))}<input type="number" inputmode="decimal" step="0.25" min="0" data-li="${i}" data-lk="hours" value="${esc(l.hours)}"></label><label>${esc(x?t('unitPrice'):t('rateH'))}<input type="number" inputmode="decimal" step="0.01" min="0" data-li="${i}" data-lk="rate" value="${esc(l.rate)}"></label><button type="button" class="iconbtn d" data-act="ldel" data-i="${i}" aria-label="${esc(t('del'))}">${ic('trash')}</button></div>`
-  :`<div class="il-calc">${x?esc(String(l.hours).replace('.',',')):fh(+l.hours||0)} × ${money(l.rate)}${s&&!x?` <button class="btn s plain" data-act="open" data-id="${esc(s.id)}">${esc(t('seeSheet'))}</button>`:''}</div>`}
+  :`<div class="il-calc">${x?esc(String(l.hours).replace('.',',')):fh(+l.hours||0)} × ${money(l.rate)}${s&&!x?` <button class="btn s plain" data-act="open" data-id="${esc(s.id)}">${esc(t('seeSheet'))}</button>`:''}${review&&mine==null?`<button type="button" class="btn s plain lcbtn" data-act="lcom" data-id="${esc(l.id)}">${ic('msg')}${esc(t('comment'))}</button>`:''}</div>`}
  <div id="fl-${esc(l.id)}">${flagsHtml(ck.per[l.id]||[])}</div>
  ${(comm[l.id]||[]).map(c=>`<div class="bubble"><b>${esc(t('dirSays'))}</b> ${esc(c)}</div>`).join('')}
- ${review?(mine!=null?`<div class="lc"><textarea data-lc="${esc(l.id)}" rows="2" maxlength="500" placeholder="${esc(t('lineCommentPh'))}">${esc(mine)}</textarea><button type="button" class="btn s plain" data-act="lcom" data-id="${esc(l.id)}" data-off="1">${esc(t('removeComment'))}</button></div>`:`<button type="button" class="btn s plain lcbtn" data-act="lcom" data-id="${esc(l.id)}">${ic('msg')}${esc(t('comment'))}</button>`):''}</div>`}
+ ${review?(mine!=null?`<div class="lc"><textarea data-lc="${esc(l.id)}" rows="2" maxlength="500" placeholder="${esc(t('lineCommentPh'))}">${esc(mine)}</textarea><button type="button" class="btn s plain" data-act="lcom" data-id="${esc(l.id)}" data-off="1">${esc(t('removeComment'))}</button></div>`:''):''}</div>`}
 function vInv(m,u){const src=byId('invoices',S.arg);if(!src){m.innerHTML=`${navbar('go','invoices')}<p class="empty">${esc(t('noInv'))}</p>`;return}
  S.editing=true;const ed=invEditable(src,u);if(ed&&(!S.inv||S.inv.id!==src.id))S.inv=JSON.parse(JSON.stringify(src));
  const v=ed?S.inv:src;S.invc=S.invc||{};const ck=invChecks(v),tt=invTotals(v.lines,v.taxable!==false);const ag=byId('agencies',v.agencyId),b=ag?.billing||{};
@@ -703,7 +722,7 @@ function vInv(m,u){const src=byId('invoices',S.arg);if(!src){m.innerHTML=`${navb
  <div><div class="gh">${esc(t('shiftLines'))} (${shifts.length})</div><div class="ilist">${shifts.length?shifts.map(l=>lineHtml(l,idx(l),v,ck,ed,u,comm)).join(''):`<div class="card"><p class="empty">${esc(t('noLines'))}</p></div>`}</div></div>
  ${extras.length||ed?`<div><div class="gh">${esc(t('extraLines'))}</div><div class="ilist">${extras.map(l=>lineHtml(l,idx(l),v,ck,ed,u,comm)).join('')}${ed?`<button type="button" class="addf" data-act="ladd">${ic('new')}${esc(t('addExtra'))}</button>`:''}</div></div>`:''}
  ${ed?`<div><div class="gh">${esc(t('invNotes'))}</div><div class="group"><div class="row"><textarea data-ik="notes" rows="3" maxlength="1000" aria-label="${esc(t('invNotes'))}">${esc(v.notes||'')}</textarea></div></div></div>`:v.notes?`<div class="card"><h3>${esc(t('invNotes'))}</h3><p style="white-space:pre-wrap;margin:0">${esc(v.notes)}</p></div>`:''}
- </div><aside class="stackf">
+ </div><aside class="stackf rv-side inv-side">
  <div class="card tot"><div class="trow"><span>${esc(t('subtotal'))}</span><b id="t_sub">${money(tt.subtotal)}</b></div><div class="trow"><span>TPS (5 %)</span><b id="t_tps">${money(tt.tps)}</b></div><div class="trow"><span>TVQ (9,975 %)</span><b id="t_tvq">${money(tt.tvq)}</b></div><div class="trow big"><span>${esc(t('total'))}</span><b id="t_tot">${money(tt.total)}</b></div>
  ${b.tps||b.tvq?`<p class="small mute" style="margin:10px 0 0">TPS ${esc(b.tps||'—')} · TVQ ${esc(b.tvq||'—')}</p>`:''}</div>
  ${ed?`<div class="card"><label class="stackf small">${esc(t('msgToDir'))}<textarea id="invNote" rows="2" maxlength="1000" placeholder="${esc(t('optional'))}"></textarea></label></div>`:''}
@@ -1243,13 +1262,13 @@ function actCsv(){const rows=[[t('date'),t('hourL'),t('person'),t('role'),t('age
 
 /* sheet: who signed when, as steps */
 function codeLine(x){return x.codeBy?`<p class="codeok">${ic('code')}<span>${esc(t('codeBy'))} <b>${esc(uname(x.codeBy))}</b> · ${esc(new Date(x.codeAt).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></p>`:''}
-function sigSteps(x){const H=hist(x);const lastOf=a=>[...H].reverse().find(h=>h.action===a);
+function sigSteps(x,compact){const H=hist(x);const lastOf=a=>[...H].reverse().find(h=>h.action===a);
  const ret=x.status==='retourne'?[...H].reverse().find(h=>h.action==='return'):null;
- const full=s=>s?new Date(s).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+ const full=s=>s?new Date(s).toLocaleString(loc(),compact?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
  const steps=[['employe',t('sec_employe'),x.sigEmp,x.sigEmp?.by||x.employeeId,lastOf('resubmit')||lastOf('submit')],['coord',t('sec_coord'),x.sigCoord,x.sigCoord?.by,lastOf('confirm')],['dir',t('sec_dir'),x.sigDir,x.sigDir?.by,lastOf('approve')],['agency',t('sec_agency'),x.sigAgency,x.sigAgency?.by,lastOf('validate')]];
  let cur=x.status==='a_confirmer'?1:x.status==='a_verifier'?2:x.status==='retourne'?0:x.status==='approuve'?3:4;
- return`<ol class="steps">${steps.map(([r,lab,sg,by,h],i)=>{const done=!!sg&&!(x.status==='retourne'&&i>0);const now=!done&&i===cur;
-  return`<li class="ro-${r}${done?' done':now?' now':''}"><span class="sd">${done?ic('check'):i+1}</span><span class="sm"><span class="small mute">${esc(lab)}</span>${done?`<b>${esc(uname(by)!=='—'?uname(by):x.empName)}</b><span class="small">${esc(t(i===0?'signedAt':i===1?'confirmedAt':i===2?'approvedAt':'validatedAt'))} ${esc(full(sg.at||h?.at))}</span>`:now?`<span class="small">${esc(i===0&&ret?t('waitFix'):t('waitingSig'))}</span>`:`<span class="small mute">${esc(t('notYet'))}</span>`}</span></li>`}).join('')}</ol>`}
+ return`<ol class="steps${compact?' h':''}">${steps.map(([r,lab,sg,by,h],i)=>{const done=!!sg&&!(x.status==='retourne'&&i>0);const now=!done&&i===cur;
+  return`<li class="ro-${r}${done?' done':now?' now':''}"><span class="sd">${done?ic('check'):i+1}</span><span class="sm"><span class="small mute">${esc(lab)}</span>${done?`<b>${esc(uname(by)!=='—'?uname(by):x.empName)}</b><span class="small">${compact?'':esc(t(i===0?'signedAt':i===1?'confirmedAt':i===2?'approvedAt':'validatedAt'))+' '}${esc(full(sg.at||h?.at))}</span>`:now?`<span class="small">${esc(i===0&&ret?t('waitFix'):t('waitingSig'))}</span>`:`<span class="small mute">${esc(t('notYet'))}</span>`}</span></li>`}).join('')}</ol>`}
 
 /* ---------- events ---------- */
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
