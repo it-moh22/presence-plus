@@ -110,6 +110,7 @@ codeH:'Le code change toutes les 15 minutes. L’ancien reste valide 1 minute. C
 codeIn:'Code du coordonnateur',codeInL:'Code à 6 chiffres',codeInH:'Allez voir le coordonnateur ou la coordonnatrice de garde : le code est affiché sur son téléphone. Il confirme que vous étiez bien présent·e.',codeBy:'Présence validée avec le code de',
 e_code_required:'Entrez le code à 6 chiffres du coordonnateur.',e_code_bad:'Code incorrect. Essais restants : {n}.',e_code_locked:'Trop d’essais. Vous pourrez réessayer à {t}.',
 a_code_ok:'a validé sa présence avec le code de {coord} ({date})',a_code_lock:'a été bloqué·e 10 minutes après 5 codes erronés',
+e_other_session:'Ce navigateur est maintenant connecté avec le compte « {u} » (ouvert dans un autre onglet). Une seule session par navigateur : déconnectez-vous puis reconnectez-vous, et utilisez une fenêtre privée ou un autre navigateur pour un deuxième compte.',switchedTo:'Ce navigateur est maintenant connecté comme « {u} ». Pour deux comptes en même temps, utilisez une fenêtre privée.',
 actSub:'Qui a fait quoi, et quand, dans votre résidence.',everyone:'Tout le monde',actType:'Type d’action',allActs:'Tout',ac_sheets:'Feuilles',ac_invoices:'Factures',ac_agencies:'Agences',ac_forms:'Formulaires',ac_users:'Comptes',ac_logins:'Connexions',
 k_empSig:'Signatures d’employé(e)s',k_coordSig:'Confirmations (coordination)',k_dirSig:'Approbations (direction)',k_returns:'Retours pour correction',noAct:'Aucune activité pour ces filtres.',loadMore:'Voir plus',todayL:'Aujourd’hui',yesterday:'Hier',
 actOneSheet:'Historique d’une feuille :',showAll:'tout afficher',seeInAct:'Voir dans l’activité',sigsT:'Signatures',signedAt:'a signé le',confirmedAt:'a confirmé le',approvedAt:'a approuvé le',waitingSig:'En attente de signature',waitFix:'Retournée : en attente de correction',notYet:'Pas encore',
@@ -224,6 +225,7 @@ codeH:'The code changes every 15 minutes. The previous one still works for 1 min
 codeIn:'Coordinator’s code',codeInL:'6-digit code',codeInH:'Go see the coordinator on duty: the code is on their phone. It confirms you were really here.',codeBy:'Presence validated with the code of',
 e_code_required:'Enter the coordinator’s 6-digit code.',e_code_bad:'Wrong code. Tries left: {n}.',e_code_locked:'Too many tries. You can try again at {t}.',
 a_code_ok:'validated their presence with {coord}’s code ({date})',a_code_lock:'was locked out for 10 minutes after 5 wrong codes',
+e_other_session:'This browser is now signed in as “{u}” (opened in another tab). One session per browser: sign out and back in, and use a private window or another browser for a second account.',switchedTo:'This browser is now signed in as “{u}”. For two accounts at once, use a private window.',
 actSub:'Who did what, and when, in your residence.',everyone:'Everyone',actType:'Action type',allActs:'All',ac_sheets:'Sheets',ac_invoices:'Invoices',ac_agencies:'Agencies',ac_forms:'Forms',ac_users:'Accounts',ac_logins:'Sign-ins',
 k_empSig:'Employee signatures',k_coordSig:'Confirmations (coordinator)',k_dirSig:'Approvals (director)',k_returns:'Returned for correction',noAct:'No activity for these filters.',loadMore:'Show more',todayL:'Today',yesterday:'Yesterday',
 actOneSheet:'History of one sheet:',showAll:'show everything',seeInAct:'See in activity',sigsT:'Signatures',signedAt:'signed on',confirmedAt:'confirmed on',approvedAt:'approved on',waitingSig:'Waiting for signature',waitFix:'Returned: waiting for a fix',notYet:'Not yet',
@@ -273,9 +275,9 @@ const navbar=(act,v)=>`<div class="navbar"><button class="btn plain" ${act==='go
 const logo=`<svg class="logo" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 2h18l6 6v26H3z" fill="#f9d3df"/><path d="M21 2v6h6" fill="#eeb1c4"/><path d="M7 14h16M7 19h16M7 24h10" stroke="#c2185b" stroke-width="2"/><path d="M7 30c3-4 5 2 8-1s4 1 7-1" stroke="#3d1838" stroke-width="1.6" fill="none"/></svg>`;
 async function api(method,url,body){const r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'http_'+r.status);er.status=r.status;er.code=j.error;er.data=j;throw er}return j}
-const errMsg=e=>{const c=String(e?.code||'');if(c.startsWith('required:'))return t('needF')+c.slice(9);return t('e_'+c)!=='e_'+c?t('e_'+c):t('err')};
+const errMsg=e=>{const c=String(e?.code||'');if(c==='forbidden'&&e.data?.as&&S.meU&&e.data.as!==S.meU.username)return t('e_other_session').replace('{u}',e.data.as);if(c.startsWith('required:'))return t('needF')+c.slice(9);return t('e_'+c)!=='e_'+c?t('e_'+c):t('err')};
 async function write(fn,okMsg){if(S.busy)return false;S.busy=true;try{await fn();if(okMsg)toast(okMsg);await load();return true}catch(e){console.error(e);if(e.status===401){S.meU=null;render()}else toast(errMsg(e));return false}finally{S.busy=false}}
-async function load(){try{const d=await api('GET','/api/data');S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[],residences:d.residences||[],assignments:d.assignments||[]};S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
+async function load(){try{const d=await api('GET','/api/data');if(S.meU&&d.me&&S.meU.id!==d.me.id){S.view=null;S.editing=false;S.formKeep=null;setTimeout(()=>toast(t('switchedTo').replace('{u}',d.me.username)),50)}S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[],residences:d.residences||[],assignments:d.assignments||[]};S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
 const now=()=>new Date().toISOString();
 
 /* visibility */
@@ -1356,5 +1358,5 @@ function onData(){S.offline=false;if(S.editing){const u=me();if(u){const nav=nav
 (async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs'+V0);await load();
  // refresh every 20 s so everyone sees new sheets; skipped while someone is typing or signing
  setInterval(()=>{if(S.meU&&!S.busy&&document.visibilityState==='visible'&&!S.editing)load()},20000);
- document.addEventListener('visibilitychange',()=>{if(S.meU&&document.visibilityState==='visible'&&!S.editing)load()})})();
+ document.addEventListener('visibilitychange',()=>{if(S.meU&&document.visibilityState==='visible')load()})})();
 }

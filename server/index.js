@@ -111,7 +111,8 @@ async function auth(req, res, next) {
     next();
   } catch (e) { res.status(401).json({ error: 'unauthenticated' }); }
 }
-const need = (...roles) => (req, res, next) => (roles.includes(req.user.role) ? next() : res.status(403).json({ error: 'forbidden' }));
+// 'as' tells the page which account the browser is signed in with (another tab may have signed in as someone else)
+const need = (...roles) => (req, res, next) => (roles.includes(req.user.role) ? next() : res.status(403).json({ error: 'forbidden', as: req.user.username }));
 const needAdmin = (req, res, next) => (req.user.role === 'admin' ? next() : res.status(403).json({ error: 'forbidden' }));
 
 // very small login rate limit: 10 failed attempts per IP per 15 minutes
