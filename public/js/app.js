@@ -105,6 +105,11 @@ planH:'Les agences affectent leurs employés à la résidence. Vous voyez ici qu
 agAdminSub:'Toutes les agences de la plateforme et leur propriétaire. Seule l’administration crée les agences.',agAdminH:'Une fois créée, l’agence apparaît dans le marché de chaque résidence. Son ou sa propriétaire crée ses employés et remplit son profil.',
 ownerL:'Propriétaire :',noOwner:'Pas de propriétaire',worksAt:'Travaille avec',noResYet:'Aucune résidence partenaire pour l’instant',addOwner:'Ajouter un propriétaire',newAg:'Nouvelle agence',agOwnerAcct:'Compte du ou de la propriétaire',agNewH:'Le ou la propriétaire se connecte avec ce nom d’utilisateur et ce mot de passe.',createAg:'Créer l’agence',agCreated:'Agence créée',noAg:'Aucune agence.',
 agMissingH:'Une agence n’est pas dans la liste ? Demandez à l’administration de la plateforme de la créer.',e_agency_has_sheets:'Cette agence a des feuilles : elle ne peut pas être supprimée.',e_role:'Rôle non permis.',e_residence:'Résidence introuvable.',e_agency:'Agence introuvable.',
+codeTab:'Code',sh_code:'Code',codeT:'Code de présence',codeYours:'Votre code personnel',codeLeft:'avant le prochain code',codeStep1:'1. L’employé·e d’agence termine son quart et remplit sa feuille.',codeStep2:'2. Avant d’envoyer, il ou elle vient vous voir et saisit ce code.',codeStep3:'3. La feuille arrive ensuite dans « À confirmer », comme d’habitude.',
+codeH:'Le code change toutes les 15 minutes. L’ancien reste valide 1 minute. Chaque code est à vous : la feuille indique qui a validé la présence. Après 5 essais erronés, l’employé·e est bloqué·e 10 minutes.',
+codeIn:'Code du coordonnateur',codeInL:'Code à 6 chiffres',codeInH:'Allez voir le coordonnateur ou la coordonnatrice de garde : le code est affiché sur son téléphone. Il confirme que vous étiez bien présent·e.',codeBy:'Présence validée avec le code de',
+e_code_required:'Entrez le code à 6 chiffres du coordonnateur.',e_code_bad:'Code incorrect. Essais restants : {n}.',e_code_locked:'Trop d’essais. Vous pourrez réessayer à {t}.',
+a_code_ok:'a validé sa présence avec le code de {coord} ({date})',a_code_lock:'a été bloqué·e 10 minutes après 5 codes erronés',
 actSub:'Qui a fait quoi, et quand, dans votre résidence.',everyone:'Tout le monde',actType:'Type d’action',allActs:'Tout',ac_sheets:'Feuilles',ac_invoices:'Factures',ac_agencies:'Agences',ac_forms:'Formulaires',ac_users:'Comptes',ac_logins:'Connexions',
 k_empSig:'Signatures d’employé(e)s',k_coordSig:'Confirmations (coordination)',k_dirSig:'Approbations (direction)',k_returns:'Retours pour correction',noAct:'Aucune activité pour ces filtres.',loadMore:'Voir plus',todayL:'Aujourd’hui',yesterday:'Hier',
 actOneSheet:'Historique d’une feuille :',showAll:'tout afficher',seeInAct:'Voir dans l’activité',sigsT:'Signatures',signedAt:'a signé le',confirmedAt:'a confirmé le',approvedAt:'a approuvé le',waitingSig:'En attente de signature',waitFix:'Retournée : en attente de correction',notYet:'Pas encore',
@@ -214,6 +219,11 @@ planH:'Agencies assign their employees to the residence. Here you see who is pla
 agAdminSub:'Every agency on the platform and its owner. Only the administrator creates agencies.',agAdminH:'Once created, the agency appears in every residence’s marketplace. Its owner creates their employees and fills in the profile.',
 ownerL:'Owner:',noOwner:'No owner',worksAt:'Works with',noResYet:'No partner residence yet',addOwner:'Add an owner',newAg:'New agency',agOwnerAcct:'Owner’s account',agNewH:'The owner signs in with this username and password.',createAg:'Create agency',agCreated:'Agency created',noAg:'No agencies.',
 agMissingH:'An agency is missing? Ask the platform administrator to create it.',e_agency_has_sheets:'This agency has sheets, so it cannot be deleted.',e_role:'Role not allowed.',e_residence:'Residence not found.',e_agency:'Agency not found.',
+codeTab:'Code',sh_code:'Code',codeT:'Presence code',codeYours:'Your personal code',codeLeft:'until the next code',codeStep1:'1. The agency employee finishes the shift and fills in the sheet.',codeStep2:'2. Before sending, they come to you and type this code.',codeStep3:'3. The sheet then arrives in “To confirm”, as usual.',
+codeH:'The code changes every 15 minutes. The previous one still works for 1 minute. Each code is yours: the sheet shows who validated the presence. After 5 wrong tries the employee is locked out for 10 minutes.',
+codeIn:'Coordinator’s code',codeInL:'6-digit code',codeInH:'Go see the coordinator on duty: the code is on their phone. It confirms you were really here.',codeBy:'Presence validated with the code of',
+e_code_required:'Enter the coordinator’s 6-digit code.',e_code_bad:'Wrong code. Tries left: {n}.',e_code_locked:'Too many tries. You can try again at {t}.',
+a_code_ok:'validated their presence with {coord}’s code ({date})',a_code_lock:'was locked out for 10 minutes after 5 wrong codes',
 actSub:'Who did what, and when, in your residence.',everyone:'Everyone',actType:'Action type',allActs:'All',ac_sheets:'Sheets',ac_invoices:'Invoices',ac_agencies:'Agencies',ac_forms:'Forms',ac_users:'Accounts',ac_logins:'Sign-ins',
 k_empSig:'Employee signatures',k_coordSig:'Confirmations (coordinator)',k_dirSig:'Approvals (director)',k_returns:'Returned for correction',noAct:'No activity for these filters.',loadMore:'Show more',todayL:'Today',yesterday:'Yesterday',
 actOneSheet:'History of one sheet:',showAll:'show everything',seeInAct:'See in activity',sigsT:'Signatures',signedAt:'signed on',confirmedAt:'confirmed on',approvedAt:'approved on',waitingSig:'Waiting for signature',waitFix:'Returned: waiting for a fix',notYet:'Not yet',
@@ -257,12 +267,12 @@ const chip=s=>`<span class="chip st-${esc(s)}">${esc(t('s_'+s))}</span>`;
 const sigSvg=d=>d?`<svg viewBox="0 0 300 100" aria-hidden="true"><path d="${String(d).replace(/[^ML0-9. -]/g,'')}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
-const IC={planning:'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 13h4M7 17h7',platformAg:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',avail:'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 14l2.5 2.5L16 12',myavail:'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 14l2.5 2.5L16 12',residences:'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01',activity:'M3 12h4l3-8 4 16 3-8h4',agprofile:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',mail:'M3 6h18v12H3zM3 7l9 6 9-6',web:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9',dash:'M4 20V11M10 20V4M16 20v-8M21 20H3',queue:'M3 13h5l2 3h4l2-3h5M5.5 5h13l2.5 8v6H3v-6z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',new:'M12 5v14M5 12h14',forms:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',agencies:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',account:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.5 20a7 7 0 0 1 13 0',back:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',minus:'M5 12h14',alert:'M12 8v5M12 16.5h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',chev:'M9 6l6 6-6 6',invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',more:'M5 12h.01M12 12h.01M19 12h.01',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',check:'M5 12.5l4.5 4.5L19 7',info:'M12 11v6M12 7.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',msg:'M4 5h16v11H9l-5 4z'};
+const IC={code:'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5zM12 15v2',planning:'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 13h4M7 17h7',platformAg:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',avail:'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 14l2.5 2.5L16 12',myavail:'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 14l2.5 2.5L16 12',residences:'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01',activity:'M3 12h4l3-8 4 16 3-8h4',agprofile:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',mail:'M3 6h18v12H3zM3 7l9 6 9-6',web:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9',dash:'M4 20V11M10 20V4M16 20v-8M21 20H3',queue:'M3 13h5l2 3h4l2-3h5M5.5 5h13l2.5 8v6H3v-6z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',new:'M12 5v14M5 12h14',forms:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',agencies:'M4 21V7l8-4 8 4v14M9.5 21v-5h5v5M8.5 10h.01M12 10h.01M15.5 10h.01',account:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.5 20a7 7 0 0 1 13 0',back:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',minus:'M5 12h14',alert:'M12 8v5M12 16.5h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',chev:'M9 6l6 6-6 6',invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',more:'M5 12h.01M12 12h.01M19 12h.01',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',check:'M5 12.5l4.5 4.5L19 7',info:'M12 11v6M12 7.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',msg:'M4 5h16v11H9l-5 4z'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const navbar=(act,v)=>`<div class="navbar"><button class="btn plain" ${act==='go'?`data-act="go" data-v="${v}"`:'data-act="back"'}>${ic('back')}${esc(t('back').replace(/^←\s*/,''))}</button></div>`;
 const logo=`<svg class="logo" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 2h18l6 6v26H3z" fill="#f9d3df"/><path d="M21 2v6h6" fill="#eeb1c4"/><path d="M7 14h16M7 19h16M7 24h10" stroke="#c2185b" stroke-width="2"/><path d="M7 30c3-4 5 2 8-1s4 1 7-1" stroke="#3d1838" stroke-width="1.6" fill="none"/></svg>`;
 async function api(method,url,body){const r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
- let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'http_'+r.status);er.status=r.status;er.code=j.error;throw er}return j}
+ let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'http_'+r.status);er.status=r.status;er.code=j.error;er.data=j;throw er}return j}
 const errMsg=e=>{const c=String(e?.code||'');if(c.startsWith('required:'))return t('needF')+c.slice(9);return t('e_'+c)!=='e_'+c?t('e_'+c):t('err')};
 async function write(fn,okMsg){if(S.busy)return false;S.busy=true;try{await fn();if(okMsg)toast(okMsg);await load();return true}catch(e){console.error(e);if(e.status===401){S.meU=null;render()}else toast(errMsg(e));return false}finally{S.busy=false}}
 async function load(){try{const d=await api('GET','/api/data');S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[],residences:d.residences||[],assignments:d.assignments||[]};S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
@@ -272,7 +282,8 @@ const now=()=>new Date().toISOString();
 function visible(){const u=me();if(!u)return[];const s=S.data.sheets;
  if(u.role==='agence_employe')return s.filter(x=>x.employeeId===u.id);
  if(u.role==='agence_proprio')return s.filter(x=>x.agencyId===u.agencyId);return s}
-function navFor(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;const qi=s=>S.data.invoices.filter(x=>x.status===s).length;
+function navFor(u){const n0=navFor0(u);if(u.showsCode&&u.role!=='directeur')n0.unshift(['code',t('codeTab'),0,t('sh_code')]);return n0}
+function navFor0(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;const qi=s=>S.data.invoices.filter(x=>x.status===s).length;
  // 5th item: 'w' = computer only (moved under "Plus" on phones), 'n' = phone only
  if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['invoices',t('invoices'),qi('envoyee'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms'),'w'],['users',t('users'),0,t('sh_users'),'w'],['agencies',t('agencies'),0,t('sh_agencies'),'w'],['activity',t('activity'),0,t('sh_activity'),'w'],['more',t('more'),0,t('more'),'n']];
  if(u.role==='coordonnateur')return[['queue',t('confirm'),q('a_confirmer'),t('sh_queue_c')],['list',t('all'),0,t('sh_list')],['planning',t('planning'),0,t('sh_planning')]];
@@ -308,7 +319,7 @@ document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew'
  <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${tabsCur===n[0]||(n[0]==='more'&&['forms','users','agencies','tpl','activity','agency','planning'].includes(S.view))?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
  <main id="main"></main>`;
  const m=$('#main');S.editing=false;
- ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
+ ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
 }
 function go(v,arg){if(v!=='myavail'){S.av=null;S.avHours=null}if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;if(v!=='sheet')S.shv=null;S.sel=null;S.place=null;S.fedit=null;S.agDlg=false;if(v!=='agprofile'){S.agLogo=undefined;S.agKeep=null}document.body.classList.remove('dlg');S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
 
@@ -427,7 +438,7 @@ function vSheet(m,u){const x=byId('sheets',S.arg);if(!x){m.innerHTML=`<p class="
  if(u.role==='directeur')act+=`<p style="margin-top:16px"><button class="btn s d" data-act="delsheet">${esc(t('del'))}</button></p>`;
  const pdfv=isPdfSheet(x);const shv=S.shv||(matchMedia('(max-width:760px)').matches?'sum':'pdf');
  m.innerHTML=`${navbar('back')}${pdfv?`<div class="seg" style="margin-bottom:12px"><button data-act="shv" data-v="pdf" aria-pressed="${shv==='pdf'}">${esc(t('viewSheet'))}</button><button data-act="shv" data-v="sum" aria-pressed="${shv==='sum'}">${esc(t('summary'))}</button></div>`:''}<div class="split"><div>${pdfv&&shv==='pdf'?pdfSheetView(x):sheetDoc(x)}</div>
- <aside class="stackf"><div class="card">${act}</div><div class="card"><h3>${esc(t('sigsT'))}</h3>${sigSteps(x)}<h3 style="margin-top:18px">${esc(t('history'))}</h3><ul class="hist">${hist(x).map(h=>`<li><b>${esc(uname(h.by))}</b> ${esc(t('h_'+h.action))}<br><span class="mute">${esc(new Date(h.at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</span>${h.note?`<br>« ${esc(h.note)} »`:''}</li>`).join('')}</ul>${u.role==='directeur'?`<button class="btn s plain" data-act="sheetact" data-id="${esc(x.id)}" style="margin-top:6px">${ic('activity')}${esc(t('seeInAct'))}</button>`:''}</div></aside></div>`;
+ <aside class="stackf"><div class="card">${act}</div><div class="card"><h3>${esc(t('sigsT'))}</h3>${codeLine(x)}${sigSteps(x)}<h3 style="margin-top:18px">${esc(t('history'))}</h3><ul class="hist">${hist(x).map(h=>`<li><b>${esc(uname(h.by))}</b> ${esc(t('h_'+h.action))}<br><span class="mute">${esc(new Date(h.at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</span>${h.note?`<br>« ${esc(h.note)} »`:''}</li>`).join('')}</ul>${u.role==='directeur'?`<button class="btn s plain" data-act="sheetact" data-id="${esc(x.id)}" style="margin-top:6px">${ic('activity')}${esc(t('seeInAct'))}</button>`:''}</div></aside></div>`;
  if(pdfv&&shv==='pdf')mountSheetPdf(x);
  if($('#padA')){pad('padA');S.editing=true}}
 
@@ -479,6 +490,7 @@ function vEdit(m,u){S.editing=true;const ex=S.view==='edit'?byId('sheets',S.arg)
  </div><p class="gf">${esc(t('hint'))}</p>
  ${FM.formGroups(tp.fields,'employe').map((g,i)=>`<div class="gh">${esc(g.title||(i?'':t('details')))}</div>${g.fields.length?`<div class="group">${g.fields.map(frow).join('')}</div>`:''}`).join('')}
  <div class="gh">${esc(t('sigEmp'))} <span class="req">*</span></div><div class="group"><div class="row">${padHtml('padE')}</div></div>
+ ${!ex&&byId('residences',rid)?.needsCode?`<div class="gh">${esc(t('codeIn'))} <span class="req">*</span></div><div class="group codein"><div class="row"><label for="c_code">${esc(t('codeInL'))}</label><input id="c_code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="000 000" value="${esc(keep.code||'')}"></div></div><p class="gf">${esc(t('codeInH'))}</p>`:''}
  <p id="fErr" role="alert" style="color:var(--acc);font-weight:600;margin:12px 4px 0"></p>
  <div class="actionbar"><div class="sum"><span>${esc(t('total'))}</span><b id="tot">—</b></div><button class="btn p big">${esc(ex?t('resubmit'):t('submit'))}</button></div>
  </form></div>`;
@@ -486,15 +498,22 @@ function vEdit(m,u){S.editing=true;const ex=S.view==='edit'?byId('sheets',S.arg)
 function upTot(){const f=$('#fSheet');if(!f)return;const E=f.elements,h=calcH(E.start.value,E.end.value,E.pause.value);$('#tot').textContent=E.start.value&&E.end.value?fh(h):'—'}
 function readSheetForm(){const f=$('#fSheet'),fd=new FormData(f);const values={};const tp=curTpl();
  for(const x of FM.fieldsFor(tp.fields,'employe'))values[x.id]=x.type==='checkbox'?!!f.elements[x.id]?.checked:(fd.get(x.id)||'').toString().trim();
- return{profession:fd.get('profession')||'',date:fd.get('date')||'',start:fd.get('start')||'',end:fd.get('end')||'',pause:+fd.get('pause')||0,values}}
+ return{profession:fd.get('profession')||'',date:fd.get('date')||'',start:fd.get('start')||'',end:fd.get('end')||'',pause:+fd.get('pause')||0,values,code:String(fd.get('code')||'').replace(/\D/g,'')}}
 function curTpl(){const ex=S.view==='edit'?byId('sheets',S.arg):null;if(ex&&(ex.templateId===S.formTpl||!S.formTpl))return{name:ex.tplName,desc:ex.tplDesc,fields:ex.tplFields||byId('templates',ex.templateId)?.fields||[],pdf:ex.tplPdf};return byId('templates',S.formTpl)||{fields:[]}}
 async function submitSheet(u){const r=readSheetForm(),tp=curTpl(),err=$('#fErr');
  const miss=[[!r.profession,t('profession')],[!r.date,t('date')],[!r.start,t('start')],[!r.end,t('end')],...FM.fieldsFor(tp.fields,'employe').filter(f=>f.req).map(f=>[!r.values[f.id],f.label])].find(x=>x[0]);
  if(miss){$('[data-act=fview][data-v=form]')?.click();err.textContent=t('needF')+miss[1];return}
  const sig=pads.padE.path();if(!sig){$('[data-act=fview][data-v=form]')?.click();err.textContent=t('needSig');return}
  const ex=S.view==='edit'?byId('sheets',S.arg):null;let newId=ex?.id;
- const body={templateId:S.formTpl,...r,signature:sig};
- if(await write(async()=>{const j=await api(ex?'PUT':'POST',ex?'/api/sheets/'+ex.id:'/api/sheets',body);newId=j.id},t('sent'))){S.formTpl=null;S.formRes=null;go('sheet',newId)}}
+ const ci=$('#c_code');if(ci&&r.code.length!==6){err.textContent=t('e_code_required');ci.focus();return}
+ const body={templateId:S.formTpl,...r,signature:sig};if(!ci)delete body.code;
+ if(S.busy)return;S.busy=true;let ok=false;
+ try{const j=await api(ex?'PUT':'POST',ex?'/api/sheets/'+ex.id:'/api/sheets',body);newId=j.id;ok=true}
+ catch(e){if(e.status===401){S.meU=null;S.busy=false;render();return}
+  const c=e.code;err.textContent=c==='code_bad'?t('e_code_bad').replace('{n}',e.data?.left??''):c==='code_locked'?t('e_code_locked').replace('{t}',new Date(e.data?.until||Date.now()).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})):errMsg(e);
+  if(ci&&(c==='code_bad'||c==='code_required')){ci.value='';ci.focus()}}
+ finally{S.busy=false}
+ if(ok){toast(t('sent'));await load();S.formTpl=null;S.formRes=null;go('sheet',newId)}}
 async function decide(kind,u){const x=byId('sheets',S.arg);if(!x)return;const note=($('#note')?.value||'').trim();
  if(kind==='return'){if(!note){toast(t('needNote'));$('#note').focus();return}
   if(await write(()=>api('POST','/api/sheets/'+x.id+'/return',{note}),t('returned')))render();return}
@@ -677,7 +696,7 @@ function printInv(){const v=S.inv&&S.inv.id===S.arg?S.inv:byId('invoices',S.arg)
  <table class="tt"><tr><td>${esc(t('subtotal'))}</td><td class="r">${money(tt.subtotal)}</td></tr><tr><td>TPS (5 %) ${esc(b.tps||'')}</td><td class="r">${money(tt.tps)}</td></tr><tr><td>TVQ (9,975 %) ${esc(b.tvq||'')}</td><td class="r">${money(tt.tvq)}</td></tr><tr class="g"><td>${esc(t('total'))}</td><td class="r">${money(tt.total)}</td></tr></table>
  ${v.notes?`<p class="nt">${esc(v.notes)}</p>`:''}<p class="ft">${esc(t('app'))}</p></div>`;
  window.print()}
-function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['users',t('users')],['agencies',t('agencies')],['activity',t('activity')],['planning',t('planning')],['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
+function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['users',t('users')],['agencies',t('agencies')],['activity',t('activity')],['planning',t('planning')],...(u.showsCode?[['code',t('codeTab')]]:[]),['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
 
 /* ---------- residence PDF sheets ---------- */
 let PJ=null;const pdfDocs={};
@@ -995,6 +1014,22 @@ function vPlanning(m,u){const td=today();const o=S.pl=S.pl||{start:td,day:td};co
  ${xs.map(({a,e})=>{const s=sheetOf(e,o.day);return`<div class="row inline asgrow"><span class="asgm"><b>${esc(e.name)}</b><span class="small mute">${esc(e.profession||'')} · ${esc(asgDates(a))}${a.note?' · '+esc(a.note):''}</span></span><span class="asga">${s?`<button class="btn plain s" data-act="open" data-id="${esc(s.id)}">${chip(s.status)} ${esc(fh(s.hours))}</button>`:`<span class="small mute">${esc(o.day<=td?t('planNoSheet'):t('planUpcoming'))}</span>`}</span></div>`}).join('')}</div>`}).join(''):`<div class="card"><p class="empty">${esc(t('planDayNone'))}</p></div>`}
  <p class="gf">${esc(t('planH'))}</p>`}
 
+/* ---------- end-of-shift presence code (coordinator's screen) ---------- */
+async function codeFetch(){try{const d=await api('GET','/api/me/code');S.code={...d,skew:Date.now()-new Date(d.now).getTime()}}catch(e){S.code={err:true}}}
+function vCode(m,u){const c=S.code;
+ if(!c||(c.expiresAt&&new Date(c.expiresAt).getTime()+(c.skew||0)<=Date.now())){m.innerHTML=`<div class="codepage"><p class="mute">${esc(t('loading'))}</p></div>`;codeFetch().then(()=>{if(S.view==='code')vCode($('#main'),me())});return}
+ if(c.err){m.innerHTML=`<div class="codepage"><div class="card"><p class="empty">${esc(t('err'))}</p></div></div>`;return}
+ m.innerHTML=`<div class="codepage"><div class="head"><div><h1>${esc(t('codeT'))}</h1><p class="sub">${esc(S.settings?.name||'')} · ${esc(u.name)}</p></div></div>
+ <div class="card codecard"><p class="small mute" style="margin:0">${esc(t('codeYours'))}</p>
+ <div class="codedig" id="codeDig" aria-live="polite" aria-label="${esc(c.code.split('').join(' '))}">${c.code.slice(0,3)}<span></span>${c.code.slice(3)}</div>
+ <div class="codebar"><i id="codeBar"></i></div><p class="codecd"><span id="codeCd">—</span> ${esc(t('codeLeft'))}</p></div>
+ <div class="group" style="margin-top:18px"><div class="row inline"><span>${esc(t('codeStep1'))}</span></div><div class="row inline"><span>${esc(t('codeStep2'))}</span></div><div class="row inline"><span>${esc(t('codeStep3'))}</span></div></div>
+ <p class="gf">${esc(t('codeH'))}</p></div>`;codeTick()}
+function codeTick(){const c=S.code;if(S.view!=='code'||!c||!c.expiresAt)return;const left=new Date(c.expiresAt).getTime()+(c.skew||0)-Date.now();
+ if(left<=0){S.code=null;vCode($('#main'),me());return}
+ const cd=$('#codeCd'),bar=$('#codeBar');if(cd){const s2=Math.ceil(left/1000);cd.textContent=Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')}if(bar)bar.style.width=(100*left/c.window).toFixed(2)+'%'}
+setInterval(codeTick,1000);
+
 /* ---------- residences on the platform (administrator) ---------- */
 async function vResidences(m,u){m.innerHTML=`<div class="head"><div><h1>${esc(t('residences'))}</h1><p class="sub">${esc(t('resSub'))}</p></div></div><div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)"><div id="resList"><p class="mute">${esc(t('loading'))}</p></div>
  <form class="card stackf" id="fRes"><h2>${esc(t('newRes'))}</h2><label>${esc(t('resName'))}<input name="name" required maxlength="80"></label><label>${esc(t('address'))}<input name="address" maxlength="200"></label>
@@ -1164,6 +1199,7 @@ function actCsv(){const rows=[[t('date'),t('hourL'),t('person'),t('role'),t('age
  const b=new Blob([csv],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='activite-'+today()+'.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},500)}
 
 /* sheet: who signed when, as steps */
+function codeLine(x){return x.codeBy?`<p class="codeok">${ic('code')}<span>${esc(t('codeBy'))} <b>${esc(uname(x.codeBy))}</b> · ${esc(new Date(x.codeAt).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></p>`:''}
 function sigSteps(x){const H=hist(x);const lastOf=a=>[...H].reverse().find(h=>h.action===a);
  const ret=x.status==='retourne'?[...H].reverse().find(h=>h.action==='return'):null;
  const full=s=>s?new Date(s).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';

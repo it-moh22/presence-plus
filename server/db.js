@@ -163,6 +163,12 @@ const SCHEMA = [
   `alter table users drop constraint if exists users_role_check`,
   `alter table users add constraint users_role_check check (role in ('admin','directeur','coordonnateur','agent_horaire','agence_proprio','agence_employe'))`,
   `alter table users add column if not exists avail jsonb not null default '{}'::jsonb`,
+  // end-of-shift presence code: each code holder's secret, each employee's wrong tries, and who validated a sheet
+  `alter table users add column if not exists code_secret text`,
+  `alter table users add column if not exists code_fails int not null default 0`,
+  `alter table users add column if not exists code_lock timestamptz`,
+  `alter table sheets add column if not exists code_by text`,
+  `alter table sheets add column if not exists code_at timestamptz`,
   `alter table templates add column if not exists residence_id text`,
   `alter table sheets add column if not exists residence_id text`,
   `alter table invoices add column if not exists residence_id text`,

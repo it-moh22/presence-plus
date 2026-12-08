@@ -192,6 +192,8 @@ export async function seedDemo() {
     await query('update users set avail = $1, phone = $2 where id = $3', [J({ week, dates, residences: res, note, updatedAt: atDays(1) }), phone, eid]);
   }
 
+  // the coordinator whose presence code each sheet was validated with
+  await query(`update sheets set code_by = case when residence_id = 'res-jardins' then 'u-coord3' when (hours::int % 2) = 0 then 'u-coord2' else 'u-coord1' end, code_at = created_at`);
   // the activity log, rebuilt from the sheets and invoices above, plus a few other things people did
   await backfillActivity();
   const U = Object.fromEntries(users.map(u => [u[0], { id: u[0], name: u[2], role: u[3], agency_id: u[4], residence_id: ['u-dir', 'u-coord1', 'u-coord2'].includes(u[0]) ? 'res-bellagio' : null }]));

@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
+import * as PC from './code.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,7 +39,7 @@ app.use((req, res, next) => {
 });
 
 /* ---------- helpers ---------- */
-class HttpError extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
+class HttpError extends Error { constructor(status, code, extra) { super(code); this.status = status; this.code = code; this.extra = extra; } }
 const bad = (code = 'invalid') => new HttpError(400, code);
 const forbid = () => new HttpError(403, 'forbidden');
 const notFound = () => new HttpError(404, 'not_found');
@@ -59,7 +60,7 @@ const sheetOut = r => ({
   id: r.id, employeeId: r.employee_id, empName: r.emp_name, agencyId: r.agency_id, residenceId: r.residence_id, templateId: r.template_id,
   tplName: r.tpl_name, tplDesc: r.tpl_desc, tplFields: r.tpl_fields, profession: r.profession, date: r.date,
   start: r.start_time, end: r.end_time, pause: r.pause, hours: Number(r.hours), values: r.vals, status: r.status,
-  sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, history: r.history, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
+  sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, history: r.history, codeBy: r.code_by || null, codeAt: r.code_at || null, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
 });
 const userOut = (r, withLogin) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', residenceId: r.residence_id || '', profession: r.profession,
   ...(withLogin ? { username: r.username, phone: r.phone || '', avail: r.avail || {} } : {}) });
@@ -185,6 +186,39 @@ app.put('/api/me/availability', auth, need('agence_employe'), wrap(async (req, r
   res.json({ ok: true, avail: av });
 }));
 
+/* ---------- end-of-shift presence code ---------- */
+// the code holder's screen: their personal code for the current 15 minutes
+app.get('/api/me/code', auth, need(...PC.CODE_ROLES), wrap(async (req, res) => {
+  const u = req.user;
+  let secret = u.code_secret;
+  if (!secret) {
+    secret = PC.newSecret();
+    await query('update users set code_secret = $1 where id = $2 and code_secret is null', [secret, u.id]);
+    secret = (await query('select code_secret from users where id = $1', [u.id])).rows[0].code_secret;
+  }
+  res.json({ ...PC.current(secret), graceMs: PC.GRACE_MS, now: new Date().toISOString() });
+}));
+// checks the code an employee typed against every code holder of the residence; returns who validated
+async function checkPresenceCode(u, rid, code) {
+  const holders = (await query('select id, name, code_secret from users where residence_id = $1 and role = any($2)', [rid, PC.CODE_ROLES])).rows;
+  if (!holders.length) return null; // nobody shows codes in this residence: no code needed
+  const fresh = (await query('select code_fails, code_lock from users where id = $1', [u.id])).rows[0];
+  if (fresh.code_lock && new Date(fresh.code_lock) > new Date()) throw new HttpError(429, 'code_locked', { until: new Date(fresh.code_lock).toISOString() });
+  const c = String(code ?? '').replace(/\D/g, '');
+  if (c.length !== 6) throw new HttpError(400, 'code_required');
+  const who = holders.find(h => h.code_secret && PC.matches(h.code_secret, c));
+  if (who) { await query('update users set code_fails = 0, code_lock = null where id = $1', [u.id]); return who; }
+  const fails = (fresh.code_fails || 0) + 1;
+  if (fails >= PC.MAX_TRIES) {
+    const until = new Date(Date.now() + PC.LOCK_MS);
+    await query('update users set code_fails = 0, code_lock = $1 where id = $2', [until.toISOString(), u.id]);
+    await logAct(u, 'code_lock', { type: 'user', id: u.id, agencyId: u.agency_id, residenceId: rid, meta: { emp: u.name } });
+    throw new HttpError(429, 'code_locked', { until: until.toISOString() });
+  }
+  await query('update users set code_fails = $1 where id = $2', [fails, u.id]);
+  throw new HttpError(400, 'code_bad', { left: PC.MAX_TRIES - fails });
+}
+
 app.post('/api/me/password', auth, wrap(async (req, res) => {
   const { current, password } = req.body;
   if (typeof password !== 'string' || password.length < 8) throw bad('weak_password');
@@ -239,9 +273,14 @@ app.get('/api/data', auth, wrap(async (req, res) => {
     templates = (await query('select * from templates where residence_id = any($1) and active = true order by created_at', [own ? [] : active])).rows;
   }
   const res0 = residences.map(resOut);
+  // agency people: which residences ask for a presence code (they have someone who shows codes)
+  if (!isStaff(u) && u.role !== 'admin' && res0.length) {
+    const h = new Set((await query('select distinct residence_id from users where role = any($1) and residence_id = any($2)', [PC.CODE_ROLES, res0.map(r => r.id)])).rows.map(r => r.residence_id));
+    res0.forEach(r => { r.needsCode = h.has(r.id); });
+  }
   const mine = isStaff(u) ? res0[0] : null;
   res.json({
-    me: { ...userOut(u, true) }, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
+    me: { ...userOut(u, true), showsCode: PC.CODE_ROLES.includes(u.role) }, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));
@@ -597,11 +636,13 @@ app.post('/api/sheets', auth, need('agence_employe'), wrap(async (req, res) => {
   if (!isDate(req.body.date)) throw bad('date');
   await canWorkThere(u, t.residence_id, req.body.date); // before the fields: a form that is not theirs gets a clear answer
   const v = sheetFields(req.body, t.fields);
+  const who = await checkPresenceCode(u, t.residence_id, req.body.code); // last step before saving: the coordinator's code
   const at = now(), sid = id();
-  await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,history,tpl_pdf,residence_id)
-    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'a_confirmer',$16,$17,$18,$19)`,
+  await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,history,tpl_pdf,residence_id,code_by,code_at)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'a_confirmer',$16,$17,$18,$19,$20,$21)`,
   [sid, u.id, u.name, u.agency_id, t.id, t.name, t.description, JSON.stringify(t.fields), v.profession, v.date, v.start, v.end, v.pause, v.hours, JSON.stringify(v.vals),
-    JSON.stringify({ d: v.d, at, by: u.id }), JSON.stringify([{ at, by: u.id, action: 'submit' }]), t.kind === 'pdf' && t.pdf ? JSON.stringify(t.pdf) : null, t.residence_id]);
+    JSON.stringify({ d: v.d, at, by: u.id }), JSON.stringify([{ at, by: u.id, action: 'submit' }]), t.kind === 'pdf' && t.pdf ? JSON.stringify(t.pdf) : null, t.residence_id, who?.id || null, who ? at : null]);
+  if (who) await logAct(u, 'code_ok', { type: 'sheet', id: sid, agencyId: u.agency_id, residenceId: t.residence_id, meta: { emp: u.name, coord: who.name, date: v.date } }, at);
   await logAct(u, 'sheet_submit', { type: 'sheet', id: sid, agencyId: u.agency_id, residenceId: t.residence_id, meta: { emp: u.name, date: v.date, profession: v.profession } }, at);
   res.json({ ok: true, id: sid });
 }));
@@ -898,7 +939,7 @@ app.use(express.static(PUB, { extensions: ['html'], index: false, setHeaders: (r
 app.get('*', sendIndex);
 
 app.use((err, req, res, next) => {
-  if (err instanceof HttpError) return res.status(err.status).json({ error: err.code });
+  if (err instanceof HttpError) return res.status(err.status).json({ error: err.code, ...(err.extra || {}) });
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'invalid_json' });
   console.error(err);
   res.status(500).json({ error: 'server_error' });

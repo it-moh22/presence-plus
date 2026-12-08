@@ -8,7 +8,7 @@ export const ACTIONS = {
   tpl_create: 'forms', tpl_update: 'forms', tpl_delete: 'forms', settings_update: 'forms',
   user_create: 'users', user_update: 'users', user_delete: 'users', pw_change: 'users',
   ag_invite: 'agencies', ag_update: 'agencies', ag_partner_add: 'agencies', ag_partner_remove: 'agencies', ag_rates: 'agencies', ag_profile: 'agencies', ag_billing: 'agencies', ag_delete: 'agencies',
-  login: 'logins', res_create: 'forms',
+  login: 'logins', res_create: 'forms', code_ok: 'sheets', code_lock: 'sheets',
   asg_create: 'assignments', asg_update: 'assignments', asg_delete: 'assignments',
 };
 export const CATS = ['sheets', 'assignments', 'invoices', 'agencies', 'forms', 'users', 'logins'];

@@ -11,6 +11,12 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - **Directeur(trice)** : approuve et signe ; crée les formulaires et les comptes de sa résidence (coordination et agent·e·s aux horaires) ; choisit les agences partenaires dans le marché ; consulte le tableau de bord (heures approuvées et en attente, par jour, agence, profession, employé ; copie CSV).
 - **Propriétaire d'agence** : voit les heures de son agence, gère ses employé(e)s et les **affecte aux résidences** où ils travaillent.
 
+**Code de présence en fin de quart**
+- Chaque coordonnateur·trice a, dans l'onglet *Code*, un code personnel à 6 chiffres qui change toutes les 15 minutes (compte à rebours). L'ancien code reste valide 1 minute.
+- Avant d'envoyer sa feuille, l'employé·e d'agence va voir la coordination et saisit ce code. La feuille et le journal d'activité indiquent avec quel code (donc par qui) la présence a été validée. Ensuite, le circuit habituel continue (à confirmer → à vérifier → approuvée).
+- Après 5 codes erronés, l'employé·e est bloqué·e 10 minutes. Une feuille retournée pour correction se renvoie sans nouveau code. Une résidence sans coordination ne demande pas de code.
+- Pour que la direction ou les agent·e·s aux horaires affichent aussi un code : ajoutez leur rôle à `CODE_ROLES` dans `server/code.js`.
+
 **Plusieurs résidences**
 - Chaque résidence a sa propre direction, sa coordination, ses formulaires (sa feuille PDF), ses agences partenaires et leurs taux convenus, son journal d'activité et ses factures. Une direction ne voit que sa résidence.
 - Une agence peut travailler avec plusieurs résidences (partenariat créé par chaque direction depuis son marché).
