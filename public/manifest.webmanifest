@@ -4,8 +4,8 @@
   "description": "Feuilles de temps du personnel d'agence",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f1f3",
-  "theme_color": "#3d1838",
+  "background_color": "#f2f5f9",
+  "theme_color": "#0e2a4b",
   "lang": "fr",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
