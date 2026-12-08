@@ -15,21 +15,64 @@ export const CATS = ['sheets', 'assignments', 'invoices', 'agencies', 'forms', '
 
 // target: { type: 'sheet'|'invoice'|'user'|'template'|'agency'|'assignment', id, agencyId, residenceId, meta: { short display details } }
 // residenceId defaults to the actor's residence (directors, coordinators); agency-only actions have none.
-export async function logAct(user, action, target = {}, at) {
+export async function logAct(user, action, target = {}, at, opts = {}) {
   if (!ACTIONS[action]) throw new Error('unknown action ' + action);
   try {
-    await query(`insert into activity (at, actor_id, actor_name, actor_role, action, cat, target_type, target_id, agency_id, residence_id, meta)
-      values (coalesce($1::timestamptz, now()), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    const r = await query(`insert into activity (at, actor_id, actor_name, actor_role, action, cat, target_type, target_id, agency_id, residence_id, meta)
+      values (coalesce($1::timestamptz, now()), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id, at`,
     [at || null, user?.id || null, user?.name || '', user?.role || '', action, ACTIONS[action], target.type || '', target.id || '', target.agencyId || user?.agency_id || null,
       target.residenceId || user?.residence_id || null, JSON.stringify(target.meta || {})]);
+    if (opts.notify !== false) await notify(r.rows[0], user, action, target, opts.readBefore);
   } catch (e) { console.error('activity log failed', e.message); } // never block the real action
+}
+
+/* ---------- in-app notifications ----------
+   Each event in the log is sent to the people who now have something to do, or who need to know.
+   The dialogue between the residence's director and the agency owner (invoices, returns) matters most. */
+const ids = async (sql, p) => (await query(sql, p)).rows.map(r => r.id);
+const staffOf = (rid, roles) => rid ? ids(`select id from users where residence_id = $1 and role = any($2)`, [rid, roles]) : [];
+const ownersOf = aid => aid ? ids(`select id from users where agency_id = $1 and role = 'agence_proprio'`, [aid]) : [];
+
+export async function recipients(user, action, t = {}) {
+  const rid = t.residenceId || user?.residence_id || null, aid = t.agencyId || user?.agency_id || null;
+  let sheet = null;
+  if (t.type === 'sheet' && t.id) sheet = (await query('select employee_id, history from sheets where id = $1', [t.id])).rows[0] || null;
+  const emp = sheet ? [sheet.employee_id] : [];
+  switch (action) {
+    case 'sheet_submit': return staffOf(rid, ['coordonnateur']);
+    case 'sheet_resubmit': { // to the coordinators, and to whoever sent it back
+      const back = [...(sheet?.history || [])].reverse().find(h => h.action === 'return' || h.action === 'agreturn');
+      return [...await staffOf(rid, ['coordonnateur']), ...(back?.by ? [back.by] : [])];
+    }
+    case 'sheet_confirm': return staffOf(rid, ['directeur']);
+    case 'sheet_approve': return ownersOf(aid);
+    case 'sheet_return': return [...emp, ...await ownersOf(aid)];
+    case 'sheet_agreturn': return [...emp, ...await staffOf(rid, ['directeur'])];
+    case 'sheet_validate': return [...emp, ...await staffOf(rid, ['directeur'])];
+    case 'inv_send': case 'inv_resend': return staffOf(rid, ['directeur']);
+    case 'inv_return': case 'inv_approve': case 'inv_paid': return ownersOf(aid);
+    case 'inv_message': return user?.role === 'directeur' ? ownersOf(aid) : staffOf(rid, ['directeur']);
+    case 'asg_create': case 'asg_update': case 'asg_delete':
+      return [...(t.userId ? [t.userId] : []), ...await staffOf(rid, ['agent_horaire', 'coordonnateur'])];
+    case 'ag_partner_add': case 'ag_partner_remove': return ownersOf(t.agencyId);
+    case 'code_lock': return ownersOf(aid);
+    default: return [];
+  }
+}
+
+async function notify(ev, user, action, target, readBefore) {
+  const to = [...new Set(await recipients(user, action, target))].filter(id => id && id !== user?.id);
+  for (const uid of to) {
+    await query(`insert into notifications (user_id, act_id, at, read_at) values ($1, $2, $3, case when $4::timestamptz is not null and $3::timestamptz < $4::timestamptz then now() end)`,
+      [uid, ev.id, ev.at, readBefore || null]);
+  }
 }
 
 export const sheetMeta = s => ({ emp: s.emp_name, date: s.date, profession: s.profession });
 export const invMeta = (v, agName) => ({ number: v.number, agency: agName || '', total: Number(v.total) });
 
 // Databases from before the log existed: rebuild it from the history kept on sheets and invoices.
-export async function backfillActivity() {
+export async function backfillActivity(readDays = 2) {
   const n = (await query('select count(*)::int as n from activity')).rows[0].n;
   if (n > 0) return;
   const users = new Map((await query('select * from users')).rows.map(u => [u.id, u]));
@@ -37,15 +80,16 @@ export async function backfillActivity() {
   const SH = { submit: 'sheet_submit', resubmit: 'sheet_resubmit', confirm: 'sheet_confirm', approve: 'sheet_approve', return: 'sheet_return', validate: 'sheet_validate', agreturn: 'sheet_agreturn' };
   const IV = { send: 'inv_send', resend: 'inv_resend', return: 'inv_return', approve: 'inv_approve', paid: 'inv_paid', message: 'inv_message' };
   let k = 0;
+  const readBefore = new Date(Date.now() - readDays * 864e5).toISOString();
   for (const s of (await query('select * from sheets')).rows) for (const h of s.history || []) {
     if (!SH[h.action]) continue;
     const u = users.get(h.by) || { id: h.by, name: h.by === s.employee_id ? s.emp_name : '', role: '' };
-    await logAct(u, SH[h.action], { type: 'sheet', id: s.id, agencyId: s.agency_id, residenceId: s.residence_id, meta: { ...sheetMeta(s), ...(h.note ? { note: h.note.slice(0, 200) } : {}) } }, h.at); k++;
+    await logAct(u, SH[h.action], { type: 'sheet', id: s.id, agencyId: s.agency_id, residenceId: s.residence_id, meta: { ...sheetMeta(s), ...(h.note ? { note: h.note.slice(0, 200) } : {}) } }, h.at, { readBefore }); k++;
   }
   for (const v of (await query('select * from invoices')).rows) for (const h of v.history || []) {
     if (!IV[h.action]) continue;
     const u = users.get(h.by) || { id: h.by, name: '', role: '' };
-    await logAct(u, IV[h.action], { type: 'invoice', id: v.id, agencyId: v.agency_id, residenceId: v.residence_id, meta: { ...invMeta(v, ags.get(v.agency_id)), ...(h.note ? { note: h.note.slice(0, 200) } : {}) } }, h.at); k++;
+    await logAct(u, IV[h.action], { type: 'invoice', id: v.id, agencyId: v.agency_id, residenceId: v.residence_id, meta: { ...invMeta(v, ags.get(v.agency_id)), ...(h.note ? { note: h.note.slice(0, 200) } : {}) } }, h.at, { readBefore }); k++;
   }
   if (k) console.log(`Journal d’activité : ${k} événements repris de l’historique des feuilles et des factures.`);
 }

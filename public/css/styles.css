@@ -867,3 +867,34 @@ button.ev:active { background: var(--fill) }
 
 /* destructive and error states use red, never the blue accent */
 .btn.d.p, .btn.p.d { background: var(--danger); color: #fff }
+
+/* ---------- notifications ---------- */
+.top .bell { position: relative }
+.bell .bn { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #ff3b30; color: #fff; font-size: .6875rem; font-weight: 700; line-height: 15px; text-align: center; border: 2px solid var(--navy); font-variant-numeric: tabular-nums }
+.np-back { position: fixed; inset: 0; z-index: 40 }
+.np {
+  position: fixed; z-index: 41; top: 64px; right: 16px; width: min(420px, calc(100vw - 24px)); max-height: min(72vh, 660px);
+  display: flex; flex-direction: column; background: var(--panel); color: var(--ink); border-radius: var(--r-lg);
+  box-shadow: 0 0 0 1px var(--line), 0 28px 64px -24px rgba(10, 16, 28, .45); transform-origin: top right; animation: npin .24s var(--ease);
+}
+@keyframes npin { from { opacity: 0; transform: translateY(-6px) scale(.97) } }
+.np-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 8px 18px }
+.np-h h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.01em }
+.np-l { overflow: auto; overscroll-behavior: contain; padding: 0 8px 8px }
+.ni { display: grid; grid-template-columns: 36px minmax(0, 1fr) 10px; gap: 12px; align-items: start; width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 11px 10px; border-radius: 14px; cursor: pointer; transition: background .15s, transform .12s var(--ease) }
+.ni + .ni { margin-top: 2px }
+.ni:hover { background: var(--fill) }
+.ni:active { transform: scale(.985) }
+.ni.un { background: var(--accTint) }
+.ni .nm { display: grid; gap: 5px; min-width: 0 }
+.ni .nt { font-size: .9375rem; line-height: 1.35 }
+.ni .nq { font-size: .875rem; line-height: 1.35; padding: 7px 10px; border-radius: 10px; background: var(--fill); overflow-wrap: anywhere }
+.ni .ns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .8125rem; color: var(--mute) }
+.ni .ns .chip { font-size: .75rem; padding: 2px 9px }
+.ni .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--acc); margin-top: 6px }
+.np .emptyc { padding: 28px 16px 32px; box-shadow: none; background: none }
+@media (max-width: 760px) {
+  .np { left: 8px; right: 8px !important; width: auto; max-height: calc(100dvh - 160px); transform-origin: top center }
+  .np-back { background: rgba(0, 0, 0, .28) }
+}
+@media (prefers-reduced-motion: reduce) { .np { animation: none } .ni:active { transform: none } }

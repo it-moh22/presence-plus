@@ -22,6 +22,12 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - Après 5 codes erronés, l'employé·e est bloqué·e 10 minutes. Une feuille retournée pour correction se renvoie sans nouveau code. Une résidence sans coordination ne demande pas de code.
 - Pour que la direction ou les agent·e·s aux horaires affichent aussi un code : ajoutez leur rôle à `CODE_ROLES` dans `server/code.js`.
 
+**Notifications dans l'application**
+- Une cloche dans la barre du haut (ordinateur et téléphone) affiche le nombre de notifications non lues. Elle se met à jour avec le rafraîchissement automatique (toutes les 20 s), et un court message annonce les nouvelles.
+- Toucher une notification la marque comme lue et ouvre la feuille ou la facture concernée. *Tout marquer comme lu* vide le compteur. L'état actuel de la feuille ou de la facture (À corriger, Payée…) est affiché.
+- Qui est averti : direction ↔ propriétaire d'agence pour les factures (envoyée, retournée à corriger avec commentaire, renvoyée, approuvée, payée, messages) et les feuilles retournées par l'agence ; coordination pour les feuilles à confirmer ; direction pour les feuilles à vérifier ; propriétaire pour les feuilles à valider ; employé·e pour une feuille retournée ou validée ; employé·e, coordination et agent·e·s aux horaires pour les affectations. Chacun ne reçoit que ce qui concerne sa résidence ou son agence, jamais ses propres actions.
+- Les règles sont dans `recipients()` de `server/activity.js` : chaque événement du journal d'activité crée les notifications.
+
 **Plusieurs résidences**
 - Chaque résidence a sa propre direction, sa coordination, ses formulaires (sa feuille PDF), ses agences partenaires et leurs taux convenus, son journal d'activité et ses factures. Une direction ne voit que sa résidence.
 - Une agence peut travailler avec plusieurs résidences (partenariat créé par chaque direction depuis son marché).
@@ -195,6 +201,7 @@ Les tables sont créées automatiquement au démarrage (`server/db.js`).
 | POST | `/api/login`, `/api/logout`, `/api/setup` (première config) | tous |
 | GET | `/api/data` : données visibles selon le rôle | connecté |
 | POST | `/api/me/password` | connecté |
+| POST | `/api/notifs/read` : `{ids:[...]}` ou `{all:true}` | connecté |
 | POST/PUT | `/api/sheets`, `/api/sheets/:id` : créer / corriger et renvoyer | employé(e) (ses feuilles) |
 | POST | `/api/sheets/:id/confirm` | coordonnateur |
 | POST | `/api/sheets/:id/approve` | directeur |

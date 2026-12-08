@@ -144,6 +144,14 @@ const SCHEMA = [
      meta jsonb not null default '{}'::jsonb
    )`,
   `create index if not exists activity_at_idx on activity(at desc)`,
+  `create table if not exists notifications (
+     id bigserial primary key,
+     user_id text not null,
+     act_id bigint not null,
+     at timestamptz not null default now(),
+     read_at timestamptz
+   )`,
+  `create index if not exists notif_user_idx on notifications(user_id, at desc)`,
   `create index if not exists activity_actor_idx on activity(actor_id)`,
   `create index if not exists activity_target_idx on activity(target_id)`,
   // several residences on one platform: each has its own staff, forms, sheets, invoices and activity.
@@ -247,5 +255,5 @@ async function toMultiResidence() {
 }
 
 export async function dropAll() {
-  for (const t of ['assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

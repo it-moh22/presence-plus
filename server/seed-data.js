@@ -198,7 +198,7 @@ export async function seedDemo() {
   // the coordinator whose presence code each sheet was validated with
   await query(`update sheets set code_by = case when residence_id = 'res-jardins' then 'u-coord3' when (hours::int % 2) = 0 then 'u-coord2' else 'u-coord1' end, code_at = created_at`);
   // the activity log, rebuilt from the sheets and invoices above, plus a few other things people did
-  await backfillActivity();
+  await backfillActivity(5);
   const U = Object.fromEntries(users.map(u => [u[0], { id: u[0], name: u[2], role: u[3], agency_id: u[4], residence_id: ['u-dir', 'u-coord1', 'u-coord2'].includes(u[0]) ? 'res-bellagio' : null }]));
   await logAct(U['u-dir'], 'tpl_update', { type: 'template', id: 'tpl-pdf', meta: { name: tplPdf.name, n: pdfDemo.fields.length } }, atDays(20, 9));
   await logAct(U['u-dir'], 'ag_rates', { type: 'agency', id: 'ag-aide', agencyId: 'ag-aide', meta: { name: 'Aide Pro Québec' } }, atDays(18, 14));

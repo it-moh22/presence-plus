@@ -280,10 +280,26 @@ app.get('/api/data', auth, wrap(async (req, res) => {
     res0.forEach(r => { r.needsCode = h.has(r.id); });
   }
   const mine = isStaff(u) ? res0[0] : null;
+  const notifs = (await query(`select n.id as nid, n.read_at, a.* from notifications n join activity a on a.id = n.act_id where n.user_id = $1 order by n.at desc, n.id desc limit 50`, [u.id])).rows;
+  const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
+    notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
     me: { ...userOut(u, true), showsCode: PC.CODE_ROLES.includes(u.role) }, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
+}));
+
+/* ---------- notifications: mark as read (some, or all) ---------- */
+app.post('/api/notifs/read', auth, wrap(async (req, res) => {
+  const b = req.body || {};
+  if (b.all === true) await query('update notifications set read_at = now() where user_id = $1 and read_at is null', [req.user.id]);
+  else {
+    const list = Array.isArray(b.ids) ? b.ids.filter(x => /^\d{1,18}$/.test(String(x))).slice(0, 200).map(String) : [];
+    if (!list.length) throw bad('ids');
+    await query('update notifications set read_at = now() where user_id = $1 and read_at is null and id = any($2::bigint[])', [req.user.id, list]);
+  }
+  const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [req.user.id])).rows[0].n;
+  res.json({ ok: true, unread });
 }));
 
 /* ---------- the residence (its name and job list) ---------- */
@@ -335,7 +351,7 @@ app.post('/api/assignments', auth, need('agence_proprio'), wrap(async (req, res)
   await query('insert into assignments (id,residence_id,agency_id,employee_id,date_from,date_to,note,created_by) values ($1,$2,$3,$4,$5,$6,$7,$8)',
     [aid, v.rid, req.user.agency_id, v.emp.id, v.from, v.to, v.note, req.user.id]);
   const rn = (await loadResidence(v.rid)).name;
-  await logAct(req.user, 'asg_create', { type: 'assignment', id: aid, residenceId: v.rid, meta: { name: v.emp.name, residence: rn, from: v.from, to: v.to || '' } });
+  await logAct(req.user, 'asg_create', { type: 'assignment', id: aid, residenceId: v.rid, userId: v.emp.id, meta: { name: v.emp.name, residence: rn, from: v.from, to: v.to || '' } });
   res.json({ ok: true, id: aid });
 }));
 app.put('/api/assignments/:id', auth, need('agence_proprio'), wrap(async (req, res) => {
@@ -344,14 +360,14 @@ app.put('/api/assignments/:id', auth, need('agence_proprio'), wrap(async (req, r
   const v = await asgInput(req);
   await query('update assignments set residence_id=$1, employee_id=$2, date_from=$3, date_to=$4, note=$5 where id=$6', [v.rid, v.emp.id, v.from, v.to, v.note, a.id]);
   const rn = (await loadResidence(v.rid)).name;
-  await logAct(req.user, 'asg_update', { type: 'assignment', id: a.id, residenceId: v.rid, meta: { name: v.emp.name, residence: rn, from: v.from, to: v.to || '' } });
+  await logAct(req.user, 'asg_update', { type: 'assignment', id: a.id, residenceId: v.rid, userId: v.emp.id, meta: { name: v.emp.name, residence: rn, from: v.from, to: v.to || '' } });
   res.json({ ok: true });
 }));
 app.delete('/api/assignments/:id', auth, need('agence_proprio'), wrap(async (req, res) => {
   const a = (await query(`select a.*, u.name as emp, r.name as res from assignments a join users u on u.id = a.employee_id join residences r on r.id = a.residence_id where a.id = $1 and a.agency_id = $2`, [req.params.id, req.user.agency_id])).rows[0];
   if (!a) throw notFound();
   await query('delete from assignments where id = $1', [a.id]);
-  await logAct(req.user, 'asg_delete', { type: 'assignment', id: a.id, residenceId: a.residence_id, meta: { name: a.emp, residence: a.res } });
+  await logAct(req.user, 'asg_delete', { type: 'assignment', id: a.id, residenceId: a.residence_id, userId: a.employee_id, meta: { name: a.emp, residence: a.res } });
   res.json({ ok: true });
 }));
 
@@ -497,6 +513,7 @@ app.delete('/api/users/:id', auth, need('admin', 'directeur', 'agence_proprio'),
   if (!t) throw notFound();
   if (t.id === req.user.id || !canManage(req.user, t)) throw forbid();
   await query('delete from users where id = $1', [t.id]);
+  await query('delete from notifications where user_id = $1', [t.id]);
   await logAct(req.user, 'user_delete', { type: 'user', id: t.id, agencyId: t.agency_id, meta: { name: t.name, role: t.role } });
   res.json({ ok: true });
 }));
