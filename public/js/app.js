@@ -21,7 +21,7 @@ invSubO:'Créées à partir de vos feuilles roses approuvées, au taux convenu.'
 k_fix:'factures à corriger',k_sent:'en attente de la direction',k_unpaid:'approuvé, à payer',k_paid:'payé',k_tocheck:'factures à vérifier',k_tocheckAmt:'montant à vérifier',
 billInfo:'Informations de facturation',address:'Adresse',billEmail:'Courriel de facturation',tpsNo:'No de TPS',tvqNo:'No de TVQ',rates:'Taux horaires convenus',noRates:'Aucun taux convenu. La direction les ajoute dans Agences.',ratesH:'Fixés par la direction de la résidence. Ils servent à préremplir chaque ligne.',
 newInvH:'Choisissez la période. Les quarts approuvés qui ne sont pas encore facturés sont ajoutés automatiquement, au taux convenu.',pr_last:'Mois dernier',pr_month:'Ce mois-ci',pr_2w:'2 dernières semaines',from:'Du',to:'Au',willInclude:'La facture contiendra',apprShifts:'Quarts approuvés',estTotal:'Total estimé (taxes incluses)',pendNote:'{n} feuille(s) de cette période ne sont pas encore approuvées. Elles pourront être ajoutées plus tard.',createInv:'Créer la facture',
-c_missing:'Feuille introuvable',c_notappr:'Feuille pas encore approuvée',c_hours:'Heures différentes de la feuille approuvée ({h})',c_period:'Hors de la période',c_dup:'Déjà facturé sur une autre facture',c_norate:'Aucun taux convenu pour cette profession',c_rate:'Taux différent du taux convenu ({r})',c_desc:'Description requise',
+c_missing:'Feuille introuvable',c_notappr:'Feuille pas encore validée par l’agence',c_hours:'Heures différentes de la feuille approuvée ({h})',c_period:'Hors de la période',c_dup:'Déjà facturé sur une autre facture',c_norate:'Aucun taux convenu pour cette profession',c_rate:'Taux différent du taux convenu ({r})',c_desc:'Description requise',
 chkT:'Vérification automatique',chkOk:'Tout concorde avec les feuilles roses approuvées : {n} quarts, {h}.',chkIssues:'{e} erreur(s) et {w} point(s) à vérifier. Les lignes concernées sont marquées.',chkMissing:'{n} quart(s) approuvé(s) de cette période ne sont pas sur la facture.',addThem:'Les ajouter',
 extraPh:'Ex. prime de nuit, frais de déplacement',descL:'Description',extraL:'Ligne supplémentaire',qty:'Quantité',unitPrice:'Prix unitaire',rateH:'Taux',seeSheet:'Voir la feuille',dirSays:'Direction :',lineCommentPh:'Commentaire pour l’agence sur cette ligne',removeComment:'Retirer',comment:'Commenter',
 saveDraft:'Enregistrer',sendInv:'Envoyer',sendInvL:' à la direction',resendInv:'Renvoyer',returnInv:'Retourner',approveInv:'Approuver',markPaid:'Marquer payée',print:'Imprimer / PDF',dirComments:'Commentaires de la direction',seeLineComments:'{n} commentaire(s) sur des lignes précises, affichés ci-dessous.',
@@ -111,6 +111,10 @@ codeIn:'Code du coordonnateur',codeInL:'Code à 6 chiffres',codeInH:'Allez voir 
 e_code_required:'Entrez le code à 6 chiffres du coordonnateur.',e_code_bad:'Code incorrect. Essais restants : {n}.',e_code_locked:'Trop d’essais. Vous pourrez réessayer à {t}.',
 a_code_ok:'a validé sa présence avec le code de {coord} ({date})',a_code_lock:'a été bloqué·e 10 minutes après 5 codes erronés',
 e_other_session:'Ce navigateur est maintenant connecté avec le compte « {u} » (ouvert dans un autre onglet). Une seule session par navigateur : déconnectez-vous puis reconnectez-vous, et utilisez une fenêtre privée ou un autre navigateur pour un deuxième compte.',switchedTo:'Ce navigateur est maintenant connecté comme « {u} ». Pour deux comptes en même temps, utilisez une fenêtre privée.',
+s_valide:'Validée par l’agence',toValidate:'À valider',sh_toValidate:'À valider',agCan:'La direction a approuvé ces feuilles. Vérifiez-les avec vos registres : une fois validées, elles peuvent être facturées.',agNotePh:'Facultatif pour valider, obligatoire pour retourner',
+agValidateBtn:'Valider pour la facturation',agReturnBtn:'Retourner à l’employé(e)',agValidated:'Feuille validée : elle peut être facturée',doneAg:'Feuille validée par l’agence. Elle peut être facturée.',waitAg:'Approuvée par la direction. En attente de la validation de l’agence.',
+sec_agency:'Agence',validatedAt:'a validé le',h_validate:'a validé pour la facturation',h_agreturn:'a retourné la feuille (agence)',
+a_sheet_validate:'a validé la feuille de {emp} du {date} pour la facturation',a_sheet_agreturn:'a retourné la feuille de {emp} du {date} (agence)',
 actSub:'Qui a fait quoi, et quand, dans votre résidence.',everyone:'Tout le monde',actType:'Type d’action',allActs:'Tout',ac_sheets:'Feuilles',ac_invoices:'Factures',ac_agencies:'Agences',ac_forms:'Formulaires',ac_users:'Comptes',ac_logins:'Connexions',
 k_empSig:'Signatures d’employé(e)s',k_coordSig:'Confirmations (coordination)',k_dirSig:'Approbations (direction)',k_returns:'Retours pour correction',noAct:'Aucune activité pour ces filtres.',loadMore:'Voir plus',todayL:'Aujourd’hui',yesterday:'Hier',
 actOneSheet:'Historique d’une feuille :',showAll:'tout afficher',seeInAct:'Voir dans l’activité',sigsT:'Signatures',signedAt:'a signé le',confirmedAt:'a confirmé le',approvedAt:'a approuvé le',waitingSig:'En attente de signature',waitFix:'Retournée : en attente de correction',notYet:'Pas encore',
@@ -136,7 +140,7 @@ invSubO:'Built from your approved pink sheets, at the agreed rate.',invSubD:'Eve
 k_fix:'invoices to fix',k_sent:'waiting for the director',k_unpaid:'approved, to pay',k_paid:'paid',k_tocheck:'invoices to check',k_tocheckAmt:'amount to check',
 billInfo:'Billing details',address:'Address',billEmail:'Billing email',tpsNo:'GST no.',tvqNo:'QST no.',rates:'Agreed hourly rates',noRates:'No agreed rates. The director adds them under Agencies.',ratesH:'Set by the residence. They prefill each line.',
 newInvH:'Choose the period. Approved shifts not invoiced yet are added automatically, at the agreed rate.',pr_last:'Last month',pr_month:'This month',pr_2w:'Last 2 weeks',from:'From',to:'To',willInclude:'The invoice will contain',apprShifts:'Approved shifts',estTotal:'Estimated total (taxes included)',pendNote:'{n} sheet(s) in this period are not approved yet. You can add them later.',createInv:'Create invoice',
-c_missing:'Sheet not found',c_notappr:'Sheet not approved yet',c_hours:'Hours differ from the approved sheet ({h})',c_period:'Outside the period',c_dup:'Already billed on another invoice',c_norate:'No agreed rate for this profession',c_rate:'Rate differs from the agreed rate ({r})',c_desc:'Description required',
+c_missing:'Sheet not found',c_notappr:'Sheet not validated by the agency yet',c_hours:'Hours differ from the approved sheet ({h})',c_period:'Outside the period',c_dup:'Already billed on another invoice',c_norate:'No agreed rate for this profession',c_rate:'Rate differs from the agreed rate ({r})',c_desc:'Description required',
 chkT:'Automatic check',chkOk:'Everything matches the approved pink sheets: {n} shifts, {h}.',chkIssues:'{e} error(s) and {w} item(s) to check. The lines are marked.',chkMissing:'{n} approved shift(s) in this period are not on the invoice.',addThem:'Add them',
 extraPh:'E.g. night premium, travel costs',descL:'Description',extraL:'Extra line',qty:'Quantity',unitPrice:'Unit price',rateH:'Rate',seeSheet:'See sheet',dirSays:'Director:',lineCommentPh:'Comment for the agency on this line',removeComment:'Remove',comment:'Comment',
 saveDraft:'Save',sendInv:'Send',sendInvL:' to director',resendInv:'Resend',returnInv:'Return',approveInv:'Approve',markPaid:'Mark paid',print:'Print / PDF',dirComments:'Director’s comments',seeLineComments:'{n} comment(s) on specific lines, shown below.',
@@ -226,6 +230,10 @@ codeIn:'Coordinator’s code',codeInL:'6-digit code',codeInH:'Go see the coordin
 e_code_required:'Enter the coordinator’s 6-digit code.',e_code_bad:'Wrong code. Tries left: {n}.',e_code_locked:'Too many tries. You can try again at {t}.',
 a_code_ok:'validated their presence with {coord}’s code ({date})',a_code_lock:'was locked out for 10 minutes after 5 wrong codes',
 e_other_session:'This browser is now signed in as “{u}” (opened in another tab). One session per browser: sign out and back in, and use a private window or another browser for a second account.',switchedTo:'This browser is now signed in as “{u}”. For two accounts at once, use a private window.',
+s_valide:'Validated by agency',toValidate:'To validate',sh_toValidate:'Validate',agCan:'The director approved these sheets. Check them against your records: once validated, they can be invoiced.',agNotePh:'Optional to validate, required to return',
+agValidateBtn:'Validate for invoicing',agReturnBtn:'Return to the employee',agValidated:'Sheet validated: it can be invoiced',doneAg:'Sheet validated by the agency. It can be invoiced.',waitAg:'Approved by the director. Waiting for the agency’s validation.',
+sec_agency:'Agency',validatedAt:'validated on',h_validate:'validated for invoicing',h_agreturn:'returned the sheet (agency)',
+a_sheet_validate:'validated {emp}’s sheet for {date} for invoicing',a_sheet_agreturn:'returned {emp}’s sheet for {date} (agency)',
 actSub:'Who did what, and when, in your residence.',everyone:'Everyone',actType:'Action type',allActs:'All',ac_sheets:'Sheets',ac_invoices:'Invoices',ac_agencies:'Agencies',ac_forms:'Forms',ac_users:'Accounts',ac_logins:'Sign-ins',
 k_empSig:'Employee signatures',k_coordSig:'Confirmations (coordinator)',k_dirSig:'Approvals (director)',k_returns:'Returned for correction',noAct:'No activity for these filters.',loadMore:'Show more',todayL:'Today',yesterday:'Yesterday',
 actOneSheet:'History of one sheet:',showAll:'show everything',seeInAct:'See in activity',sigsT:'Signatures',signedAt:'signed on',confirmedAt:'confirmed on',approvedAt:'approved on',waitingSig:'Waiting for signature',waitFix:'Returned: waiting for a fix',notYet:'Not yet',
@@ -239,7 +247,8 @@ dragH:'Drag to change the order (or up/down arrows)',dragHint:'Drag fields by th
 const t=k=>D[L][k]??D.fr[k]??k;
 const loc=()=>L==='fr'?'fr-CA':'en-CA';
 const ROLES=['admin','directeur','coordonnateur','agent_horaire','agence_proprio','agence_employe'];
-const STS=['a_confirmer','a_verifier','approuve','retourne'];
+const STS=['a_confirmer','a_verifier','approuve','valide','retourne'];
+const isAppr=st=>st==='approuve'||st==='valide';
 const FTYPES=['text','textarea','number','select','checkbox','date','time'];
 const DEFPROF=['Préposé(e) aux bénéficiaires (PAB)','Infirmier(ère) auxiliaire','Infirmier(ère)','Aide de service','Cuisinier(ère)','Entretien ménager'];
 let FM=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
@@ -291,7 +300,7 @@ function navFor0(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;cons
  if(u.role==='coordonnateur')return[['queue',t('confirm'),q('a_confirmer'),t('sh_queue_c')],['list',t('all'),0,t('sh_list')],['planning',t('planning'),0,t('sh_planning')]];
  if(u.role==='agent_horaire')return[['planning',t('planning'),0,t('sh_planning')],['list',t('all'),0,t('sh_list')]];
  if(u.role==='admin')return[['residences',t('residences'),0,t('residences')],['platformAg',t('agencies'),0,t('agencies')]];
- if(u.role==='agence_proprio')return[['dash',t('myAg'),0,t('sh_myag')],['invoices',t('invoices'),qi('a_corriger'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['users',t('emps'),0,t('sh_emps')],['avail',t('avail'),0,t('sh_avail')],['agprofile',t('agProfile'),0,t('sh_agprofile')]];
+ if(u.role==='agence_proprio')return[['dash',t('myAg'),0,t('sh_myag')],['queue',t('toValidate'),q('approuve'),t('sh_toValidate')],['invoices',t('invoices'),qi('a_corriger'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['users',t('emps'),0,t('sh_emps')],['avail',t('avail'),0,t('sh_avail')],['agprofile',t('agProfile'),0,t('sh_agprofile')]];
  return[['list',t('mine'),visible().filter(x=>x.status==='retourne').length,t('sh_mine')],['new',t('newS'),0,t('sh_new')],['myavail',t('myAvailS'),0,t('sh_myavail')]]}
 
 /* period */
@@ -351,9 +360,9 @@ function vAccount(m,u){S.editing=true;m.innerHTML=`${navbar('back')}<h1>${esc(t(
 /* dashboard */
 function vDash(m,u){const f=S.filt,force=u.role==='agence_proprio'?u.agencyId:'';const [a,b]=range(f.period);const ag=force||f.agency;
  const rows=S.data.sheets.filter(x=>x.date>=a&&x.date<=b&&(!ag||x.agencyId===ag));
- const appr=rows.filter(x=>x.status==='approuve'),pend=rows.filter(x=>x.status!=='approuve');
+ const appr=rows.filter(x=>isAppr(x.status)),pend=rows.filter(x=>!isAppr(x.status));
  const sum=r=>r.reduce((s,x)=>s+(+x.hours||0),0);
- const grp=(key,lab)=>{const g={};for(const x of rows){const k=key(x);g[k]=g[k]||{k,l:lab(k),a:0,p:0,n:0,profs:new Set(),ag:x.agencyId};if(x.status==='approuve'){g[k].a+=+x.hours||0;g[k].n++}else g[k].p+=+x.hours||0;if(x.profession)g[k].profs.add(x.profession)}return Object.values(g).sort((x,y)=>(y.a+y.p)-(x.a+x.p))};
+ const grp=(key,lab)=>{const g={};for(const x of rows){const k=key(x);g[k]=g[k]||{k,l:lab(k),a:0,p:0,n:0,profs:new Set(),ag:x.agencyId};if(isAppr(x.status)){g[k].a+=+x.hours||0;g[k].n++}else g[k].p+=+x.hours||0;if(x.profession)g[k].profs.add(x.profession)}return Object.values(g).sort((x,y)=>(y.a+y.p)-(x.a+x.p))};
  const bars=list=>{const mx=Math.max(1,...list.map(x=>x.a+x.p));return list.length?`<div class="bars">${list.map(x=>`<div class="row"><span class="lab" title="${esc(x.l)}">${esc(x.l)}</span><span class="trk"><span class="a" style="width:${x.a/mx*100}%"></span><span class="b" style="width:${x.p/mx*100}%"></span></span><span class="v">${fh(x.a+x.p)}</span></div>`).join('')}</div>`:`<p class="empty">${esc(t('noData'))}</p>`};
  const emps=grp(x=>x.employeeId,id=>byId('users',id)?.name||rows.find(r=>r.employeeId===id)?.empName||'—');
  const queueN=S.data.sheets.filter(x=>(!ag||x.agencyId===ag)&&(x.status==='a_verifier'||x.status==='a_confirmer')).length;
@@ -378,7 +387,7 @@ function chart(rows,a,b){const s=$('#chart');if(!s)return;const days=Math.round(
  if(weekly)$('#chT').textContent=t('byWeek');
  const buckets=[];const idx={};const st=pd(a);if(weekly){st.setDate(st.getDate()-((st.getDay()+6)%7))}
  for(let d=new Date(st);d<=pd(b);d.setDate(d.getDate()+(weekly?7:1))){const k=ymd(d);idx[k]=buckets.length;buckets.push({k,a:0,p:0})}
- for(const x of rows){let d=pd(x.date);if(weekly)d.setDate(d.getDate()-((d.getDay()+6)%7));const i=idx[ymd(d)];if(i==null)continue;if(x.status==='approuve')buckets[i].a+=+x.hours||0;else buckets[i].p+=+x.hours||0}
+ for(const x of rows){let d=pd(x.date);if(weekly)d.setDate(d.getDate()-((d.getDay()+6)%7));const i=idx[ymd(d)];if(i==null)continue;if(isAppr(x.status))buckets[i].a+=+x.hours||0;else buckets[i].p+=+x.hours||0}
  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=40,pb=26,pt=10,iw=W-pl-8,ih=H-pb-pt;const mx=Math.max(8,...buckets.map(x=>x.a+x.p));const step=mx>80?20:mx>40?10:mx>16?4:2;const top=Math.ceil(mx/step)*step;
   const bw=iw/buckets.length,y=v=>pt+ih-v/top*ih;let g='';
   for(let v=0;v<=top;v+=step)g+=`<line x1="${pl}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
@@ -397,8 +406,8 @@ function sheetCards(list,showName){return`<div class="cards">${list.map(x=>{cons
  return`<button class="sc" data-act="open" data-id="${esc(x.id)}"><span class="d"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(loc(),{month:'short'}).replace('.',''))}</span></span><span class="m"><b>${esc(showName?nm:x.profession)}</b><span>${esc(x.start)}–${esc(x.end)} · ${esc(me()?.role?.startsWith('agence')?resName(x.residenceId):showName?x.profession:d.toLocaleDateString(loc(),{weekday:'long'}))}</span></span><span class="h"><b>${fh(+x.hours||0)}</b>${chip(x.status)}</span></button>`}).join('')}</div>`}
 function sheetBlock(list,empty,showName=true){if(!list.length)return`<div class="card"><p class="empty">${esc(empty||t('noQueue'))}</p></div>`;
  return`<div class="card flush only-wide">${sheetTable(list)}</div><div class="only-narrow">${sheetCards(list,showName)}</div>`}
-function vQueue(m,u){const s=u.role==='directeur'?'a_verifier':'a_confirmer';const list=S.data.sheets.filter(x=>x.status===s).sort((a,b)=>a.date.localeCompare(b.date));
- m.innerHTML=`<div class="head"><div><h1>${esc(t(u.role==='directeur'?'verify':'confirm'))}</h1><p class="sub">${esc(t(u.role==='directeur'?'dirCan':'coordCan'))}</p></div></div>${sheetBlock(list)}`}
+function vQueue(m,u){const own=u.role==='agence_proprio';const s=own?'approuve':u.role==='directeur'?'a_verifier':'a_confirmer';const list=S.data.sheets.filter(x=>x.status===s).sort((a,b)=>a.date.localeCompare(b.date));
+ m.innerHTML=`<div class="head"><div><h1>${esc(t(own?'toValidate':u.role==='directeur'?'verify':'confirm'))}</h1><p class="sub">${esc(t(own?'agCan':u.role==='directeur'?'dirCan':'coordCan'))}</p></div></div>${sheetBlock(list)}`}
 function vList(m,u){const f=S.filt;const q=f.q.trim().toLowerCase();
  const list=visible().filter(x=>(!f.status||x.status===f.status)&&(!f.agency||u.role==='agence_proprio'||x.agencyId===f.agency)&&(!q||(byId('users',x.employeeId)?.name||x.empName||'').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt).localeCompare(String(a.createdAt)));
  if(u.role==='agence_employe'){const ret=visible().filter(x=>x.status==='retourne');
@@ -432,11 +441,12 @@ function padHtml(id){return`<div class="pad" id="${id}"><canvas></canvas><span>$
 function shiftBox(x){const L3=(k,v,b)=>`<div class="row inline"><span>${esc(t(k))}</span>${b?`<b>${esc(v)}</b>`:`<span>${esc(v)}</span>`}</div>`;
  return`<div class="gh" style="margin-top:0">${esc(t('empShift'))}</div><div class="group shiftbox">${L3('emp',byId('users',x.employeeId)?.name||x.empName||'—',1)}${L3('profession',x.profession)}${L3('date',fdate(x.date))}${L3('start',x.start)}${L3('end',x.end)}${L3('pause',(x.pause||0)+' min',1)}${L3('total',fh(+x.hours||0),1)}</div>`}
 function vSheet(m,u){const x=byId('sheets',S.arg);if(!x){m.innerHTML=`<p class="empty">${esc(t('noData'))}</p>`;return}
- let act='';const last=hist(x).filter(h=>h.action==='return').pop();
+ let act='';const last=hist(x).filter(h=>h.action==='return'||h.action==='agreturn').pop();
  if(u.role==='coordonnateur'&&x.status==='a_confirmer')act=`${shiftBox(x)}<p>${esc(t('coordCan'))}</p>${roleFieldsHtml(x,'coord')}${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="confirm">${esc(t('confirmBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
  else if(u.role==='directeur'&&x.status==='a_verifier')act=`${shiftBox(x)}<p>${esc(t('dirCan'))}</p>${roleFieldsHtml(x,'dir')}${padHtml('padA')}<label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="approve">${esc(t('approveBtn'))}</button><button class="btn d block" data-act="return">${esc(t('returnBtn'))}</button></div>`;
+ else if(u.role==='agence_proprio'&&x.status==='approuve'&&x.agencyId===u.agencyId)act=`${shiftBox(x)}<p>${esc(t('agCan'))}</p><label class="stackf small" style="margin-top:12px">${esc(t('note'))}<textarea id="note" maxlength="500" placeholder="${esc(t('agNotePh'))}"></textarea></label><div class="stackf" style="margin-top:12px"><button class="btn p big block" data-act="agvalidate">${esc(t('agValidateBtn'))}</button><button class="btn block" data-act="agreturn">${esc(t('agReturnBtn'))}</button></div>`;
  else if(u.role==='agence_employe'&&(x.status==='retourne'||x.status==='a_confirmer'))act=`${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:`<p>${esc(t('waitC'))}</p>`}<button class="btn p big block" data-act="go" data-v="edit" data-id="${esc(x.id)}">${esc(t('edit'))}</button>`;
- else act=`<p>${esc(x.status==='approuve'?t('done'):x.status==='a_confirmer'?t('waitC'):x.status==='a_verifier'?t('waitD'):t('s_retourne'))}</p>${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:''}`;
+ else act=`<p>${esc(x.status==='valide'?t('doneAg'):x.status==='approuve'?t('waitAg'):x.status==='a_confirmer'?t('waitC'):x.status==='a_verifier'?t('waitD'):t('s_retourne'))}</p>${x.status==='retourne'&&last?`<p class="note">${esc(t('retNote'))} <b>${esc(last.note)}</b></p>`:''}`;
  if(u.role==='directeur')act+=`<p style="margin-top:16px"><button class="btn s d" data-act="delsheet">${esc(t('del'))}</button></p>`;
  const pdfv=isPdfSheet(x);const shv=S.shv||(matchMedia('(max-width:760px)').matches?'sum':'pdf');
  m.innerHTML=`${navbar('back')}${pdfv?`<div class="seg" style="margin-bottom:12px"><button data-act="shv" data-v="pdf" aria-pressed="${shv==='pdf'}">${esc(t('viewSheet'))}</button><button data-act="shv" data-v="sum" aria-pressed="${shv==='sum'}">${esc(t('summary'))}</button></div>`:''}<div class="split"><div>${pdfv&&shv==='pdf'?pdfSheetView(x):sheetDoc(x)}</div>
@@ -577,7 +587,7 @@ function billedSet(inv){const s=new Set();/* a shift belongs to one residence, s
 function invChecks(inv){const taken=billedSet(inv),per={},seen=new Set();let err=0,warn=0,hrs=0,n=0;
  for(const l of inv.lines){const f=[];
   if(l.kind==='shift'){n++;const s=byId('sheets',l.sheetId);
-   if(!s)f.push(['e',t('c_missing')]);else{hrs+=+s.hours||0;if(s.status!=='approuve')f.push(['e',t('c_notappr')]);
+   if(!s)f.push(['e',t('c_missing')]);else{hrs+=+s.hours||0;if(s.status!=='valide')f.push(['e',t('c_notappr')]);
     if(Math.abs((+l.hours||0)-(+s.hours||0))>0.001)f.push(['w',t('c_hours').replace('{h}',fh(+s.hours||0))]);
     if(s.date<inv.from||s.date>inv.to)f.push(['w',t('c_period')])}
    if(taken.has(l.sheetId)||seen.has(l.sheetId))f.push(['e',t('c_dup')]);seen.add(l.sheetId);
@@ -585,7 +595,7 @@ function invChecks(inv){const taken=billedSet(inv),per={},seen=new Set();let err
   else if(!String(l.desc||'').trim())f.push(['e',t('c_desc')]);
   per[l.id]=f;for(const x of f)x[0]==='e'?err++:warn++}
  const onInv=new Set(inv.lines.map(l=>l.sheetId).filter(Boolean));
- const missing=S.data.sheets.filter(s=>s.agencyId===inv.agencyId&&s.residenceId===inv.residenceId&&s.status==='approuve'&&s.date>=inv.from&&s.date<=inv.to&&!onInv.has(s.id)&&!taken.has(s.id)).sort((a,b)=>a.date.localeCompare(b.date));
+ const missing=S.data.sheets.filter(s=>s.agencyId===inv.agencyId&&s.residenceId===inv.residenceId&&s.status==='valide'&&s.date>=inv.from&&s.date<=inv.to&&!onInv.has(s.id)&&!taken.has(s.id)).sort((a,b)=>a.date.localeCompare(b.date));
  return{per,err,warn,missing,n,hrs}}
 const lastReturn=v=>[...(v.history||[])].reverse().find(h=>h.action==='return');
 const invEditable=(v,u)=>u.role==='agence_proprio'&&['brouillon','a_corriger'].includes(v.status);
@@ -615,8 +625,8 @@ function vInvoices(m,u){const own=u.role==='agence_proprio';const pri=own?['a_co
 function vInvNew(m,u){const n=S.invNew||(S.invNew=presetRange('last'));
  const ag=byId('agencies',u.agencyId);const rs=(ag?.partnerOf||[]).map(id=>byId('residences',id)).filter(Boolean);if(!rs.some(r=>r.id===n.res))n.res=rs[0]?.id||'';
  const taken=new Set();for(const v of S.data.invoices)if(v.status!=='brouillon')for(const l of v.lines||[])if(l.sheetId)taken.add(l.sheetId);
- const sh=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.residenceId===n.res&&s.status==='approuve'&&s.date>=n.from&&s.date<=n.to&&!taken.has(s.id));
- const pend=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.residenceId===n.res&&s.status!=='approuve'&&s.date>=n.from&&s.date<=n.to).length;
+ const sh=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.residenceId===n.res&&s.status==='valide'&&s.date>=n.from&&s.date<=n.to&&!taken.has(s.id));
+ const pend=S.data.sheets.filter(s=>s.agencyId===u.agencyId&&s.residenceId===n.res&&s.status!=='valide'&&s.date>=n.from&&s.date<=n.to).length;
  const est=invTotals(sh.map(s=>({hours:s.hours,rate:rateFor(u.agencyId,s.profession,n.res)||0})),true);
  m.innerHTML=`<div style="max-width:640px;margin:0 auto">${navbar('go','invoices')}<h1>${esc(t('newInv'))}</h1><p class="sub">${esc(t('newInvH'))}</p>
  <div class="gh">${esc(t('billTo'))}</div><div class="group"><div class="row">${rs.length?`<select data-nk="res" aria-label="${esc(t('residence'))}">${rs.map(r=>opt(r.id,r.name,n.res===r.id)).join('')}</select>`:`<span class="mute">${esc(t('noPartnerRes'))}</span>`}</div></div>
@@ -1054,7 +1064,7 @@ function agAvatar(a,big){const pr=a?.profile||{};const sz=big?' big':'';if(pr.lo
  return`<span class="agav${sz}" style="--ac:${AGC[h%AGC.length]}">${esc(ini||'?')}</span>`}
 const rateTxt=n=>n==null?'—':money(n);
 function agStats(id){const [a]=range('30');const sh=S.data.sheets.filter(x=>x.agencyId===id);const r=sh.filter(x=>x.date>=a);
- return{emps:S.data.users.filter(x=>x.agencyId===id&&x.role==='agence_employe').length,shifts:r.length,hours:r.filter(x=>x.status==='approuve').reduce((s,x)=>s+(+x.hours||0),0),
+ return{emps:S.data.users.filter(x=>x.agencyId===id&&x.role==='agence_employe').length,shifts:r.length,hours:r.filter(x=>isAppr(x.status)).reduce((s,x)=>s+(+x.hours||0),0),
   billed:S.data.invoices.filter(v=>v.agencyId===id&&['approuvee','payee'].includes(v.status)).reduce((s,v)=>s+v.total,0),all:sh.length}}
 function mkState(){if(!S.mk)S.mk={tab:'mine',prof:profs()[0],sort:'price',region:'',q:''};if(!profs().includes(S.mk.prof))S.mk.prof=profs()[0];return S.mk}
 function mkList(){const k=mkState(),q=k.q.trim().toLowerCase();
@@ -1205,10 +1215,10 @@ function codeLine(x){return x.codeBy?`<p class="codeok">${ic('code')}<span>${esc
 function sigSteps(x){const H=hist(x);const lastOf=a=>[...H].reverse().find(h=>h.action===a);
  const ret=x.status==='retourne'?[...H].reverse().find(h=>h.action==='return'):null;
  const full=s=>s?new Date(s).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
- const steps=[['employe',t('sec_employe'),x.sigEmp,x.sigEmp?.by||x.employeeId,lastOf('resubmit')||lastOf('submit')],['coord',t('sec_coord'),x.sigCoord,x.sigCoord?.by,lastOf('confirm')],['dir',t('sec_dir'),x.sigDir,x.sigDir?.by,lastOf('approve')]];
- let cur=x.status==='a_confirmer'?1:x.status==='a_verifier'?2:x.status==='retourne'?0:3;
+ const steps=[['employe',t('sec_employe'),x.sigEmp,x.sigEmp?.by||x.employeeId,lastOf('resubmit')||lastOf('submit')],['coord',t('sec_coord'),x.sigCoord,x.sigCoord?.by,lastOf('confirm')],['dir',t('sec_dir'),x.sigDir,x.sigDir?.by,lastOf('approve')],['agency',t('sec_agency'),x.sigAgency,x.sigAgency?.by,lastOf('validate')]];
+ let cur=x.status==='a_confirmer'?1:x.status==='a_verifier'?2:x.status==='retourne'?0:x.status==='approuve'?3:4;
  return`<ol class="steps">${steps.map(([r,lab,sg,by,h],i)=>{const done=!!sg&&!(x.status==='retourne'&&i>0);const now=!done&&i===cur;
-  return`<li class="ro-${r}${done?' done':now?' now':''}"><span class="sd">${done?ic('check'):i+1}</span><span class="sm"><span class="small mute">${esc(lab)}</span>${done?`<b>${esc(uname(by)!=='—'?uname(by):x.empName)}</b><span class="small">${esc(t(i===0?'signedAt':i===1?'confirmedAt':'approvedAt'))} ${esc(full(sg.at||h?.at))}</span>`:now?`<span class="small">${esc(i===0&&ret?t('waitFix'):t('waitingSig'))}</span>`:`<span class="small mute">${esc(t('notYet'))}</span>`}</span></li>`}).join('')}</ol>`}
+  return`<li class="ro-${r}${done?' done':now?' now':''}"><span class="sd">${done?ic('check'):i+1}</span><span class="sm"><span class="small mute">${esc(lab)}</span>${done?`<b>${esc(uname(by)!=='—'?uname(by):x.empName)}</b><span class="small">${esc(t(i===0?'signedAt':i===1?'confirmedAt':i===2?'approvedAt':'validatedAt'))} ${esc(full(sg.at||h?.at))}</span>`:now?`<span class="small">${esc(i===0&&ret?t('waitFix'):t('waitingSig'))}</span>`:`<span class="small mute">${esc(t('notYet'))}</span>`}</span></li>`}).join('')}</ol>`}
 
 /* ---------- events ---------- */
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
@@ -1256,6 +1266,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='pstep'){const i=$('#c_pause');i.value=Math.max(0,Math.min(240,(+i.value||0)+ +b.dataset.d));upTot();return}
  if(a==='pane'){S.pane=b.dataset.p;vTpl($('#main'));return}
  if(a==='setlang'){if(L!==b.dataset.l){L=b.dataset.l;LS.set('ft-lang',L);document.documentElement.lang=L;render()}return}
+ if(a==='agvalidate'||a==='agreturn'){const x=byId('sheets',S.arg);const note=($('#note')?.value||'').trim();if(a==='agreturn'&&!note){toast(t('needNote'));$('#note')?.focus();return}
+  b.disabled=true;const okk=await write(()=>api('POST','/api/sheets/'+x.id+'/agency/'+(a==='agvalidate'?'validate':'return'),{note}),a==='agvalidate'?t('agValidated'):t('returned'));if(b.isConnected)b.disabled=false;if(okk)go('queue');return}
  if(a==='confirm'||a==='approve'||a==='return'){b.disabled=true;await decide(a,u);b.disabled=false;return}
  if(a==='delsheet'){if(!armed(b))return;if(await write(()=>api('DELETE','/api/sheets/'+S.arg),t('deleted')))go('list');return}
  if(a==='place'){S.place=S.place===b.dataset.t?null:b.dataset.t;edPalette();return}

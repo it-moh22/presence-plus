@@ -75,7 +75,7 @@ const SCHEMA = [
      pause int not null default 0,
      hours double precision not null default 0,
      vals jsonb not null default '{}'::jsonb,
-     status text not null check (status in ('a_confirmer','a_verifier','approuve','retourne')),
+     status text not null,
      sig_emp jsonb,
      sig_coord jsonb,
      sig_dir jsonb,
@@ -169,6 +169,10 @@ const SCHEMA = [
   `alter table users add column if not exists code_lock timestamptz`,
   `alter table sheets add column if not exists code_by text`,
   `alter table sheets add column if not exists code_at timestamptz`,
+  // after the director's approval, the employee's agency owner validates the sheet (status 'valide'); only then is it billable
+  `alter table sheets add column if not exists sig_agency jsonb`,
+  `alter table sheets drop constraint if exists sheets_status_check`,
+  `alter table sheets add constraint sheets_status_check check (status in ('a_confirmer','a_verifier','approuve','valide','retourne'))`,
   `alter table templates add column if not exists residence_id text`,
   `alter table sheets add column if not exists residence_id text`,
   `alter table invoices add column if not exists residence_id text`,
@@ -209,7 +213,14 @@ export async function migrate() {
     await query(`update users set username = split_part(username, '@', 1) where username like '%@demo.ca'`);
     console.log('Migration : connexion par nom d’utilisateur (ancienne colonne email renommée).');
   }
+  // before the agency validation step existed, an approved sheet was final and billable: keep it that way
+  const hadSheets = (await query(`select 1 from information_schema.tables where table_name = 'sheets'`)).rows.length;
+  const hadAgencyStep = (await query(`select 1 from information_schema.columns where table_name = 'sheets' and column_name = 'sig_agency'`)).rows.length;
   for (const s of SCHEMA) await query(s);
+  if (hadSheets && !hadAgencyStep) {
+    const r = await query(`update sheets set status = 'valide', sig_agency = jsonb_build_object('at', updated_at, 'by', null, 'auto', true) where status = 'approuve'`);
+    const n = r.rowCount ?? r.affectedRows; if (n) console.log(`Migration : ${n} feuille(s) déjà approuvée(s) considérée(s) comme validée(s) par l’agence.`);
+  }
   await toMultiResidence();
   const hasUsers = (await query('select 1 from users limit 1')).rows.length, hasAdmin = (await query(`select 1 from users where role = 'admin' limit 1`)).rows.length;
   if (hasUsers && !hasAdmin) console.log('Aucun compte administrateur : créez-en un avec « npm run make-admin -- <nom_utilisateur> <mot_de_passe> "<Nom complet>" ».');

@@ -11,6 +11,11 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - **Directeur(trice)** : approuve et signe ; crée les formulaires et les comptes de sa résidence (coordination et agent·e·s aux horaires) ; choisit les agences partenaires dans le marché ; consulte le tableau de bord (heures approuvées et en attente, par jour, agence, profession, employé ; copie CSV).
 - **Propriétaire d'agence** : voit les heures de son agence, gère ses employé(e)s et les **affecte aux résidences** où ils travaillent.
 
+**Validation par l'agence avant la facturation**
+- Après l'approbation de la direction, la feuille arrive dans l'onglet *À valider* du ou de la propriétaire de l'agence de l'employé·e. Il ou elle la valide (commentaire facultatif) ou la retourne à l'employé·e avec un commentaire obligatoire ; la feuille repasse alors par tout le circuit.
+- Seules les feuilles validées par l'agence peuvent être facturées. L'étape apparaît dans les signatures de la feuille et dans le journal d'activité.
+- Mise à jour d'une base existante : les feuilles déjà approuvées sont considérées comme validées par l'agence, pour ne pas bloquer la facturation en cours.
+
 **Code de présence en fin de quart**
 - Chaque coordonnateur·trice a, dans l'onglet *Code*, un code personnel à 6 chiffres qui change toutes les 15 minutes (compte à rebours). L'ancien code reste valide 1 minute.
 - Avant d'envoyer sa feuille, l'employé·e d'agence va voir la coordination et saisit ce code. La feuille et le journal d'activité indiquent avec quel code (donc par qui) la présence a été validée. Ensuite, le circuit habituel continue (à confirmer → à vérifier → approuvée).
@@ -193,6 +198,7 @@ Les tables sont créées automatiquement au démarrage (`server/db.js`).
 | POST/PUT | `/api/sheets`, `/api/sheets/:id` : créer / corriger et renvoyer | employé(e) (ses feuilles) |
 | POST | `/api/sheets/:id/confirm` | coordonnateur |
 | POST | `/api/sheets/:id/approve` | directeur |
+| POST | `/api/sheets/:id/agency/validate`, `/api/sheets/:id/agency/return` (commentaire obligatoire) | propriétaire de l’agence |
 | POST | `/api/sheets/:id/return` (commentaire obligatoire) | coordonnateur ou directeur, selon l'étape |
 | CRUD | `/api/templates`, `/api/settings` | directeur |
 | POST | `/api/agencies/:id/partner` : ajouter à la résidence / retirer | directeur |
@@ -205,7 +211,7 @@ Les tables sont créées automatiquement au démarrage (`server/db.js`).
 | PUT | `/api/me/availability` : disponibilités et téléphone | employé(e) d'agence |
 | POST/PUT/DELETE | `/api/assignments` : affecter un·e employé·e à une résidence | propriétaire d'agence |
 
-Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve`, ou `retourne` (l'employé corrige et renvoie).
+Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve` (direction) → `valide` (propriétaire de l'agence, facturable), ou `retourne` (l'employé corrige et renvoie).
 
 ### Sécurité en place
 - Mots de passe chiffrés (bcrypt), session signée (JWT) dans un cookie `httpOnly`, `secure` en production.

@@ -3,7 +3,7 @@ import { query } from './db.js';
 
 // action -> category (used by the filters)
 export const ACTIONS = {
-  sheet_submit: 'sheets', sheet_resubmit: 'sheets', sheet_confirm: 'sheets', sheet_approve: 'sheets', sheet_return: 'sheets', sheet_delete: 'sheets', sheet_pdf: 'sheets',
+  sheet_submit: 'sheets', sheet_resubmit: 'sheets', sheet_confirm: 'sheets', sheet_approve: 'sheets', sheet_return: 'sheets', sheet_validate: 'sheets', sheet_agreturn: 'sheets', sheet_delete: 'sheets', sheet_pdf: 'sheets',
   inv_send: 'invoices', inv_resend: 'invoices', inv_return: 'invoices', inv_approve: 'invoices', inv_paid: 'invoices', inv_message: 'invoices',
   tpl_create: 'forms', tpl_update: 'forms', tpl_delete: 'forms', settings_update: 'forms',
   user_create: 'users', user_update: 'users', user_delete: 'users', pw_change: 'users',
@@ -34,7 +34,7 @@ export async function backfillActivity() {
   if (n > 0) return;
   const users = new Map((await query('select * from users')).rows.map(u => [u.id, u]));
   const ags = new Map((await query('select id, name from agencies')).rows.map(a => [a.id, a.name]));
-  const SH = { submit: 'sheet_submit', resubmit: 'sheet_resubmit', confirm: 'sheet_confirm', approve: 'sheet_approve', return: 'sheet_return' };
+  const SH = { submit: 'sheet_submit', resubmit: 'sheet_resubmit', confirm: 'sheet_confirm', approve: 'sheet_approve', return: 'sheet_return', validate: 'sheet_validate', agreturn: 'sheet_agreturn' };
   const IV = { send: 'inv_send', resend: 'inv_resend', return: 'inv_return', approve: 'inv_approve', paid: 'inv_paid', message: 'inv_message' };
   let k = 0;
   for (const s of (await query('select * from sheets')).rows) for (const h of s.history || []) {

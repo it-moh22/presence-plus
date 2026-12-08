@@ -71,14 +71,17 @@ export async function seedDemo() {
     if (status === 'a_verifier' || status === 'approuve') { sc = { d: sigs[1], at: at(17), by: coord }; hist.push({ at: at(17), by: coord, action: 'confirm' }); }
     if (status === 'approuve') { sd = { d: sigs[2], at: at(20), by: 'u-dir' }; hist.push({ at: at(20), by: 'u-dir', action: 'approve' }); }
     if (status === 'retourne') hist.push({ at: at(17), by: coord, action: 'return', note: 'L’heure de fin ne correspond pas au registre de présence. Merci de corriger.' });
+    // the agency owner validates approved sheets the next morning (the last few wait for them)
+    let sa = null;
+    if (status === 'approuve' && back > 9) { const ow = { 'ag-soins': 'u-own1', 'ag-relais': 'u-own2', 'ag-aide': 'u-own3' }[e[4]]; const t9 = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 9).toISOString(); sa = { at: t9, by: ow }; hist.push({ at: t9, by: ow, action: 'validate' }); status = 'valide'; }
     const usePdf = k >= 22;
-    const vals = usePdf ? { urgence: true, ...(status === 'approuve' ? { paie: true, note: k % 3 === 0 ? 'Arrivée à l’heure, bon travail.' : '' } : {}) }
+    const vals = usePdf ? { urgence: true, ...(status === 'approuve' || status === 'valide' ? { paie: true, note: k % 3 === 0 ? 'Arrivée à l’heure, bon travail.' : '' } : {}) }
       : { unite: fields[0].opts[k % 4], remplace: k % 4 === 1 ? 'Line Beaulieu' : '', remarques: k % 5 === 2 ? 'Résident chambre 214 : chute sans blessure, rapport rempli.' : '' };
     const T = usePdf ? { ...tplPdf, fields: pdfDemo.fields } : { ...tpl, fields };
-    await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,sig_coord,sig_dir,history,created_at,updated_at,tpl_pdf)
-      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$21,$22) on conflict (id) do nothing`,
+    await query(`insert into sheets (id,employee_id,emp_name,agency_id,template_id,tpl_name,tpl_desc,tpl_fields,profession,date,start_time,end_time,pause,hours,vals,status,sig_emp,sig_coord,sig_dir,history,created_at,updated_at,tpl_pdf,sig_agency)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$21,$22,$23) on conflict (id) do nothing`,
     ['demo-' + String(k + 1).padStart(3, '0'), e[0], e[2], e[4], T.id, T.name, T.desc, J(T.fields), e[5], date, sh[0], sh[1], sh[2], hours(sh[0], sh[1], sh[2]),
-      J(vals), status, J({ d: sigs[0], at: at(16), by: e[0] }), sc && J(sc), sd && J(sd), J(hist), at(16), usePdf ? J(tplPdf.pdf) : null]);
+      J(vals), status, J({ d: sigs[0], at: at(16), by: e[0] }), sc && J(sc), sd && J(sd), J(hist), at(16), usePdf ? J(tplPdf.pdf) : null, sa && J(sa)]);
   }
 
   // agreed hourly rates and invoice details per agency
@@ -116,7 +119,7 @@ export async function seedDemo() {
     ['inv-demo-3', 'ag-aide', 'u-own3', 'a_corriger'],
   ];
   for (const [iid, aid, owner, status] of plan) {
-    const sh = (await query(`select * from sheets where agency_id = $1 and status = 'approuve' and date <= $2 order by date, start_time`, [aid, cutoff])).rows;
+    const sh = (await query(`select * from sheets where agency_id = $1 and status = 'valide' and date <= $2 order by date, start_time`, [aid, cutoff])).rows;
     if (!sh.length) continue;
     const lines = sh.map(x => lineFromSheet(x, billing[aid].rates));
     const history = [{ at: atDays(12), by: owner, action: 'create' }, { at: atDays(12, 11), by: owner, action: 'send' }];

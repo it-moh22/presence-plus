@@ -60,7 +60,7 @@ const sheetOut = r => ({
   id: r.id, employeeId: r.employee_id, empName: r.emp_name, agencyId: r.agency_id, residenceId: r.residence_id, templateId: r.template_id,
   tplName: r.tpl_name, tplDesc: r.tpl_desc, tplFields: r.tpl_fields, profession: r.profession, date: r.date,
   start: r.start_time, end: r.end_time, pause: r.pause, hours: Number(r.hours), values: r.vals, status: r.status,
-  sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, history: r.history, codeBy: r.code_by || null, codeAt: r.code_at || null, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
+  sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, sigAgency: r.sig_agency || null, history: r.history, codeBy: r.code_by || null, codeAt: r.code_at || null, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
 });
 const userOut = (r, withLogin) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', residenceId: r.residence_id || '', profession: r.profession,
   ...(withLogin ? { username: r.username, phone: r.phone || '', avail: r.avail || {} } : {}) });
@@ -662,7 +662,7 @@ app.put('/api/sheets/:id', auth, need('agence_employe'), wrap(async (req, res) =
   await canWorkThere(req.user, s.residence_id, v.date);
   const history = [...(s.history || []), { at, by: req.user.id, action: 'resubmit' }];
   await query(`update sheets set template_id=$1, tpl_name=$2, tpl_desc=$3, tpl_fields=$4, profession=$5, date=$6, start_time=$7, end_time=$8, pause=$9, hours=$10, vals=$11,
-    status='a_confirmer', sig_emp=$12, sig_coord=null, sig_dir=null, history=$13, tpl_pdf=$14, updated_at=now() where id=$15`,
+    status='a_confirmer', sig_emp=$12, sig_coord=null, sig_dir=null, sig_agency=null, history=$13, tpl_pdf=$14, updated_at=now() where id=$15`,
   [tpl.id, tpl.name, tpl.description, JSON.stringify(fields), v.profession, v.date, v.start, v.end, v.pause, v.hours, JSON.stringify(v.vals), JSON.stringify({ d: v.d, at, by: req.user.id }), JSON.stringify(history),
     tpl.kind === 'pdf' && tpl.pdf ? JSON.stringify(tpl.pdf) : null, s.id]);
   await logAct(req.user, 'sheet_resubmit', { type: 'sheet', id: s.id, agencyId: s.agency_id, residenceId: s.residence_id, meta: { emp: s.emp_name, date: v.date, profession: v.profession } }, at);
@@ -689,6 +689,24 @@ app.post('/api/sheets/:id/:action(confirm|approve|return)', auth, need('coordonn
     else await query(`update sheets set status='approuve', sig_dir=$1, history=$2, vals=$3, updated_at=now() where id=$4`, [JSON.stringify({ d, at, by: u.id }), history, vals, s.id]);
   }
   await logAct(u, 'sheet_' + action, { type: 'sheet', id: s.id, agencyId: s.agency_id, residenceId: s.residence_id, meta: { ...sheetMeta(s), ...(note ? { note: note.slice(0, 200) } : {}) } }, at);
+  res.json({ ok: true });
+}));
+
+// last step: the employee's agency owner validates the approved sheet (it becomes billable), or returns it to the employee
+app.post('/api/sheets/:id/agency/:action(validate|return)', auth, need('agence_proprio'), wrap(async (req, res) => {
+  const s = await loadSheet(req.params.id), u = req.user, action = req.params.action, at = now();
+  if (s.agency_id !== u.agency_id) throw notFound();
+  if (s.status !== 'approuve') throw new HttpError(409, 'wrong_status');
+  const note = str(req.body.note, 500);
+  const hAction = action === 'validate' ? 'validate' : 'agreturn';
+  const history = JSON.stringify([...(s.history || []), { at, by: u.id, action: hAction, ...(note ? { note } : {}) }]);
+  if (action === 'return') {
+    if (!note) throw bad('note_required');
+    await query(`update sheets set status='retourne', sig_coord=null, sig_dir=null, sig_agency=null, history=$1, updated_at=now() where id=$2`, [history, s.id]);
+  } else {
+    await query(`update sheets set status='valide', sig_agency=$1, history=$2, updated_at=now() where id=$3`, [JSON.stringify({ at, by: u.id, ...(note ? { note } : {}) }), history, s.id]);
+  }
+  await logAct(u, 'sheet_' + hAction, { type: 'sheet', id: s.id, agencyId: s.agency_id, residenceId: s.residence_id, meta: { ...sheetMeta(s), ...(note ? { note: note.slice(0, 200) } : {}) } }, at);
   res.json({ ok: true });
 }));
 
@@ -783,7 +801,7 @@ app.post('/api/invoices', auth, need('agence_proprio'), wrap(async (req, res) =>
   if (!pr) throw bad('inv_residence');
   const ag = await loadAgency(u.agency_id);
   const taken = await billedElsewhere(u.agency_id, null);
-  const sh = (await query(`select * from sheets where agency_id = $1 and residence_id = $2 and status = 'approuve' and date >= $3 and date <= $4 order by date, start_time`, [u.agency_id, rid, from, to])).rows;
+  const sh = (await query(`select * from sheets where agency_id = $1 and residence_id = $2 and status = 'valide' and date >= $3 and date <= $4 order by date, start_time`, [u.agency_id, rid, from, to])).rows;
   const lines = sh.filter(s => !taken.has(s.id)).map(s => lineFromSheet(s, { ...(ag.rates || {}), ...(pr.rates || {}) }));
   const t = totals(lines, true), iid = id();
   await query(`insert into invoices (id,agency_id,number,period_from,period_to,status,lines,taxable,subtotal,tps,tvq,total,history,created_by,residence_id)
@@ -845,7 +863,7 @@ app.post('/api/invoices/:id/send', auth, need('agence_proprio'), wrap(async (req
   if (sids.length) {
     const r = await query('select id, status, agency_id, residence_id from sheets where id = any($1)', [sids]);
     const m = new Map(r.rows.map(x => [x.id, x]));
-    if (sids.some(sid => m.get(sid)?.status !== 'approuve' || m.get(sid)?.agency_id !== v.agency_id || m.get(sid)?.residence_id !== v.residence_id)) throw bad('inv_not_approved');
+    if (sids.some(sid => m.get(sid)?.status !== 'valide' || m.get(sid)?.agency_id !== v.agency_id || m.get(sid)?.residence_id !== v.residence_id)) throw bad('inv_not_approved');
     const taken = await billedElsewhere(v.agency_id, v.id);
     if (sids.some(sid => taken.has(sid))) throw bad('inv_dup');
   }

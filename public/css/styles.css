@@ -834,3 +834,5 @@ button.ev:active { background: var(--fill) }
 .codeok { display: flex; gap: 8px; align-items: flex-start; background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ink); border-radius: 12px; padding: 10px 12px; margin: 0 0 14px; font-size: .875rem }
 .codeok .i { width: 18px; height: 18px; color: var(--ok); flex-shrink: 0; margin-top: 1px }
 @media (prefers-reduced-motion: reduce) { .codebar i { transition: none } }
+.ro-agency { --fc: light-dark(#a35a00, #ffb65c) }
+.st-valide { color: light-dark(#0b6b62, #5fd3c4); background: color-mix(in srgb, currentColor 16%, transparent) }
