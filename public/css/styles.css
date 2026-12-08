@@ -10,13 +10,13 @@
   color-scheme: light dark;
   /* Calm clinical blue: trustworthy, quiet, easy on the eyes on long shifts.
      Accent passes WCAG AA on white (light) and on the dark panel (dark). Red is kept for errors and returns only. */
-  --bg: light-dark(#f2f5f9, #0a0f16);
-  --panel: light-dark(#ffffff, #131a23);
-  --panel2: light-dark(#f7f9fc, #1a232f);
-  --fill: light-dark(rgba(40, 80, 130, .10), rgba(255, 255, 255, .12));
-  --ink: light-dark(#0f1b2a, #e9f0f8);
-  --mute: light-dark(#56677b, #95a5b8);
-  --line: light-dark(rgba(16, 42, 78, .10), rgba(255, 255, 255, .09));
+  --bg: light-dark(#f4f5f7, #0c0e12);
+  --panel: light-dark(#ffffff, #16191f);
+  --panel2: light-dark(#f8f9fa, #1d2128);
+  --fill: light-dark(rgba(60, 64, 72, .09), rgba(255, 255, 255, .11));
+  --ink: light-dark(#14171c, #eceef2);
+  --mute: light-dark(#5e6570, #9aa1ac);
+  --line: light-dark(rgba(20, 24, 32, .09), rgba(255, 255, 255, .09));
   --acc: light-dark(#1a62d6, #5aa0ff);
   --accInk: light-dark(#ffffff, #06111e);
   --accSoft: light-dark(#a8c7f2, #2b4c78);
@@ -24,16 +24,26 @@
   --danger: light-dark(#c42b36, #ff7b82);
   --navy: #0e2a4b;
   --bar: light-dark(rgba(14, 42, 75, .90), rgba(9, 18, 30, .86));
-  --tabbar: light-dark(rgba(255, 255, 255, .82), rgba(19, 26, 35, .82));
+  --tabbar: light-dark(rgba(255, 255, 255, .82), rgba(22, 25, 31, .82));
   --rose: light-dark(#eaf1fb, #162131);
   --rose2: light-dark(#f4f8fd, #111a27);
   --rule: light-dark(#c6d7ee, #2b3e58);
   --ok: light-dark(#17784f, #5fd39a);
   --warn: light-dark(#a05400, #ffb65c);
   --info: light-dark(#5a46c2, #b3a8ff);
+  /* Chart series: blue = done/approved, amber = waiting. Amber contrasts with blue without reading as an error. */
+  --pend: light-dark(#f2a33a, #e8a33d);
+  /* Bold status fills: readable at a glance, same meaning everywhere.
+     red = needs a fix, yellow = to check, green = approved/paid, teal = validated, blue = submitted. */
+  --sRed: light-dark(#d92d20, #e5484d);
+  --sYel: light-dark(#ffcc00, #ffd23f);
+  --sYelInk: #2b2100;
+  --sGrn: light-dark(#16803c, #2fa35a);
+  --sTeal: light-dark(#0b7a70, #1f9e92);
+  --sBlue: light-dark(#1a62d6, #3b82f6);
   --r: 14px;
   --r-lg: 20px;
-  --shadow: 0 1px 2px rgba(10, 30, 60, .06), 0 8px 24px -12px rgba(10, 30, 60, .20);
+  --shadow: 0 1px 2px rgba(16, 20, 28, .06), 0 8px 24px -12px rgba(16, 20, 28, .20);
   --tabh: 0px;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
@@ -202,7 +212,15 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px max(4vw, 16px) calc(48px
 .kpi.hi span { color: inherit; opacity: .85 }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .8125rem; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, currentColor 13%, transparent) }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
-.st-a_confirmer { color: var(--warn) } .st-a_verifier { color: var(--info) } .st-approuve { color: var(--ok) } .st-retourne { color: var(--danger) }
+.chip.solid, .st-a_confirmer, .st-a_verifier, .st-retourne, .st-valide, .ist-envoyee, .ist-a_corriger, .ist-payee { font-weight: 700; color: #fff; letter-spacing: .01em }
+.chip.solid::before, .st-a_confirmer::before, .st-a_verifier::before, .st-retourne::before, .st-valide::before, .ist-envoyee::before, .ist-a_corriger::before, .ist-payee::before { background: currentColor; opacity: .9 }
+.st-a_confirmer { background: var(--sBlue) }
+.st-a_verifier, .ist-envoyee { background: var(--sYel); color: var(--sYelInk) }
+.st-retourne, .ist-a_corriger { background: var(--sRed) }
+.st-approuve, .ist-approuvee { color: var(--ok); font-weight: 700; background: color-mix(in srgb, var(--ok) 15%, transparent) }
+.st-valide { background: var(--sTeal) }
+.ist-payee { background: var(--sGrn) }
+.ist-brouillon { color: var(--mute) }
 table { width: 100%; border-collapse: collapse; font-size: .9375rem }
 th { text-align: left; font-size: .8125rem; color: var(--mute); font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--line) }
 td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle }
@@ -214,7 +232,7 @@ tr.click:hover td { background: var(--accTint) }
 .bars .row::before { display: none }
 .bars .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .bars .trk { height: 10px; background: var(--fill); border-radius: 5px; display: flex; overflow: hidden }
-.bars .a { background: var(--acc) } .bars .b { background: var(--accSoft) }
+.bars .a { background: var(--acc) } .bars .b { background: var(--pend) }
 .bars .v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600 }
 .legend { display: flex; gap: 16px; font-size: .875rem; color: var(--mute); flex-wrap: wrap }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px }
@@ -325,7 +343,6 @@ tr.click:hover td { background: var(--accTint) }
 
 
 /* ---------- invoices ---------- */
-.ist-brouillon { color: var(--mute) } .ist-envoyee { color: var(--info) } .ist-a_corriger { color: var(--acc) } .ist-approuvee { color: var(--ok) } .ist-payee { color: var(--ok); background: color-mix(in srgb, var(--ok) 22%, transparent) }
 .chipbar { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 0 14px; padding: 2px }
 .chipbar button { flex: none; border: 0; border-radius: 999px; padding: 8px 14px; min-height: 38px; background: var(--panel); box-shadow: var(--shadow); font-weight: 600; font-size: .875rem; color: var(--ink); cursor: pointer; transition: transform .12s var(--ease) }
 .chipbar button:active { transform: scale(.96) }
@@ -837,7 +854,6 @@ button.ev:active { background: var(--fill) }
 .codeok .i { width: 18px; height: 18px; color: var(--ok); flex-shrink: 0; margin-top: 1px }
 @media (prefers-reduced-motion: reduce) { .codebar i { transition: none } }
 .ro-agency { --fc: light-dark(#a35a00, #ffb65c) }
-.st-valide { color: light-dark(#0b6b62, #5fd3c4); background: color-mix(in srgb, currentColor 16%, transparent) }
 /* date range filter on the sheet lists */
 .frange { display: flex; gap: 8px; flex: 1 1 320px; max-width: 400px }
 .frange label { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; font-size: .8125rem; font-weight: 600; color: var(--mute) }
