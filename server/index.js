@@ -21,7 +21,7 @@ const JWT_SECRET = process.env.JWT_SECRET || (PROD ? null : 'dev-secret-change-m
 if (!JWT_SECRET) { console.error('JWT_SECRET is required in production. Set it in your environment.'); process.exit(1); }
 const COOKIE = 'ft_session';
 
-const ROLES = ['directeur', 'coordonnateur', 'agence_proprio', 'agence_employe'];
+const ROLES = ['admin', 'directeur', 'coordonnateur', 'agent_horaire', 'agence_proprio', 'agence_employe'];
 const FTYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'date', 'time'];
 const DEFPROF = ['Préposé(e) aux bénéficiaires (PAB)', 'Infirmier(ère) auxiliaire', 'Infirmier(ère)', 'Aide de service', 'Cuisinier(ère)', 'Entretien ménager'];
 
@@ -62,7 +62,7 @@ const sheetOut = r => ({
   sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, history: r.history, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
 });
 const userOut = (r, withLogin) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', residenceId: r.residence_id || '', profession: r.profession,
-  ...(withLogin ? { username: r.username, isAdmin: !!r.is_admin, phone: r.phone || '', avail: r.avail || {} } : {}) });
+  ...(withLogin ? { username: r.username, phone: r.phone || '', avail: r.avail || {} } : {}) });
 const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, kind: r.kind || 'form', pdf: r.pdf || null, residenceId: r.residence_id, createdAt: r.created_at });
 // full: the director (every agency, to browse and compare) or the agency owner (their own)
 // partner / agreed: for the director, whether the agency works in their residence and the rates agreed with it
@@ -85,7 +85,7 @@ async function loadResidence(rid) {
   if (!r) throw notFound();
   return r;
 }
-const isStaff = u => u.role === 'directeur' || u.role === 'coordonnateur';
+const isStaff = u => u.role === 'directeur' || u.role === 'coordonnateur' || u.role === 'agent_horaire';
 // the residence a director or coordinator works in
 function myRes(u) { if (!isStaff(u) || !u.residence_id) throw forbid(); return u.residence_id; }
 async function partnerOf(rid, aid) { return (await query('select * from partners where residence_id = $1 and agency_id = $2', [rid, aid])).rows[0] || null; }
@@ -111,7 +111,7 @@ async function auth(req, res, next) {
   } catch (e) { res.status(401).json({ error: 'unauthenticated' }); }
 }
 const need = (...roles) => (req, res, next) => (roles.includes(req.user.role) ? next() : res.status(403).json({ error: 'forbidden' }));
-const needAdmin = (req, res, next) => (req.user.is_admin ? next() : res.status(403).json({ error: 'forbidden' }));
+const needAdmin = (req, res, next) => (req.user.role === 'admin' ? next() : res.status(403).json({ error: 'forbidden' }));
 
 // very small login rate limit: 10 failed attempts per IP per 15 minutes
 const fails = new Map();
@@ -125,19 +125,16 @@ app.get('/api/status', wrap(async (req, res) => {
   res.json({ needsSetup: r.rows[0].n === 0, name: rs.length === 1 ? rs[0].name : '', demo: !!s.demo });
 }));
 
-// first start: the first residence and its director, who can then add other residences
+// first start: the platform administrator, who then creates the residences and the agencies
 app.post('/api/setup', wrap(async (req, res) => {
   const r = await query('select count(*)::int as n from users');
   if (r.rows[0].n > 0) throw forbid();
-  const residence = str(req.body.residence, 80), name = str(req.body.name, 80), username = uname(req.body.username), password = req.body.password;
-  if (!residence || !name) throw bad();
+  const name = str(req.body.name, 80), username = uname(req.body.username), password = req.body.password;
+  if (!name) throw bad();
   if (!isUsername(username)) throw bad('bad_username');
   if (typeof password !== 'string' || password.length < 8) throw bad('weak_password');
-  const rid = 'res-' + crypto.randomBytes(5).toString('hex');
-  await query('insert into residences (id, name, professions) values ($1, $2, $3)', [rid, residence, JSON.stringify(DEFPROF)]);
   const uid = id();
-  await query('insert into users (id,username,name,role,residence_id,is_admin,password_hash) values ($1,$2,$3,$4,$5,true,$6)', [uid, username, name, 'directeur', rid, await bcrypt.hash(password, 10)]);
-  await defaultTemplate(rid);
+  await query('insert into users (id,username,name,role,password_hash) values ($1,$2,$3,$4,$5)', [uid, username, name, 'admin', await bcrypt.hash(password, 10)]);
   setSession(res, uid);
   res.json({ ok: true });
 }));
@@ -204,7 +201,14 @@ app.get('/api/data', auth, wrap(async (req, res) => {
   const ord = 'order by date desc, created_at desc';
   const [allAg, settings] = await Promise.all([query('select * from agencies order by name'), getSettings()]);
   let users = [], sheets = [], templates = [], invoices = [], agencies = [], residences = [], assignments = [];
-  if (isStaff(u)) {
+  if (u.role === 'admin') {
+    // the platform: every residence and agency, and the people who run them
+    residences = (await query('select * from residences order by name')).rows;
+    const prs = (await query('select residence_id, agency_id from partners')).rows;
+    const emps = (await query(`select agency_id, count(*)::int as n from users where role = 'agence_employe' group by agency_id`)).rows;
+    agencies = allAg.rows.map(a => ({ ...agOut(a, true, null), partnerOf: prs.filter(p => p.agency_id === a.id).map(p => p.residence_id), employees: emps.find(e => e.agency_id === a.id)?.n || 0 }));
+    users = (await query(`select * from users where role in ('admin','directeur','agence_proprio') order by name`)).rows.map(r => userOut(r, true));
+  } else if (isStaff(u)) {
     const rid = myRes(u), dir = u.role === 'directeur';
     const prs = new Map((await query('select * from partners where residence_id = $1', [rid])).rows.map(p => [p.agency_id, p]));
     residences = (await query('select * from residences where id = $1', [rid])).rows;
@@ -226,7 +230,7 @@ app.get('/api/data', auth, wrap(async (req, res) => {
     residences = (await query('select * from residences where id = any($1) order by name', [rids])).rows;
     const ag = allAg.rows.find(a => a.id === aid);
     agencies = ag ? [{ ...agOut(ag, own, prs[0]), ...(own ? { agreedBy: Object.fromEntries(prs.map(p => [p.residence_id, p.rates || {}])), partnerOf: prs.map(p => p.residence_id) } : {}) }] : [];
-    users = (await query(`select * from users where ${own ? 'agency_id' : 'id'} = $1 or (residence_id = any($2) and role in ('directeur','coordonnateur')) order by name`, [own ? aid : u.id, rids])).rows
+    users = (await query(`select * from users where ${own ? 'agency_id' : 'id'} = $1 or (residence_id = any($2) and role in ('directeur','coordonnateur','agent_horaire')) order by name`, [own ? aid : u.id, rids])).rows
       .map(r => userOut(r, own ? r.agency_id === aid : r.id === u.id));
     if (own) invoices = (await query('select * from invoices where agency_id = $1 order by created_at desc', [aid])).rows;
     // the employee gets the forms of the residences they are assigned to now (or soon)
@@ -335,8 +339,7 @@ function profileIn(b, cur = {}) {
 }
 // a director may edit an agency's details only while nobody runs it (no owner account yet)
 async function ownedAgency(aid) { return !!(await query(`select 1 from users where agency_id = $1 and role = 'agence_proprio' limit 1`, [aid])).rows[0]; }
-app.post('/api/agencies', auth, need('directeur'), wrap(async (req, res) => {
-  const rid = myRes(req.user);
+app.post('/api/agencies', auth, needAdmin, wrap(async (req, res) => {
   const name = str(req.body.name, 80); if (!name) throw bad();
   const o = req.body.owner;
   let owner = null;
@@ -349,7 +352,6 @@ app.post('/api/agencies', auth, need('directeur'), wrap(async (req, res) => {
   }
   const aid = id();
   await query('insert into agencies (id,name,phone,profile) values ($1,$2,$3,$4)', [aid, name, str(req.body.phone, 30), JSON.stringify(profileIn({ email: req.body.email }))]);
-  if (req.body.partner !== false) await query('insert into partners (residence_id, agency_id) values ($1, $2)', [rid, aid]);
   await logAct(req.user, 'ag_invite', { type: 'agency', id: aid, agencyId: aid, meta: { name } });
   if (owner) {
     const uid = id();
@@ -358,9 +360,9 @@ app.post('/api/agencies', auth, need('directeur'), wrap(async (req, res) => {
   }
   res.json({ ok: true, id: aid });
 }));
-app.put('/api/agencies/:id', auth, need('directeur'), wrap(async (req, res) => {
+app.put('/api/agencies/:id', auth, need('directeur', 'admin'), wrap(async (req, res) => {
   const a = await loadAgency(req.params.id);
-  if (await ownedAgency(a.id)) throw new HttpError(409, 'agency_owned');
+  if (req.user.role !== 'admin' && await ownedAgency(a.id)) throw new HttpError(409, 'agency_owned');
   const name = str(req.body.name, 80); if (!name) throw bad();
   await query('update agencies set name=$1, phone=$2 where id=$3', [name, str(req.body.phone, 30), a.id]);
   await logAct(req.user, 'ag_update', { type: 'agency', id: a.id, agencyId: a.id, meta: { name } });
@@ -388,25 +390,35 @@ app.put('/api/agencies/:id/profile', auth, need('directeur', 'agence_proprio'), 
   await logAct(req.user, 'ag_profile', { type: 'agency', id: a.id, agencyId: a.id, meta: { name } });
   res.json({ ok: true });
 }));
-app.delete('/api/agencies/:id', auth, need('directeur'), wrap(async (req, res) => {
-  const rid = myRes(req.user), a = await loadAgency(req.params.id);
+app.delete('/api/agencies/:id', auth, needAdmin, wrap(async (req, res) => {
+  const a = await loadAgency(req.params.id);
   const r = await query('select count(*)::int as n from users where agency_id = $1', [a.id]);
   if (r.rows[0].n > 0) throw new HttpError(409, 'agency_has_users');
-  const o = await query('select count(*)::int as n from partners where agency_id = $1 and residence_id <> $2', [a.id, rid]);
-  if (o.rows[0].n > 0) throw new HttpError(409, 'agency_elsewhere');
+  if ((await query('select 1 from sheets where agency_id = $1 limit 1', [a.id])).rows[0]) throw new HttpError(409, 'agency_has_sheets');
   await query('delete from agencies where id = $1', [a.id]);
   await logAct(req.user, 'ag_delete', { type: 'agency', id: a.id, meta: { name: a.name } });
   res.json({ ok: true });
 }));
 
 /* ---------- users ---------- */
-// a director manages their residence's staff; an agency owner manages their employees
+// The admin creates directors (for a residence) and agency owners (for an agency).
+// A director creates the residence's supervisors and scheduling agents; an agency owner creates their employees.
+const DIR_CREATES = ['coordonnateur', 'agent_horaire'];
 async function userInput(req, existing) {
   const me = req.user;
   const name = str(req.body.name, 80), username = uname(req.body.username);
   let role = req.body.role, agencyId = null, residenceId = null;
   if (me.role === 'agence_proprio') { role = 'agence_employe'; agencyId = me.agency_id; }
-  else { if (!['directeur', 'coordonnateur'].includes(role)) throw bad(); residenceId = me.residence_id; }
+  else if (me.role === 'admin') {
+    if (existing?.role === 'admin') { role = 'admin'; }
+    else if (role === 'directeur') { residenceId = existing?.residence_id || str(req.body.residenceId, 80); if (!(await loadResidence(residenceId).catch(() => null))) throw bad('residence'); }
+    else if (role === 'agence_proprio') { agencyId = existing?.agency_id || str(req.body.agencyId, 80); if (!(await query('select 1 from agencies where id = $1', [agencyId])).rows[0]) throw bad('agency'); }
+    else throw bad('role');
+  } else {
+    // a director keeps an existing director as director, but only creates the roles below
+    if (!(DIR_CREATES.includes(role) || (role === 'directeur' && existing?.role === 'directeur'))) throw bad('role');
+    residenceId = me.residence_id;
+  }
   if (!name) throw bad();
   if (!isUsername(username)) throw bad('bad_username');
   if (existing && existing.id === me.id && role !== me.role) throw bad('cannot_change_own_role');
@@ -415,10 +427,11 @@ async function userInput(req, existing) {
   return { name, username, role, agencyId, residenceId, profession: str(req.body.profession, 80), phone: str(req.body.phone, 30), password };
 }
 function canManage(me, target) {
+  if (me.role === 'admin') return ['directeur', 'agence_proprio'].includes(target.role) || target.id === me.id;
   if (me.role === 'directeur') return isStaff(target) && target.residence_id === me.residence_id;
   return me.role === 'agence_proprio' && target.role === 'agence_employe' && target.agency_id === me.agency_id;
 }
-app.post('/api/users', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
+app.post('/api/users', auth, need('admin', 'directeur', 'agence_proprio'), wrap(async (req, res) => {
   const v = await userInput(req, null), nu = id();
   try {
     await query('insert into users (id,username,name,role,agency_id,residence_id,profession,password_hash,phone) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
@@ -427,7 +440,7 @@ app.post('/api/users', auth, need('directeur', 'agence_proprio'), wrap(async (re
   await logAct(req.user, 'user_create', { type: 'user', id: nu, agencyId: v.agencyId, meta: { name: v.name, role: v.role } });
   res.json({ ok: true });
 }));
-app.put('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
+app.put('/api/users/:id', auth, need('admin', 'directeur', 'agence_proprio'), wrap(async (req, res) => {
   const t = (await query('select * from users where id = $1', [req.params.id])).rows[0];
   if (!t) throw notFound();
   if (!canManage(req.user, t)) throw forbid();
@@ -439,7 +452,7 @@ app.put('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(async 
   await logAct(req.user, 'user_update', { type: 'user', id: t.id, agencyId: v.agencyId, meta: { name: v.name, role: v.role, ...(t.role !== v.role ? { from: t.role } : {}), ...(v.password ? { pw: true } : {}) } });
   res.json({ ok: true });
 }));
-app.delete('/api/users/:id', auth, need('directeur', 'agence_proprio'), wrap(async (req, res) => {
+app.delete('/api/users/:id', auth, need('admin', 'directeur', 'agence_proprio'), wrap(async (req, res) => {
   const t = (await query('select * from users where id = $1', [req.params.id])).rows[0];
   if (!t) throw notFound();
   if (t.id === req.user.id || !canManage(req.user, t)) throw forbid();

@@ -138,9 +138,11 @@ export async function seedDemo() {
   // everything above happened at Bellagio
   for (const t of ['templates', 'sheets', 'invoices']) await query(`update ${t} set residence_id = 'res-bellagio' where residence_id is null`);
   await query(`update users set residence_id = 'res-bellagio' where id in ('u-dir','u-coord1','u-coord2')`);
-  await query(`update users set is_admin = true where id = 'u-dir'`);
+  // the platform administrator: the only one who creates residences and agencies
+  await query('insert into users (id,username,name,role,password_hash) values ($1,$2,$3,$4,$5) on conflict (id) do nothing', ['u-admin', 'admin', 'Administration Présence+', 'admin', hash]);
   // the other residences' staff
-  const staff = [['u-dir2', 'isabelle', 'Isabelle Tremblay', 'directeur', 'res-jardins'], ['u-coord3', 'hugo', 'Hugo Gauthier', 'coordonnateur', 'res-jardins'], ['u-dir3', 'chantal', 'Chantal Leblanc', 'directeur', 'res-manoir']];
+  const staff = [['u-dir2', 'isabelle', 'Isabelle Tremblay', 'directeur', 'res-jardins'], ['u-coord3', 'hugo', 'Hugo Gauthier', 'coordonnateur', 'res-jardins'], ['u-dir3', 'chantal', 'Chantal Leblanc', 'directeur', 'res-manoir'],
+    ['u-hor1', 'julie', 'Julie Lavoie', 'agent_horaire', 'res-bellagio'], ['u-hor2', 'genevieve', 'Geneviève Bouchard', 'agent_horaire', 'res-jardins']];
   for (const [uid, un, name, role, rid] of staff) await query('insert into users (id,username,name,role,residence_id,password_hash) values ($1,$2,$3,$4,$5,$6) on conflict (id) do nothing', [uid, un, name, role, rid, hash]);
   // which agency works where (Bellagio keeps the rates it agreed on)
   const P = [['res-bellagio', 'ag-soins'], ['res-bellagio', 'ag-relais'], ['res-bellagio', 'ag-aide'], ['res-jardins', 'ag-soins'], ['res-jardins', 'ag-relais'], ['res-jardins', 'ag-vigie'], ['res-manoir', 'ag-aide'], ['res-manoir', 'ag-estrie']];

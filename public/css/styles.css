@@ -814,3 +814,9 @@ button.ev:active { background: var(--fill) }
   .avweek .avb { min-height: 52px }
 }
 @media (prefers-reduced-motion: reduce) { .avb { transition: none } .avb:active { transform: none } }
+.plsheet { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: .75rem; white-space: nowrap }
+.plsheet .chip { font-size: .6875rem; padding: 1px 7px }
+.plag { background: var(--panel2) }
+.plag .btn .i { width: 16px; height: 16px; margin-right: 4px }
+.warnt { color: var(--warn); font-weight: 600 }
+.plag .asgm { display: flex; flex-direction: column; gap: 2px; min-width: 0 }

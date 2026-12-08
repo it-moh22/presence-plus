@@ -8,7 +8,8 @@
     "dev": "node --watch server/index.js",
     "start": "node server/index.js",
     "seed": "node server/seed.js",
-    "seed:reset": "node server/seed.js --reset"
+    "seed:reset": "node server/seed.js --reset",
+    "make-admin": "node server/make-admin.js"
   },
   "engines": {
     "node": ">=20"

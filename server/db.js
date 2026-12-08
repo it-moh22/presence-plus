@@ -45,7 +45,7 @@ const SCHEMA = [
      id text primary key,
      username text not null unique,
      name text not null,
-     role text not null check (role in ('directeur','coordonnateur','agence_proprio','agence_employe')),
+     role text not null,
      agency_id text references agencies(id) on delete restrict,
      profession text not null default '',
      password_hash text not null,
@@ -159,6 +159,9 @@ const SCHEMA = [
   `alter table users add column if not exists residence_id text references residences(id) on delete set null`,
   `alter table users add column if not exists is_admin boolean not null default false`,
   `alter table users add column if not exists phone text not null default ''`,
+  // roles: the platform admin and the residence's scheduling agent were added later
+  `alter table users drop constraint if exists users_role_check`,
+  `alter table users add constraint users_role_check check (role in ('admin','directeur','coordonnateur','agent_horaire','agence_proprio','agence_employe'))`,
   `alter table users add column if not exists avail jsonb not null default '{}'::jsonb`,
   `alter table templates add column if not exists residence_id text`,
   `alter table sheets add column if not exists residence_id text`,
@@ -202,6 +205,8 @@ export async function migrate() {
   }
   for (const s of SCHEMA) await query(s);
   await toMultiResidence();
+  const hasUsers = (await query('select 1 from users limit 1')).rows.length, hasAdmin = (await query(`select 1 from users where role = 'admin' limit 1`)).rows.length;
+  if (hasUsers && !hasAdmin) console.log('Aucun compte administrateur : créez-en un avec « npm run make-admin -- <nom_utilisateur> <mot_de_passe> "<Nom complet>" ».');
 }
 
 // A database from the single-residence version: everything moves under one residence, named as before.

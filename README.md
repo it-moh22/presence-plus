@@ -4,9 +4,11 @@ Feuilles de temps du personnel d'agence pour les résidences.
 
 Application web qui remplace la « feuille rose » papier que le personnel d'agence remplit à chaque quart dans une résidence.
 
+- **Administration de la plateforme** : seul compte qui crée les résidences (avec le compte de leur direction) et les agences (avec le compte de leur propriétaire).
+- **Agent(e) aux horaires** (résidence) : voit le planning de la semaine (qui les agences envoient chaque jour, et si la feuille du quart est envoyée), appelle les agences et consulte les feuilles, sans les signer.
 - **Employé(e) d'agence** : remplit le formulaire (profession, date, début, fin, pause, champs personnalisés) et signe au doigt ou à la souris.
 - **Coordonnateur(trice)** : confirme et signe, ou retourne la feuille avec un commentaire.
-- **Directeur(trice)** : approuve et signe ; crée les formulaires, les utilisateurs et les agences ; consulte le tableau de bord (heures approuvées et en attente, par jour, agence, profession, employé ; copie CSV).
+- **Directeur(trice)** : approuve et signe ; crée les formulaires et les comptes de sa résidence (coordination et agent·e·s aux horaires) ; choisit les agences partenaires dans le marché ; consulte le tableau de bord (heures approuvées et en attente, par jour, agence, profession, employé ; copie CSV).
 - **Propriétaire d'agence** : voit les heures de son agence, gère ses employé(e)s et les **affecte aux résidences** où ils travaillent.
 
 **Plusieurs résidences**
@@ -15,7 +17,8 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - Le ou la propriétaire d'agence affecte un·e employé·e à une résidence, avec une date de début et, au besoin, une date de fin (*Employés > Affectations*). L'employé·e voit *Mes affectations* et ne peut remplir que la feuille des résidences où il ou elle est affecté·e, aux dates prévues ; le serveur refuse les autres (`not_assigned`).
 - **Disponibilités** : sur son téléphone, l'employé·e indique sa semaine type (Jour, Soir, Nuit), change un jour précis (indisponible, autres quarts ou heures précises), choisit ses résidences préférées et laisse son numéro. Le ou la propriétaire d'agence voit une grille de la semaine (filtres par quart et par profession), la liste des disponibles pour un jour, un bouton *Appeler* et un bouton *Affecter* qui prépare l'affectation pour ce jour.
 - Les factures se font par résidence : l'agence choisit la résidence à facturer.
-- La première direction (administratrice de la plateforme) a une page *Résidences* pour créer une résidence avec le compte de sa direction et un formulaire de départ.
+- L'administration de la plateforme a les pages *Résidences* et *Agences* pour les créer. Une nouvelle résidence reçoit un formulaire de départ ; une nouvelle agence apparaît dans le marché de toutes les résidences.
+- Qui crée quels comptes : l'administration crée les directions et les propriétaires d'agence ; la direction crée la coordination et les agent·e·s aux horaires ; le ou la propriétaire d'agence crée ses employé·e·s.
 - Mise à jour d'une ancienne base : au démarrage, les données existantes sont rattachées automatiquement à une première résidence (le nom de la configuration actuelle) ; chaque employé·e d'agence y reçoit une affectation sans date de fin.
 
 **Votre propre feuille en PDF**
@@ -79,12 +82,14 @@ Vous n'avez **pas besoin d'installer PostgreSQL** : en local, l'application util
 
 | Rôle | Nom d'utilisateur |
 |---|---|
-| Directrice (Résidence Bellagio, administratrice) | `sylvie` |
+| Administration de la plateforme | `admin` |
+| Directrice (Résidence Bellagio) | `sylvie` |
 | Directrice (Les Jardins du Fleuve) | `isabelle` |
 | Directrice (Manoir Saint-Laurent) | `chantal` |
 | Coordonnateurs | `karine`, `marc` (Bellagio), `hugo` (Jardins) |
+| Agentes aux horaires | `julie` (Bellagio), `genevieve` (Jardins) |
 | Propriétaires d'agence | `nadia` (Soins Plus), `luc` (Relais Santé), `sophie` (Aide Pro) |
-| Employé(e)s | `fatou`, `jp`, `melanie`, `rosa`, `kevin`, `amira`, `olivier` |
+| Employé(e)s | `fatou`, `jp`, `melanie`, `nathalie`, `samuel` (Soins Plus), `rosa`, `kevin` (Relais), `amira`, `olivier` (Aide Pro) |
 
 Les noms d'utilisateur ont de 3 à 30 caractères : lettres minuscules, chiffres, point, tiret ou trait de soulignement (ex. `marie.tremblay`). Les majuscules sont converties en minuscules.
 
@@ -100,7 +105,9 @@ Pour tester le flux complet : connectez-vous comme **fatou**, créez une feuille
 | `npm run seed` | ajoute les données de démo si la base est vide |
 | `npm run seed:reset` | **efface toutes les données** puis remet les données de démo |
 
-Pour démarrer **sans données de démo** : supprimez le dossier `.data/`, puis lancez `npm run dev`. L'application affiche l'écran de première configuration (nom de la résidence + nom d'utilisateur et mot de passe de la direction).
+Pour démarrer **sans données de démo** : supprimez le dossier `.data/`, puis lancez `npm run dev`. L'application affiche l'écran de première configuration : il crée le compte administrateur de la plateforme, qui ajoute ensuite les résidences et les agences.
+
+Une base existante sans administrateur (version précédente) : arrêtez le serveur, puis lancez `npm run make-admin -- <nom_utilisateur> <mot_de_passe> "<Nom complet>"`. La même commande change le mot de passe d'un administrateur existant.
 
 ---
 
@@ -181,13 +188,14 @@ Les tables sont créées automatiquement au démarrage (`server/db.js`).
 | POST | `/api/sheets/:id/confirm` | coordonnateur |
 | POST | `/api/sheets/:id/approve` | directeur |
 | POST | `/api/sheets/:id/return` (commentaire obligatoire) | coordonnateur ou directeur, selon l'étape |
-| CRUD | `/api/templates`, `/api/agencies`, `/api/settings` | directeur |
+| CRUD | `/api/templates`, `/api/settings` | directeur |
 | POST | `/api/agencies/:id/partner` : ajouter à la résidence / retirer | directeur |
 | PUT | `/api/agencies/:id/profile` : fiche et tarifs affichés | propriétaire de l'agence (ou directeur) |
 | PUT | `/api/agencies/:id/rates` : taux convenus | directeur |
 | GET | `/api/activity` : journal (filtres `cat`, `actor`, `role`, `agency`, `target`, `from`, `to`, `before`) | directeur |
 | CRUD | `/api/users` | directeur ; propriétaire d'agence pour ses employé(e)s |
-| GET/POST | `/api/residences` : lister / créer une résidence et sa direction | administrateur |
+| GET/POST | `/api/residences` : lister / créer une résidence et sa direction | administration |
+| POST/DELETE | `/api/agencies` : créer une agence (et son propriétaire) / supprimer | administration |
 | PUT | `/api/me/availability` : disponibilités et téléphone | employé(e) d'agence |
 | POST/PUT/DELETE | `/api/assignments` : affecter un·e employé·e à une résidence | propriétaire d'agence |
 
