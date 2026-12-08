@@ -115,6 +115,7 @@ s_valide:'Validée par l’agence',toValidate:'À valider',sh_toValidate:'À val
 agValidateBtn:'Valider pour la facturation',agReturnBtn:'Retourner à l’employé(e)',agValidated:'Feuille validée : elle peut être facturée',doneAg:'Feuille validée par l’agence. Elle peut être facturée.',waitAg:'Approuvée par la direction. En attente de la validation de l’agence.',
 sec_agency:'Agence',validatedAt:'a validé le',h_validate:'a validé pour la facturation',h_agreturn:'a retourné la feuille (agence)',
 a_sheet_validate:'a validé la feuille de {emp} du {date} pour la facturation',a_sheet_agreturn:'a retourné la feuille de {emp} du {date} (agence)',
+dateFrom:'Date de début',dateTo:'Date de fin',clearF:'Effacer les filtres',nSheets:'{n} feuille(s)',sinceD:'depuis le',until:'jusqu’au',
 actSub:'Qui a fait quoi, et quand, dans votre résidence.',everyone:'Tout le monde',actType:'Type d’action',allActs:'Tout',ac_sheets:'Feuilles',ac_invoices:'Factures',ac_agencies:'Agences',ac_forms:'Formulaires',ac_users:'Comptes',ac_logins:'Connexions',
 k_empSig:'Signatures d’employé(e)s',k_coordSig:'Confirmations (coordination)',k_dirSig:'Approbations (direction)',k_returns:'Retours pour correction',noAct:'Aucune activité pour ces filtres.',loadMore:'Voir plus',todayL:'Aujourd’hui',yesterday:'Hier',
 actOneSheet:'Historique d’une feuille :',showAll:'tout afficher',seeInAct:'Voir dans l’activité',sigsT:'Signatures',signedAt:'a signé le',confirmedAt:'a confirmé le',approvedAt:'a approuvé le',waitingSig:'En attente de signature',waitFix:'Retournée : en attente de correction',notYet:'Pas encore',
@@ -234,6 +235,7 @@ s_valide:'Validated by agency',toValidate:'To validate',sh_toValidate:'Validate'
 agValidateBtn:'Validate for invoicing',agReturnBtn:'Return to the employee',agValidated:'Sheet validated: it can be invoiced',doneAg:'Sheet validated by the agency. It can be invoiced.',waitAg:'Approved by the director. Waiting for the agency’s validation.',
 sec_agency:'Agency',validatedAt:'validated on',h_validate:'validated for invoicing',h_agreturn:'returned the sheet (agency)',
 a_sheet_validate:'validated {emp}’s sheet for {date} for invoicing',a_sheet_agreturn:'returned {emp}’s sheet for {date} (agency)',
+dateFrom:'Start date',dateTo:'End date',clearF:'Clear filters',nSheets:'{n} sheet(s)',sinceD:'since',until:'until',
 actSub:'Who did what, and when, in your residence.',everyone:'Everyone',actType:'Action type',allActs:'All',ac_sheets:'Sheets',ac_invoices:'Invoices',ac_agencies:'Agencies',ac_forms:'Forms',ac_users:'Accounts',ac_logins:'Sign-ins',
 k_empSig:'Employee signatures',k_coordSig:'Confirmations (coordinator)',k_dirSig:'Approvals (director)',k_returns:'Returned for correction',noAct:'No activity for these filters.',loadMore:'Show more',todayL:'Today',yesterday:'Yesterday',
 actOneSheet:'History of one sheet:',showAll:'show everything',seeInAct:'See in activity',sigsT:'Signatures',signedAt:'signed on',confirmedAt:'confirmed on',approvedAt:'approved on',waitingSig:'Waiting for signature',waitFix:'Returned: waiting for a fix',notYet:'Not yet',
@@ -252,7 +254,7 @@ const isAppr=st=>st==='approuve'||st==='valide';
 const FTYPES=['text','textarea','number','select','checkbox','date','time'];
 const DEFPROF=['Préposé(e) aux bénéficiaires (PAB)','Infirmier(ère) auxiliaire','Infirmier(ère)','Aide de service','Cuisinier(ère)','Entretien ménager'];
 let FM=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
-const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
+const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:'',from:'',to:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
 
 /* helpers */
 const p2=n=>String(n).padStart(2,'0');
@@ -409,7 +411,9 @@ function sheetBlock(list,empty,showName=true){if(!list.length)return`<div class=
 function vQueue(m,u){const own=u.role==='agence_proprio';const s=own?'approuve':u.role==='directeur'?'a_verifier':'a_confirmer';const list=S.data.sheets.filter(x=>x.status===s).sort((a,b)=>a.date.localeCompare(b.date));
  m.innerHTML=`<div class="head"><div><h1>${esc(t(own?'toValidate':u.role==='directeur'?'verify':'confirm'))}</h1><p class="sub">${esc(t(own?'agCan':u.role==='directeur'?'dirCan':'coordCan'))}</p></div></div>${sheetBlock(list)}`}
 function vList(m,u){const f=S.filt;const q=f.q.trim().toLowerCase();
- const list=visible().filter(x=>(!f.status||x.status===f.status)&&(!f.agency||u.role==='agence_proprio'||x.agencyId===f.agency)&&(!q||(byId('users',x.employeeId)?.name||x.empName||'').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt).localeCompare(String(a.createdAt)));
+ // shift-date range (Du / Au), combined with the other filters; a reversed range still works
+ let d1=f.from||'',d2=f.to||'';if(d1&&d2&&d1>d2)[d1,d2]=[d2,d1];
+ const list=visible().filter(x=>(!f.status||x.status===f.status)&&(!f.agency||u.role==='agence_proprio'||x.agencyId===f.agency)&&(!d1||x.date>=d1)&&(!d2||x.date<=d2)&&(!q||(byId('users',x.employeeId)?.name||x.empName||'').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt).localeCompare(String(a.createdAt)));
  if(u.role==='agence_employe'){const ret=visible().filter(x=>x.status==='retourne');
   m.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="head"><div><h1>${esc(t('mine'))}</h1><p class="sub">${esc(u.name)} · ${esc(agname(u.agencyId))}</p></div></div>${myAsgCard(u)}
   <button class="btn p big block" data-act="go" data-v="new" style="margin-bottom:16px">${ic('new')}${esc(t('newS'))}</button>
@@ -419,7 +423,10 @@ function vList(m,u){const f=S.filt;const q=f.q.trim().toLowerCase();
  m.innerHTML=`<div class="head"><h1>${esc(t('all'))}</h1></div>
  <div class="filters"><select data-filt="status" aria-label="${esc(t('status'))}">${opt('',t('allSt'),!f.status)}${STS.map(s=>opt(s,t('s_'+s),f.status===s)).join('')}</select>
  ${u.role!=='agence_proprio'?`<select data-filt="agency" aria-label="${esc(t('agency'))}">${opt('',t('allAg'),!f.agency)}${S.data.agencies.map(x=>opt(x.id,x.name,f.agency===x.id)).join('')}</select>`:''}
- <input type="search" data-filt="q" placeholder="${esc(t('search'))}" value="${esc(f.q)}" aria-label="${esc(t('search'))}"></div>
+ <input type="search" data-filt="q" placeholder="${esc(t('search'))}" value="${esc(f.q)}" aria-label="${esc(t('search'))}">
+ <div class="frange"><label><span>${esc(t('from'))}</span><input type="date" data-filt="from" value="${esc(f.from||'')}"${f.to?` max="${esc(f.to)}"`:''} aria-label="${esc(t('dateFrom'))}"></label><label><span>${esc(t('to'))}</span><input type="date" data-filt="to" value="${esc(f.to||'')}"${f.from?` min="${esc(f.from)}"`:''} aria-label="${esc(t('dateTo'))}"></label></div>
+ ${f.status||f.agency||f.q||f.from||f.to?`<button type="button" class="btn s plain" data-act="fclear">${esc(t('clearF'))}</button>`:''}</div>
+ <p class="small mute fcount">${esc(t('nSheets').replace('{n}',list.length))} · ${esc(fh(list.reduce((a,x)=>a+(+x.hours||0),0)))}${d1||d2?' · '+esc(d1&&d2?fdShort(d1)+' – '+fdShort(d2):d1?t('sinceD')+' '+fdShort(d1):t('until')+' '+fdShort(d2)):''}</p>
  ${sheetBlock(list,t('noData'))}`}
 
 /* the sheet, read view */
@@ -1224,9 +1231,10 @@ function sigSteps(x){const H=hist(x);const lastOf=a=>[...H].reverse().find(h=>h.
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=me();
  if(a==='lang'){L=L==='fr'?'en':'fr';LS.set('ft-lang',L);document.documentElement.lang=L;if(S.view==='tpl'||S.view==='new'||S.view==='edit'){S.formKeep=$('#fSheet')?readSheetForm():null}render();return}
- if(a==='logout'){S.editing=false;S.filt={period:'30',agency:'',status:'',q:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[]};render();return}
+ if(a==='logout'){S.editing=false;S.filt={period:'30',agency:'',status:'',q:'',from:'',to:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[]};render();return}
  if(a==='demo'){const f=$('#fLogin');f.elements.username.value=b.dataset.e;f.elements.password.value='demo1234';f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return}
  if(a==='go'){go(b.dataset.v,b.dataset.id);return}
+ if(a==='fclear'){Object.assign(S.filt,{agency:'',status:'',q:'',from:'',to:''});render();return}
  if(a==='avw'){avKeepInputs();const d=+b.dataset.d,s2=b.dataset.s,w=S.av.week[d]||[];S.av.week[d]=w.includes(s2)?w.filter(x=>x!==s2):SLOTS.filter(x=>x===s2||w.includes(x));if(!S.av.week[d].length)delete S.av.week[d];avRerender();return}
  if(a==='avq'){avKeepInputs();const q=b.dataset.q;S.av.week={};if(q==='wk')[1,2,3,4,5].forEach(d=>S.av.week[d]=['jour']);if(q==='all')[0,1,2,3,4,5,6].forEach(d=>S.av.week[d]=[...SLOTS]);avRerender();return}
  if(a==='avd'){avKeepInputs();const s2=b.dataset.s;avSet(b.dataset.d,x=>{x.off=false;x.slots=x.slots.includes(s2)?x.slots.filter(y=>y!==s2):SLOTS.filter(y=>y===s2||x.slots.includes(y))});avRerender();return}
