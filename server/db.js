@@ -169,7 +169,7 @@ const SCHEMA = [
   `alter table users add column if not exists phone text not null default ''`,
   // roles: the platform admin and the residence's scheduling agent were added later
   `alter table users drop constraint if exists users_role_check`,
-  `alter table users add constraint users_role_check check (role in ('admin','directeur','coordonnateur','agent_horaire','agence_proprio','agence_employe'))`,
+  `alter table users add constraint users_role_check check (role in ('admin','directeur','coordonnateur','agent_horaire','agente_admin','employe','agence_proprio','agence_employe'))`,
   `alter table users add column if not exists avail jsonb not null default '{}'::jsonb`,
   // end-of-shift presence code: each code holder's secret, each employee's wrong tries, and who validated a sheet
   `alter table users add column if not exists code_secret text`,
@@ -210,6 +210,25 @@ const SCHEMA = [
   `create index if not exists invoices_res_idx on invoices(residence_id)`,
   `create index if not exists activity_res_idx on activity(residence_id)`,
   `create index if not exists invoices_status_idx on invoices(status)`,
+  // the residence's own employees and their internal HR forms (feuille verte, jaune, orange): see server/hr.js
+  // users.hr: the employee's file { empNo, service, poste, phone2, email }
+  `alter table users add column if not exists hr jsonb not null default '{}'::jsonb`,
+  `create table if not exists hr_docs (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     employee_id text references users(id) on delete set null,
+     emp_name text not null default '',
+     type text not null,
+     status text not null,
+     vals jsonb not null default '{}'::jsonb,
+     sigs jsonb not null default '{}'::jsonb,
+     sup_id text,
+     history jsonb not null default '[]'::jsonb,
+     created_at timestamptz not null default now(),
+     updated_at timestamptz not null default now()
+   )`,
+  `create index if not exists hr_docs_res_idx on hr_docs(residence_id)`,
+  `create index if not exists hr_docs_emp_idx on hr_docs(employee_id)`,
 ];
 
 export async function migrate() {
@@ -255,5 +274,5 @@ async function toMultiResidence() {
 }
 
 export async function dropAll() {
-  for (const t of ['notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

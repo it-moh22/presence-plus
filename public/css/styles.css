@@ -994,3 +994,52 @@ main.rv { max-width: 1360px }
   .rv-dot { display: none }
   .rv-code { width: 100%; font-size: .875rem }
 }
+
+/* ---------- internal HR forms (feuille verte, jaune, orange) ---------- */
+.hst-a_signer_sup, .hst-a_valider, .hst-a_recevoir { background: var(--sBlue); color: #fff; font-weight: 700 }
+.hst-a_traiter, .hst-a_signer_dir { background: var(--sYel); color: var(--sYelInk); font-weight: 700 }
+.hst-a_classer { background: var(--info); color: #fff; font-weight: 700 }
+.hst-traite, .hst-classe, .hst-recu { background: var(--sTeal); color: #fff; font-weight: 700 }
+.hst-retourne { background: var(--sRed); color: #fff; font-weight: 700 }
+.hrsw { display: inline-grid; place-items: center; width: 44px; height: 52px; border-radius: 10px; font-weight: 800; font-size: .8125rem; letter-spacing: .02em; flex: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); vertical-align: middle }
+h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; position: relative; top: -3px }
+.hrsw.big { width: 52px; height: 62px; font-size: .9375rem }
+.hr-verte { background: #cfeccd; color: #2c5a31 } .hr-jaune { background: #fff09a; color: #645300 }
+.hr-orange { background: #fbcf6e; color: #6b4300 } .hr-saumon { background: #f7ad95; color: #6b2a18 }
+.hrdot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15) }
+.sc.hrc { grid-template-columns: 44px minmax(0, 1fr) auto }
+.hrav { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accTint); color: var(--acc); font-weight: 700 }
+.hrpick { display: grid; gap: 10px; margin: 4px 0 8px }
+.hrpick.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) }
+.hrpk { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; text-align: left; width: 100%; border: 0; cursor: pointer; color: inherit;
+  background: var(--panel); border-radius: var(--r-lg); padding: 14px 16px; box-shadow: var(--shadow); transition: transform .12s var(--ease) }
+.hrpk:active { transform: scale(.98) }
+.hrpk > span:nth-child(2) { display: grid; gap: 3px } .hrpk b { font-size: 1.0625rem }
+.hrpk > svg { width: 18px; height: 18px; color: var(--mute) }
+.hrform-w { max-width: 720px; margin: 0 auto; padding-bottom: 90px }
+.hrof { background: var(--panel2) } .hrof .row { padding-left: 34px }
+.hrseg { justify-self: start } .hrseg button { min-width: 90px }
+.hrgwrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px }
+.hrgw { background: var(--panel); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 10px 10px 12px }
+.hrgt { font-weight: 700; font-size: .875rem; margin: 2px 4px 6px }
+.hrgrid { table-layout: fixed; font-size: .8125rem }
+.hrgrid th, .hrgrid td { padding: 3px 2px; border: 0; text-align: center }
+.hrgrid tbody th { text-align: left; color: var(--ink); font-weight: 600; width: 3.6em; padding-left: 4px; text-transform: capitalize }
+.hrgrid thead th { color: var(--mute) }
+.hrcell { display: block; cursor: pointer }
+.hrcell input { position: absolute; opacity: 0; pointer-events: none }
+.hrcell span { display: block; height: 34px; border-radius: 8px; background: var(--fill); transition: background .12s }
+.hrcell input:checked + span { background: var(--acc) }
+.hrcell input:checked + span::after { content: '✓'; color: #fff; font-weight: 700; line-height: 34px }
+.hrcell input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 2px }
+.hrgrid.ro td { height: 26px; background: var(--panel2); border-radius: 6px }
+.hrx { color: var(--acc); font-weight: 700 }
+.hrdt th.c, .hrdt td.c { text-align: center; padding: 8px 4px; min-width: 30px; font-size: .8125rem }
+.hrdt .wk { border-left: 1px solid var(--line) }
+.hrdt td.c b { color: var(--acc); margin: 0 1px } .hrdt td.c i { color: var(--mute); margin: 0 1px }
+.top .spacesw { background: rgba(255, 255, 255, .14); flex: none }
+.top .spacesw button { color: rgba(255, 255, 255, .85); padding: 5px 12px; min-height: 30px; font-size: .8125rem }
+.top .spacesw button[aria-pressed=true] { background: #fff; color: var(--navy, #0e2a4b) }
+@media (max-width: 760px) { .top .spacesw button { padding: 5px 9px } .hrdt td.c, .hrdt th.c { min-width: 26px } }
+@media (max-width: 760px) { .top .row1:has(.spacesw) .brand > span { display: none } }

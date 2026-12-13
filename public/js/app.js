@@ -84,7 +84,7 @@ agProfileSub:'Ce que voit la direction de {r} quand elle compare les agences.',i
 aboutPh:'Vos services, votre expérience, ce qui vous distingue…',regionsL:'Régions desservies',regionsH:'Séparées par des virgules.',contactL:'Contact',website:'Site web',availL:'Disponibilité',noticeL:'Préavis habituel',noticePh:'Ex. 2 heures',
 myRates:'Vos tarifs horaires',myRatesH:'Affichés aux résidences. Laissez vide pour un poste que vous n’offrez pas.',agreedWith:'Taux convenus avec {r}',agreedWithH:'Fixés par la direction. Ce sont eux qui s’appliquent sur vos factures.',previewCard:'Aperçu de votre fiche',
 youArePartner:'Votre agence travaille avec {r}.',notPartnerYet:'Votre agence n’est pas encore partenaire de cette résidence.',e_agency_inactive:'Votre agence ne travaille plus avec cette résidence. Contactez votre agence.',
-residence:'Résidence',residences:'Résidences',byRes:'Heures par résidence',noPartnerRes:'Aucune résidence ne travaille encore avec votre agence. Une directrice doit d’abord vous ajouter à son marché.',staffSub:'Les comptes de la direction et de la coordination de votre résidence.',empAccounts:'Comptes des employés',asgFromTo:'du {a} au {b}',asgFrom:'depuis le {a}',
+residence:'Résidence',residences:'Résidences',byRes:'Heures par résidence',noPartnerRes:'Aucune résidence ne travaille encore avec votre agence. Une directrice doit d’abord vous ajouter à son marché.',staffSub:'Les comptes de votre résidence : direction, coordination, horaires, administration et employé(e)s.',empAccounts:'Comptes des employés',asgFromTo:'du {a} au {b}',asgFrom:'depuis le {a}',
 assignments:'Affectations',newAsg:'Nouvelle affectation',editAsg:'Modifier l’affectation',assignBtn:'Affecter',asgAdded:'Affectation ajoutée',noAsg:'Aucune affectation pour l’instant.',asgH:'Un employé ne peut remplir une feuille que pour les résidences où vous l’avez affecté, aux dates prévues.',asgToH:'Laissez « Au » vide pour une affectation sans date de fin.',asgNotePh:'Ex. remplacement de nuit, aile B',asgNow:'En cours',asgSoon:'À venir',asgPast:'Terminée',asgDelQ:'Retirer l’affectation de {n} à {r} ?',
 myAsg:'Mes affectations',fillHere:'Remplir',noAsgEmp:'Vous n’êtes affecté à aucune résidence pour l’instant.',noAsgEmpH:'Votre agence vous affecte aux résidences où vous travaillez. Une fois affecté, vous pourrez remplir la feuille de cette résidence.',resPickH:'Chaque résidence a sa propre feuille. Choisissez celle où vous avez travaillé.',
 resSub:'Toutes les résidences de la plateforme. Chacune a sa direction, ses formulaires, ses agences et ses factures.',newRes:'Nouvelle résidence',resDir:'Directrice ou directeur',resNewH:'Un formulaire de départ est créé. La direction ajoute ensuite ses agences et sa feuille.',createRes:'Créer la résidence',resCreated:'Résidence créée',yours:'La vôtre',dirL:'Direction :',staffN:'employés',agN:'agences',sheetsN:'feuilles',
@@ -204,7 +204,7 @@ agProfileSub:'What the director of {r} sees when comparing agencies.',identity:'
 aboutPh:'Your services, experience, what sets you apart…',regionsL:'Regions served',regionsH:'Separated by commas.',contactL:'Contact',website:'Website',availL:'Availability',noticeL:'Usual notice',noticePh:'E.g. 2 hours',
 myRates:'Your hourly rates',myRatesH:'Shown to residences. Leave empty for a job you do not offer.',agreedWith:'Rates agreed with {r}',agreedWithH:'Set by the director. These apply on your invoices.',previewCard:'Preview of your listing',
 youArePartner:'Your agency works with {r}.',notPartnerYet:'Your agency is not a partner of this residence yet.',e_agency_inactive:'Your agency no longer works with this residence. Contact your agency.',
-residence:'Residence',residences:'Residences',byRes:'Hours by residence',noPartnerRes:'No residence works with your agency yet. A director must first add you to their marketplace.',staffSub:'Management and coordination accounts for your residence.',empAccounts:'Employee accounts',asgFromTo:'{a} to {b}',asgFrom:'since {a}',
+residence:'Residence',residences:'Residences',byRes:'Hours by residence',noPartnerRes:'No residence works with your agency yet. A director must first add you to their marketplace.',staffSub:'Your residence’s accounts: management, coordination, scheduling, administration and employees.',empAccounts:'Employee accounts',asgFromTo:'{a} to {b}',asgFrom:'since {a}',
 assignments:'Assignments',newAsg:'New assignment',editAsg:'Edit assignment',assignBtn:'Assign',asgAdded:'Assignment added',noAsg:'No assignments yet.',asgH:'An employee can only fill a sheet for the residences you assigned them to, on the planned dates.',asgToH:'Leave “To” empty for an assignment with no end date.',asgNotePh:'E.g. night replacement, wing B',asgNow:'Current',asgSoon:'Upcoming',asgPast:'Ended',asgDelQ:'Remove {n}’s assignment to {r}?',
 myAsg:'My assignments',fillHere:'Fill in',noAsgEmp:'You are not assigned to any residence yet.',noAsgEmpH:'Your agency assigns you to the residences where you work. Once assigned, you can fill in that residence’s sheet.',resPickH:'Each residence has its own sheet. Pick the one where you worked.',
 resSub:'Every residence on the platform. Each has its own management, forms, agencies and invoices.',newRes:'New residence',resDir:'Director',resNewH:'A starter form is created. The director then adds their agencies and their sheet.',createRes:'Create residence',resCreated:'Residence created',yours:'Yours',dirL:'Director:',staffN:'staff',agN:'agencies',sheetsN:'sheets',
@@ -248,13 +248,13 @@ dragH:'Drag to change the order (or up/down arrows)',dragHint:'Drag fields by th
 }};
 const t=k=>D[L][k]??D.fr[k]??k;
 const loc=()=>L==='fr'?'fr-CA':'en-CA';
-const ROLES=['admin','directeur','coordonnateur','agent_horaire','agence_proprio','agence_employe'];
+const ROLES=['admin','directeur','coordonnateur','agent_horaire','agente_admin','employe','agence_proprio','agence_employe'];
 const STS=['a_confirmer','a_verifier','approuve','valide','retourne'];
 const isAppr=st=>st==='approuve'||st==='valide';
 const FTYPES=['text','textarea','number','select','checkbox','date','time'];
 const DEFPROF=['Préposé(e) aux bénéficiaires (PAB)','Infirmier(ère) auxiliaire','Infirmier(ère)','Aide de service','Cuisinier(ère)','Entretien ménager'];
-let FM=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
-const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:'',from:'',to:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
+let FM=null,HF=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
+const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[],hrDocs:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:'',from:'',to:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
 
 /* helpers */
 const p2=n=>String(n).padStart(2,'0');
@@ -288,14 +288,14 @@ async function api(method,url,body){const r=await fetch(url,{method,headers:body
  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'http_'+r.status);er.status=r.status;er.code=j.error;er.data=j;throw er}return j}
 const errMsg=e=>{const c=String(e?.code||'');if(c==='forbidden'&&e.data?.as&&S.meU&&e.data.as!==S.meU.username)return t('e_other_session').replace('{u}',e.data.as);if(c.startsWith('required:'))return t('needF')+c.slice(9);return t('e_'+c)!=='e_'+c?t('e_'+c):t('err')};
 async function write(fn,okMsg){if(S.busy)return false;S.busy=true;try{await fn();if(okMsg)toast(okMsg);await load();return true}catch(e){console.error(e);if(e.status===401){S.meU=null;render()}else toast(errMsg(e));return false}finally{S.busy=false}}
-async function load(){try{const d=await api('GET','/api/data');if(S.meU&&d.me&&S.meU.id!==d.me.id){S.view=null;S.editing=false;S.formKeep=null;setTimeout(()=>toast(t('switchedTo').replace('{u}',d.me.username)),50)}const pu=S.meU&&S.meU.id===d.me?.id?S.unread:null;S.notifs=d.notifs||[];S.unread=d.unread||0;if(pu!=null&&S.unread>pu){const n=S.notifs.find(x=>!x.read);setTimeout(()=>toast(n?nPlain(n):t('nNew').replace('{n}',S.unread-pu)),60)}S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[],residences:d.residences||[],assignments:d.assignments||[]};S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
+async function load(){try{const d=await api('GET','/api/data');if(S.meU&&d.me&&S.meU.id!==d.me.id){S.view=null;S.editing=false;S.formKeep=null;setTimeout(()=>toast(t('switchedTo').replace('{u}',d.me.username)),50)}const pu=S.meU&&S.meU.id===d.me?.id?S.unread:null;S.notifs=d.notifs||[];S.unread=d.unread||0;if(pu!=null&&S.unread>pu){const n=S.notifs.find(x=>!x.read);setTimeout(()=>toast(n?nPlain(n):t('nNew').replace('{n}',S.unread-pu)),60)}S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[],residences:d.residences||[],assignments:d.assignments||[],hrDocs:d.hr?.docs||[]};S.hr=d.hr||null;S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
 const now=()=>new Date().toISOString();
 
 /* visibility */
 function visible(){const u=me();if(!u)return[];const s=S.data.sheets;
  if(u.role==='agence_employe')return s.filter(x=>x.employeeId===u.id);
  if(u.role==='agence_proprio')return s.filter(x=>x.agencyId===u.agencyId);return s}
-function navFor(u){const n0=navFor0(u);if(u.showsCode&&u.role!=='directeur')n0.unshift(['code',t('codeTab'),0,t('sh_code')]);return n0}
+function navFor(u){if(spaceOf(u)==='int')return hrNav(u);if(u.role==='agente_admin')return[['list',t('all'),0,t('sh_list')],['planning',t('planning'),0,t('sh_planning')]];const n0=navFor0(u);if(u.showsCode&&u.role!=='directeur')n0.unshift(['code',t('codeTab'),0,t('sh_code')]);return n0}
 function navFor0(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;const qi=s=>S.data.invoices.filter(x=>x.status===s).length;
  // 5th item: 'w' = computer only (moved under "Plus" on phones), 'n' = phone only
  if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['invoices',t('invoices'),qi('envoyee'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms'),'w'],['users',t('users'),0,t('sh_users'),'w'],['agencies',t('agencies'),0,t('sh_agencies'),'w'],['activity',t('activity'),0,t('sh_activity'),'w'],['more',t('more'),0,t('more'),'n']];
@@ -322,21 +322,21 @@ function render(){
  if(!S.ready){app.innerHTML=`<main><p class="mute">${esc(t('loading'))}</p></main>`;return}
  if(!S.meU)return S.needsSetup?vSetup():vLogin();
  const u=me();
- const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew','agency'].includes(S.view)))S.view=nav[0][0];
- const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view==='agency'?'agencies':['inv','invnew'].includes(S.view)?'invoices':S.view;
-document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew','agency'].includes(S.view)&&!(u.role==='agence_employe'&&S.view==='new');
+ const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew','agency','hrdoc','hrform','dossier'].includes(S.view)))S.view=nav[0][0];
+ const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view==='agency'?'agencies':['inv','invnew'].includes(S.view)?'invoices':S.view==='dossier'?'dossiers':S.view==='hrform'?(u.role==='employe'&&!HF.isDispo(S.hrf?.type||S.arg)?'hrnew':u.role==='employe'?'account':'hrdocs'):S.view==='hrdoc'?(S.hrBack?.[0]==='dossier'?'dossiers':S.hrBack?.[0]||'hrdocs'):S.view;
+document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew','agency','hrdoc','hrform','dossier'].includes(S.view)&&!(u.role==='employe'&&S.view==='account')&&!(u.role==='agence_employe'&&S.view==='new');
  app.innerHTML=`${S.offline?`<div class="banner">${esc(t('offline'))}</div>`:''}
  <header class="top"><div class="row1"><div class="brand">${logo}<span>${esc(t('app'))}</span>${S.settings?.name?`<span class="res">· ${esc(S.settings.name)}</span>`:''}</div>
  <div class="who only-wide"><b>${esc(u.name)}</b><br>${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</div>
  <button class="btn s only-wide" data-act="lang">${L==='fr'?'English':'Français'}</button>
- ${bellBtn()}<button class="iconbtn" data-act="go" data-v="account" aria-label="${esc(t('account'))}" title="${esc(t('account'))}">${ic('account')}</button></div>
+ ${spaceSw(u)}${bellBtn()}<button class="iconbtn" data-act="go" data-v="account" aria-label="${esc(t('account'))}" title="${esc(t('account'))}">${ic('account')}</button></div>
  <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${tabsCur===n[0]||(n[0]==='more'&&['forms','users','agencies','tpl','activity','agency','planning'].includes(S.view))?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
  <main id="main"></main>${S.np?npHtml(u):''}`;
  if(S.np)npPlace();
  requestAnimationFrame(rvFit);
  {const h=$('.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px')}
  const m=$('#main');m.className='';S.editing=false;
- ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore})[S.view](m,u);
+ ({account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore,hrdocs:vHrDocs,hrnew:vHrNew,hrform:vHrForm,hrdoc:vHrDoc,dossiers:vDossiers,dossier:vDossier,hrdispos:vHrDispos})[S.view](m,u);
 }
 function go(v,arg){if(v!=='myavail'){S.av=null;S.avHours=null}if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;if(v!=='sheet')S.shv=null;S.sel=null;S.place=null;S.fedit=null;S.agDlg=false;if(v!=='agprofile'){S.agLogo=undefined;S.agKeep=null}document.body.classList.remove('dlg');S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
 
@@ -344,7 +344,7 @@ function go(v,arg){if(v!=='myavail'){S.av=null;S.avHours=null}if(['dash','queue'
 function bellBtn(){const n=S.unread||0;return`<button class="iconbtn bell" data-act="notifs" aria-haspopup="dialog" aria-expanded="${!!S.np}" aria-label="${esc(t('notifs'))}${n?` (${n})`:''}" title="${esc(t('notifs'))}">${ic('bell')}${n?`<span class="bn">${n>99?'99+':n}</span>`:''}</button>`}
 function nAgo(at){const d=new Date(at),m=Math.round((Date.now()-d)/6e4);if(m<1)return t('nNow');if(m<60)return t('nMin').replace('{n}',m);if(m<24*60&&ymd(d)===today())return t('nHour').replace('{n}',Math.floor(m/60));return d.toLocaleDateString(loc(),{day:'numeric',month:'short'})+', '+d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})}
 function nPlain(n){const e=document.createElement('div');e.innerHTML=`${esc(n.actorName||'—')} ${evText(n)}`;return e.textContent}
-function nState(n){if(n.targetType==='sheet'){const x=byId('sheets',n.targetId);return x?chip(x.status):''}if(n.targetType==='invoice'){const v=byId('invoices',n.targetId);return v?ichip(v.status):''}return''}
+function nState(n){if(n.targetType==='hrdoc'){const x=byId('hrDocs',n.targetId);return x?hrStatus(x.status):''}if(n.targetType==='sheet'){const x=byId('sheets',n.targetId);return x?chip(x.status):''}if(n.targetType==='invoice'){const v=byId('invoices',n.targetId);return v?ichip(v.status):''}return''}
 function npHtml(u){const L=S.notifs||[];const un=L.some(n=>!n.read);const seen=new Set();
  return`<div class="np-back" data-act="npx"></div><section id="np" class="np" role="dialog" aria-modal="false" aria-labelledby="npT">
  <div class="np-h"><h2 id="npT">${esc(t('notifs'))}</h2>${un?`<button class="btn s plain" data-act="nall">${esc(t('nAll'))}</button>`:''}</div>
@@ -354,7 +354,8 @@ function npHtml(u){const L=S.notifs||[];const un=L.some(n=>!n.read);const seen=n
 function npPlace(){const b=$('.top .bell'),p=$('#np');if(!b||!p)return;const r=b.getBoundingClientRect();p.style.top=Math.round(r.bottom+10)+'px';if(innerWidth>760)p.style.right=Math.max(12,Math.round(innerWidth-r.right-8))+'px';const l=p.querySelector('.np-l');if(l&&S.npScroll)l.scrollTop=S.npScroll}
 async function nRead(ids){const all=ids==='all';for(const n of S.notifs||[])if(all||ids.includes(n.id))n.read=true;S.unread=all?0:(S.notifs||[]).filter(n=>!n.read).length;
  try{const r=await api('POST','/api/notifs/read',all?{all:true}:{ids});S.unread=r.unread}catch(e){console.error(e)}}
-function nGo(n,u){const nav=navFor(u),has=v=>nav.some(x=>x[0]===v);
+function nGo(n,u){if(n.targetType==='hrdoc'){if(!byId('hrDocs',n.targetId))return toast(t('nGone'));if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}S.hrBack=null;S.hrShv=null;return go('hrdoc',n.targetId)}
+ const nav=navFor(u),has=v=>nav.some(x=>x[0]===v);
  if(n.targetType==='sheet')return byId('sheets',n.targetId)?go('sheet',n.targetId):toast(t('nGone'));
  if(n.targetType==='invoice')return byId('invoices',n.targetId)?go('inv',n.targetId):toast(t('nGone'));
  if(n.targetType==='assignment')return go(has('planning')?'planning':has('myavail')?'myavail':nav[0][0]);
@@ -376,11 +377,11 @@ app.innerHTML=`<div class="login"><div class="l">${logo.replace('class="logo"','
 <label>${esc(t('username'))}<input name="username" required maxlength="120" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
 <label>${esc(t('password'))}<input name="password" type="password" required autocomplete="current-password"></label>
 <button class="btn p big block">${esc(t('enter'))}</button><p id="pinErr" class="small" style="color:var(--danger);margin:0" role="alert"></p>
-${demo?`<div class="note"><b>${esc(t('demoT'))}</b><p class="small mute" style="margin:4px 0 0">${esc(t('demoH'))}</p><div class="demo-list">${[['admin','r_admin'],['sylvie','r_directeur','Bellagio'],['isabelle','r_directeur','Jardins du Fleuve'],['karine','r_coordonnateur','Bellagio'],['julie','r_agent_horaire','Bellagio'],['fatou','r_agence_employe'],['nadia','r_agence_proprio']].map(x=>`<button type="button" data-act="demo" data-e="${x[0]}"><b>${x[0]}</b><span class="mute small">${esc(t(x[1]))}${x[2]?' · '+esc(x[2]):''}</span></button>`).join('')}</div></div>`:''}
+${demo?`<div class="note"><b>${esc(t('demoT'))}</b><p class="small mute" style="margin:4px 0 0">${esc(t('demoH'))}</p><div class="demo-list">${[['admin','r_admin'],['sylvie','r_directeur','Bellagio'],['isabelle','r_directeur','Jardins du Fleuve'],['karine','r_coordonnateur','Bellagio'],['julie','r_agent_horaire','Bellagio'],['manon','r_agente_admin','Bellagio'],['lina','r_employe','Bellagio'],['fatou','r_agence_employe'],['nadia','r_agence_proprio']].map(x=>`<button type="button" data-act="demo" data-e="${x[0]}"><b>${x[0]}</b><span class="mute small">${esc(t(x[1]))}${x[2]?' · '+esc(x[2]):''}</span></button>`).join('')}</div></div>`:''}
 </form></div></div>`}
 function vAccount(m,u){S.editing=true;m.innerHTML=`${navbar('back')}<h1>${esc(t('account'))}</h1>
 <div style="max-width:560px"><div class="gh">${esc(t('signedAs'))}</div><div class="group"><div class="row"><b style="font-size:1.0625rem">${esc(u.name)}</b><span class="mute">${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</span></div><div class="row inline"><span>${esc(t('username'))}</span><b>${esc(u.username||'')}</b></div></div>
-<div class="gh">${esc(t('langL'))}</div><div class="group"><div class="row inline"><span>${esc(t('langL'))}</span><span class="seg"><button data-act="setlang" data-l="fr" aria-pressed="${L==='fr'}">Français</button><button data-act="setlang" data-l="en" aria-pressed="${L==='en'}">English</button></span></div></div>
+${u.role==='employe'?hrAccount(u):''}<div class="gh">${esc(t('langL'))}</div><div class="group"><div class="row inline"><span>${esc(t('langL'))}</span><span class="seg"><button data-act="setlang" data-l="fr" aria-pressed="${L==='fr'}">Français</button><button data-act="setlang" data-l="en" aria-pressed="${L==='en'}">English</button></span></div></div>
 <form id="fPw"><div class="gh">${esc(t('changePw'))}</div><div class="group"><div class="row"><label for="pw1">${esc(t('curPw'))}</label><input id="pw1" type="password" name="current" required autocomplete="current-password"></div><div class="row"><label for="pw2">${esc(t('newPw'))}</label><input id="pw2" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="${esc(t('pwMin'))}"></div></div>
 <p style="margin-top:12px"><button class="btn p">${esc(t('save'))}</button></p></form>
 <p style="margin-top:28px"><button class="btn d big block" data-act="logout">${ic('logout')}${esc(t('logout'))}</button></p></div>`}
@@ -514,7 +515,7 @@ function pad(id){const el=document.getElementById(id),c=el.querySelector('canvas
   for(const s of [...P.strokes,P.cur].filter(Boolean)){ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(p[0]*sx,p[1]*sy):ctx.moveTo(p[0]*sx,p[1]*sy));if(s.length===1)ctx.lineTo(s[0][0]*sx+1,s[0][1]*sy+1);ctx.stroke()}};
  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);P.cur=[pt(e)];el.querySelector('span').hidden=true;redraw()});
  c.addEventListener('pointermove',e=>{if(!P.cur)return;const p=pt(e),l=P.cur[P.cur.length-1];if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])>=2){P.cur.push(p);redraw()}});
- const up=()=>{if(P.cur){P.strokes.push(P.cur);P.cur=null;redraw()}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ const up=()=>{if(P.cur){P.strokes.push(P.cur);P.cur=null;redraw();P.onEnd?.()}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
  P.clear=()=>{P.strokes=[];P.cur=null;el.querySelector('span').hidden=false;redraw()};
  P.path=()=>P.strokes.map(s=>'M'+s.map(p=>p[0]+' '+p[1]).join('L')).join('');
  fit()}
@@ -945,20 +946,20 @@ function formPreview(){const el=$('#pdfPrev');if(!el||el.hidden)return;const tp=
  paintOverlay(el,tp.pdf,tp.fields||[],{...r,hours:calcH(r.start,r.end,r.pause),empName:u.name,agency:agname(u.agencyId),sigEmp:path?{d:path,at:now()}:null})}
 
 /* users */
-function vUsers(m,u){const own=u.role==='agence_proprio';const list=S.data.users.filter(x=>own?(x.agencyId===u.agencyId&&x.role==='agence_employe'):x.residenceId===u.residenceId).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||a.name.localeCompare(b.name));
+function vUsers(m,u){const own=u.role==='agence_proprio',adm=u.role==='agente_admin';const list=S.data.users.filter(x=>own?(x.agencyId===u.agencyId&&x.role==='agence_employe'):adm?(x.residenceId===u.residenceId&&x.role==='employe'):x.residenceId===u.residenceId).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||a.name.localeCompare(b.name));
  const e=S.arg?byId('users',S.arg):null;
- m.innerHTML=`<div class="head"><div><h1>${esc(own?t('emps'):t('users'))}</h1>${own?'':`<p class="sub">${esc(t('staffSub'))}</p>`}</div></div>${own?asgSection(u):''}${own?`<div class="gh" style="margin-top:28px">${esc(t('empAccounts'))}</div>`:''}<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)">
+ m.innerHTML=`<div class="head"><div><h1>${esc(own?t('emps'):adm?t('hrEmps'):t('users'))}</h1>${own?'':`<p class="sub">${esc(adm?t('r_employe'):t('staffSub'))}</p>`}</div></div>${own?asgSection(u):''}${own?`<div class="gh" style="margin-top:28px">${esc(t('empAccounts'))}</div>`:''}<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)">
  <div class="card">${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('name'))}</th>${own?`<th>${esc(t('residences'))}</th>`:`<th>${esc(t('role'))}</th>`}${own?`<th>${esc(t('profession'))}</th>`:''}<th></th></tr></thead><tbody>
  ${list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.username?`<br><span class="mute small">${esc(x.username)}</span>`:''}${x.id===u.id?` <span class="mute small">(${esc(t('self'))})</span>`:''}</td>${own?`<td>${S.data.assignments.filter(a=>a.employeeId===x.id&&asgActive(a,today())).map(a=>`<span class="badge">${esc(resName(a.residenceId))}</span>`).join(' ')||'<span class="mute small">—</span>'}</td><td>${esc(x.profession||'')}</td>`:`<td>${esc(t('r_'+x.role))}</td>`}<td class="r"><button class="btn s" data-act="edituser" data-id="${esc(x.id)}">${esc(t('edit'))}</button>${x.id!==u.id?` <button class="btn s d" data-act="deluser" data-id="${esc(x.id)}">${esc(t('del'))}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">—</p>`}</div>
  <form class="card stackf" id="fUser"><h2>${esc(e?e.name:t('newU'))}</h2><label>${esc(t('name'))}<input name="name" required maxlength="80" value="${esc(e?.name||'')}"></label>
- ${own?'':`<label>${esc(t('role'))}<select name="role">${[...(e?.role==='directeur'?['directeur']:[]),'coordonnateur','agent_horaire'].map(r=>opt(r,t('r_'+r),(e?.role||'coordonnateur')===r)).join('')}</select></label>`}
+ ${own||adm?'':`<label>${esc(t('role'))}<select name="role">${[...(e?.role==='directeur'?['directeur']:[]),'coordonnateur','agent_horaire','agente_admin','employe'].map(r=>opt(r,t('r_'+r),(e?.role||'coordonnateur')===r)).join('')}</select></label>`}${own?'':hrUserFields(e,adm?'employe':e?.role||'coordonnateur')}
  ${own?`<label>${esc(t('profession'))}<select name="profession">${opt('','—',!e?.profession)}${profs().map(p=>opt(p,p,e?.profession===p)).join('')}</select></label>`:''}${own?`<label>${esc(t('phone'))}<input name="phone" type="tel" maxlength="30" value="${esc(e?.phone||'')}"></label>`:''}
  <label>${esc(t('username'))}<input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\\-]{3,30}" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(e?.username||'')}" autocomplete="off"><span class="mute small" style="font-weight:400">${esc(t('unameH'))}</span></label>
  <label>${esc(e?t('newPw'):t('password'))}<input name="password" type="password" ${e?'':'required '}minlength="8" autocomplete="new-password" placeholder="${e?esc(t('pwKeep')):esc(t('pwMin'))}"></label>
  <p id="uErr" role="alert" style="color:var(--danger);font-weight:600;margin:0"></p>
  <div class="filters"><button class="btn p">${esc(t('save'))}</button>${e?`<button type="button" class="btn" data-act="go" data-v="users">${esc(t('cancel'))}</button>`:''}</div></form></div>`}
 async function saveUser(u){const f=$('#fUser'),fd=new FormData(f),e=S.arg?byId('users',S.arg):null,err=$('#uErr');const own=u.role==='agence_proprio';
- const body={name:(fd.get('name')||'').trim(),username:(fd.get('username')||'').trim().toLowerCase(),role:own?'agence_employe':fd.get('role'),profession:fd.get('profession')||'',phone:(fd.get('phone')||'').trim(),password:fd.get('password')||''};
+ const body={name:(fd.get('name')||'').trim(),username:(fd.get('username')||'').trim().toLowerCase(),role:own?'agence_employe':u.role==='agente_admin'?'employe':fd.get('role'),...(fd.has('hr_empNo')?{hr:{empNo:String(fd.get('hr_empNo')||'').trim(),service:String(fd.get('hr_service')||'').trim(),poste:String(fd.get('hr_poste')||'').trim()}}:{}),profession:fd.get('profession')||'',phone:(fd.get('phone')||'').trim(),password:fd.get('password')||''};
  if(!body.name)return;
  if((!e||body.password)&&body.password.length<8){err.textContent=t('pwMin');return}
  if(!body.password)delete body.password;
@@ -1227,9 +1228,9 @@ function actParams(){const a=S.act,[f,to]=a.period==='all'?['','']:a.period==='t
 async function actLoad(more){const a=S.act;const p=actParams();const key=JSON.stringify(p);if(!more){a.key=key;a.loading=true}
  try{const d=await actFetch({...p,...(more&&a.items.length?{before:a.items[a.items.length-1].cursor}:{})});if(a.key!==key)return;a.items=more?[...a.items,...d.items]:d.items;a.more=d.more;if(!more)a.counts=d.counts;a.err=false}
  catch(e){a.err=true}finally{a.loading=false}if(S.view==='activity')actBody()}
-function evText(e){const m=e.meta||{};const fill=s=>s.replace(/\{(\w+)\}/g,(_,k)=>k==='date'?(m.date?pd(m.date).toLocaleDateString(loc(),{day:'numeric',month:'short'}):''):k==='total'?money(m.total):k==='role'?t('r_'+(m.role||'')):`<b>${esc(m[k]??'')}</b>`);
- return fill(esc(t('a_'+e.action)))+(e.action==='user_update'&&m.pw?esc(t('a_pw')):'')}
-function evTarget(e){if(e.targetType==='sheet'&&byId('sheets',e.targetId))return['open',e.targetId];if(e.targetType==='invoice'&&byId('invoices',e.targetId))return['openinv',e.targetId];if(e.targetType==='agency'&&byId('agencies',e.targetId))return['agency',e.targetId];return null}
+function evText(e){const m={...(e.meta||{})};if(m.type&&e.action.startsWith('hr_'))m.typeL=t('hrT_'+m.type);const fill=s=>s.replace(/\{(\w+)\}/g,(_,k)=>k==='date'?(m.date?pd(m.date).toLocaleDateString(loc(),{day:'numeric',month:'short'}):''):k==='total'?money(m.total):k==='role'?t('r_'+(m.role||'')):`<b>${esc(m[k]??'')}</b>`);
+ return fill(esc(t('a_'+e.action)))+(e.action==='user_update'&&m.pw?esc(t('a_pw')):'')+(e.action==='hr_sign'&&m.decision?' · '+esc(m.decision):'')}
+function evTarget(e){if(e.targetType==='hrdoc'&&byId('hrDocs',e.targetId))return['hropen',e.targetId];if(e.targetType==='sheet'&&byId('sheets',e.targetId))return['open',e.targetId];if(e.targetType==='invoice'&&byId('invoices',e.targetId))return['openinv',e.targetId];if(e.targetType==='agency'&&byId('agencies',e.targetId))return['agency',e.targetId];return null}
 function evRow(e){const tg=evTarget(e),m=e.meta||{};const agn=e.agencyId&&e.actorRole?.startsWith('agence')?agname(e.agencyId):'';
  const tag=tg?(tg[0]==='agency'?`button class="ev" data-act="go" data-v="agency" data-id="${esc(tg[1])}"`:`button class="ev" data-act="${tg[0]}" data-id="${esc(tg[1])}"`):'div class="ev"';
  return`<${tag}><span class="av ${roCls(e.actorRole)}">${esc(initials(e.actorName))}</span><span class="evm"><span class="evt"><b>${esc(e.actorName||'—')}</b> ${evText(e)}</span><span class="evs">${esc(e.actorRole?t('r_'+e.actorRole):'')}${agn&&agn!=='—'?' · '+esc(agn):''}${m.note?` · « ${esc(m.note)} »`:''}</span></span><time datetime="${esc(e.at)}">${esc(new Date(e.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}))}</time>${tg?ic('chev'):''}</${tag.split(' ')[0]}>`}
@@ -1274,7 +1275,7 @@ function sigSteps(x,compact){const H=hist(x);const lastOf=a=>[...H].reverse().fi
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=me();
  if(a==='lang'){L=L==='fr'?'en':'fr';LS.set('ft-lang',L);document.documentElement.lang=L;if(S.view==='tpl'||S.view==='new'||S.view==='edit'){S.formKeep=$('#fSheet')?readSheetForm():null}render();return}
- if(a==='logout'){S.editing=false;S.np=false;S.notifs=[];S.unread=null;S.filt={period:'30',agency:'',status:'',q:'',from:'',to:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[]};render();return}
+ if(a==='logout'){S.editing=false;S.np=false;S.notifs=[];S.unread=null;S.filt={period:'30',agency:'',status:'',q:'',from:'',to:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[],hrDocs:[]};S.hr=null;S.space=null;render();return}
  if(a==='demo'){const f=$('#fLogin');f.elements.username.value=b.dataset.e;f.elements.password.value='demo1234';f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return}
  if(a==='notifs'){S.np=!S.np;render();return}
  if(a==='npx'){S.np=false;render();return}
@@ -1420,9 +1421,275 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(f.id==='fSet'){const list=(fd.get('profs')||'').split('\n').map(s=>s.trim()).filter(Boolean);await write(()=>api('PUT','/api/settings',{name:(fd.get('name')||'').trim(),professions:list}),t('saved'));return}
 });
 
+/* ---------- internal HR forms of the residence (feuille verte, jaune, orange) and employees' files ---------- */
+// The residence's staff work here first ("Interne"), and switch to the agency sheets ("Agences") when they want.
+Object.assign(D.fr,{r_agente_admin:'Agente administrative',r_employe:'Employé(e) de la résidence',spaceInt:'Interne',spaceAg:'Agences',spaceL:'Espace de travail',
+ hrInternal:'Documents internes',sh_hrInternal:'Documents',hrMine:'Mes documents',sh_hrMine:'Documents',hrNewS:'Nouveau document',sh_hrNew:'Nouveau',hrSettings:'Compte et disponibilités',sh_hrSettings:'Compte',
+ hrToSign:'À signer',sh_hrToSign:'À signer',dossiers:'Dossiers des employés',sh_dossiers:'Dossiers',hrEmps:'Employés',sh_hrEmps:'Employés',hrDispos:'Disponibilités',sh_hrDispos:'Dispos',
+ hrT_verte:'feuille verte',hrT_jaune:'feuille jaune',hrT_dispo_rpa:'feuille de disponibilités (RPA-RI)',hrT_dispo_chsld:'feuille de disponibilités (CHSLD)',
+ hrN_verte:'Non-conformité de pointage',hrN_jaune:'Demande d’absence autorisée',hrN_dispo_rpa:'Disponibilités · RPA-RI',hrN_dispo_chsld:'Disponibilités · CHSLD',
+ hrP_verte:'Feuille verte',hrP_jaune:'Feuille jaune',hrP_dispo_rpa:'Feuille orange',hrP_dispo_chsld:'Feuille orange (CHSLD)',
+ hrD_verte:'Un poinçon oublié ou impossible, un quart non standard, une pause non prise. Votre cadre signe, puis le service de la paie la traite.',
+ hrD_jaune:'Congé, vacances, maladie, férié. L’agente aux horaires vérifie l’horaire, la direction signe, puis la demande est classée à votre dossier.',
+ hrD_dispo:'Vos quarts disponibles sur deux semaines, et sur appel. Remise à l’agente aux horaires.',
+ hs_a_signer_sup:'À signer (cadre)',hs_a_traiter:'À traiter (paie)',hs_traite:'Traitée',hs_a_valider:'À valider (horaires)',hs_a_signer_dir:'À signer (direction)',hs_a_classer:'À classer',hs_classe:'Classée au dossier',hs_a_recevoir:'À recevoir',hs_recu:'Reçue',hs_retourne:'Retournée',
+ st_emp:'Employé(e)',st_sup:'Cadre de service',st_hor:'Agente aux horaires',st_dir:'Direction',st_adm:'Agente administrative',
+ hrTodo:'À faire',hrAll:'Tous les documents',hrNoTodo:'Rien à faire pour l’instant.',hrNone:'Aucun document.',hrAllTypes:'Tous',hrTypeDispo:'Disponibilités',
+ hrSub_directeur:'Feuilles vertes, jaunes et orange de vos employé(e)s. Signez les demandes d’absence après l’agente aux horaires.',hrSub_coordonnateur:'Les feuilles vertes que vos employé(e)s vous demandent de signer.',
+ hrSub_agent_horaire:'Traitez les feuilles vertes, validez les demandes d’absence et recevez les disponibilités.',hrSub_agente_admin:'Classez les demandes d’absence signées dans le dossier des employé(e)s.',
+ hrNewH:'Choisissez le formulaire à remplir. Vous le signez sur votre téléphone ; il suit ensuite son circuit et vous êtes averti(e) à chaque étape.',
+ hrPunch:'Poinçon manqué',hrPeriod:'Du {a} au {b}',hrValid:'Valide à partir du {a}',hrSup:'Cadre de service qui signe',hrSupH:'La feuille lui est envoyée pour signature.',pickSup:'Choisissez…',
+ hrSign:'Signer et envoyer',hrResend:'Corriger et renvoyer',hrSent:'Document signé et envoyé',hrSigL:'Votre signature',hrNeedSig:'Signez dans le cadre.',hrNeedSup:'Choisissez le cadre de service qui signe.',
+ hrViewForm:'Formulaire',hrViewSheet:'Feuille',hrPrevH:'Voici votre feuille telle qu’elle sera imprimée.',hrSem:'Semaine {n}',hrYourStep:'Votre étape',hrReturn:'Retourner',hrReturnH:'Retourner à l’employé(e) pour correction (commentaire obligatoire).',
+ hrAct_sup:'Signer (cadre de service)',hrAct_hor_verte:'Marquer traitée',hrAct_hor_jaune:'Envoyer à la direction',hrAct_dir:'Signer',hrAct_adm:'Classer au dossier',hrAct_hor_dispo:'Marquer reçue',
+ hrLead_sup:'Vérifiez le pointage déclaré, puis signez pour l’approuver.',hrLead_hor_verte:'Inscrivez la correction dans Info Punch, puis marquez la feuille traitée.',
+ hrLead_hor_jaune:'Vérifiez l’horaire : acceptez la demande, ou refusez-la en expliquant pourquoi. Elle part ensuite à la direction.',hrLead_dir:'Confirmez la décision de l’agente aux horaires (vous pouvez la changer), puis signez.',
+ hrLead_adm:'Informez l’employé(e) de la décision, puis classez la demande dans son dossier.',hrLead_hor_dispo:'Prenez connaissance des disponibilités, puis marquez la feuille reçue (vos initiales et la date y sont inscrites).',
+ hrWait:'En attente : {s}',hrDoneL:'Circuit terminé.',hrRetBy:'Retournée par {n} :',hrFix:'Corriger',hrWithdraw:'Retirer',hrEdit:'Modifier',hrDone2:'Terminé',hrDecision:'Décision',hrSigned:'Signé',hrFiled:'Classée',
+ hrEmpFile:'Dossier',hrProfile:'Informations du dossier',empNo:'No d’employé(e)',service:'Service',poste:'Poste',phone2:'Téléphone 2',email:'Courriel',hrContact:'Mes coordonnées',
+ hrAvailT:'Mes disponibilités (formulaire F9)',hrAvailH:'Remplissez une feuille par secteur. Elle est envoyée à l’agente aux horaires, qui bâtit l’horaire avec vos disponibilités.',hrFill:'Remplir',hrUpdate:'Mettre à jour',hrNotYet:'Pas encore remplie',hrLast:'Dernière : {d}',
+ hrDocsOf:'Documents',hrAbsDays:'Jours d’absence acceptés (12 mois)',hrInProg:'En cours',hrNoEmp:'Aucun employé(e) de la résidence. Créez leurs comptes dans « Employés ».',hrOpenFile:'Ouvrir le dossier',
+ hrDispoH:'Les disponibilités remises par les employé(e)s (la plus récente par secteur). N = nuit, J = jour, S = soir ; en italique : sur appel.',hrNoDispo:'Aucune feuille de disponibilités pour l’instant.',hrOnCall:'sur appel',
+ hrEmpFields:'Dossier de l’employé(e)',a_hr_submit:'a signé et envoyé sa {typeL}',a_hr_resubmit:'a corrigé et renvoyé sa {typeL}',a_hr_sign:'a signé la {typeL} de {emp}',a_hr_return:'a retourné la {typeL} de {emp}',a_hr_file:'a classé la {typeL} de {emp} au dossier',a_hr_delete:'a supprimé la {typeL} de {emp}',a_hr_profile:'a mis à jour le dossier de {name}',ac_hr:'Documents internes',
+ e_hr_need1_motif:'Cochez au moins un motif de la non-conformité.',e_hr_need1_nature:'Cochez au moins une nature d’absence.',e_supervisor:'Choisissez le cadre de service.',e_email:'Courriel invalide.',e_number:'Nombre invalide.',e_locked:'Ce document a déjà été traité.',hrSaved:'Dossier enregistré',hrReturned:'Document retourné à l’employé(e)',hrDoneMsg:'Étape enregistrée',
+ hrWeekNote:'Maximum de 5 jours par semaine.',hrOf:'Précisez',hrCount:'{n} document(s)'});
+Object.assign(D.en,{r_agente_admin:'Administrative agent',r_employe:'Residence employee',spaceInt:'Internal',spaceAg:'Agencies',spaceL:'Workspace',
+ hrInternal:'Internal documents',sh_hrInternal:'Documents',hrMine:'My documents',sh_hrMine:'Documents',hrNewS:'New document',sh_hrNew:'New',hrSettings:'Account & availability',sh_hrSettings:'Account',
+ hrToSign:'To sign',sh_hrToSign:'To sign',dossiers:'Employee files',sh_dossiers:'Files',hrEmps:'Employees',sh_hrEmps:'Employees',hrDispos:'Availability',sh_hrDispos:'Avail.',
+ hrT_verte:'green form',hrT_jaune:'yellow form',hrT_dispo_rpa:'availability form (RPA-RI)',hrT_dispo_chsld:'availability form (CHSLD)',
+ hrN_verte:'Time-punch non-compliance',hrN_jaune:'Authorized absence request',hrN_dispo_rpa:'Availability · RPA-RI',hrN_dispo_chsld:'Availability · CHSLD',
+ hrP_verte:'Green form',hrP_jaune:'Yellow form',hrP_dispo_rpa:'Orange form',hrP_dispo_chsld:'Orange form (CHSLD)',
+ hrD_verte:'A forgotten or failed punch, a non-standard shift, a skipped break. Your supervisor signs, then payroll processes it.',
+ hrD_jaune:'Leave, vacation, sick day, holiday. The scheduling agent checks the schedule, the director signs, then it is filed in your file.',
+ hrD_dispo:'Your available shifts over two weeks, and on call. Handed to the scheduling agent.',
+ hs_a_signer_sup:'To sign (supervisor)',hs_a_traiter:'To process (payroll)',hs_traite:'Processed',hs_a_valider:'To check (scheduling)',hs_a_signer_dir:'To sign (director)',hs_a_classer:'To file',hs_classe:'Filed',hs_a_recevoir:'To receive',hs_recu:'Received',hs_retourne:'Returned',
+ st_emp:'Employee',st_sup:'Supervisor',st_hor:'Scheduling agent',st_dir:'Director',st_adm:'Administrative agent',
+ hrTodo:'To do',hrAll:'All documents',hrNoTodo:'Nothing to do right now.',hrNone:'No documents.',hrAllTypes:'All',hrTypeDispo:'Availability',
+ hrSub_directeur:'Green, yellow and orange forms of your employees. Sign absence requests after the scheduling agent.',hrSub_coordonnateur:'The green forms your employees ask you to sign.',
+ hrSub_agent_horaire:'Process green forms, check absence requests and receive availability forms.',hrSub_agente_admin:'File signed absence requests in the employees’ files.',
+ hrNewH:'Pick the form to fill in. You sign it on your phone; it then follows its route and you are notified at each step.',
+ hrPunch:'Missed punch',hrPeriod:'From {a} to {b}',hrValid:'Valid from {a}',hrSup:'Supervisor who signs',hrSupH:'The form is sent to them to sign.',pickSup:'Choose…',
+ hrSign:'Sign and send',hrResend:'Fix and resend',hrSent:'Document signed and sent',hrSigL:'Your signature',hrNeedSig:'Sign in the box.',hrNeedSup:'Choose the supervisor who signs.',
+ hrViewForm:'Form',hrViewSheet:'Sheet',hrPrevH:'This is your form as it will be printed.',hrSem:'Week {n}',hrYourStep:'Your step',hrReturn:'Return',hrReturnH:'Return to the employee to fix (comment required).',
+ hrAct_sup:'Sign (supervisor)',hrAct_hor_verte:'Mark processed',hrAct_hor_jaune:'Send to the director',hrAct_dir:'Sign',hrAct_adm:'File it',hrAct_hor_dispo:'Mark received',
+ hrLead_sup:'Check the declared punch, then sign to approve it.',hrLead_hor_verte:'Enter the correction in Info Punch, then mark the form processed.',
+ hrLead_hor_jaune:'Check the schedule: accept the request, or refuse it and explain why. It then goes to the director.',hrLead_dir:'Confirm the scheduling agent’s decision (you may change it), then sign.',
+ hrLead_adm:'Tell the employee the decision, then file the request in their file.',hrLead_hor_dispo:'Read the availability, then mark the form received (your initials and the date are written on it).',
+ hrWait:'Waiting: {s}',hrDoneL:'Route complete.',hrRetBy:'Returned by {n}:',hrFix:'Fix',hrWithdraw:'Withdraw',hrEdit:'Edit',hrDone2:'Done',hrDecision:'Decision',hrSigned:'Signed',hrFiled:'Filed',
+ hrEmpFile:'File',hrProfile:'File details',empNo:'Employee no.',service:'Department',poste:'Job',phone2:'Phone 2',email:'Email',hrContact:'My contact details',
+ hrAvailT:'My availability (form F9)',hrAvailH:'Fill in one form per sector. It goes to the scheduling agent, who builds the schedule from it.',hrFill:'Fill in',hrUpdate:'Update',hrNotYet:'Not filled in yet',hrLast:'Last: {d}',
+ hrDocsOf:'Documents',hrAbsDays:'Accepted absence days (12 months)',hrInProg:'In progress',hrNoEmp:'No residence employees yet. Create their accounts under “Employees”.',hrOpenFile:'Open file',
+ hrDispoH:'Availability handed in by employees (the latest per sector). N = night, J = day, S = evening; italics: on call.',hrNoDispo:'No availability forms yet.',hrOnCall:'on call',
+ hrEmpFields:'Employee file',a_hr_submit:'signed and sent their {typeL}',a_hr_resubmit:'fixed and resent their {typeL}',a_hr_sign:'signed {emp}’s {typeL}',a_hr_return:'returned {emp}’s {typeL}',a_hr_file:'filed {emp}’s {typeL}',a_hr_delete:'deleted {emp}’s {typeL}',a_hr_profile:'updated {name}’s file',ac_hr:'Internal documents',
+ e_hr_need1_motif:'Tick at least one reason.',e_hr_need1_nature:'Tick at least one kind of absence.',e_supervisor:'Choose the supervisor.',e_email:'Invalid email.',e_number:'Invalid number.',e_locked:'This document was already processed.',hrSaved:'File saved',hrReturned:'Document returned to the employee',hrDoneMsg:'Step saved',
+ hrWeekNote:'At most 5 days per week.',hrOf:'Specify',hrCount:'{n} document(s)'});
+Object.assign(IC,{hrdocs:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6',hrnew:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6M9 15h6',
+ dossiers:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',hrdispos:'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01'});
+ACATS.splice(1,0,'hr');
+const RES_STAFF=['directeur','coordonnateur','agent_horaire','agente_admin'];
+// residence staff land in the internal system; they can switch to the agency system (sheets, invoices, agencies) at any time
+const spaceOf=u=>u.role==='employe'?'int':RES_STAFF.includes(u.role)?(S.space||LS.get('ft-space')||'int'):'ag';
+const hrDocs=()=>S.data.hrDocs||[];
+const hrQueue=u=>hrDocs().filter(d=>HF.canAct(d,u));
+const hrForm=type=>S.hr?.forms?.[type]||null;
+const hrStatus=s=>`<span class="chip hst-${esc(s)}">${esc(t('hs_'+s))}</span>`;
+const hrKey=type=>HF.isDispo(type)?'dispo':type;
+const ymdShort=s=>s?pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'';
+function hrNav(u){const q=hrQueue(u).length;
+ if(u.role==='employe')return[['hrdocs',t('hrMine'),hrDocs().filter(d=>d.status==='retourne').length,t('sh_hrMine')],['hrnew',t('hrNewS'),0,t('sh_hrNew')],['account',t('hrSettings'),0,t('sh_hrSettings')]];
+ if(u.role==='coordonnateur')return[['hrdocs',t('hrToSign'),q,t('sh_hrToSign')]];
+ if(u.role==='agent_horaire')return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['hrdispos',t('hrDispos'),hrDocs().filter(d=>d.status==='a_recevoir').length,t('sh_hrDispos')]];
+ if(u.role==='agente_admin')return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['users',t('hrEmps'),0,t('sh_hrEmps')]];
+ return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['hrdispos',t('hrDispos'),0,t('sh_hrDispos')],['users',t('users'),0,t('sh_users')]]}
+function spaceSw(u){if(!RES_STAFF.includes(u.role))return'';const s=spaceOf(u);
+ return`<span class="seg spacesw" role="group" aria-label="${esc(t('spaceL'))}"><button data-act="hrspace" data-v="int" aria-pressed="${s==='int'}">${esc(t('spaceInt'))}</button><button data-act="hrspace" data-v="ag" aria-pressed="${s==='ag'}">${esc(t('spaceAg'))}</button></span>`}
+// one line of a document list
+function hrSubline(d){const v=d.values||{};if(d.type==='verte')return v.d_punch?t('hrPunch')+' : '+ymdShort(v.d_punch):'';
+ if(d.type==='jaune')return v.du?t('hrPeriod').replace('{a}',ymdShort(v.du)).replace('{b}',ymdShort(v.au||v.du))+(v.decision?' · '+v.decision:''):'';
+ return v.valide_du?t('hrValid').replace('{a}',ymdShort(v.valide_du)):''}
+function hrCards(list,showName){return`<div class="cards">${list.map(d=>{const sw=HF.TYPES[d.type];
+ return`<button class="sc hrc" data-act="hropen" data-id="${esc(d.id)}"><span class="hrsw hr-${esc(sw?.color||'')}">${esc(sw?.code||'')}</span><span class="m"><b>${esc(showName?(byId('users',d.employeeId)?.name||d.empName):t('hrN_'+d.type))}</b><span>${esc(showName?t('hrN_'+d.type):'')}${showName&&hrSubline(d)?' · ':''}${esc(hrSubline(d))}</span></span><span class="h"><span class="small mute">${esc(fdShort((d.updatedAt||d.createdAt||'').slice(0,10)))}</span>${hrStatus(d.status)}</span></button>`}).join('')}</div>`}
+function vHrDocs(m,u){const all=hrDocs();
+ if(u.role==='employe'){const ret=all.filter(d=>d.status==='retourne');
+  m.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="head"><div><h1>${esc(t('hrMine'))}</h1><p class="sub">${esc(u.name)} · ${esc(S.settings?.name||'')}</p></div></div>
+  ${ret.map(d=>`<button class="alert" data-act="hropen" data-id="${esc(d.id)}">${ic('alert')}<span><b>${esc(t('hrN_'+d.type))}</b> · ${esc(t('hs_retourne'))}</span></button>`).join('')}
+  <div class="hrpick two">${['verte','jaune'].map(k=>hrPick(k,1)).join('')}</div>
+  <div class="gh">${esc(t('hrDocsOf'))}</div>${all.length?hrCards(all,false):`<div class="card"><p class="empty">${esc(t('hrNone'))}</p></div>`}</div>`;return}
+ const f=S.hf||(S.hf={type:'',status:'',q:''});const q=hrQueue(u);const qs=f.q.trim().toLowerCase();
+ const list=all.filter(d=>(!f.type||hrKey(d.type)===f.type)&&(!f.status||d.status===f.status)&&(!qs||(byId('users',d.employeeId)?.name||d.empName||'').toLowerCase().includes(qs)));
+ const types=[...new Set(all.map(d=>hrKey(d.type)))];
+ m.innerHTML=`<div class="head"><div><h1>${esc(u.role==='coordonnateur'?t('hrToSign'):t('hrInternal'))}</h1><p class="sub">${esc(t('hrSub_'+u.role))}</p></div></div>
+ <div class="gh" style="margin-top:4px">${esc(t('hrTodo'))} <span class="mute">${q.length}</span></div>${q.length?hrCards(q,true):`<div class="card"><p class="empty">${esc(t('hrNoTodo'))}</p></div>`}
+ <div class="gh">${esc(t('hrAll'))}</div>
+ ${types.length>1?`<div class="chipbar" role="group"><button data-act="hrft" data-v="" aria-pressed="${!f.type}">${esc(t('hrAllTypes'))}</button>${['verte','jaune','dispo'].filter(k=>types.includes(k)).map(k=>`<button data-act="hrft" data-v="${k}" aria-pressed="${f.type===k}"><span class="hrdot hr-${k==='dispo'?'orange':k}"></span>${esc(k==='dispo'?t('hrTypeDispo'):t('hrP_'+k))}</button>`).join('')}</div>`:''}
+ <div class="filters"><select data-hf="status" aria-label="${esc(t('status'))}">${opt('',t('allSt'),!f.status)}${HF.STATUSES.filter(s=>all.some(d=>d.status===s)).map(s=>opt(s,t('hs_'+s),f.status===s)).join('')}</select>
+ <input type="search" data-hf="q" placeholder="${esc(t('search'))}" value="${esc(f.q)}" aria-label="${esc(t('search'))}"></div>
+ <p class="small mute fcount">${esc(t('hrCount').replace('{n}',list.length))}</p>${list.length?hrCards(list,true):`<div class="card"><p class="empty">${esc(t('hrNone'))}</p></div>`}`}
+function hrPick(k,short){return`<button class="hrpk" data-act="go" data-v="hrform" data-id="${k}"><span class="hrsw${short?'':' big'} hr-${HF.TYPES[k].color}">${esc(HF.TYPES[k].code)}</span><span><b>${esc(t('hrN_'+k))}</b><span class="small mute">${esc(t('hrP_'+k))}${short?'':' · '+esc(t('hrD_'+hrKey(k)))}</span></span>${ic('chev')}</button>`}
+function vHrNew(m,u){m.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="head"><div><h1>${esc(t('hrNewS'))}</h1><p class="sub">${esc(t('hrNewH'))}</p></div></div>
+ <div class="hrpick">${['verte','jaune','dispo_rpa','dispo_chsld'].map(k=>hrPick(k)).join('')}</div></div>`}
+/* the employee fills in a form (new, or a returned one to fix) */
+function hrPrefill(u,type){const p=u.hr||{},parts=String(u.name||'').trim().split(/\s+/);const auto={last:parts.length>1?parts[parts.length-1]:u.name,first:parts.length>1?parts.slice(0,-1).join(' '):'',empNo:p.empNo,service:p.service,poste:p.poste,phone:u.phone,phone2:p.phone2,email:p.email};
+ // an availability form starts from the last one sent for this sector
+ const last=HF.isDispo(type)?hrDocs().filter(d=>d.type===type).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0]:null;
+ const v={};if(last){const keep=HF.stepFields(type,'emp');keep.forEach(f=>{if(last.values[f.id]!=null)v[f.id]=last.values[f.id]})}
+ HF.stepFields(type,'emp').forEach(f=>{if(f.auto&&!v[f.id]&&auto[f.auto])v[f.id]=String(auto[f.auto])});
+ if(type==='dispo_rpa'||type==='dispo_chsld'){if(!v.valide_du||v.valide_du<today())v.valide_du=today()}
+ if(v.service&&HF.isDispo(type)&&!HF.SERVICES.includes(v.service))delete v.service;if(v.poste&&!HF.POSTES.includes(v.poste))delete v.poste;return v}
+function hrFieldHtml(f,v){const id='hv_'+f.id,val=v[f.id],rq=f.req?' <span class="req">*</span>':'';
+ if(f.type==='checkbox')return`<div class="row inline"><label for="${id}">${esc(f.label)}${rq}</label><input type="checkbox" class="switch" id="${id}" data-hv="${esc(f.id)}"${val?' checked':''}></div>`;
+ let inp;if(f.type==='textarea')inp=`<textarea id="${id}" data-hv="${esc(f.id)}" rows="3" maxlength="1000">${esc(val||'')}</textarea>`;
+ else if(f.type==='select')inp=f.opts.length<=3?`<span class="seg wrap hrseg" role="radiogroup" aria-label="${esc(f.label)}">${f.opts.map(o=>`<button type="button" data-act="hrsel" data-f="${esc(f.id)}" data-v="${esc(o)}" aria-pressed="${val===o}">${esc(o)}</button>`).join('')}</span><input type="hidden" id="${id}" data-hv="${esc(f.id)}" value="${esc(val||'')}">`:`<select id="${id}" data-hv="${esc(f.id)}">${opt('','—',!val)}${f.opts.map(o=>opt(o,o,val===o)).join('')}</select>`;
+ else inp=`<input id="${id}" data-hv="${esc(f.id)}" type="${f.type==='number'?'text':f.type}"${f.type==='number'?' inputmode="decimal"':''} value="${esc(val||'')}" maxlength="200">`;
+ return`<div class="row"><label for="${id}">${esc(f.label)}${rq}</label>${inp}</div>`}
+const hrOfOn=(f,v)=>{const p=f.of;return p==='ts'?v.ts==='Oui':!!v[p]};
+function hrGridHtml(g,v,ro){const W=[1,2].map(w=>`<div class="hrgw"><div class="hrgt">${esc(t('hrSem').replace('{n}',w))}</div><table class="hrgrid${ro?' ro':''}"><thead><tr><th></th>${HF.DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>
+ ${HF.GSHIFTS.map(s=>`<tr><th>${esc(t('sl_'+s)!=='sl_'+s?t('sl_'+s):s)}</th>${HF.DAYS.map((_,d)=>{const k=HF.gridKey(g,w,d,s),on=!!v[k];return`<td>${ro?(on?'<span class="hrx">✕</span>':''):`<label class="hrcell"><input type="checkbox" data-hv="${k}"${on?' checked':''} aria-label="${esc(t('hrSem').replace('{n}',w))} ${HF.DAYS[d]} ${s}"><span></span></label>`}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`).join('');return`<div class="hrgwrap">${W}</div>`}
+function hrSectionsHtml(type,step,v){return HF.TYPES[type].sections.filter(s=>s.step===step).map(s=>{
+ if(s.grid)return`<div class="gh">${esc(s.title)}</div><p class="gf flh" style="margin:0 6px 8px">${esc(s.note||'')}</p>${hrGridHtml(s.grid,v)}`;
+ const main=s.fields.filter(f=>!f.of),subs=s.fields.filter(f=>f.of);
+ const rows=main.map(f=>hrFieldHtml(f,v)+subs.filter(x=>x.of===f.id).map(x=>`<div class="hrof" data-of="${esc(f.id)}"${hrOfOn(x,v)?'':' hidden'}>${hrFieldHtml(x,v)}</div>`).join('')).join('');
+ return`<div class="gh">${esc(s.title)}</div>${s.note?`<p class="gf flh" style="margin:0 6px 8px">${esc(s.note)}</p>`:''}<div class="group">${rows}</div>`}).join('')}
+function vHrForm(m,u){S.editing=true;const arg=S.arg||'verte';const ex=byId('hrDocs',arg);const type=ex?ex.type:arg;if(!HF.TYPES[type]){m.innerHTML=`<p class="empty">${esc(t('noData'))}</p>`;return}
+ if(!S.hrf||S.hrf.key!==arg)S.hrf={key:arg,type,values:ex?{...ex.values}:hrPrefill(u,type),supId:ex?.supId||'',view:'form'};
+ const F=S.hrf,v=F.values,T=HF.TYPES[type];const sups=S.data.users.filter(x=>x.residenceId===u.residenceId&&HF.STEP_ROLES.sup.includes(x.role)).sort((a,b)=>(a.role==='directeur')-(b.role==='directeur')||a.name.localeCompare(b.name));
+ const last=ex?.status==='retourne'?[...ex.history].reverse().find(h=>h.action==='return'):null;
+ m.innerHTML=`${navbar('go',HF.isDispo(type)?'account':'hrdocs')}<div class="hrform-w"><div class="head"><div><h1><span class="hrsw hr-${T.color}">${esc(T.code)}</span> ${esc(t('hrN_'+type))}</h1><p class="sub">${esc(t('hrP_'+type))}${T.sector?' · '+esc(T.sector):''}</p></div>
+ <span class="seg"><button data-act="hrfview" data-v="form" aria-pressed="${F.view!=='sheet'}">${esc(t('hrViewForm'))}</button><button data-act="hrfview" data-v="sheet" aria-pressed="${F.view==='sheet'}">${esc(t('hrViewSheet'))}</button></span></div>
+ ${last?`<p class="note">${esc(t('hrRetBy').replace('{n}',uname(last.by)))} <b>${esc(last.note)}</b></p>`:''}
+ <div id="hrPrevW"${F.view==='sheet'?'':' hidden'}><p class="small mute" style="margin:0 4px 8px">${esc(t('hrPrevH'))}</p><div class="card flush pdfcard"><div id="hrPrev"></div></div></div>
+ <div id="hrFormW"${F.view==='sheet'?' hidden':''}>
+ ${hrSectionsHtml(type,'emp',v)}
+ ${type==='verte'?`<div class="gh">${esc(t('hrSup'))}</div><div class="group"><div class="row"><label for="hrSupSel">${esc(t('hrSup'))} <span class="req">*</span></label><select id="hrSupSel">${opt('',t('pickSup'),!F.supId)}${sups.map(x=>opt(x.id,x.name+' · '+t('r_'+x.role),F.supId===x.id)).join('')}</select><span class="small mute" style="font-weight:400">${esc(t('hrSupH'))}</span></div></div>`:''}
+ </div>
+ <div class="gh">${esc(t('hrSigL'))}</div><div class="card" style="padding:12px">${padHtml('padH')}</div>
+ <p id="hrErr" role="alert" style="color:var(--danger);font-weight:600;margin:12px 4px 0"></p>
+ <div class="actionbar">${ex&&ex.status!=='retourne'?`<button class="btn d" data-act="hrdel" data-id="${esc(ex.id)}">${esc(t('hrWithdraw'))}</button><span style="flex:1"></span>`:''}<button class="btn" data-act="go" data-v="${HF.isDispo(type)?'account':'hrdocs'}">${esc(t('cancel'))}</button><button class="btn p" data-act="hrsend">${esc(ex?t('hrResend'):t('hrSign'))}</button></div></div>`;
+ pad('padH');pads.padH.onEnd=()=>{if(S.hrf.view==='sheet')hrFormPreview()};if(F.view==='sheet')hrFormPreview()}
+function hrReadForm(){const F=S.hrf;if(!F)return{};document.querySelectorAll('#hrFormW [data-hv]').forEach(el=>{F.values[el.dataset.hv]=el.type==='checkbox'?el.checked:el.value.trim()});const s=$('#hrSupSel');if(s)F.supId=s.value;return F.values}
+function hrFormPreview(){const el=$('#hrPrev'),F=S.hrf;if(!el||!F)return;const fm=hrForm(F.type);if(!fm)return;if(!el.dataset.m){mountPdf(el,fm);el.dataset.m='1'}
+ const path=pads.padH?.path();const v={...hrReadForm(),emp_date:today()};if(!v.date)v.date=today();
+ paintOverlay(el,fm,fm.fields,{values:HF.pdfValues({type:F.type,values:v},S.settings?.name),sigs:path?{emp:{d:path}}:{}})}
+function hrCheck(type,step,v){for(const s of HF.TYPES[type].sections){if(s.step!==step||s.grid)continue;
+  for(const f of s.fields){const need=f.req||(f.reqIf&&v[f.reqIf[0]]===f.reqIf[1]);if(need&&!v[f.id])return t('needF')+f.label}
+  if(s.need1&&!s.fields.some(f=>f[s.need1]&&v[f.id]))return t('e_hr_need1_'+s.need1)}
+ if(type==='jaune'&&step==='emp'&&v.du&&v.au&&v.au<v.du)return t('e_period');return''}
+async function hrSend(btn){const F=S.hrf,u=me();const v=hrReadForm(),err=$('#hrErr');const ex=byId('hrDocs',F.key);
+ const miss=hrCheck(F.type,'emp',v);if(miss){err.textContent=miss;if(F.view==='sheet')hrToggleView('form');return}
+ if(F.type==='verte'&&!F.supId){err.textContent=t('hrNeedSup');$('#hrSupSel')?.focus();return}
+ const sg=pads.padH?.path();if(!sg){err.textContent=t('hrNeedSig');$('#padH')?.scrollIntoView({block:'center',behavior:'smooth'});return}
+ err.textContent='';btn.disabled=true;let nid=ex?.id;
+ const ok=await write(async()=>{const j=await api(ex?'PUT':'POST',ex?'/api/hr/docs/'+ex.id:'/api/hr/docs',{type:F.type,values:v,supId:F.supId,signature:sg});nid=j.id},t('hrSent'));
+ if(btn.isConnected)btn.disabled=false;if(ok){S.hrf=null;go('hrdoc',nid)}}
+function hrToggleView(w){const F=S.hrf;if(!F)return;hrReadForm();F.view=w;$('#hrPrevW').hidden=w!=='sheet';$('#hrFormW').hidden=w==='sheet';document.querySelectorAll('[data-act=hrfview]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===w));if(w==='sheet')hrFormPreview()}
+/* one document: the sheet (or a summary), its steps, and what the current person can do */
+function hrStepsHtml(d){const T=HF.TYPES[d.type],H=d.history||[];const cur=HF.stepOf(d);const ret=d.status==='retourne';
+ const RO={emp:'employe',sup:'coord',hor:'agency',dir:'dir',adm:'own'};
+ return`<ol class="steps h">${T.flow.map((st,i)=>{const h=[...H].reverse().find(x=>(i===0?(x.action==='submit'||x.action==='resubmit'):x.action==='sign'&&x.step===st.k));const lastRet=[...H].reverse().find(x=>x.action==='return');
+  const done=!!h&&!(ret&&i>0&&lastRet&&h.at<lastRet.at)&&!(ret&&i===0);const now=!done&&(cur?cur.k===st.k:ret&&i===0);
+  const who=st.k==='sup'&&d.supId?uname(d.supId):t('st_'+st.k);
+  return`<li class="ro-${RO[st.k]}${done?' done':now?' now':''}"><span class="sd">${done?ic('check'):i+1}</span><span class="sm"><span class="small mute">${esc(t('st_'+st.k))}</span>${done?`<b>${esc(uname(h.by)!=='—'?uname(h.by):d.empName)}</b><span class="small">${esc(new Date(h.at).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${h.decision?' · '+esc(h.decision):''}</span>`:now?`<span class="small">${esc(ret?t('waitFix'):st.k==='sup'?who:t('waitingSig'))}</span>`:`<span class="small mute">${esc(st.k==='sup'&&d.supId?who:t('notYet'))}</span>`}</span></li>`}).join('')}</ol>`}
+function hrSummary(d){const v=d.values||{};const T=HF.TYPES[d.type];const shown=new Set();
+ return T.sections.map(s=>{if(s.grid)return`<div class="gh">${esc(s.title)}</div>${hrGridHtml(s.grid,v,true)}`;
+  const rows=s.fields.filter(f=>{if(shown.has(f.id+s.step))return false;shown.add(f.id+s.step);const x=v[f.id];return f.type==='checkbox'?x:x!==''&&x!=null}).map(f=>`<div class="row inline"><span>${esc(f.label)}</span><b>${esc(f.type==='checkbox'?'✓':f.type==='date'?ymdShort(v[f.id]):v[f.id])}</b></div>`).join('');
+  return rows?`<div class="gh">${esc(s.title)}</div><div class="group">${rows}</div>`:''}).join('')}
+function hrActLabel(d,st){if(st.k==='hor')return t('hrAct_hor_'+hrKey(d.type));return t('hrAct_'+st.k)}
+function hrLead(d,st){if(st.k==='hor')return t('hrLead_hor_'+hrKey(d.type));return t('hrLead_'+st.k)}
+function vHrDoc(m,u){const d=byId('hrDocs',S.arg);if(!d){m.innerHTML=`${navbar('go','hrdocs')}<p class="empty">${esc(t('noData'))}</p>`;return}
+ const T=HF.TYPES[d.type],st=HF.stepOf(d),can=HF.canAct(d,u),mine=u.role==='employe'&&d.employeeId===u.id;const H=d.history||[];
+ const lastRet=d.status==='retourne'?[...H].reverse().find(h=>h.action==='return'):null;
+ let act='';
+ if(can){const fs=HF.stepFields(d.type,st.k);const v={...d.values};
+  act=`<div class="card rv-act"><h2 class="rv-t">${esc(t('hrYourStep'))} · ${esc(t('st_'+st.k))}</h2><p class="rv-lead">${esc(hrLead(d,st))}</p>${st.k==='dir'&&d.values.hor_comm?`<p class="note">${esc(t('st_hor'))} (${esc(d.values.decision||'')}) : <b>${esc(d.values.hor_comm)}</b></p>`:''}${st.k==='adm'&&d.values.decision?`<p class="note">${esc(t('hrDecision'))} : <b>${esc(d.values.decision)}</b>${d.values.dir_comm?' · '+esc(d.values.dir_comm):d.values.hor_comm?' · '+esc(d.values.hor_comm):''}</p>`:''}
+  ${fs.length?`<div id="hrActF">${hrSectionsHtml(d.type,st.k,v)}</div>`:''}
+  ${st.sig?`<div class="rv-l rv-sigl"><span>${esc(t('sigL'))}</span><button type="button" class="btn s plain" data-act="clearpad" data-pad="padA">${esc(t('clear'))}</button></div><div class="pad" id="padA"><canvas></canvas><span>${esc(t('signHere'))}</span></div>`:''}
+  <label class="rv-l rv-note" for="note">${esc(t('note'))}</label><textarea id="note" rows="2" maxlength="500" placeholder="${esc(t('hrReturnH'))}"></textarea>
+  <p id="hrErr" role="alert" style="color:var(--danger);font-weight:600;margin:8px 0 0"></p>
+  <div class="rv-btns"><button class="btn d" data-act="hrreturn" title="${esc(t('hrReturnH'))}">${esc(t('hrReturn'))}</button><button class="btn p" data-act="hrsign">${esc(hrActLabel(d,st))}</button></div></div>`}
+ else if(mine&&(d.status==='retourne'||d.status===T.flow[0].to))act=`<div class="card rv-act">${lastRet?`<p class="note">${esc(t('hrRetBy').replace('{n}',uname(lastRet.by)))} <b>${esc(lastRet.note)}</b></p>`:`<p class="rv-lead">${esc(t('hrWait').replace('{s}',st?(st.k==='sup'?uname(d.supId):t('st_'+st.k)):''))}</p>`}<div class="rv-btns">${d.status!=='retourne'?`<button class="btn d" data-act="hrdel" data-id="${esc(d.id)}">${esc(t('hrWithdraw'))}</button>`:''}<button class="btn p" data-act="go" data-v="hrform" data-id="${esc(d.id)}">${esc(d.status==='retourne'?t('hrFix'):t('hrEdit'))}</button></div></div>`;
+ else act=`<div class="card rv-act rv-info"><p class="rv-lead">${esc(st?t('hrWait').replace('{s}',st.k==='sup'?uname(d.supId):t('st_'+st.k)):d.status==='retourne'?t('hs_retourne'):t('hrDoneL'))}</p>${lastRet?`<p class="note">${esc(t('hrRetBy').replace('{n}',uname(lastRet.by)))} <b>${esc(lastRet.note)}</b></p>`:''}</div>`;
+ const hx=`<details class="card rv-hist"${S.rvHist?' open':''}><summary>${esc(t('history'))} <span class="mute">${H.length}</span>${ic('chev')}</summary><ul class="hist">${H.map(h=>`<li><b>${esc(uname(h.by)!=='—'?uname(h.by):d.empName)}</b> ${esc(h.action==='sign'?t('st_'+h.step)+' · '+(h.step==='adm'?t('hrFiled'):t('hrSigned')):t('h_'+h.action))}${h.decision?' · '+esc(h.decision):''}<br><span class="mute">${esc(new Date(h.at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>${h.note?`<br>« ${esc(h.note)} »`:''}</li>`).join('')}</ul>
+ ${u.role==='directeur'?`<div class="rv-hf"><button class="btn s d" data-act="hrdel" data-id="${esc(d.id)}">${esc(t('del'))}</button></div>`:''}</details>`;
+ const shv=S.hrShv||(matchMedia('(max-width:760px)').matches&&can?'sum':'pdf');const emp=byId('users',d.employeeId)?.name||d.empName;
+ m.classList.add('rv');
+ const bk=S.hrBack||[u.role==='employe'&&HF.isDispo(d.type)?'account':'hrdocs'];
+ m.innerHTML=`<div class="navbar"><button class="btn plain" data-act="go" data-v="${esc(bk[0])}"${bk[1]?` data-id="${esc(bk[1])}"`:''}>${ic('back')}${esc(t('back').replace(/^←\s*/,''))}</button></div><div class="rv-grid"><div class="rv-main"><div class="rv-head"><div class="rv-id"><h1><span class="hrsw hr-${T.color}">${esc(T.code)}</span> ${esc(u.role==='employe'?t('hrN_'+d.type):emp)}</h1><p class="sub">${esc(u.role==='employe'?t('hrP_'+d.type):t('hrN_'+d.type))}${hrSubline(d)?' · '+esc(hrSubline(d)):''}</p></div>
+  <div class="rv-tools">${hrStatus(d.status)}<div class="seg"><button data-act="hrshv" data-v="pdf" aria-pressed="${shv==='pdf'}">${esc(t('viewSheet'))}</button><button data-act="hrshv" data-v="sum" aria-pressed="${shv==='sum'}">${esc(t('summary'))}</button></div></div></div>
+ <div class="card rv-rail">${hrStepsHtml(d)}</div>
+ <div class="rv-doc">${shv==='pdf'?`<div class="card flush pdfcard"><div id="hrPdf"></div></div><div class="filters" style="margin-top:10px"><a class="btn s" href="/api/hr/docs/${esc(d.id)}/pdf" target="_blank" rel="noopener">${ic('forms')}${esc(t('openPdf'))}</a><a class="btn s" href="/api/hr/docs/${esc(d.id)}/pdf?dl=1">${ic('down')}${esc(t('dlPdf'))}</a></div>`:hrSummary(d)}</div></div>
+ <aside class="rv-side">${act}${hx}</aside></div>`;rvFit();
+ if(shv==='pdf'){const el=$('#hrPdf'),fm=hrForm(d.type);if(el&&fm){mountPdf(el,fm);paintOverlay(el,fm,fm.fields,{values:HF.pdfValues(d,S.settings?.name),sigs:d.sigs||{}})}}
+ const dt=$('.rv-hist');if(dt)dt.addEventListener('toggle',()=>{S.rvHist=dt.open});
+ if(can){S.editing=true;if($('#padA'))pad('padA')}}
+async function hrAct(kind,btn){const d=byId('hrDocs',S.arg);if(!d)return;const st=HF.stepOf(d);const note=($('#note')?.value||'').trim(),err=$('#hrErr');
+ if(kind==='return'){if(!note){toast(t('needNote'));$('#note')?.focus();return}btn.disabled=true;const ok=await write(()=>api('POST','/api/hr/docs/'+d.id+'/act',{action:'return',note}),t('hrReturned'));if(btn.isConnected)btn.disabled=false;if(ok)go('hrdocs');return}
+ const values={};document.querySelectorAll('#hrActF [data-hv]').forEach(el=>{values[el.dataset.hv]=el.type==='checkbox'?el.checked:el.value.trim()});
+ const miss=hrCheck(d.type,st.k,{...d.values,...values});if(miss){err.textContent=miss;return}
+ let signature;if(st.sig){signature=pads.padA?.path();if(!signature){err.textContent=t('hrNeedSig');return}}
+ btn.disabled=true;const ok=await write(()=>api('POST','/api/hr/docs/'+d.id+'/act',{action:'sign',values,signature,note}),t('hrDoneMsg'));if(btn.isConnected)btn.disabled=false;if(ok){S.hrShv=null;go('hrdocs')}}
+/* the employees' files (directrice, agente administrative) */
+const resEmps=u=>S.data.users.filter(x=>x.role==='employe'&&x.residenceId===u.residenceId).sort((a,b)=>a.name.localeCompare(b.name));
+function absDays(docs){const since=ymd(new Date(Date.now()-365*864e5));return docs.filter(d=>d.type==='jaune'&&(d.status==='classe'||d.status==='a_classer')&&d.values.decision==='Acceptée'&&(d.values.du||'')>=since).reduce((s,d)=>s+(parseFloat(String(d.values.nb_total||'').replace(',','.'))||0),0)}
+function vDossiers(m,u){const q=(S.dq||'').trim().toLowerCase();const emps=resEmps(u).filter(x=>!q||x.name.toLowerCase().includes(q)||(x.hr?.empNo||'').includes(q));
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('dossiers'))}</h1><p class="sub">${esc(S.settings?.name||'')}</p></div>${u.role!=='agent_horaire'?`<button class="btn s" data-act="go" data-v="users">${ic('users')}${esc(t('hrEmps'))}</button>`:''}</div>
+ <div class="filters"><input type="search" data-dq="1" placeholder="${esc(t('search'))}" value="${esc(S.dq||'')}" aria-label="${esc(t('search'))}"></div>
+ ${emps.length?`<div class="cards">${emps.map(x=>{const ds=hrDocs().filter(d=>d.employeeId===x.id);const prog=ds.filter(d=>!HF.DONE.includes(d.status)).length;
+  return`<button class="sc hrc" data-act="go" data-v="dossier" data-id="${esc(x.id)}"><span class="hrav">${esc(x.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><span class="m"><b>${esc(x.name)}</b><span>${esc([x.hr?.empNo?'#'+x.hr.empNo:'',x.hr?.service,x.hr?.poste].filter(Boolean).join(' · ')||x.username||'')}</span></span><span class="h"><span class="small mute">${esc(t('hrCount').replace('{n}',ds.length))}</span>${prog?`<span class="chip hst-a_valider">${esc(t('hrInProg'))} ${prog}</span>`:''}</span></button>`}).join('')}</div>`:`<div class="card"><p class="empty">${esc(t('hrNoEmp'))}</p></div>`}`}
+function vDossier(m,u){const x=byId('users',S.arg);if(!x){m.innerHTML=`${navbar('go','dossiers')}<p class="empty">${esc(t('noData'))}</p>`;return}S.editing=true;
+ const ds=hrDocs().filter(d=>d.employeeId===x.id);const p=x.hr||{};const canEdit=['directeur','agente_admin'].includes(u.role);
+ const sec=(title,list)=>list.length?`<div class="gh">${esc(title)} <span class="mute">${list.length}</span></div>${hrCards(list,false)}`:'';
+ const dispo=['dispo_rpa','dispo_chsld'].map(k=>ds.filter(d=>d.type===k)[0]).filter(Boolean);
+ m.innerHTML=`${navbar('go','dossiers')}<div class="head"><div><h1>${esc(x.name)}</h1><p class="sub">${esc(t('r_'+x.role))}${x.username?' · '+esc(x.username):''}</p></div></div>
+ <div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,360px)"><div>
+ <div class="kpis"><div class="kpi"><b>${ds.length}</b><span>${esc(t('hrDocsOf'))}</span></div><div class="kpi"><b>${ds.filter(d=>!HF.DONE.includes(d.status)).length}</b><span>${esc(t('hrInProg'))}</span></div><div class="kpi"><b>${absDays(ds).toLocaleString(loc())}</b><span>${esc(t('hrAbsDays'))}</span></div></div>
+ ${dispo.length?`<div class="gh">${esc(t('hrDispos'))}</div>${dispo.map(d=>`<div class="card" style="margin-bottom:10px"><div class="head" style="margin:0 0 8px;align-items:center"><div><b>${esc(t('hrN_'+d.type))}</b><p class="sub small">${esc(hrSubline(d))}</p></div><button class="btn s" data-act="hropen" data-id="${esc(d.id)}">${hrStatus(d.status)}</button></div>${hrGridHtml('g1',d.values,true)}</div>`).join('')}`:''}
+ ${sec(t('hrP_jaune')+' · '+t('hrN_jaune'),ds.filter(d=>d.type==='jaune'))}${sec(t('hrP_verte')+' · '+t('hrN_verte'),ds.filter(d=>d.type==='verte'))}${sec(t('hrDispos'),ds.filter(d=>HF.isDispo(d.type)&&!dispo.includes(d)))}
+ ${ds.length?'':`<div class="card"><p class="empty">${esc(t('hrNone'))}</p></div>`}</div>
+ <form class="card stackf" id="fHrProf"><h2>${esc(t('hrProfile'))}</h2>
+ ${[['empNo',t('empNo'),p.empNo],['service',t('service'),p.service],['poste',t('poste'),p.poste],['phone',t('phone'),x.phone],['phone2',t('phone2'),p.phone2],['email',t('email'),p.email]].map(([k,l,val])=>`<label>${esc(l)}<input name="${k}" value="${esc(val||'')}" maxlength="${k==='email'?120:60}"${k==='service'?' list="hrSvcL"':k==='poste'?' list="hrPosL"':''}${k==='email'?' type="email"':k.startsWith('phone')?' type="tel"':''}${canEdit?'':' readonly'}></label>`).join('')}
+ <datalist id="hrSvcL">${HF.SERVICES.map(s=>`<option value="${esc(s)}">`).join('')}</datalist><datalist id="hrPosL">${HF.POSTES.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+ ${canEdit?`<div class="filters"><button class="btn p">${esc(t('save'))}</button></div>`:''}</form></div>`}
+/* the scheduling agent: everyone's availability at a glance */
+function vHrDispos(m,u){const emps=resEmps(u);const rows=[];
+ for(const x of emps)for(const k of ['dispo_rpa','dispo_chsld']){const d=hrDocs().filter(y=>y.employeeId===x.id&&y.type===k)[0];if(d)rows.push([x,d])}
+ const cell=(v,w,dd)=>HF.GSHIFTS.map(s=>v[HF.gridKey('g1',w,dd,s)]?`<b>${t('sl_'+s)!=='sl_'+s?t('sl_'+s)[0]:s[0].toUpperCase()}</b>`:v[HF.gridKey('g2',w,dd,s)]?`<i>${(t('sl_'+s)!=='sl_'+s?t('sl_'+s)[0]:s[0]).toLowerCase()}</i>`:'').join('');
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('hrDispos'))}</h1><p class="sub">${esc(t('hrDispoH'))}</p></div></div>
+ ${rows.length?`<div class="card flush"><div class="scroll"><table class="hrdt"><thead><tr><th>${esc(t('name'))}</th><th></th>${[1,2].map(w=>HF.DAYS.map((dd,i)=>`<th class="c${i===0?' wk':''}">${dd}${i===0?`<span class="small mute"> ${w}</span>`:''}</th>`).join('')).join('')}<th></th></tr></thead><tbody>
+ ${rows.map(([x,d])=>`<tr class="click" data-act="hropen" data-id="${esc(d.id)}" tabindex="0"><td><b>${esc(x.name)}</b><br><span class="small mute">${esc(HF.TYPES[d.type].sector)} · ${esc(hrSubline(d))}</span></td><td>${esc(d.values.statut||'')}</td>${[1,2].map(w=>HF.DAYS.map((_,i)=>`<td class="c${i===0?' wk':''}">${cell(d.values,w,i)}</td>`).join('')).join('')}<td>${hrStatus(d.status)}</td></tr>`).join('')}</tbody></table></div></div>`:`<div class="card"><p class="empty">${esc(t('hrNoDispo'))}</p></div>`}`}
+/* the residence employee's account: their file, contact details and availability forms */
+function hrAccount(u){const p=u.hr||{};
+ const row=k=>{const d=hrDocs().filter(y=>y.type===k)[0];return`<div class="row inline"><span><b>${esc(t('hrN_'+k))}</b><br><span class="small mute">${d?esc(t('hrLast').replace('{d}',ymdShort(d.createdAt.slice(0,10))))+' · ':''}${d?hrStatus(d.status):esc(t('hrNotYet'))}</span></span><span class="filters" style="margin:0;flex-wrap:nowrap">${d?`<button class="btn s" data-act="hropen" data-id="${esc(d.id)}">${esc(t('viewSheet'))}</button>`:''}<button class="btn s p" data-act="go" data-v="hrform" data-id="${k}">${esc(d?t('hrUpdate'):t('hrFill'))}</button></span></div>`};
+ return`<div class="gh">${esc(t('hrAvailT'))}</div><div class="group">${row('dispo_rpa')}${row('dispo_chsld')}</div><p class="gf flh" style="margin:6px 6px 0">${esc(t('hrAvailH'))}</p>
+ <div class="gh">${esc(t('hrEmpFile'))}</div><div class="group">${[['empNo',p.empNo],['service',p.service],['poste',p.poste]].map(([k,v])=>`<div class="row inline"><span>${esc(t(k))}</span><b>${esc(v||'—')}</b></div>`).join('')}</div>
+ <form id="fMyProf"><div class="gh">${esc(t('hrContact'))}</div><div class="group"><div class="row"><label for="mp1">${esc(t('phone'))}</label><input id="mp1" name="phone" type="tel" maxlength="30" value="${esc(u.phone||'')}"></div><div class="row"><label for="mp2">${esc(t('phone2'))}</label><input id="mp2" name="phone2" type="tel" maxlength="60" value="${esc(p.phone2||'')}"></div><div class="row"><label for="mp3">${esc(t('email'))}</label><input id="mp3" name="email" type="email" maxlength="120" value="${esc(p.email||'')}"></div></div><p style="margin-top:12px"><button class="btn p">${esc(t('save'))}</button></p></form>`}
+// a residence employee's file fields in the account form (directrice, agente administrative)
+function hrUserFields(e,role){const p=e?.hr||{};return`<div data-hruf${role==='employe'?'':' hidden'} class="stackf" style="gap:12px;display:${role==='employe'?'grid':'none'}"><label>${esc(t('empNo'))}<input name="hr_empNo" maxlength="60" value="${esc(p.empNo||'')}"></label><label>${esc(t('service'))}<input name="hr_service" maxlength="60" list="hrSvcL2" value="${esc(p.service||'')}"></label><label>${esc(t('poste'))}<input name="hr_poste" maxlength="60" list="hrPosL2" value="${esc(p.poste||'')}"></label>
+ <datalist id="hrSvcL2">${HF.SERVICES.map(s=>`<option value="${esc(s)}">`).join('')}</datalist><datalist id="hrPosL2">${HF.POSTES.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=me();if(!a.startsWith('hr'))return;
+ if(a==='hrspace'){S.space=b.dataset.v;LS.set('ft-space',S.space);S.view=null;S.np=false;render();window.scrollTo(0,0);return}
+ if(a==='hropen'){const from=S.view;S.hrBack=from==='dossier'?['dossier',S.arg]:['dossiers','hrdispos','account','activity'].includes(from)?[from]:null;S.hrShv=null;go('hrdoc',b.dataset.id);return}
+ if(a==='hrft'){S.hf.type=b.dataset.v;render();return}
+ if(a==='hrsel'){const inp=document.getElementById('hv_'+b.dataset.f)||b.parentElement.nextElementSibling;const on=inp.value===b.dataset.v;inp.value=on?'':b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&!on));inp.dispatchEvent(new Event('input',{bubbles:true}));return}
+ if(a==='hrfview'){hrToggleView(b.dataset.v);return}
+ if(a==='hrsend'){await hrSend(b);return}
+ if(a==='hrshv'){S.hrShv=b.dataset.v;vHrDoc($('#main'),u);return}
+ if(a==='hrsign'||a==='hrreturn'){await hrAct(a==='hrsign'?'sign':'return',b);return}
+ if(a==='hrdel'){if(!armed(b))return;if(await write(()=>api('DELETE','/api/hr/docs/'+b.dataset.id),t('deleted'))){S.hrf=null;go('hrdocs')}return}
+});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.hv&&S.hrf&&el.closest('#hrFormW')){S.hrf.values[el.dataset.hv]=el.type==='checkbox'?el.checked:el.value;
+  document.querySelectorAll(`#hrFormW [data-of="${el.dataset.hv}"]`).forEach(w=>{w.hidden=!(el.dataset.hv==='ts'?el.value==='Oui':el.checked)});return}
+ if(el.dataset.hv&&el.closest('#hrActF')){return}
+ if(el.dataset.hf){S.hf[el.dataset.hf]=el.value;if(el.dataset.hf!=='q'){render()}else{clearTimeout(S.qt);S.qt=setTimeout(()=>{const pos=el.selectionStart;render();const n=document.querySelector('[data-hf=q]');if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}return}
+ if(el.dataset.dq){S.dq=el.value;clearTimeout(S.qt);S.qt=setTimeout(()=>{const pos=el.selectionStart;render();const n=document.querySelector('[data-dq]');if(n){n.focus();n.setSelectionRange(pos,pos)}},250);return}
+ if(el.name==='role'&&el.closest('#fUser')){const w=$('[data-hruf]');if(w){w.hidden=el.value!=='employe';w.style.display=el.value==='employe'?'grid':'none'}}});
+document.addEventListener('submit',async e=>{const f=e.target,fd=new FormData(f),u=me();
+ if(f.id==='fHrProf'){const body=Object.fromEntries(['empNo','service','poste','phone','phone2','email'].map(k=>[k,String(fd.get(k)||'').trim()]));await write(()=>api('PUT','/api/hr/profile/'+S.arg,body),t('hrSaved'));return}
+ if(f.id==='fMyProf'){await write(()=>api('PUT','/api/hr/profile/'+u.id,{phone:String(fd.get('phone')||'').trim(),phone2:String(fd.get('phone2')||'').trim(),email:String(fd.get('email')||'').trim()}),t('saved'));return}});
+
 /* ---------- data ---------- */
 function onData(){S.offline=false;if(S.editing){const bb=$('.top .bell');if(bb)bb.outerHTML=bellBtn();const u=me();if(u){const nav=navFor(u);document.querySelectorAll('.tabs button').forEach((b,i)=>{const n=nav[i];if(!n)return;const s=b.querySelector('.n');const v=n[2]||0;if(s){if(v)s.textContent=v;else s.remove()}else if(v)b.insertAdjacentHTML('beforeend',`<span class="n">${v}</span>`)})}return}render()}
-(async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs'+V0);await load();
+(async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs'+V0);HF=await import('/js/hrforms.mjs'+V0);await load();
  // refresh every 20 s so everyone sees new sheets; skipped while someone is typing or signing
  setInterval(()=>{if(S.meU&&!S.busy&&document.visibilityState==='visible'&&!S.editing)load()},20000);
  document.addEventListener('visibilitychange',()=>{if(S.meU&&document.visibilityState==='visible')load()})})();

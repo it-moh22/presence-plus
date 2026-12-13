@@ -11,6 +11,16 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - **Directeur(trice)** : approuve et signe ; crée les formulaires et les comptes de sa résidence (coordination et agent·e·s aux horaires) ; choisit les agences partenaires dans le marché ; consulte le tableau de bord (heures approuvées et en attente, par jour, agence, profession, employé ; copie CSV).
 - **Propriétaire d'agence** : voit les heures de son agence, gère ses employé(e)s et les **affecte aux résidences** où ils travaillent.
 
+**Documents internes de la résidence (feuilles verte, jaune et orange)**
+- Le personnel de la résidence (direction, coordination, agent·e·s aux horaires, agente administrative) arrive dans l'espace **Interne** : la gestion des employé·e·s de la résidence. Le bouton **Interne / Agences** de la barre du haut ouvre à tout moment le circuit habituel avec les agences (feuilles roses, factures, agences).
+- Deux nouveaux rôles, créés par la direction : **agente administrative** (dossiers des employé·e·s, comptes des employé·e·s) et **employé·e de la résidence** (remplit et signe ses formulaires sur son téléphone).
+- **Feuille verte (F5, non-conformité de pointage)** : l'employé·e la remplit, signe et choisit son cadre de service ; le cadre signe ; l'agent·e aux horaires la traite (inscrite dans Info Punch).
+- **Feuille jaune (F1, demande d'absence autorisée)** : l'employé·e la remplit et signe ; l'agent·e aux horaires accepte ou refuse (raisons obligatoires en cas de refus) et peut cocher « Inscrit à l'horaire » ; la direction confirme la décision et signe ; l'agente administrative confirme que l'employé·e est informé·e et la classe au dossier.
+- **Feuilles orange (F9, disponibilités RPA-RI et CHSLD)** : dans *Compte et disponibilités*, l'employé·e remplit les mêmes champs que le papier (poste, service, fins de semaine, grille de deux semaines, sur appel, temps supplémentaire) ; l'agent·e aux horaires la reçoit (initiales et date). La page *Disponibilités* montre les grilles de tout le monde.
+- À chaque étape : signature au doigt, retour à l'employé·e avec commentaire, notifications, journal d'activité, et PDF rempli et signé (ouvrir ou télécharger).
+- Les PDF sont dessinés par l'application (`server/hr-pdf.js`) sur le modèle des formulaires papier, avec le nom de la résidence ; le circuit et les champs sont dans `public/js/hrforms.mjs`, les routes dans `server/hr.js`.
+- Démo (Bellagio, mot de passe demo1234) : `manon` (agente administrative), `lina`, `eric`, `sarah`, `yves` (employé·e·s). Une base de démo existante reçoit ces comptes au prochain démarrage.
+
 **Validation par l'agence avant la facturation**
 - Après l'approbation de la direction, la feuille arrive dans l'onglet *À valider* du ou de la propriétaire de l'agence de l'employé·e. Il ou elle la valide (commentaire facultatif) ou la retourne à l'employé·e avec un commentaire obligatoire ; la feuille repasse alors par tout le circuit.
 - Seules les feuilles validées par l'agence peuvent être facturées. L'étape apparaît dans les signatures de la feuille et dans le journal d'activité.

@@ -1,5 +1,6 @@
 // Activity log: who did what, and when, in the residence. Shown to the director under "Activité".
 import { query } from './db.js';
+import { hrRecipients } from './hr.js';
 
 // action -> category (used by the filters)
 export const ACTIONS = {
@@ -10,8 +11,9 @@ export const ACTIONS = {
   ag_invite: 'agencies', ag_update: 'agencies', ag_partner_add: 'agencies', ag_partner_remove: 'agencies', ag_rates: 'agencies', ag_profile: 'agencies', ag_billing: 'agencies', ag_delete: 'agencies',
   login: 'logins', res_create: 'forms', code_ok: 'sheets', code_lock: 'sheets',
   asg_create: 'assignments', asg_update: 'assignments', asg_delete: 'assignments',
+  hr_submit: 'hr', hr_resubmit: 'hr', hr_sign: 'hr', hr_return: 'hr', hr_file: 'hr', hr_delete: 'hr', hr_profile: 'hr',
 };
-export const CATS = ['sheets', 'assignments', 'invoices', 'agencies', 'forms', 'users', 'logins'];
+export const CATS = ['sheets', 'hr', 'assignments', 'invoices', 'agencies', 'forms', 'users', 'logins'];
 
 // target: { type: 'sheet'|'invoice'|'user'|'template'|'agency'|'assignment', id, agencyId, residenceId, meta: { short display details } }
 // residenceId defaults to the actor's residence (directors, coordinators); agency-only actions have none.
@@ -38,6 +40,7 @@ export async function recipients(user, action, t = {}) {
   let sheet = null;
   if (t.type === 'sheet' && t.id) sheet = (await query('select employee_id, history from sheets where id = $1', [t.id])).rows[0] || null;
   const emp = sheet ? [sheet.employee_id] : [];
+  if (t.type === 'hrdoc') return hrRecipients(action, t);
   switch (action) {
     case 'sheet_submit': return staffOf(rid, ['coordonnateur']);
     case 'sheet_resubmit': { // to the coordinators, and to whoever sent it back

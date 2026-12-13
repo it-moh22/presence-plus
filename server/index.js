@@ -10,10 +10,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initDb, query } from './db.js';
 import { seedDemo } from './seed-data.js';
+import { seedHrDemo } from './seed-hr.js';
 import { totals, lineFromSheet, cents } from './billing.js';
 import { inspectPdf, stampPdf } from './pdf.js';
 import { logAct, backfillActivity, sheetMeta, invMeta, ACTIONS, CATS } from './activity.js';
 import { SOURCES, SIGS, FILL_TYPES, ROLES as FROLES, fieldsFor } from '../public/js/fieldmap.mjs';
+import { hrRoutes, hrData, hrProfile, RES_ROLES } from './hr.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -22,7 +24,7 @@ const JWT_SECRET = process.env.JWT_SECRET || (PROD ? null : 'dev-secret-change-m
 if (!JWT_SECRET) { console.error('JWT_SECRET is required in production. Set it in your environment.'); process.exit(1); }
 const COOKIE = 'ft_session';
 
-const ROLES = ['admin', 'directeur', 'coordonnateur', 'agent_horaire', 'agence_proprio', 'agence_employe'];
+const ROLES = ['admin', 'directeur', 'coordonnateur', 'agent_horaire', 'agente_admin', 'employe', 'agence_proprio', 'agence_employe'];
 const FTYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'date', 'time'];
 const DEFPROF = ['Préposé(e) aux bénéficiaires (PAB)', 'Infirmier(ère) auxiliaire', 'Infirmier(ère)', 'Aide de service', 'Cuisinier(ère)', 'Entretien ménager'];
 
@@ -62,8 +64,8 @@ const sheetOut = r => ({
   start: r.start_time, end: r.end_time, pause: r.pause, hours: Number(r.hours), values: r.vals, status: r.status,
   sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, sigAgency: r.sig_agency || null, history: r.history, codeBy: r.code_by || null, codeAt: r.code_at || null, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
 });
-const userOut = (r, withLogin) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', residenceId: r.residence_id || '', profession: r.profession,
-  ...(withLogin ? { username: r.username, phone: r.phone || '', avail: r.avail || {} } : {}) });
+const userOut = (r, withLogin, withHr) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', residenceId: r.residence_id || '', profession: r.profession,
+  ...(withLogin ? { username: r.username, phone: r.phone || '', avail: r.avail || {} } : {}), ...(withHr ? { hr: hrProfile(r), phone: r.phone || '' } : {}) });
 const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, kind: r.kind || 'form', pdf: r.pdf || null, residenceId: r.residence_id, createdAt: r.created_at });
 // full: the director (every agency, to browse and compare) or the agency owner (their own)
 // partner / agreed: for the director, whether the agency works in their residence and the rates agreed with it
@@ -86,7 +88,8 @@ async function loadResidence(rid) {
   if (!r) throw notFound();
   return r;
 }
-const isStaff = u => u.role === 'directeur' || u.role === 'coordonnateur' || u.role === 'agent_horaire';
+// residence staff (the agente administrative works with the employees' files); the residence's own employees ('employe') are not staff
+const isStaff = u => RES_ROLES.includes(u.role);
 // the residence a director or coordinator works in
 function myRes(u) { if (!isStaff(u) || !u.residence_id) throw forbid(); return u.residence_id; }
 async function partnerOf(rid, aid) { return (await query('select * from partners where residence_id = $1 and agency_id = $2', [rid, aid])).rows[0] || null; }
@@ -243,13 +246,18 @@ app.get('/api/data', auth, wrap(async (req, res) => {
     const emps = (await query(`select agency_id, count(*)::int as n from users where role = 'agence_employe' group by agency_id`)).rows;
     agencies = allAg.rows.map(a => ({ ...agOut(a, true, null), partnerOf: prs.filter(p => p.agency_id === a.id).map(p => p.residence_id), employees: emps.find(e => e.agency_id === a.id)?.n || 0 }));
     users = (await query(`select * from users where role in ('admin','directeur','agence_proprio') order by name`)).rows.map(r => userOut(r, true));
+  } else if (u.role === 'employe') {
+    // the residence's own employee: their residence, the people who sign their forms, and their own forms (below)
+    residences = (await query('select * from residences where id = $1', [u.residence_id])).rows;
+    users = (await query(`select * from users where id = $1 or (residence_id = $2 and role = any($3)) order by name`, [u.id, u.residence_id, RES_ROLES])).rows.map(r => userOut(r, r.id === u.id, r.id === u.id));
   } else if (isStaff(u)) {
-    const rid = myRes(u), dir = u.role === 'directeur';
+    const rid = myRes(u), dir = u.role === 'directeur', files = dir || u.role === 'agente_admin';
     const prs = new Map((await query('select * from partners where residence_id = $1', [rid])).rows.map(p => [p.agency_id, p]));
     residences = (await query('select * from residences where id = $1', [rid])).rows;
     agencies = allAg.rows.filter(a => dir || prs.has(a.id)).map(a => agOut(a, dir, prs.get(a.id)));
     const agIds = [...prs.keys()];
-    users = (await query(`select * from users where residence_id = $1 or (agency_id = any($2) and role like 'agence%') order by name`, [rid, agIds])).rows.map(r => userOut(r, dir && r.residence_id === rid));
+    users = (await query(`select * from users where residence_id = $1 or (agency_id = any($2) and role like 'agence%') order by name`, [rid, agIds])).rows
+      .map(r => userOut(r, files && r.residence_id === rid, r.residence_id === rid && u.role !== 'coordonnateur'));
     // names of people who signed sheets here but no longer appear above (agency no longer a partner...)
     sheets = (await query(`select * from sheets where residence_id = $1 ${ord}`, [rid])).rows;
     templates = (await query('select * from templates where residence_id = $1 order by created_at', [rid])).rows;
@@ -275,16 +283,17 @@ app.get('/api/data', auth, wrap(async (req, res) => {
   }
   const res0 = residences.map(resOut);
   // agency people: which residences ask for a presence code (they have someone who shows codes)
-  if (!isStaff(u) && u.role !== 'admin' && res0.length) {
+  if (!isStaff(u) && u.role !== 'admin' && u.role !== 'employe' && res0.length) {
     const h = new Set((await query('select distinct residence_id from users where role = any($1) and residence_id = any($2)', [PC.CODE_ROLES, res0.map(r => r.id)])).rows.map(r => r.residence_id));
     res0.forEach(r => { r.needsCode = h.has(r.id); });
   }
-  const mine = isStaff(u) ? res0[0] : null;
+  const mine = isStaff(u) || u.role === 'employe' ? res0[0] : null;
+  const hr = await hrData(u);
   const notifs = (await query(`select n.id as nid, n.read_at, a.* from notifications n join activity a on a.id = n.act_id where n.user_id = $1 order by n.at desc, n.id desc limit 50`, [u.id])).rows;
   const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
     notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
-    me: { ...userOut(u, true), showsCode: PC.CODE_ROLES.includes(u.role) }, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
+    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));
@@ -459,12 +468,13 @@ app.delete('/api/agencies/:id', auth, needAdmin, wrap(async (req, res) => {
 /* ---------- users ---------- */
 // The admin creates directors (for a residence) and agency owners (for an agency).
 // A director creates the residence's supervisors and scheduling agents; an agency owner creates their employees.
-const DIR_CREATES = ['coordonnateur', 'agent_horaire'];
+const DIR_CREATES = ['coordonnateur', 'agent_horaire', 'agente_admin', 'employe'];
 async function userInput(req, existing) {
   const me = req.user;
   const name = str(req.body.name, 80), username = uname(req.body.username);
   let role = req.body.role, agencyId = null, residenceId = null;
   if (me.role === 'agence_proprio') { role = 'agence_employe'; agencyId = me.agency_id; }
+  else if (me.role === 'agente_admin') { role = 'employe'; residenceId = me.residence_id; } // the administrative agent opens the employees' accounts
   else if (me.role === 'admin') {
     if (existing?.role === 'admin') { role = 'admin'; }
     else if (role === 'directeur') { residenceId = existing?.residence_id || str(req.body.residenceId, 80); if (!(await loadResidence(residenceId).catch(() => null))) throw bad('residence'); }
@@ -480,23 +490,27 @@ async function userInput(req, existing) {
   if (existing && existing.id === me.id && role !== me.role) throw bad('cannot_change_own_role');
   const password = req.body.password;
   if (!existing || password) { if (typeof password !== 'string' || password.length < 8) throw bad('weak_password'); }
-  return { name, username, role, agencyId, residenceId, profession: str(req.body.profession, 80), phone: str(req.body.phone, 30), password };
+  // a residence employee's file: number, service, job (kept with what the employee already gave, like a second phone)
+  const hr = role === 'employe' && req.body.hr && typeof req.body.hr === 'object'
+    ? { ...hrProfile(existing || {}), ...Object.fromEntries(['empNo', 'service', 'poste'].map(k => [k, str(req.body.hr[k], 60)])) } : null;
+  return { name, username, role, agencyId, residenceId, profession: str(req.body.profession, 80), phone: req.body.phone === undefined && existing ? existing.phone || '' : str(req.body.phone, 30), password, hr };
 }
 function canManage(me, target) {
   if (me.role === 'admin') return ['directeur', 'agence_proprio'].includes(target.role) || target.id === me.id;
-  if (me.role === 'directeur') return isStaff(target) && target.residence_id === me.residence_id;
+  if (me.role === 'directeur') return (isStaff(target) || target.role === 'employe') && target.residence_id === me.residence_id;
+  if (me.role === 'agente_admin') return target.role === 'employe' && target.residence_id === me.residence_id;
   return me.role === 'agence_proprio' && target.role === 'agence_employe' && target.agency_id === me.agency_id;
 }
-app.post('/api/users', auth, need('admin', 'directeur', 'agence_proprio'), wrap(async (req, res) => {
+app.post('/api/users', auth, need('admin', 'directeur', 'agence_proprio', 'agente_admin'), wrap(async (req, res) => {
   const v = await userInput(req, null), nu = id();
   try {
-    await query('insert into users (id,username,name,role,agency_id,residence_id,profession,password_hash,phone) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-      [nu, v.username, v.name, v.role, v.agencyId, v.residenceId, v.profession, await bcrypt.hash(v.password, 10), v.phone]);
+    await query('insert into users (id,username,name,role,agency_id,residence_id,profession,password_hash,phone,hr) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+      [nu, v.username, v.name, v.role, v.agencyId, v.residenceId, v.profession, await bcrypt.hash(v.password, 10), v.phone, JSON.stringify(v.hr || {})]);
   } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'username_taken'); throw e; }
   await logAct(req.user, 'user_create', { type: 'user', id: nu, agencyId: v.agencyId, meta: { name: v.name, role: v.role } });
   res.json({ ok: true });
 }));
-app.put('/api/users/:id', auth, need('admin', 'directeur', 'agence_proprio'), wrap(async (req, res) => {
+app.put('/api/users/:id', auth, need('admin', 'directeur', 'agence_proprio', 'agente_admin'), wrap(async (req, res) => {
   const t = (await query('select * from users where id = $1', [req.params.id])).rows[0];
   if (!t) throw notFound();
   if (!canManage(req.user, t)) throw forbid();
@@ -505,10 +519,11 @@ app.put('/api/users/:id', auth, need('admin', 'directeur', 'agence_proprio'), wr
     await query('update users set username=$1, name=$2, role=$3, profession=$4, phone=$5 where id=$6', [v.username, v.name, v.role, v.profession, v.phone, t.id]);
   } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'username_taken'); throw e; }
   if (v.password) await query('update users set password_hash=$1 where id=$2', [await bcrypt.hash(v.password, 10), t.id]);
+  if (v.hr) await query('update users set hr=$1 where id=$2', [JSON.stringify(v.hr), t.id]);
   await logAct(req.user, 'user_update', { type: 'user', id: t.id, agencyId: v.agencyId, meta: { name: v.name, role: v.role, ...(t.role !== v.role ? { from: t.role } : {}), ...(v.password ? { pw: true } : {}) } });
   res.json({ ok: true });
 }));
-app.delete('/api/users/:id', auth, need('admin', 'directeur', 'agence_proprio'), wrap(async (req, res) => {
+app.delete('/api/users/:id', auth, need('admin', 'directeur', 'agence_proprio', 'agente_admin'), wrap(async (req, res) => {
   const t = (await query('select * from users where id = $1', [req.params.id])).rows[0];
   if (!t) throw notFound();
   if (t.id === req.user.id || !canManage(req.user, t)) throw forbid();
@@ -962,12 +977,15 @@ app.get('/api/activity', auth, need('directeur'), wrap(async (req, res) => {
   });
 }));
 
+/* ---------- internal HR forms of the residences ---------- */
+hrRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, isDate, isTime, sig, now, id });
+
 /* ---------- static front end ---------- */
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 app.use('/vendor/pdfjs', express.static(path.join(__dirname, '..', 'node_modules', 'pdfjs-dist', 'legacy', 'build'), { maxAge: '7d' }));
 // index.html points to the current version of the CSS and JS, so a new release shows up without a hard refresh
 const PUB = path.join(__dirname, '..', 'public');
-const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js', 'js/fieldmap.mjs'].map(f => fs.readFileSync(path.join(PUB, f))).join('')).digest('hex').slice(0, 10);
+const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js', 'js/fieldmap.mjs', 'js/hrforms.mjs'].map(f => fs.readFileSync(path.join(PUB, f))).join('')).digest('hex').slice(0, 10);
 const INDEX = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').replace('/css/styles.css', `/css/styles.css?v=${VERSION}`).replace('/js/app.js', `/js/app.js?v=${VERSION}`);
 const sendIndex = (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(INDEX); };
 app.get(['/', '/index.html'], sendIndex);
@@ -986,5 +1004,7 @@ if (process.env.SEED_DEMO === 'true') {
   const r = await query('select count(*)::int as n from users');
   if (r.rows[0].n === 0) { await seedDemo(); console.log('Données de démo ajoutées (SEED_DEMO=true).'); }
 }
+// a demo database made before the internal HR forms: add their demo accounts and forms once
+if ((await getSettings()).demo && await seedHrDemo()) console.log('Démo : formulaires internes (manon, lina, eric, sarah, yves) ajoutés.');
 await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));

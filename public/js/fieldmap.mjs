@@ -3,7 +3,7 @@
 //   x, y, w, h are fractions (0..1) of the page as displayed, measured from the top-left corner.
 //   type 'data'  : text taken from the sheet (src = one of SOURCES, or 'f:<fieldId>' for another field)
 //   type 'check' : an X (or a circle) drawn when the source value equals match, e.g. profession = PAB, shift = Nuit
-//   type 'sig'   : a signature (src = sig_emp, sig_coord, sig_dir)
+//   type 'sig'   : a signature (src = sig_emp, sig_coord, sig_dir, or sig:<step> on the internal HR forms)
 //   any other type (text, textarea, number, date, time, checkbox, select) is filled in by role: employe, coord or dir
 //   type 'head'  : a sub-heading in the phone form of a role (no box on the PDF)
 //   ord          : position in the phone form, set by dragging in the editor (fields without it follow the sheet, top to bottom)
@@ -63,7 +63,8 @@ export function sourceText(src, ctx, fields) {
 export function resolveField(f, ctx, fields) {
   if (f.type === 'head') return null;
   if (f.type === 'sig') {
-    const s = f.src === 'sig_coord' ? ctx.sigCoord : f.src === 'sig_dir' ? ctx.sigDir : ctx.sigEmp;
+    // 'sig:<step>' : a signature of an internal form step (ctx.sigs), see hrforms.mjs
+    const s = String(f.src).startsWith('sig:') ? ctx.sigs?.[f.src.slice(4)] : f.src === 'sig_coord' ? ctx.sigCoord : f.src === 'sig_dir' ? ctx.sigDir : ctx.sigEmp;
     return s?.d ? { kind: 'sig', d: s.d } : null;
   }
   if (f.type === 'check') {
