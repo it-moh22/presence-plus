@@ -33,14 +33,23 @@
   --info: light-dark(#5a46c2, #b3a8ff);
   /* Chart series: blue = done/approved, amber = waiting. Amber contrasts with blue without reading as an error. */
   --pend: light-dark(#f2a33a, #e8a33d);
-  /* Bold status fills: readable at a glance, same meaning everywhere.
-     red = needs a fix, yellow = to check, green = approved/paid, teal = validated, blue = submitted. */
+  /* Bold status fills. Each status has its own color, and the color says what is happening:
+     blue = waiting on the coordinator or supervisor, violet = waiting on the director,
+     orange/yellow = scheduling and pay, light sky = to receive, magenta = to file (admin),
+     red = returned, refused or to fix, green = approved, teal = final (validated, paid, processed),
+     slate = filed away, gray = draft. */
   --sRed: light-dark(#d92d20, #e5484d);
   --sYel: light-dark(#ffcc00, #ffd23f);
   --sYelInk: #2b2100;
   --sGrn: light-dark(#16803c, #2fa35a);
   --sTeal: light-dark(#0b7a70, #1f9e92);
   --sBlue: light-dark(#1a62d6, #3b82f6);
+  --sVio: light-dark(#6a3fd4, #8b6cf0);
+  --sOra: light-dark(#d4520c, #f07a32);
+  --sCyan: light-dark(#8fd0f7, #7cc6f2);
+  --sCyanInk: #07324d;
+  --sMag: light-dark(#b3187a, #e0479e);
+  --sSlate: light-dark(#3e4c60, #64748b);
   --r: 14px;
   --r-lg: 20px;
   --shadow: 0 1px 2px rgba(16, 20, 28, .06), 0 8px 24px -12px rgba(16, 20, 28, .20);
@@ -212,15 +221,21 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px max(4vw, 16px) calc(48px
 .kpi.hi span { color: inherit; opacity: .85 }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .8125rem; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, currentColor 13%, transparent) }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
-.chip.solid, .st-a_confirmer, .st-a_verifier, .st-retourne, .st-valide, .ist-envoyee, .ist-a_corriger, .ist-payee { font-weight: 700; color: #fff; letter-spacing: .01em }
-.chip.solid::before, .st-a_confirmer::before, .st-a_verifier::before, .st-retourne::before, .st-valide::before, .ist-envoyee::before, .ist-a_corriger::before, .ist-payee::before { background: currentColor; opacity: .9 }
+.chip.solid, .chip:where([class*="st-"]) { font-weight: 700; color: #fff; letter-spacing: .01em }
+.chip.solid::before, .chip:where([class*="st-"])::before { background: currentColor; opacity: .9 }
+/* Sheets: coordinator → director → agency → final */
 .st-a_confirmer { background: var(--sBlue) }
-.st-a_verifier, .ist-envoyee { background: var(--sYel); color: var(--sYelInk) }
-.st-retourne, .ist-a_corriger { background: var(--sRed) }
-.st-approuve, .ist-approuvee { color: var(--ok); font-weight: 700; background: color-mix(in srgb, var(--ok) 15%, transparent) }
+.st-a_verifier { background: var(--sVio) }
+.st-approuve { background: var(--sGrn) }
 .st-valide { background: var(--sTeal) }
-.ist-payee { background: var(--sGrn) }
-.ist-brouillon { color: var(--mute) }
+.st-retourne { background: var(--sRed) }
+/* Invoices: draft → director checks → fix → approved → paid */
+.ist-brouillon { background: color-mix(in srgb, var(--mute) 16%, transparent); color: var(--ink) }
+.ist-brouillon::before { background: var(--mute) }
+.ist-envoyee { background: var(--sVio) }
+.ist-a_corriger { background: var(--sRed) }
+.ist-approuvee { background: var(--sGrn) }
+.ist-payee { background: var(--sTeal) }
 table { width: 100%; border-collapse: collapse; font-size: .9375rem }
 th { text-align: left; font-size: .8125rem; color: var(--mute); font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--line) }
 td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle }
@@ -996,11 +1011,20 @@ main.rv { max-width: 1360px }
 }
 
 /* ---------- internal HR forms (feuille verte, jaune, orange) ---------- */
-.hst-a_signer_sup, .hst-a_valider, .hst-a_recevoir { background: var(--sBlue); color: #fff; font-weight: 700 }
-.hst-a_traiter, .hst-a_signer_dir { background: var(--sYel); color: var(--sYelInk); font-weight: 700 }
-.hst-a_classer { background: var(--info); color: #fff; font-weight: 700 }
-.hst-traite, .hst-classe, .hst-recu { background: var(--sTeal); color: #fff; font-weight: 700 }
-.hst-retourne { background: var(--sRed); color: #fff; font-weight: 700 }
+/* Internal HR forms: one color per step */
+.hst-a_signer_sup { background: var(--sBlue) }
+.hst-a_valider { background: var(--sOra) }
+.hst-a_traiter { background: var(--sYel); color: var(--sYelInk) }
+.hst-a_signer_dir { background: var(--sVio) }
+.hst-a_classer { background: var(--sMag) }
+.hst-a_recevoir { background: var(--sCyan); color: var(--sCyanInk) }
+.hst-traite { background: var(--sTeal) }
+.hst-recu { background: var(--sGrn) }
+.hst-classe { background: var(--sSlate) }
+.hst-retourne { background: var(--sRed) }
+.hst-e_valide { background: var(--sGrn) }
+.hst-e_refuse { background: var(--sRed) }
+.hst-e_attente { background: var(--sYel); color: var(--sYelInk) }
 .hrsw { display: inline-grid; place-items: center; width: 44px; height: 52px; border-radius: 10px; font-weight: 800; font-size: .8125rem; letter-spacing: .02em; flex: none;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); vertical-align: middle }
 h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; position: relative; top: -3px }
@@ -1043,8 +1067,5 @@ h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; posi
 .top .spacesw button[aria-pressed=true] { background: #fff; color: var(--navy, #0e2a4b) }
 @media (max-width: 760px) { .top .spacesw button { padding: 5px 9px } .hrdt td.c, .hrdt th.c { min-width: 26px } }
 @media (max-width: 760px) { .top .row1:has(.spacesw) .brand > span { display: none } }
-.hst-e_valide { background: var(--sGrn); color: #fff; font-weight: 700 }
-.hst-e_refuse { background: var(--sRed); color: #fff; font-weight: 700 }
-.hst-e_attente { background: var(--sBlue); color: #fff; font-weight: 700 }
 .sc.hrc .hrwhy { grid-column: 2 / -1; font-size: .875rem; color: var(--ink); background: color-mix(in srgb, var(--sRed) 9%, var(--panel)); border-radius: 10px; padding: 8px 10px; white-space: normal }
 .hrwhy.big { font-size: 1rem; background: color-mix(in srgb, var(--sRed) 10%, var(--panel)); border-radius: var(--r-lg); padding: 14px 16px; margin: 0 0 14px; box-shadow: var(--shadow) }
