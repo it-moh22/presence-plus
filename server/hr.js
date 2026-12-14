@@ -113,6 +113,13 @@ export function hrRoutes(app, h) {
     const today = localDate();
     const vals = { ...stepValues(type, 'emp', req.body.values, {}), emp_date: today };
     if (!vals.date) vals.date = today;
+    // a refused request, changed and sent again as a new one (the refused one stays in the employee's file)
+    const rep = str(req.body.replaces, 80);
+    if (rep) {
+      const o = (await query('select * from hr_docs where id = $1 and employee_id = $2', [rep, u.id])).rows[0];
+      if (!o || o.type !== type || o.vals?.decision !== 'Refusée' || !['a_classer', 'classe'].includes(o.status)) throw bad('replaces');
+      vals.replaces = o.id;
+    }
     let supId = null;
     if (type === 'verte') { supId = str(req.body.supId, 80); if (!(await supervisorOk(u.residence_id, supId))) throw bad('supervisor'); }
     const at = now(), did = id();
