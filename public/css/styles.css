@@ -1150,3 +1150,32 @@ h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; posi
 @media (prefers-reduced-motion: no-preference) {
   .rv-doc .pdfv .pg { transition: box-shadow .2s var(--ease) }
 }
+
+/* ---------- account page ----------
+   Phone: one grouped list (unchanged). Computer: an identity header with the sign-out button,
+   then two columns (file and contact or language on the left, language and password on the right),
+   so the page fits in the window without scrolling. */
+.acct { max-width: 560px }
+.ac-c1 > .gh:first-child, .ac-c2 > .gh:first-child { margin-top: 26px }
+.ac-av, .ac-out2 { display: none }
+@media (min-width: 1000px) {
+  .acct { max-width: 1040px }
+  .acct > .ac-gh, .acct > .ac-out { display: none }
+  .ac-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start }
+  .ac-cols .gh, .ac-cols .gh:first-child { margin-top: 24px }
+  .ac-me { display: flex; align-items: center; gap: 20px; padding: 18px 22px; margin-top: 20px }
+  #fMyProf .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+  #fMyProf .group .row:last-child { grid-column: 1 / -1 }
+  #fMyProf .group .row:nth-child(2)::before { left: 0; right: auto; top: 12px; bottom: 12px; border-top: 0; border-left: 1px solid var(--line) }
+  .ac-me .row { padding: 0 }
+  .ac-me .row + .row::before { display: none }
+  .ac-me > .row:first-child { flex: 1; min-width: 0; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-items: center }
+  .ac-me .ac-av { display: grid; place-items: center; grid-row: 1 / span 2; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 78%, #fff), var(--acc)); color: #fff; font-weight: 700; font-size: 1.25rem; letter-spacing: .02em }
+  .ac-me > .row:first-child b { font-size: 1.375rem !important; letter-spacing: -.015em; line-height: 1.2; align-self: end }
+  .ac-me > .row:first-child .mute { align-self: start }
+  .ac-me > .row.inline { min-height: 0; display: grid; grid-template-columns: none; gap: 2px; text-align: right; padding-inline: 20px; border-inline: 1px solid var(--line) }
+  .ac-me > .row.inline span { font-size: .8125rem; color: var(--mute) }
+  .ac-me > .row.inline b { font-size: 1rem }
+  .ac-me .ac-out2 { display: inline-flex; flex: none }
+  .ac-cols form > p { display: flex; justify-content: flex-end }
+}
