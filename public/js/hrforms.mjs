@@ -6,7 +6,7 @@
 //   paie        Feuille bleue, F4 : demande d'ajustement de paie. Employee asks, the scheduling agent validates or refuses (with reasons),
 //               then the director authorizes it and signs.
 //   echange     Feuille mauve, F1B : demande d'échange de quart. Employee picks a colleague with the same job (a PAB swaps with a PAB);
-//               that colleague accepts and signs, the chosen supervisor approves, the scheduling agent records it.
+//               that colleague accepts and signs, then the scheduling agent approves or refuses it (with reasons), signs and records it.
 //   dispo_rpa   Feuille orange, F9 : disponibilités, secteur RPA-RI.  Employee fills it in from their account settings,
 //   dispo_chsld Feuille orange, F9 : disponibilités, secteur CHSLD.   the scheduling agent receives it and initials it.
 // Values live in doc.vals under the field ids below. The same ids are the boxes of the generated PDF (server/hr-pdf.js).
@@ -157,12 +157,11 @@ export const TYPES = {
     ],
   },
   echange: {
-    code: 'F1B', color: 'mauve', title: 'Feuille mauve', name: 'Demande d’échange de quart', peer: true,
+    code: 'F1B', color: 'mauve', title: 'Feuille mauve', name: 'Demande d’échange de quart', peer: true, decides: 'hor',
     flow: [
       { k: 'emp', to: 'a_accepter', sig: true },
-      { k: 'rep', from: 'a_accepter', to: 'a_signer_sup', sig: true },
-      { k: 'sup', from: 'a_signer_sup', to: 'a_traiter', sig: true },
-      { k: 'hor', from: 'a_traiter', to: 'traite' },
+      { k: 'rep', from: 'a_accepter', to: 'a_valider', sig: true },
+      { k: 'hor', from: 'a_valider', to: 'traite', sig: true },
     ],
     sections: [
       { step: 'emp', title: 'Information sur le demandeur', fields: [...who] },
@@ -178,9 +177,10 @@ export const TYPES = {
         { id: 'rem_trav', label: 'Date qui sera travaillée', type: 'date', req: true },
         { id: 'rem_trav_q', label: 'Quart qui sera travaillé', type: 'select', opts: QUARTS, req: true },
       ] },
-      { step: 'hor', title: 'Réservé au service de la paie', fields: [
-        { id: 'hor_notes', label: 'Notes', type: 'textarea' },
-        { id: 'traite_hor', label: 'Traité par la responsable des horaires', type: 'checkbox', req: true },
+      { step: 'hor', title: 'Approbation et service de la paie', fields: [
+        { id: 'decision', label: 'Décision', type: 'select', opts: DECISIONS, req: true },
+        { id: 'hor_comm', label: 'Raisons et notes', type: 'textarea', reqIf: ['decision', 'Refusée'] },
+        { id: 'traite_hor', label: 'Traité par la responsable des horaires', type: 'checkbox', reqIf: ['decision', 'Acceptée'] },
         { id: 'traite_paie', label: 'Traité par le service de paie', type: 'checkbox' },
       ] },
     ],
@@ -228,11 +228,11 @@ export const isDispo = type => type === 'dispo_rpa' || type === 'dispo_chsld';
 export const STATUSES = ['a_accepter', 'a_signer_sup', 'a_traiter', 'traite', 'a_valider', 'a_signer_dir', 'a_classer', 'classe', 'a_recevoir', 'recu', 'retourne'];
 export const DONE = ['traite', 'classe', 'recu'];
 
-// a form with a decision (yellow, blue) once the director has signed it: the decision is final
+// a form with a decision (yellow, blue, purple) once its last decider has signed it (the director, or the scheduling agent for a swap)
 export function decided(doc) {
   const T = TYPES[doc.type];
   if (!T?.decides) return false;
-  const i = T.flow.findIndex(s => s.k === 'dir');
+  const i = T.flow.findIndex(s => s.k === (T.decides === true ? 'dir' : T.decides));
   return i >= 0 && T.flow.slice(i).some(s => s.to === doc.status);
 }
 
@@ -272,7 +272,11 @@ export function pdfValues(doc, residenceName) {
     v.aut_comm = [v.decision ? 'Demande ' + v.decision.toLowerCase() : '', v.hor_comm ? 'Horaires : ' + v.hor_comm : '', v.dir_comm ? 'Direction : ' + v.dir_comm : ''].filter(Boolean).join(' · ');
     if (v.dir_name) v.aut_par = v.dir_name + ', direction';
   }
-  if (doc.type === 'echange' && residenceName && !v.rem_residence) v.rem_residence = residenceName;
+  if (doc.type === 'echange') {
+    if (residenceName && !v.rem_residence) v.rem_residence = residenceName;
+    if (v.hor_name) v.appr = v.hor_name + (v.decision ? ' · demande ' + v.decision.toLowerCase() : '');
+    if (v.traite_hor) { v.trh_name = v.hor_name; v.trh_date = v.hor_date; }
+  }
   if (doc.type === 'jaune') v.aut_comm = [v.hor_comm, v.dir_comm ? 'Direction : ' + v.dir_comm : ''].filter(Boolean).join(' · ');
   return v;
 }

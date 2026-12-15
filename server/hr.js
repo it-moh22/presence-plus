@@ -75,7 +75,7 @@ export function hrRoutes(app, h) {
     }
     const all = { ...merged, ...out };
     for (const f of fields) {
-      if (f.type === 'checkbox' ? f.req && !all[f.id] : (f.req || (f.reqIf && all[f.reqIf[0]] === f.reqIf[1])) && !all[f.id]) throw bad('required:' + f.label);
+      if ((f.req || (f.reqIf && all[f.reqIf[0]] === f.reqIf[1])) && !all[f.id]) throw bad('required:' + f.label);
     }
     for (const s of TYPES[type].sections) {
       if (s.step === step && s.need1 && !s.fields.some(f => f[s.need1] && all[f.id])) throw bad('hr_need1_' + s.need1);

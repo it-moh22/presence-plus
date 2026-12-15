@@ -235,6 +235,8 @@ const SCHEMA = [
   // logos (files.id): the residence's on its sheets and internal forms, the agency's on its invoices
   `alter table residences add column if not exists logo text`,
   `alter table agencies add column if not exists logo text`,
+  // shift swaps no longer go to a supervisor: the scheduling agent approves them (user's rule, 2026-12-15)
+  `update hr_docs set status = 'a_valider' where type = 'echange' and status in ('a_signer_sup', 'a_traiter')`,
 ];
 
 export async function migrate() {

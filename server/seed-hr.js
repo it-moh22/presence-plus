@@ -90,6 +90,6 @@ export async function seedHrMore() {
     { nom: 'Bouchard', prenom: 'Lina', empno: '10482', service: 'Soins', residence: res, date: day(0),
       dem_prevu: day(5), dem_prevu_q: 'Jour', dem_trav: day(8), dem_trav_q: 'Jour', rem_prevu: day(8), rem_prevu_q: 'Jour', rem_trav: day(5), rem_trav_q: 'Jour',
       rem_nom: 'Pelletier', rem_prenom: 'Sarah', rem_empno: '10533', rem_service: 'Serv. alimentaire', rem_poste: 'PAB', emp_date: day(0) },
-    { emp: { d: SIG[0], at: at(0, 11), by: 'u-r1' } }, [{ at: at(0, 11), by: 'u-r1', action: 'submit' }], 'u-coord1', 'u-r3');
+    { emp: { d: SIG[0], at: at(0, 11), by: 'u-r1' } }, [{ at: at(0, 11), by: 'u-r1', action: 'submit' }], null, 'u-r3');
   return true;
 }
