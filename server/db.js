@@ -231,6 +231,8 @@ const SCHEMA = [
   `create index if not exists hr_docs_emp_idx on hr_docs(employee_id)`,
   // the colleague asked to take a shift (feuille mauve, échange de quart)
   `alter table hr_docs add column if not exists peer_id text`,
+  // shift swaps no longer go to a supervisor: the scheduling agent approves them (user's rule, 2026-12-15)
+  `update hr_docs set status = 'a_valider' where type = 'echange' and status in ('a_signer_sup', 'a_traiter')`,
 ];
 
 export async function migrate() {
