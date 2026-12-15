@@ -10,12 +10,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initDb, query } from './db.js';
 import { seedDemo, upgradeDemoSheet } from './seed-data.js';
-import { seedHrDemo, seedHrMore } from './seed-hr.js';
+import { seedHrDemo, seedHrMore, seedAnnDemo } from './seed-hr.js';
 import { totals, lineFromSheet, cents } from './billing.js';
 import { inspectPdf, stampPdf } from './pdf.js';
 import { logAct, backfillActivity, sheetMeta, invMeta, ACTIONS, CATS } from './activity.js';
 import { SOURCES, SIGS, FILL_TYPES, ROLES as FROLES, fieldsFor } from '../public/js/fieldmap.mjs';
 import { hrRoutes, hrData, hrProfile, RES_ROLES } from './hr.js';
+import { annRoutes, annData } from './announce.js';
+import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -293,12 +295,12 @@ app.get('/api/data', auth, wrap(async (req, res) => {
     res0.forEach(r => { r.needsCode = h.has(r.id); });
   }
   const mine = isStaff(u) || u.role === 'employe' ? res0[0] : null;
-  const hr = await hrData(u);
+  const hr = await hrData(u), announcements = await annData(u);
   const notifs = (await query(`select n.id as nid, n.read_at, a.* from notifications n join activity a on a.id = n.act_id where n.user_id = $1 order by n.at desc, n.id desc limit 50`, [u.id])).rows;
   const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
     notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
-    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
+    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, announcements, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));
@@ -521,7 +523,8 @@ async function userInput(req, existing) {
   if (!existing || password) { if (typeof password !== 'string' || password.length < 8) throw bad('weak_password'); }
   // a residence employee's file: number, service, job (kept with what the employee already gave, like a second phone)
   const hr = role === 'employe' && req.body.hr && typeof req.body.hr === 'object'
-    ? { ...hrProfile(existing || {}), ...Object.fromEntries(['empNo', 'service', 'poste'].map(k => [k, str(req.body.hr[k], 60)])) } : null;
+    ? { ...hrProfile(existing || {}), ...Object.fromEntries(['empNo', 'service', 'poste', 'secteur'].map(k => [k, str(req.body.hr[k], 60)])) } : null;
+  if (hr && !SECTEURS.includes(hr.secteur)) hr.secteur = '';
   return { name, username, role, agencyId, residenceId, profession: str(req.body.profession, 80), phone: req.body.phone === undefined && existing ? existing.phone || '' : str(req.body.phone, 30), password, hr };
 }
 function canManage(me, target) {
@@ -1012,6 +1015,7 @@ app.get('/api/activity', auth, need('directeur'), wrap(async (req, res) => {
 
 /* ---------- internal HR forms of the residences ---------- */
 hrRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, isDate, isTime, sig, now, id });
+annRoutes(app, { auth, need, wrap, bad, notFound, str, id });
 
 /* ---------- static front end ---------- */
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
@@ -1040,6 +1044,7 @@ if (process.env.SEED_DEMO === 'true') {
 // a demo database made before the internal HR forms: add their demo accounts and forms once
 if ((await getSettings()).demo && await seedHrDemo()) console.log('Démo : formulaires internes (manon, lina, eric, sarah, yves) ajoutés.');
 if ((await getSettings()).demo && await seedHrMore()) console.log('Démo : feuilles bleues et mauves ajoutées.');
+if ((await getSettings()).demo && await seedAnnDemo()) console.log('Démo : annonces de la directrice ajoutées.');
 if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
 await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));

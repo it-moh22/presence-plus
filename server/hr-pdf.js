@@ -3,7 +3,7 @@
 // the residence's logo (or its name) goes at the top left. Values are stamped on with stampPdf (server/pdf.js) and drawn over the page in the browser.
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { drawLogo } from './logo.js';
-import { DAYS, GSHIFTS, gridKey, POSTES, SERVICES } from '../public/js/hrforms.mjs';
+import { DAYS, GSHIFTS, gridKey, POSTES, FORM_SERVICES } from '../public/js/hrforms.mjs';
 
 const W = 612, H = 792;
 const PAPER = {
@@ -244,7 +244,7 @@ async function dispo(residence, sector, color) {
   POSTES.forEach((p, i) => D.check(296 + (i % 2) * 62, top + R * 2 + 4 + Math.floor(i / 2) * 16, p, 'po' + i, { src: 'f:poste', match: p }, 8));
   D.rect(420, top, 162, R * 5, { color: white }); D.vline(472, top, top + R * 5);
   D.text('Service', 426, top + R * 2 + 12, 8.5, D.b);
-  SERVICES.forEach((s, i) => D.check(477, top + 3 + i * 16.5, s, 'sv' + i, { src: 'f:service', match: s }, 8));
+  FORM_SERVICES.forEach((s, i) => D.check(477, top + 3 + i * 16.5, s, 'sv' + i, { src: 'f:service', match: s }, 8));
   y = top + R * 5 + 10;
   D.band('INFORMATION SUR LES DISPONIBILITÉS', 30, y, 552);
   y += 30;

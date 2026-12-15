@@ -212,7 +212,7 @@ const SCHEMA = [
   `create index if not exists activity_res_idx on activity(residence_id)`,
   `create index if not exists invoices_status_idx on invoices(status)`,
   // the residence's own employees and their internal HR forms (feuille verte, jaune, orange): see server/hr.js
-  // users.hr: the employee's file { empNo, service, poste, phone2, email }
+  // users.hr: the employee's file { empNo, service, poste, secteur, phone2, email }
   `alter table users add column if not exists hr jsonb not null default '{}'::jsonb`,
   `create table if not exists hr_docs (
      id text primary key,
@@ -237,6 +237,25 @@ const SCHEMA = [
   `alter table agencies add column if not exists logo text`,
   // shift swaps no longer go to a supervisor: the scheduling agent approves them (user's rule, 2026-12-15)
   `update hr_docs set status = 'a_valider' where type = 'echange' and status in ('a_signer_sup', 'a_traiter')`,
+  // announcements from the directrice to the residence's employees (everyone, a sector, some services): see server/announce.js
+  `create table if not exists announcements (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     author_id text references users(id) on delete set null,
+     author_name text not null default '',
+     title text not null,
+     body text not null default '',
+     audience jsonb not null default '{}'::jsonb,
+     important boolean not null default false,
+     created_at timestamptz not null default now()
+   )`,
+  `create index if not exists announcements_res_idx on announcements(residence_id, created_at desc)`,
+  `create table if not exists announcement_reads (
+     ann_id text not null references announcements(id) on delete cascade,
+     user_id text not null references users(id) on delete cascade,
+     read_at timestamptz not null default now(),
+     primary key (ann_id, user_id)
+   )`,
 ];
 
 export async function migrate() {
@@ -297,5 +316,5 @@ async function toMultiResidence() {
 }
 
 export async function dropAll() {
-  for (const t of ['hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

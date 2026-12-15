@@ -93,3 +93,28 @@ export async function seedHrMore() {
     { emp: { d: SIG[0], at: at(0, 11), by: 'u-r1' } }, [{ at: at(0, 11), by: 'u-r1', action: 'submit' }], null, 'u-r3');
   return true;
 }
+
+// Announcements from the directrice (Sylvie) to the Bellagio employees: everyone, the CHSLD sector, the care staff.
+// Also gives the demo employees a sector in their file. Runs once, for new and old demo databases.
+export async function seedAnnDemo() {
+  if (!(await query(`select 1 from users where id = 'u-r1' and residence_id = 'res-bellagio'`)).rows[0]) return false;
+  if ((await query(`select 1 from announcements where residence_id = 'res-bellagio' limit 1`)).rows[0]) return false;
+  for (const [uid, secteur, service] of [['u-r1', 'CHSLD'], ['u-r2', 'RPA et CHSLD'], ['u-r3', 'RPA'], ['u-r4', 'RPA', 'Maintenance']]) {
+    await query(`update users set hr = hr || $1::jsonb where id = $2 and coalesce(hr->>'secteur', '') = ''`, [J({ secteur, ...(service ? { service } : {}) }), uid]);
+  }
+  const dir = (await query(`select id, name from users where residence_id = 'res-bellagio' and role = 'directeur' order by created_at limit 1`)).rows[0];
+  if (!dir) return false;
+  const now = Date.now(), at = (d, h) => { const x = new Date(now - d * 864e5); x.setHours(h, 5, 0, 0); return x.toISOString(); };
+  const list = [
+    ['ann-demo1', 'Party de Noël des employés', 'Le party de Noël aura lieu le vendredi 19 décembre à 18 h à la salle communautaire. Conjoints bienvenus ! Merci de confirmer votre présence à Manon d’ici le 17.', {}, false, at(4, 10)],
+    ['ann-demo2', 'Visite d’inspection au CHSLD', 'Une visite d’inspection du ministère est prévue cette semaine au CHSLD. Assurez-vous que les dossiers de soins sont à jour et que les chariots sont rangés à la fin de chaque quart.', { sector: 'CHSLD', services: [] }, true, at(2, 8)],
+    ['ann-demo3', 'Formation PDSB obligatoire', 'Une formation PDSB (principes de déplacement sécuritaire des bénéficiaires) est offerte le 8 janvier, de 9 h à 16 h. Inscrivez-vous auprès de l’agente aux horaires. Les heures sont payées.', { sector: '', services: ['Soins'] }, false, at(1, 14)],
+  ];
+  for (const [id, title, body, aud, imp, ts] of list) {
+    await query('insert into announcements (id, residence_id, author_id, author_name, title, body, audience, important, created_at) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict do nothing',
+      [id, 'res-bellagio', dir.id, dir.name, title, body, J(aud), imp, ts]);
+  }
+  // Lina has already read the Christmas party one
+  await query(`insert into announcement_reads (ann_id, user_id, read_at) values ('ann-demo1', 'u-r1', $1) on conflict do nothing`, [at(3, 12)]);
+  return true;
+}

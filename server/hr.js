@@ -7,7 +7,7 @@ import { hrForm } from './hr-pdf.js';
 import { logoBytes } from './logo.js';
 import { stampPdf } from './pdf.js';
 import { logAct } from './activity.js';
-import { TYPES, KINDS, STEP_ROLES, stepOf, stepFields, canAct, pdfValues, isDispo, DONE, decided } from '../public/js/hrforms.mjs';
+import { TYPES, KINDS, STEP_ROLES, stepOf, stepFields, canAct, pdfValues, isDispo, DONE, decided, SECTEURS } from '../public/js/hrforms.mjs';
 
 export const RES_ROLES = ['directeur', 'coordonnateur', 'agent_horaire', 'agente_admin'];
 const TZ = process.env.APP_TZ || 'America/Toronto';
@@ -18,7 +18,7 @@ export const docOut = r => ({
   id: r.id, residenceId: r.residence_id, employeeId: r.employee_id, empName: r.emp_name, type: r.type, status: r.status,
   values: r.vals || {}, sigs: r.sigs || {}, supId: r.sup_id || '', repId: r.peer_id || '', history: r.history || [], createdAt: r.created_at, updatedAt: r.updated_at,
 });
-export const hrProfile = r => ({ empNo: '', service: '', poste: '', phone2: '', email: '', ...(r.hr || {}) });
+export const hrProfile = r => ({ empNo: '', service: '', poste: '', secteur: '', phone2: '', email: '', ...(r.hr || {}) });
 
 /* ---------- the blank forms of a residence: drawn once, kept in the files table ---------- */
 const forms = new Map();
@@ -234,8 +234,9 @@ export function hrRoutes(app, h) {
     const self = t.id === u.id, staff = ['directeur', 'agente_admin'].includes(u.role) && t.residence_id === u.residence_id && (t.role === 'employe' || RES_ROLES.includes(t.role));
     if (!self && !staff) throw forbid();
     const p = hrProfile(t), b = req.body || {};
-    const keys = staff ? ['empNo', 'service', 'poste', 'phone2', 'email'] : ['phone2', 'email'];
+    const keys = staff ? ['empNo', 'service', 'poste', 'secteur', 'phone2', 'email'] : ['phone2', 'email'];
     for (const k of keys) if (typeof b[k] === 'string') p[k] = str(b[k], k === 'email' ? 120 : 60);
+    if (p.secteur && !SECTEURS.includes(p.secteur)) throw bad('option');
     if (p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) throw bad('email');
     await query('update users set hr = $1, phone = $2 where id = $3', [JSON.stringify(p), typeof b.phone === 'string' ? str(b.phone, 30) : t.phone, t.id]);
     if (!self) await logAct(u, 'hr_profile', { type: 'user', id: t.id, residenceId: t.residence_id, meta: { name: t.name } });

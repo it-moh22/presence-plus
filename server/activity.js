@@ -1,6 +1,7 @@
 // Activity log: who did what, and when, in the residence. Shown to the director under "Activité".
 import { query } from './db.js';
 import { hrRecipients } from './hr.js';
+import { annRecipients } from './announce.js';
 
 // action -> category (used by the filters)
 export const ACTIONS = {
@@ -11,7 +12,7 @@ export const ACTIONS = {
   ag_invite: 'agencies', ag_update: 'agencies', ag_partner_add: 'agencies', ag_partner_remove: 'agencies', ag_rates: 'agencies', ag_profile: 'agencies', ag_billing: 'agencies', ag_delete: 'agencies',
   login: 'logins', res_create: 'forms', code_ok: 'sheets', code_lock: 'sheets',
   asg_create: 'assignments', asg_update: 'assignments', asg_delete: 'assignments',
-  hr_submit: 'hr', hr_resubmit: 'hr', hr_sign: 'hr', hr_return: 'hr', hr_file: 'hr', hr_delete: 'hr', hr_profile: 'hr',
+  hr_submit: 'hr', hr_resubmit: 'hr', hr_sign: 'hr', hr_return: 'hr', hr_file: 'hr', hr_delete: 'hr', hr_profile: 'hr', ann_post: 'hr', ann_delete: 'hr',
 };
 export const CATS = ['sheets', 'hr', 'assignments', 'invoices', 'agencies', 'forms', 'users', 'logins'];
 
@@ -59,6 +60,7 @@ export async function recipients(user, action, t = {}) {
       return [...(t.userId ? [t.userId] : []), ...await staffOf(rid, ['agent_horaire', 'coordonnateur'])];
     case 'ag_partner_add': case 'ag_partner_remove': return ownersOf(t.agencyId);
     case 'code_lock': return ownersOf(aid);
+    case 'ann_post': return annRecipients(t.id);
     default: return [];
   }
 }

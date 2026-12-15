@@ -6,7 +6,7 @@ import { totals, lineFromSheet } from './billing.js';
 import { demoSheet } from './demo-sheet.js';
 import crypto from 'node:crypto';
 import { backfillActivity, logAct } from './activity.js';
-import { seedHrDemo, seedHrMore } from './seed-hr.js';
+import { seedHrDemo, seedHrMore, seedAnnDemo } from './seed-hr.js';
 
 export const DEMO_PASSWORD = 'demo1234';
 const J = v => JSON.stringify(v);
@@ -209,6 +209,7 @@ export async function seedDemo() {
   // the residence's internal HR forms (feuille verte, jaune, orange) and its own employees
   await seedHrDemo();
   await seedHrMore();
+  await seedAnnDemo();
 }
 
 // Demo databases made before residence logos: the demo PDF sheet gets its new header, with a logo box at the top left.

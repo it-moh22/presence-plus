@@ -1181,3 +1181,23 @@ h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; posi
   .ac-me .ac-out2 { display: inline-flex; flex: none }
   .ac-cols form > p { display: flex; justify-content: flex-end }
 }
+
+/* announcements (directrice → employees) */
+.split.annsplit { grid-template-columns: minmax(0, 440px) minmax(0, 1fr) }
+.split.annsplit > form { position: sticky; top: calc(var(--toph, 120px) + 16px) }
+.chipbar.wrapc { flex-wrap: wrap; overflow: visible; margin: 0 }
+.chipbar.wrapc button { min-height: 34px; padding: 6px 12px }
+.annc { margin-bottom: 12px }
+.annc.imp { box-shadow: inset 4px 0 0 var(--danger), var(--shadow) }
+.annc.new { box-shadow: inset 4px 0 0 var(--acc), var(--shadow) }
+.annc.imp.new { box-shadow: inset 4px 0 0 var(--danger), var(--shadow) }
+.annh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.annh h3 { margin: 0; flex: 1 1 auto; font-size: 1.0625rem }
+.annb { white-space: pre-wrap; margin: 8px 0 10px; line-height: 1.5 }
+.annf { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center }
+.annto { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-lg, 12px); background: color-mix(in srgb, var(--acc) 8%, var(--panel)) }
+.annto.none { background: color-mix(in srgb, var(--danger) 9%, var(--panel)) }
+.alert.annalert { background: color-mix(in srgb, var(--acc) 10%, var(--panel)) }
+.alert.annalert svg { color: var(--acc) }
+.lblck { display: flex; gap: 8px; align-items: center; color: var(--ink); font-weight: 500 }
+@media (max-width: 860px) { .split.annsplit { grid-template-columns: minmax(0, 1fr) } .split.annsplit > form { position: static } }

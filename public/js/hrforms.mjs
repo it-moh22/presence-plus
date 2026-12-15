@@ -19,7 +19,13 @@ export const gridKeys = g => [1, 2].flatMap(w => DAYS.flatMap((_, d) => GSHIFTS.
 
 const YN = ['Oui', 'Non'];
 export const POSTES = ['PAB', 'Loi 90', 'Inf. Aux.', 'Coord.', 'Inf.'];
-export const SERVICES = ['Buanderie', 'Entretien', 'Soins', 'Maintenance', 'Serv. alimentaire'];
+// the five boxes printed on the paper feuille orange
+export const FORM_SERVICES = ['Buanderie', 'Entretien', 'Soins', 'Maintenance', 'Serv. alimentaire'];
+// every service of the residence (employee files, announcements)
+export const SERVICES = ['Administration', 'Buanderie', 'Entretien', 'Maintenance', 'Ménage', 'Serv. alimentaire', 'Soins'];
+// the sector(s) an employee works in (users.hr.secteur): used to send announcements to the CHSLD or RPA staff
+export const SECTEURS = ['RPA', 'CHSLD', 'RPA et CHSLD'];
+export const inSector = (secteur, s) => !!secteur && (secteur === s || secteur === 'RPA et CHSLD');
 export const STATUTS = ['Temps plein', 'Temps partiel', 'Sur appel'];
 export const DECISIONS = ['Acceptée', 'Refusée'];
 export const QUARTS = ['Nuit', 'Jour', 'Soir'];
