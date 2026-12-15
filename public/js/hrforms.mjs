@@ -3,6 +3,10 @@
 //   verte       Feuille verte, F5 : non-conformité de pointage. Employee signs, the chosen supervisor signs, the scheduling agent records it.
 //   jaune       Feuille jaune, F1 : demande d'absence autorisée. Employee asks, the scheduling agent accepts or refuses (with reasons),
 //               the director signs off, the administrative agent files it in the employee's file once the employee is informed.
+//   paie        Feuille bleue, F4 : demande d'ajustement de paie. Employee asks, the scheduling agent validates or refuses (with reasons),
+//               then the director authorizes it and signs.
+//   echange     Feuille mauve, F1B : demande d'échange de quart. Employee picks a colleague with the same job (a PAB swaps with a PAB);
+//               that colleague accepts and signs, the chosen supervisor approves, the scheduling agent records it.
 //   dispo_rpa   Feuille orange, F9 : disponibilités, secteur RPA-RI.  Employee fills it in from their account settings,
 //   dispo_chsld Feuille orange, F9 : disponibilités, secteur CHSLD.   the scheduling agent receives it and initials it.
 // Values live in doc.vals under the field ids below. The same ids are the boxes of the generated PDF (server/hr-pdf.js).
@@ -18,10 +22,12 @@ export const POSTES = ['PAB', 'Loi 90', 'Inf. Aux.', 'Coord.', 'Inf.'];
 export const SERVICES = ['Buanderie', 'Entretien', 'Soins', 'Maintenance', 'Serv. alimentaire'];
 export const STATUTS = ['Temps plein', 'Temps partiel', 'Sur appel'];
 export const DECISIONS = ['Acceptée', 'Refusée'];
+export const QUARTS = ['Nuit', 'Jour', 'Soir'];
 
 // who acts at each step: emp = the employee, sup = the supervisor the employee chose,
+// rep = the colleague the employee asked to swap a shift with,
 // hor = scheduling agents (agent_horaire), dir = director, adm = administrative agents (agente_admin)
-export const STEP_ROLES = { hor: ['agent_horaire'], dir: ['directeur'], adm: ['agente_admin'], sup: ['coordonnateur', 'directeur'] };
+export const STEP_ROLES = { hor: ['agent_horaire'], dir: ['directeur'], adm: ['agente_admin'], sup: ['coordonnateur', 'directeur'], rep: ['employe'] };
 
 const who = [
   { id: 'nom', label: 'Nom', type: 'text', req: true, auto: 'last' },
@@ -65,7 +71,7 @@ export const TYPES = {
     ],
   },
   jaune: {
-    code: 'F1', color: 'jaune', title: 'Feuille jaune', name: 'Demande d’absence autorisée',
+    code: 'F1', color: 'jaune', title: 'Feuille jaune', name: 'Demande d’absence autorisée', decides: true,
     flow: [
       { k: 'emp', to: 'a_valider', sig: true },
       { k: 'hor', from: 'a_valider', to: 'a_signer_dir' },
@@ -120,6 +126,65 @@ export const TYPES = {
       ] },
     ],
   },
+  paie: {
+    code: 'F4', color: 'bleue', title: 'Feuille bleue', name: 'Demande d’ajustement de paie', decides: true,
+    flow: [
+      { k: 'emp', to: 'a_valider', sig: true },
+      { k: 'hor', from: 'a_valider', to: 'a_signer_dir' },
+      { k: 'dir', from: 'a_signer_dir', to: 'traite', sig: true },
+    ],
+    sections: [
+      { step: 'emp', title: 'Information sur l’employé(e)', fields: [...who] },
+      { step: 'emp', title: 'Demande d’ajustement', need1: 'motif', fields: [
+        { id: 'a_prime', label: 'Prime soir/nuit manquante', type: 'checkbox', motif: 1 },
+        { id: 'a_vac', label: 'Vacances non payées', type: 'checkbox', motif: 1 },
+        { id: 'a_ts', label: 'Temps supplémentaire non payé', type: 'checkbox', motif: 1 },
+        { id: 'a_autre', label: 'Autres', type: 'checkbox', motif: 1 },
+        { id: 'a_autre_txt', label: 'Précisez', type: 'text', of: 'a_autre' },
+        { id: 'nb_heures', label: 'Nombre d’heures à corriger et à payer', type: 'number', req: true },
+      ] },
+      { step: 'emp', title: 'Attestation', note: 'Je certifie que les informations ci-dessus sont exactes et je comprends que mon supérieur fera les vérifications nécessaires à l’appui. Faire une fausse réclamation est une faute grave qui pourrait entraîner un congédiement immédiat. Joignez une copie de votre talon de paie en guise de preuve.', fields: [
+        { id: 'initiales', label: 'Initiales', type: 'text', req: true, auto: 'initials' },
+      ] },
+      { step: 'hor', title: 'Validation de la demande', fields: [
+        { id: 'decision', label: 'Décision', type: 'select', opts: DECISIONS, req: true },
+        { id: 'hor_comm', label: 'Raisons et commentaires', type: 'textarea', reqIf: ['decision', 'Refusée'] },
+      ] },
+      { step: 'dir', title: 'Autorisation de la direction', fields: [
+        { id: 'decision', label: 'Décision', type: 'select', opts: DECISIONS, req: true },
+        { id: 'dir_comm', label: 'Commentaire de la direction', type: 'textarea' },
+      ] },
+    ],
+  },
+  echange: {
+    code: 'F1B', color: 'mauve', title: 'Feuille mauve', name: 'Demande d’échange de quart', peer: true,
+    flow: [
+      { k: 'emp', to: 'a_accepter', sig: true },
+      { k: 'rep', from: 'a_accepter', to: 'a_signer_sup', sig: true },
+      { k: 'sup', from: 'a_signer_sup', to: 'a_traiter', sig: true },
+      { k: 'hor', from: 'a_traiter', to: 'traite' },
+    ],
+    sections: [
+      { step: 'emp', title: 'Information sur le demandeur', fields: [...who] },
+      { step: 'emp', title: 'Quart du demandeur', fields: [
+        { id: 'dem_prevu', label: 'Date prévue à l’horaire', type: 'date', req: true },
+        { id: 'dem_prevu_q', label: 'Quart prévu', type: 'select', opts: QUARTS, req: true },
+        { id: 'dem_trav', label: 'Date qui sera travaillée', type: 'date', req: true },
+        { id: 'dem_trav_q', label: 'Quart qui sera travaillé', type: 'select', opts: QUARTS, req: true },
+      ] },
+      { step: 'emp', title: 'Quart du remplaçant', note: 'Politique : sur une base exceptionnelle, deux salarié(e)s d’une même résidence, d’une même classification et d’un même titre d’emploi peuvent échanger entre eux des jours de congé et leur horaire de travail, avec le consentement préalable de leur supérieur. L’échange ne doit pas occasionner de temps supplémentaire.', fields: [
+        { id: 'rem_prevu', label: 'Date prévue à l’horaire', type: 'date', req: true },
+        { id: 'rem_prevu_q', label: 'Quart prévu', type: 'select', opts: QUARTS, req: true },
+        { id: 'rem_trav', label: 'Date qui sera travaillée', type: 'date', req: true },
+        { id: 'rem_trav_q', label: 'Quart qui sera travaillé', type: 'select', opts: QUARTS, req: true },
+      ] },
+      { step: 'hor', title: 'Réservé au service de la paie', fields: [
+        { id: 'hor_notes', label: 'Notes', type: 'textarea' },
+        { id: 'traite_hor', label: 'Traité par la responsable des horaires', type: 'checkbox', req: true },
+        { id: 'traite_paie', label: 'Traité par le service de paie', type: 'checkbox' },
+      ] },
+    ],
+  },
 };
 
 const dispo = (sector, color) => ({
@@ -160,8 +225,16 @@ TYPES.dispo_chsld = dispo('CHSLD', 'saumon');
 
 export const KINDS = Object.keys(TYPES);
 export const isDispo = type => type === 'dispo_rpa' || type === 'dispo_chsld';
-export const STATUSES = ['a_signer_sup', 'a_traiter', 'traite', 'a_valider', 'a_signer_dir', 'a_classer', 'classe', 'a_recevoir', 'recu', 'retourne'];
+export const STATUSES = ['a_accepter', 'a_signer_sup', 'a_traiter', 'traite', 'a_valider', 'a_signer_dir', 'a_classer', 'classe', 'a_recevoir', 'recu', 'retourne'];
 export const DONE = ['traite', 'classe', 'recu'];
+
+// a form with a decision (yellow, blue) once the director has signed it: the decision is final
+export function decided(doc) {
+  const T = TYPES[doc.type];
+  if (!T?.decides) return false;
+  const i = T.flow.findIndex(s => s.k === 'dir');
+  return i >= 0 && T.flow.slice(i).some(s => s.to === doc.status);
+}
 
 // the step a document waits for (null when it is done, or back with the employee)
 export function stepOf(doc) {
@@ -186,6 +259,7 @@ export function canAct(doc, u) {
   const st = stepOf(doc);
   if (!st || !u || u.residenceId !== doc.residenceId && u.residence_id !== doc.residenceId) return false;
   if (st.k === 'sup') return (u.id === doc.supId);
+  if (st.k === 'rep') return (u.id === doc.repId);
   return (STEP_ROLES[st.k] || []).includes(u.role);
 }
 
@@ -194,6 +268,11 @@ export function pdfValues(doc, residenceName) {
   const v = { ...(doc.vals || doc.values || {}) };
   if (!v.residence && residenceName) v.residence = residenceName;
   if (TYPES[doc.type]?.sector) v.secteur = TYPES[doc.type].sector;
+  if (doc.type === 'paie') {
+    v.aut_comm = [v.decision ? 'Demande ' + v.decision.toLowerCase() : '', v.hor_comm ? 'Horaires : ' + v.hor_comm : '', v.dir_comm ? 'Direction : ' + v.dir_comm : ''].filter(Boolean).join(' · ');
+    if (v.dir_name) v.aut_par = v.dir_name + ', direction';
+  }
+  if (doc.type === 'echange' && residenceName && !v.rem_residence) v.rem_residence = residenceName;
   if (doc.type === 'jaune') v.aut_comm = [v.hor_comm, v.dir_comm ? 'Direction : ' + v.dir_comm : ''].filter(Boolean).join(' · ');
   return v;
 }

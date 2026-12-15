@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initDb, query } from './db.js';
 import { seedDemo } from './seed-data.js';
-import { seedHrDemo } from './seed-hr.js';
+import { seedHrDemo, seedHrMore } from './seed-hr.js';
 import { totals, lineFromSheet, cents } from './billing.js';
 import { inspectPdf, stampPdf } from './pdf.js';
 import { logAct, backfillActivity, sheetMeta, invMeta, ACTIONS, CATS } from './activity.js';
@@ -65,7 +65,7 @@ const sheetOut = r => ({
   sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, sigAgency: r.sig_agency || null, history: r.history, codeBy: r.code_by || null, codeAt: r.code_at || null, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
 });
 const userOut = (r, withLogin, withHr) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', residenceId: r.residence_id || '', profession: r.profession,
-  ...(withLogin ? { username: r.username, phone: r.phone || '', avail: r.avail || {} } : {}), ...(withHr ? { hr: hrProfile(r), phone: r.phone || '' } : {}) });
+  ...(withLogin ? { username: r.username, phone: r.phone || '', avail: r.avail || {} } : {}), ...(withHr ? { hr: hrProfile(r), phone: r.phone || '' } : {}), ...(r.role === 'employe' ? { poste: r.hr?.poste || '' } : {}) });
 const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, kind: r.kind || 'form', pdf: r.pdf || null, residenceId: r.residence_id, createdAt: r.created_at });
 // full: the director (every agency, to browse and compare) or the agency owner (their own)
 // partner / agreed: for the director, whether the agency works in their residence and the rates agreed with it
@@ -249,7 +249,11 @@ app.get('/api/data', auth, wrap(async (req, res) => {
   } else if (u.role === 'employe') {
     // the residence's own employee: their residence, the people who sign their forms, and their own forms (below)
     residences = (await query('select * from residences where id = $1', [u.residence_id])).rows;
-    users = (await query(`select * from users where id = $1 or (residence_id = $2 and role = any($3)) order by name`, [u.id, u.residence_id, RES_ROLES])).rows.map(r => userOut(r, r.id === u.id, r.id === u.id));
+    // plus their colleagues with the same job (to swap a shift with) and the people on the swaps they are part of
+    users = (await query(`select * from users where id = $1 or (residence_id = $2 and role = any($3))
+      or (residence_id = $2 and role = 'employe' and $4 <> '' and hr->>'poste' = $4)
+      or id in (select employee_id from hr_docs where peer_id = $1) or id in (select peer_id from hr_docs where employee_id = $1) order by name`,
+      [u.id, u.residence_id, RES_ROLES, hrProfile(u).poste || ''])).rows.map(r => userOut(r, r.id === u.id, r.id === u.id));
   } else if (isStaff(u)) {
     const rid = myRes(u), dir = u.role === 'directeur', files = dir || u.role === 'agente_admin';
     const prs = new Map((await query('select * from partners where residence_id = $1', [rid])).rows.map(p => [p.agency_id, p]));
@@ -1006,5 +1010,6 @@ if (process.env.SEED_DEMO === 'true') {
 }
 // a demo database made before the internal HR forms: add their demo accounts and forms once
 if ((await getSettings()).demo && await seedHrDemo()) console.log('Démo : formulaires internes (manon, lina, eric, sarah, yves) ajoutés.');
+if ((await getSettings()).demo && await seedHrMore()) console.log('Démo : feuilles bleues et mauves ajoutées.');
 await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));

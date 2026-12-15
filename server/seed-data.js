@@ -6,7 +6,7 @@ import { totals, lineFromSheet } from './billing.js';
 import { demoSheet } from './demo-sheet.js';
 import crypto from 'node:crypto';
 import { backfillActivity, logAct } from './activity.js';
-import { seedHrDemo } from './seed-hr.js';
+import { seedHrDemo, seedHrMore } from './seed-hr.js';
 
 export const DEMO_PASSWORD = 'demo1234';
 const J = v => JSON.stringify(v);
@@ -208,4 +208,5 @@ export async function seedDemo() {
   await logAct(U['u-dir'], 'user_update', { type: 'user', id: 'u-coord2', meta: { name: 'Marc-André Roy', role: 'coordonnateur', pw: true } }, atDays(3, 9));
   // the residence's internal HR forms (feuille verte, jaune, orange) and its own employees
   await seedHrDemo();
+  await seedHrMore();
 }

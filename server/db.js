@@ -229,6 +229,8 @@ const SCHEMA = [
    )`,
   `create index if not exists hr_docs_res_idx on hr_docs(residence_id)`,
   `create index if not exists hr_docs_emp_idx on hr_docs(employee_id)`,
+  // the colleague asked to take a shift (feuille mauve, échange de quart)
+  `alter table hr_docs add column if not exists peer_id text`,
 ];
 
 export async function migrate() {

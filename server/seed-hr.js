@@ -63,3 +63,33 @@ export async function seedHrDemo() {
   { emp: { d: SIG[3], at: at(-12, 19), by: 'u-r3' } }, [{ at: at(-12, 19), by: 'u-r3', action: 'submit' }, { at: at(-11, 9), by: 'u-hor1', action: 'sign', step: 'hor' }]);
   return true;
 }
+
+// Demo blue (pay adjustment) and purple (shift swap) forms, added once, also to demo databases made before they existed.
+export async function seedHrMore() {
+  if (!(await query(`select 1 from users where id = 'u-r1' and residence_id = 'res-bellagio'`)).rows[0]) return false;
+  if ((await query(`select 1 from hr_docs where type in ('paie','echange') limit 1`)).rows[0]) return false;
+  const today = new Date();
+  const day = n => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const at = (n, h) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n, h, 12).toISOString();
+  const doc = (id, uid, name, type, status, vals, sigs, hist, supId = null, peerId = null) => query(
+    `insert into hr_docs (id,residence_id,employee_id,emp_name,type,status,vals,sigs,sup_id,peer_id,history,created_at,updated_at) values ($1,'res-bellagio',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) on conflict (id) do nothing`,
+    [id, uid, name, type, status, J(vals), J(sigs), supId, peerId, J(hist), hist[0].at, hist[hist.length - 1].at]);
+  const res = 'Résidence Bellagio';
+  // Sarah: missing night premium, waiting for the scheduling agent
+  await doc('hr-demo-p1', 'u-r3', 'Sarah Pelletier', 'paie', 'a_valider',
+    { nom: 'Pelletier', prenom: 'Sarah', empno: '10533', service: 'Serv. alimentaire', residence: res, date: day(0), a_prime: true, nb_heures: '8', initiales: 'SP', emp_date: day(0) },
+    { emp: { d: SIG[3], at: at(0, 10), by: 'u-r3' } }, [{ at: at(0, 10), by: 'u-r3', action: 'submit' }]);
+  // Éric: unpaid overtime, validated then authorized by the director
+  await doc('hr-demo-p2', 'u-r2', 'Éric Gagné', 'paie', 'traite',
+    { nom: 'Gagné', prenom: 'Éric', empno: '10517', service: 'Soins', residence: res, date: day(-7), a_ts: true, nb_heures: '3,5', initiales: 'ÉG', emp_date: day(-7),
+      decision: 'Acceptée', hor_comm: 'Heures confirmées avec la feuille de temps du 2e quart.', hor_name: 'Julie Lavoie', hor_date: day(-6), hor_ini: 'JL', dir_name: 'Sylvie Gagnon', dir_date: day(-5) },
+    { emp: { d: SIG[1], at: at(-7, 9), by: 'u-r2' }, dir: { d: SIG[2], at: at(-5, 14), by: 'u-dir' } },
+    [{ at: at(-7, 9), by: 'u-r2', action: 'submit' }, { at: at(-6, 11), by: 'u-hor1', action: 'sign', step: 'hor', decision: 'Acceptée' }, { at: at(-5, 14), by: 'u-dir', action: 'sign', step: 'dir', decision: 'Acceptée' }]);
+  // Lina (PAB) asks Sarah (PAB) to swap a shift: waiting for Sarah
+  await doc('hr-demo-e1', 'u-r1', 'Lina Bouchard', 'echange', 'a_accepter',
+    { nom: 'Bouchard', prenom: 'Lina', empno: '10482', service: 'Soins', residence: res, date: day(0),
+      dem_prevu: day(5), dem_prevu_q: 'Jour', dem_trav: day(8), dem_trav_q: 'Jour', rem_prevu: day(8), rem_prevu_q: 'Jour', rem_trav: day(5), rem_trav_q: 'Jour',
+      rem_nom: 'Pelletier', rem_prenom: 'Sarah', rem_empno: '10533', rem_service: 'Serv. alimentaire', rem_poste: 'PAB', emp_date: day(0) },
+    { emp: { d: SIG[0], at: at(0, 11), by: 'u-r1' } }, [{ at: at(0, 11), by: 'u-r1', action: 'submit' }], 'u-coord1', 'u-r3');
+  return true;
+}

@@ -6,7 +6,7 @@ import { query } from './db.js';
 import { hrForm } from './hr-pdf.js';
 import { stampPdf } from './pdf.js';
 import { logAct } from './activity.js';
-import { TYPES, KINDS, STEP_ROLES, stepOf, stepFields, canAct, pdfValues, isDispo, DONE } from '../public/js/hrforms.mjs';
+import { TYPES, KINDS, STEP_ROLES, stepOf, stepFields, canAct, pdfValues, isDispo, DONE, decided } from '../public/js/hrforms.mjs';
 
 export const RES_ROLES = ['directeur', 'coordonnateur', 'agent_horaire', 'agente_admin'];
 const TZ = process.env.APP_TZ || 'America/Toronto';
@@ -15,7 +15,7 @@ const initials = n => String(n || '').split(/[\s-]+/).filter(Boolean).map(w => w
 
 export const docOut = r => ({
   id: r.id, residenceId: r.residence_id, employeeId: r.employee_id, empName: r.emp_name, type: r.type, status: r.status,
-  values: r.vals || {}, sigs: r.sigs || {}, supId: r.sup_id || '', history: r.history || [], createdAt: r.created_at, updatedAt: r.updated_at,
+  values: r.vals || {}, sigs: r.sigs || {}, supId: r.sup_id || '', repId: r.peer_id || '', history: r.history || [], createdAt: r.created_at, updatedAt: r.updated_at,
 });
 export const hrProfile = r => ({ empNo: '', service: '', poste: '', phone2: '', email: '', ...(r.hr || {}) });
 
@@ -47,7 +47,8 @@ export async function hrData(u) {
   const rid = u.residence_id;
   if (!rid || !(RES_ROLES.includes(u.role) || u.role === 'employe')) return null;
   let docs;
-  if (u.role === 'employe') docs = (await query('select * from hr_docs where employee_id = $1 order by created_at desc', [u.id])).rows;
+  // an employee: their own forms, and the shift swaps a colleague asked them to take
+  if (u.role === 'employe') docs = (await query('select * from hr_docs where employee_id = $1 or peer_id = $1 order by created_at desc', [u.id])).rows;
   else if (u.role === 'coordonnateur') docs = (await query('select * from hr_docs where residence_id = $1 and sup_id = $2 order by created_at desc', [rid, u.id])).rows;
   else docs = (await query('select * from hr_docs where residence_id = $1 order by created_at desc limit 2000', [rid])).rows;
   return { forms: await residenceForms(rid), docs: docs.map(docOut) };
@@ -88,12 +89,22 @@ export function hrRoutes(app, h) {
   }
   // a residence person may see the document; coordinators only the ones they sign
   function canSee(u, d) {
-    if (u.role === 'employe') return d.employee_id === u.id;
+    if (u.role === 'employe') return d.employee_id === u.id || d.peer_id === u.id;
     if (!RES_ROLES.includes(u.role) || u.residence_id !== d.residence_id) return false;
     return u.role !== 'coordonnateur' || d.sup_id === u.id;
   }
   async function supervisorOk(rid, supId) {
     return !!(await query(`select 1 from users where id = $1 and residence_id = $2 and role = any($3)`, [supId, rid, STEP_ROLES.sup])).rows[0];
+  }
+  // the colleague who takes the shift: an employee of the same residence with the same job (a PAB swaps with a PAB)
+  async function peerFor(u, peerId) {
+    const poste = hrProfile(u).poste;
+    if (!poste) throw bad('hr_no_poste');
+    const p = (await query(`select * from users where id = $1 and role = 'employe' and residence_id = $2 and id <> $3`, [str(peerId, 80), u.residence_id, u.id])).rows[0];
+    if (!p) throw bad('hr_peer');
+    if (hrProfile(p).poste !== poste) throw bad('hr_peer_poste');
+    const parts = String(p.name || '').trim().split(/\s+/), hp = hrProfile(p);
+    return { id: p.id, vals: { rem_nom: parts.length > 1 ? parts[parts.length - 1] : p.name, rem_prenom: parts.length > 1 ? parts.slice(0, -1).join(' ') : '', rem_empno: hp.empNo || '', rem_service: hp.service || '', rem_poste: hp.poste } };
   }
   const meta = (d, extra = {}) => ({ emp: d.emp_name, type: d.type, ...extra });
 
@@ -117,14 +128,15 @@ export function hrRoutes(app, h) {
     const rep = str(req.body.replaces, 80);
     if (rep) {
       const o = (await query('select * from hr_docs where id = $1 and employee_id = $2', [rep, u.id])).rows[0];
-      if (!o || o.type !== type || o.vals?.decision !== 'Refusée' || !['a_classer', 'classe'].includes(o.status)) throw bad('replaces');
+      if (!o || o.type !== type || o.vals?.decision !== 'Refusée' || !decided(docOut(o))) throw bad('replaces');
       vals.replaces = o.id;
     }
-    let supId = null;
-    if (type === 'verte') { supId = str(req.body.supId, 80); if (!(await supervisorOk(u.residence_id, supId))) throw bad('supervisor'); }
+    let supId = null, peerId = null;
+    if (T.flow.some(s => s.k === 'sup')) { supId = str(req.body.supId, 80); if (!(await supervisorOk(u.residence_id, supId))) throw bad('supervisor'); }
+    if (T.peer) { const p = await peerFor(u, req.body.repId); peerId = p.id; Object.assign(vals, p.vals); }
     const at = now(), did = id();
-    await query(`insert into hr_docs (id,residence_id,employee_id,emp_name,type,status,vals,sigs,sup_id,history) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-      [did, u.residence_id, u.id, u.name, type, T.flow[0].to, JSON.stringify(vals), JSON.stringify({ emp: { d, at, by: u.id } }), supId, JSON.stringify([{ at, by: u.id, action: 'submit' }])]);
+    await query(`insert into hr_docs (id,residence_id,employee_id,emp_name,type,status,vals,sigs,sup_id,peer_id,history) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [did, u.residence_id, u.id, u.name, type, T.flow[0].to, JSON.stringify(vals), JSON.stringify({ emp: { d, at, by: u.id } }), supId, peerId, JSON.stringify([{ at, by: u.id, action: 'submit' }])]);
     if (isDispo(type)) await keepProfile(u, vals);
     await logAct(u, 'hr_submit', { type: 'hrdoc', id: did, residenceId: u.residence_id, meta: meta({ emp_name: u.name, type }) }, at);
     res.json({ ok: true, id: did });
@@ -139,11 +151,12 @@ export function hrRoutes(app, h) {
     const today = localDate();
     const vals = { ...stepValues(x.type, 'emp', req.body.values, {}), emp_date: today };
     if (!vals.date) vals.date = today;
-    let supId = x.sup_id;
-    if (x.type === 'verte') { supId = str(req.body.supId, 80) || supId; if (!(await supervisorOk(x.residence_id, supId))) throw bad('supervisor'); }
+    let supId = x.sup_id, peerId = x.peer_id;
+    if (T.flow.some(s => s.k === 'sup')) { supId = str(req.body.supId, 80) || supId; if (!(await supervisorOk(x.residence_id, supId))) throw bad('supervisor'); }
+    if (T.peer) { const p = await peerFor(u, str(req.body.repId, 80) || peerId); peerId = p.id; Object.assign(vals, p.vals); }
     const at = now(), history = [...(x.history || []), { at, by: u.id, action: 'resubmit' }];
-    await query(`update hr_docs set status=$1, vals=$2, sigs=$3, sup_id=$4, history=$5, updated_at=now() where id=$6`,
-      [T.flow[0].to, JSON.stringify(vals), JSON.stringify({ emp: { d, at, by: u.id } }), supId, JSON.stringify(history), x.id]);
+    await query(`update hr_docs set status=$1, vals=$2, sigs=$3, sup_id=$4, peer_id=$5, history=$6, updated_at=now() where id=$7`,
+      [T.flow[0].to, JSON.stringify(vals), JSON.stringify({ emp: { d, at, by: u.id } }), supId, peerId, JSON.stringify(history), x.id]);
     if (isDispo(x.type)) await keepProfile(u, vals);
     await logAct(u, 'hr_resubmit', { type: 'hrdoc', id: x.id, residenceId: x.residence_id, meta: meta(x) }, at);
     res.json({ ok: true, id: x.id });
@@ -170,17 +183,19 @@ export function hrRoutes(app, h) {
     if (st.sig) { const d = sig(req.body.signature); if (!d) throw bad('signature'); sigs[st.k] = { d, at, by: u.id }; }
     // what the paper form shows for this step: who, and when
     if (st.k === 'sup') Object.assign(vals, { sup_name: u.name, sup_date: today });
+    if (st.k === 'rep') vals.rep_date = today;
     if (st.k === 'dir') Object.assign(vals, { dir_name: u.name, dir_date: today });
     if (st.k === 'hor') {
       Object.assign(vals, { hor_name: u.name, hor_date: today, hor_ini: initials(u.name) });
       if (isDispo(x.type)) vals.recu_le = today;
       if (vals.inscrit_hor && !vals.ins_date) Object.assign(vals, { ins_name: u.name, ins_date: today });
       if (!vals.inscrit_hor) { delete vals.ins_name; delete vals.ins_date; }
+      if (x.type === 'echange') { vals.paie_name = vals.traite_paie ? u.name : ''; vals.paie_d = vals.traite_paie ? today : ''; }
     }
     if (st.k === 'adm') { vals.informe_date = today; if (vals.infopunch) Object.assign(vals, { adm_name: u.name, adm_date: today }); }
     history.push({ at, by: u.id, action: 'sign', step: st.k, ...(note ? { note } : {}), ...(vals.decision && (st.k === 'hor' || st.k === 'dir') ? { decision: vals.decision } : {}) });
     await query(`update hr_docs set status=$1, vals=$2, sigs=$3, history=$4, updated_at=now() where id=$5`, [st.to, JSON.stringify(vals), JSON.stringify(sigs), JSON.stringify(history), x.id]);
-    await logAct(u, st.to === 'classe' ? 'hr_file' : 'hr_sign', { type: 'hrdoc', id: x.id, residenceId: x.residence_id, meta: meta(x, { step: st.k, ...(vals.decision && x.type === 'jaune' ? { decision: vals.decision } : {}), ...(note ? { note: note.slice(0, 200) } : {}) }) }, at);
+    await logAct(u, st.to === 'classe' ? 'hr_file' : 'hr_sign', { type: 'hrdoc', id: x.id, residenceId: x.residence_id, meta: meta(x, { step: st.k, ...(vals.decision && T.decides ? { decision: vals.decision } : {}), ...(note ? { note: note.slice(0, 200) } : {}) }) }, at);
     res.json({ ok: true });
   }));
 
@@ -189,7 +204,7 @@ export function hrRoutes(app, h) {
     const u = req.user, x = await loadDoc(req.params.id);
     if (!canSee(u, x)) throw notFound();
     const fresh = x.status === TYPES[x.type].flow[0].to || x.status === 'retourne';
-    if (!(u.role === 'directeur' || (u.role === 'employe' && fresh))) throw forbid();
+    if (!(u.role === 'directeur' || (u.role === 'employe' && x.employee_id === u.id && fresh))) throw forbid();
     await query('delete from hr_docs where id = $1', [x.id]);
     await logAct(u, 'hr_delete', { type: 'hrdoc', id: x.id, residenceId: x.residence_id, meta: meta(x) });
     res.json({ ok: true });
@@ -236,8 +251,9 @@ export async function hrRecipients(action, t) {
   const step = stepOf(docOut(d));
   let next = [];
   if (step?.k === 'sup') next = d.sup_id ? [d.sup_id] : [];
+  else if (step?.k === 'rep') next = d.peer_id ? [d.peer_id] : [];
   else if (step) next = await idsOf('select id from users where residence_id = $1 and role = any($2)', [d.residence_id, STEP_ROLES[step.k]]);
-  // the employee hears about the decision (yellow form signed by the director) and when the form is done
-  const tellEmp = DONE.includes(d.status) || (d.type === 'jaune' && d.status === 'a_classer');
+  // the employee hears about the decision (yellow and blue forms signed by the director) and when the form is done
+  const tellEmp = DONE.includes(d.status) || decided(docOut(d));
   return [...next, ...(tellEmp && action !== 'hr_submit' && action !== 'hr_resubmit' ? [d.employee_id] : [])];
 }
