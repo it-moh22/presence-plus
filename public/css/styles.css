@@ -1089,3 +1089,64 @@ h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; posi
 .lgrow { display: flex; align-items: center; min-width: 0 }
 .lgrow .asgm { min-width: 0 }
 .asgm .lgbtns { margin-top: 6px }
+
+/* ---------- review screens on a computer: see the whole sheet ----------
+   The page used to stack the name, the shift strip and the signature rail above the document,
+   so the sheet started half way down the window. On a computer the sheet now fits the window
+   height ("Page entière"), the context lives in a sticky column on its left and the decision
+   stays on the right: nothing to scroll to read, check and sign. Click the page (or the Zoom
+   control) for "Pleine largeur"; the clicked spot stays under the pointer. Phones are unchanged. */
+.rv-ctx { display: none }
+@media (min-width: 761px) {
+  .rv-doc { --fith: calc(100dvh - var(--toph, 108px) - 32px) }
+  .rv-doc.fit .pdfv .pg { width: min(100%, calc(var(--fith) * var(--ar, .7727))); margin-inline: auto; cursor: zoom-in }
+  .rv-doc.wide .pdfv .pg { cursor: zoom-out }
+  .rv-doc .pdfcard { background: transparent; box-shadow: none; padding: 0; overflow: visible }
+  .rv-doc .pdfv .pg { box-shadow: 0 0 0 1px var(--line), 0 10px 30px -12px rgba(15, 27, 42, .28), 0 2px 6px -2px rgba(15, 27, 42, .12); border-radius: 6px }
+}
+@media (min-width: 1100px) {
+  main.rv { max-width: 1680px; padding-top: 16px; padding-bottom: 16px }
+  main.rv > .navbar, .rv-main > .rv-head, .rv-main > .sstrip, .rv-main > .rv-rail, .rv-doc > .filters { display: none }
+  .rv-grid { grid-template-columns: minmax(230px, 270px) minmax(0, 1fr) minmax(340px, 390px); gap: 22px }
+  .rv-side { margin-top: 0 }
+  .rv-ctx { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--toph, 108px) + 16px); max-height: calc(100dvh - var(--toph, 108px) - 32px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px; margin: -2px }
+  .rv-ctx > * { flex: none }
+  .ri-back { align-self: flex-start; margin: -4px 0 -6px -8px; font-size: 1rem; font-weight: 500 }
+  .ri-back svg { width: 18px; height: 18px; stroke-width: 2.4 }
+  .ri-id h1 { margin: 0; font-size: 1.5rem; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance }
+  .ri-id .sub { margin: 4px 0 0; display: grid; gap: 3px; font-size: .9375rem; line-height: 1.35 }
+  .ri-id .rv-code { align-items: flex-start; font-size: .875rem; line-height: 1.3 }
+  .ri-id .rv-code .i { flex: none; margin-top: 1px }
+  .ri-chip { margin-top: 8px }
+  .ri-chip .chip { font-size: .8125rem; padding: 4px 11px }
+  .ri-facts { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden }
+  .ri-f { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 14px; min-height: 36px; box-sizing: border-box }
+  .ri-f + .ri-f { box-shadow: inset 0 1px 0 var(--line) }
+  .ri-f span { color: var(--mute); font-size: .8125rem; white-space: nowrap }
+  .ri-f b { font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; overflow-wrap: anywhere }
+  .ri-f.tot { background: color-mix(in srgb, var(--acc) 7%, var(--panel)); align-items: center }
+  .ri-f.tot span { color: var(--ink); font-weight: 600 }
+  .ri-f.tot b { font-size: 1.375rem; font-weight: 700; color: var(--acc); letter-spacing: -.01em }
+  .ri-steps { padding: 14px 14px 0; border-radius: 14px }
+  .ri-steps .steps li { gap: 10px; padding-bottom: 12px }
+  .ri-steps .steps .sd { width: 26px; height: 26px; font-size: .75rem }
+  .ri-steps .steps li:not(:last-child)::before { left: 12px; top: 28px }
+  .ri-steps .steps .sm { padding-top: 2px; line-height: 1.3 }
+  .ri-steps .steps .sm .small:first-child { font-size: .75rem }
+  .ri-steps .steps .sm b { font-size: .9375rem }
+  .ri-steps .steps li.done .sm .small:last-child { display: none } /* dates are in the history */
+  .ri-view { display: grid; gap: 8px }
+  .ri-view .seg { display: grid; width: 100% }
+  .ri-view .seg button { padding-inline: 8px }
+  .ri-z { display: grid; grid-template-columns: 1fr auto auto; gap: 8px }
+  .ri-z .seg button { display: grid; place-items: center }
+  .ri-z .seg .i, .ri-z .btn .i { width: 17px; height: 17px }
+  .ri-z .btn { font-size: .8125rem; padding-inline: 10px; gap: 5px }
+  .rv-main > .hrwhy { margin-bottom: 14px }
+}
+@media (min-width: 1100px) and (max-width: 1280px) {
+  .rv-grid { grid-template-columns: 230px minmax(0, 1fr) 330px; gap: 16px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rv-doc .pdfv .pg { transition: box-shadow .2s var(--ease) }
+}
