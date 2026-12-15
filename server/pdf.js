@@ -85,6 +85,13 @@ export async function stampPdf(buf, fields, ctx) {
         page.drawLine({ start: a, end: b, thickness: 1.6, color: ink });
         page.drawLine({ start: c, end: d, thickness: 1.6, color: ink });
       }
+    } else if (res.kind === 'img') {
+      // the residence's logo: fit inside the box, keeping its proportions, against the left edge
+      let img;
+      try { img = res.logo.mime === 'image/png' ? await doc.embedPng(res.logo.buf) : await doc.embedJpg(res.logo.buf); } catch (e) { continue; }
+      const s = Math.min(bw / img.width, bh / img.height), iw = img.width * s, ih = img.height * s;
+      const o = pt(f.x, f.y + ((bh + ih) / 2) / dh);
+      page.drawImage(img, { x: o.x, y: o.y, width: iw, height: ih, rotate: rot });
     } else if (res.kind === 'sig') {
       // signatures are drawn in a 300 x 100 box: fit it inside the field, keeping the proportions
       const scale = Math.min(bw / 300, bh / 100);

@@ -210,3 +210,26 @@ export async function seedDemo() {
   await seedHrDemo();
   await seedHrMore();
 }
+
+// Demo databases made before residence logos: the demo PDF sheet gets its new header, with a logo box at the top left.
+// Sheets already filled on it move to the new drawing too (same fields, plus the logo).
+export async function upgradeDemoSheet() {
+  const t = (await query(`select * from templates where id = 'tpl-pdf'`)).rows[0];
+  if (!t || (t.fields || []).some(f => f.src === 'logo')) return false;
+  const r = (await query('select name, professions from residences where id = $1', [t.residence_id || 'res-bellagio'])).rows[0];
+  const professions = r?.professions?.length ? r.professions : null;
+  if (!professions) return false;
+  const old = t.pdf?.fileId;
+  const d = await demoSheet(r.name, professions);
+  const buf = Buffer.from(d.bytes), fid = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 32);
+  // only the untouched demo sheet: the same boxes as the demo drew, nothing moved or added by the director
+  const same = (t.fields || []).length === d.fields.length - 1 && (t.fields || []).every(f => d.fields.some(g => g.id === f.id && g.x === f.x && g.y === f.y));
+  if (!same) return false;
+  // and still the demo's own drawing, not a PDF the residence uploaded in its place
+  if ((await query('select name from files where id = $1', [old])).rows[0]?.name !== 'feuille-rose.pdf') return false;
+  await query('insert into files (id,mime,name,data,pages) values ($1,$2,$3,$4,$5) on conflict (id) do nothing', [fid, 'application/pdf', 'feuille-rose.pdf', buf.toString('base64'), J(d.pages)]);
+  const pdf = { fileId: fid, pages: d.pages };
+  await query('update templates set fields = $1, pdf = $2 where id = $3', [J(d.fields), J(pdf), t.id]);
+  await query(`update sheets set tpl_pdf = $1, tpl_fields = $2 where template_id = $3 and tpl_pdf->>'fileId' = $4`, [J(pdf), J(d.fields), t.id, old]);
+  return true;
+}

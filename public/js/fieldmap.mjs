@@ -1,7 +1,8 @@
 // Fields placed on a residence's own PDF sheet, shared by the browser (overlay preview) and the server (stamped PDF).
 // A field: { id, type, label, page, x, y, w, h, role, req, opts, src, match, mark }
 //   x, y, w, h are fractions (0..1) of the page as displayed, measured from the top-left corner.
-//   type 'data'  : text taken from the sheet (src = one of SOURCES, or 'f:<fieldId>' for another field)
+//   type 'data'  : text taken from the sheet (src = one of SOURCES, or 'f:<fieldId>' for another field);
+//                  src 'logo' draws the residence's logo in the box (ctx.logo: its URL in the browser, its bytes on the server)
 //   type 'check' : an X (or a circle) drawn when the source value equals match, e.g. profession = PAB, shift = Nuit
 //   type 'sig'   : a signature (src = sig_emp, sig_coord, sig_dir, or sig:<step> on the internal HR forms)
 //   any other type (text, textarea, number, date, time, checkbox, select) is filled in by role: employe, coord or dir
@@ -9,7 +10,7 @@
 //   ord          : position in the phone form, set by dragging in the editor (fields without it follow the sheet, top to bottom)
 
 export const SOURCES = ['profession', 'date', 'start', 'end', 'pause', 'hours', 'shift', 'empName', 'empFirst', 'empLast', 'empInitials', 'agency',
-  'empSignDate', 'coordName', 'coordInitials', 'coordDate', 'dirName', 'dirInitials', 'dirDate'];
+  'empSignDate', 'coordName', 'coordInitials', 'coordDate', 'dirName', 'dirInitials', 'dirDate', 'logo'];
 export const SIGS = ['sig_emp', 'sig_coord', 'sig_dir'];
 export const FILL_TYPES = ['text', 'textarea', 'number', 'date', 'time', 'checkbox', 'select'];
 export const ROLES = ['employe', 'coord', 'dir'];
@@ -59,7 +60,7 @@ export function sourceText(src, ctx, fields) {
   }
 }
 
-// what to draw for one field: { kind: 'text', text } | { kind: 'check', on, mark } | { kind: 'sig', d } | null
+// what to draw for one field: { kind: 'text', text } | { kind: 'check', on, mark } | { kind: 'sig', d } | { kind: 'img', logo } | null
 export function resolveField(f, ctx, fields) {
   if (f.type === 'head') return null;
   if (f.type === 'sig') {
@@ -71,6 +72,7 @@ export function resolveField(f, ctx, fields) {
     const t = sourceText(f.src, ctx, fields).trim().toLowerCase();
     return { kind: 'check', on: !!t && t === String(f.match || '').trim().toLowerCase(), mark: f.mark === 'circle' ? 'circle' : 'x' };
   }
+  if (f.type === 'data' && f.src === 'logo') return ctx.logo ? { kind: 'img', logo: ctx.logo } : null;
   if (f.type === 'data') { const v = sourceText(f.src, ctx, fields); return { kind: 'text', text: v && f.prefix ? f.prefix + v : v }; }
   const r = (ctx.values || {})[f.id];
   if (f.type === 'checkbox') return { kind: 'check', on: !!r, mark: 'x' };

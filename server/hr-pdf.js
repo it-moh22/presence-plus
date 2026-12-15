@@ -1,7 +1,8 @@
 // The residence's internal HR forms drawn with pdf-lib, with their boxes placed (same field format as the agency sheets).
 // They follow the layout of the paper forms (feuille verte F5, feuille jaune F1, feuille orange F9) without anyone's branding:
-// the residence's name goes in the header. Values are stamped on with stampPdf (server/pdf.js) and drawn over the page in the browser.
+// the residence's logo (or its name) goes at the top left. Values are stamped on with stampPdf (server/pdf.js) and drawn over the page in the browser.
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { drawLogo } from './logo.js';
 import { DAYS, GSHIFTS, gridKey, POSTES, SERVICES } from '../public/js/hrforms.mjs';
 
 const W = 612, H = 792;
@@ -40,7 +41,7 @@ async function sheet(color) {
   D.check = (x, y, label, id, extra, size = 9) => { D.box(x, y, id, extra); D.text(label, x + 15, y + 8.5, size); };
   D.header = (top, code, title, residence) => {
     D.center(top, 48, 12, b);
-    D.text(residence, 36, 92, 14, b);
+    D.name = [residence, 36, 92, 14]; // drawn in hrForm: the residence's logo, or its name
     D.right('FORMULAIRE ' + code, W - 36, 84, 12, b);
     D.right(title, W - 36, 104, title.length > 26 ? 15 : 16, b);
     D.right('N.B. : Complétez le formulaire en lettres moulées', W - 36, 116, 7.5);
@@ -216,7 +217,7 @@ async function jaune(residence) {
 async function dispo(residence, sector, color) {
   const D = await sheet(color);
   D.center('À REMPLIR PAR L’EMPLOYÉ(E)', 44, 12, D.b);
-  D.text(residence, 36, 88, 14, D.b);
+  D.name = [residence, 36, 88, 14];
   D.right('FORMULAIRE F9', W - 36, 78, 12, D.b);
   D.right('FORMULAIRE DE DISPONIBILITÉS', W - 36, 96, 15, D.b);
   D.right('N.B. : Complétez le formulaire en lettres moulées', W - 36, 107, 7.5);
@@ -419,10 +420,16 @@ async function echange(residence) {
 }
 
 // { bytes, fields, pages } for one form of one residence
-export async function hrForm(type, residence) {
+// logo: { mime, buf } of the residence's logo, drawn at the top left in place of its name
+export async function hrForm(type, residence, logo) {
   const D = type === 'verte' ? await verte(residence) : type === 'jaune' ? await jaune(residence)
     : type === 'paie' ? await paie(residence) : type === 'echange' ? await echange(residence)
     : type === 'dispo_chsld' ? await dispo(residence, 'CHSLD', 'saumon') : await dispo(residence, 'RPA - RI', 'orange');
+  if (D.name) {
+    const [name, x, y, size] = D.name;
+    // the logo box: from the top band down to the line under the header (y = baseline of the name, from the top)
+    if (!(await drawLogo(D.doc, D.page, logo, x, H - y - 22, 200, 56))) D.text(name, x, y, size, D.b);
+  }
   D.doc.setTitle({ verte: 'Non-conformité de pointage (F5)', jaune: 'Demande d’absence autorisée (F1)', paie: 'Demande d’ajustement de paie (F4)', echange: 'Demande d’échange de quart (F1B)', dispo_rpa: 'Disponibilités RPA-RI (F9)', dispo_chsld: 'Disponibilités CHSLD (F9)' }[type]);
   D.doc.setCreationDate(new Date('2026-01-01T00:00:00Z')); D.doc.setModificationDate(new Date('2026-01-01T00:00:00Z'));
   return { bytes: await D.doc.save(), fields: D.fields, pages: [{ w: W, h: H }] };

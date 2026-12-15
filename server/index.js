@@ -9,13 +9,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initDb, query } from './db.js';
-import { seedDemo } from './seed-data.js';
+import { seedDemo, upgradeDemoSheet } from './seed-data.js';
 import { seedHrDemo, seedHrMore } from './seed-hr.js';
 import { totals, lineFromSheet, cents } from './billing.js';
 import { inspectPdf, stampPdf } from './pdf.js';
 import { logAct, backfillActivity, sheetMeta, invMeta, ACTIONS, CATS } from './activity.js';
 import { SOURCES, SIGS, FILL_TYPES, ROLES as FROLES, fieldsFor } from '../public/js/fieldmap.mjs';
 import { hrRoutes, hrData, hrProfile, RES_ROLES } from './hr.js';
+import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -69,14 +70,14 @@ const userOut = (r, withLogin, withHr) => ({ id: r.id, name: r.name, role: r.rol
 const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, kind: r.kind || 'form', pdf: r.pdf || null, residenceId: r.residence_id, createdAt: r.created_at });
 // full: the director (every agency, to browse and compare) or the agency owner (their own)
 // partner / agreed: for the director, whether the agency works in their residence and the rates agreed with it
-const agOut = (r, full, pr) => ({ id: r.id, name: r.name, phone: r.phone, partner: !!pr, createdAt: r.created_at,
-  ...(full ? { billing: r.billing || {}, profile: r.profile || {}, rates: r.rates || {}, partnerSince: pr?.since || null, agreed: pr?.rates || {} } : {}) });
+const agOut = (r, full, pr) => ({ id: r.id, name: r.name, phone: r.phone, partner: !!pr, createdAt: r.created_at, logo: logoUrl(r.logo),
+  ...(full ? { billing: r.billing || {}, profile: { ...(r.profile || {}), logo: logoUrl(r.logo) }, rates: r.rates || {}, partnerSince: pr?.since || null, agreed: pr?.rates || {} } : {}) });
 const invOut = r => ({
   id: r.id, agencyId: r.agency_id, residenceId: r.residence_id, number: r.number, from: r.period_from, to: r.period_to, status: r.status, lines: r.lines, taxable: r.taxable,
   subtotal: Number(r.subtotal), tps: Number(r.tps), tvq: Number(r.tvq), total: Number(r.total), notes: r.notes, history: r.history,
   createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at,
 });
-const resOut = r => ({ id: r.id, name: r.name, address: r.address || '', professions: r.professions?.length ? r.professions : DEFPROF });
+const resOut = r => ({ id: r.id, name: r.name, address: r.address || '', logo: logoUrl(r.logo), professions: r.professions?.length ? r.professions : DEFPROF });
 const asgOut = r => ({ id: r.id, residenceId: r.residence_id, agencyId: r.agency_id, employeeId: r.employee_id, from: r.date_from, to: r.date_to || '', note: r.note, createdAt: r.created_at });
 
 async function getSettings() {
@@ -349,6 +350,16 @@ app.post('/api/residences', auth, needAdmin, wrap(async (req, res) => {
   res.json({ ok: true, id: rid });
 }));
 
+// the residence's logo, at the top left of its sheets and internal forms: the platform admin, or the residence's director
+app.put('/api/residences/:id/logo', auth, need('admin', 'directeur'), wrap(async (req, res) => {
+  const r = await loadResidence(req.params.id);
+  if (req.user.role === 'directeur' && req.user.residence_id !== r.id) throw forbid();
+  const logo = await logoIn(req.body.logo ?? null, null);
+  await query('update residences set logo = $1 where id = $2', [logo, r.id]);
+  await logAct(req.user, 'settings_update', { type: 'settings', residenceId: r.id, meta: { name: r.name } });
+  res.json({ ok: true, logo: logoUrl(logo) });
+}));
+
 /* ---------- assignments: the agency owner sends an employee to a residence ---------- */
 async function asgInput(req) {
   const u = req.user, b = req.body;
@@ -387,7 +398,6 @@ app.delete('/api/assignments/:id', auth, need('agence_proprio'), wrap(async (req
 /* ---------- agencies (marketplace) ---------- */
 // The director invites an agency (optionally with its owner's account) and adds or removes it from the residence.
 // The agency owner keeps their own profile and listed hourly rates up to date.
-const isLogo = v => typeof v === 'string' && v.length < 140000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const isUrl = v => typeof v === 'string' && /^https?:\/\/[^\s<>"']{3,200}$/i.test(v);
 function ratesIn(obj) {
   const rates = {};
@@ -403,7 +413,6 @@ function profileIn(b, cur = {}) {
   return {
     ...cur, about: str(b.about, 1200), email: str(b.email, 120), website: isUrl(website) ? website : '', regions,
     avail247: !!b.avail247, notice: str(b.notice, 60),
-    logo: b.logo === null || b.logo === '' ? '' : isLogo(b.logo) ? b.logo : (cur.logo || ''),
   };
 }
 // a director may edit an agency's details only while nobody runs it (no owner account yet)
@@ -455,9 +464,25 @@ app.put('/api/agencies/:id/profile', auth, need('directeur', 'agence_proprio'), 
   const name = str(req.body.name, 80) || a.name;
   const profile = profileIn(req.body, a.profile || {});
   const rates = req.body.rates ? ratesIn(req.body.rates) : (a.rates || {});
-  await query('update agencies set name=$1, phone=$2, profile=$3, rates=$4 where id=$5', [name, str(req.body.phone, 30), JSON.stringify(profile), JSON.stringify(rates), a.id]);
+  const logo = 'logo' in req.body ? await logoIn(req.body.logo, a.logo) : a.logo;
+  await query('update agencies set name=$1, phone=$2, profile=$3, rates=$4, logo=$5 where id=$6', [name, str(req.body.phone, 30), JSON.stringify(profile), JSON.stringify(rates), logo, a.id]);
   await logAct(req.user, 'ag_profile', { type: 'agency', id: a.id, agencyId: a.id, meta: { name } });
   res.json({ ok: true });
+}));
+// logos: null or '' removes it, a data URL (PNG or JPEG) replaces it, anything else (the current URL) keeps it
+async function logoIn(v, cur) {
+  if (v === null || v === '') return null;
+  if (typeof v === 'string' && v.startsWith('data:')) { const l = parseLogo(v); if (!l) throw bad('logo_invalid'); return storeLogo(l); }
+  return cur || null;
+}
+// the agency's logo, at the top of its invoices: the platform admin, or the agency's owner
+app.put('/api/agencies/:id/logo', auth, need('admin', 'agence_proprio'), wrap(async (req, res) => {
+  const a = await loadAgency(req.params.id);
+  if (req.user.role === 'agence_proprio' && req.user.agency_id !== a.id) throw forbid();
+  const logo = await logoIn(req.body.logo ?? null, null);
+  await query('update agencies set logo = $1 where id = $2', [logo, a.id]);
+  await logAct(req.user, 'ag_profile', { type: 'agency', id: a.id, agencyId: a.id, meta: { name: a.name } });
+  res.json({ ok: true, logo: logoUrl(logo) });
 }));
 app.delete('/api/agencies/:id', auth, needAdmin, wrap(async (req, res) => {
   const a = await loadAgency(req.params.id);
@@ -554,8 +579,11 @@ async function fileBuf(fid) {
   return Buffer.from(r.rows[0].data, 'base64');
 }
 app.get('/api/files/:id', auth, wrap(async (req, res) => {
-  const buf = await fileBuf(req.params.id);
-  res.set('Content-Type', 'application/pdf');
+  const r = (await query('select mime, data from files where id = $1', [req.params.id])).rows[0];
+  if (!r) throw notFound();
+  const buf = Buffer.from(r.data, 'base64');
+  // uploaded PDF sheets, generated forms, and logos (PNG or JPEG)
+  res.set('Content-Type', /^image\/(png|jpeg|webp)$/.test(r.mime) ? r.mime : 'application/pdf');
   res.set('Cache-Control', 'private, max-age=31536000, immutable'); // the id is a hash of the content
   res.send(buf);
 }));
@@ -757,7 +785,8 @@ app.get('/api/sheets/:id/pdf', auth, wrap(async (req, res) => {
   const ag = s.agency_id ? (await query('select name from agencies where id = $1', [s.agency_id])).rows[0] : null;
   const ctx = { profession: s.profession, date: s.date, start: s.start_time, end: s.end_time, pause: s.pause, hours: Number(s.hours), values: s.vals,
     empName: names.get(s.employee_id) || s.emp_name, agency: ag?.name || '', coordName: names.get(s.sig_coord?.by) || '', dirName: names.get(s.sig_dir?.by) || '',
-    sigEmp: s.sig_emp, sigCoord: s.sig_coord, sigDir: s.sig_dir };
+    sigEmp: s.sig_emp, sigCoord: s.sig_coord, sigDir: s.sig_dir,
+    logo: await logoBytes((await query('select logo from residences where id = $1', [s.residence_id])).rows[0]?.logo) };
   const out = await stampPdf(await fileBuf(s.tpl_pdf.fileId), s.tpl_fields, ctx);
   const fname = `feuille-${s.date}-${(s.emp_name || 'employe').normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()}.pdf`;
   res.set('Content-Type', 'application/pdf');
@@ -1011,5 +1040,6 @@ if (process.env.SEED_DEMO === 'true') {
 // a demo database made before the internal HR forms: add their demo accounts and forms once
 if ((await getSettings()).demo && await seedHrDemo()) console.log('Démo : formulaires internes (manon, lina, eric, sarah, yves) ajoutés.');
 if ((await getSettings()).demo && await seedHrMore()) console.log('Démo : feuilles bleues et mauves ajoutées.');
+if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
 await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));

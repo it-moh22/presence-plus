@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import { query } from './db.js';
 import { hrForm } from './hr-pdf.js';
+import { logoBytes } from './logo.js';
 import { stampPdf } from './pdf.js';
 import { logAct } from './activity.js';
 import { TYPES, KINDS, STEP_ROLES, stepOf, stepFields, canAct, pdfValues, isDispo, DONE, decided } from '../public/js/hrforms.mjs';
@@ -22,14 +23,15 @@ export const hrProfile = r => ({ empNo: '', service: '', poste: '', phone2: '', 
 /* ---------- the blank forms of a residence: drawn once, kept in the files table ---------- */
 const forms = new Map();
 export async function residenceForms(rid) {
-  const r = (await query('select name from residences where id = $1', [rid])).rows[0];
+  const r = (await query('select name, logo from residences where id = $1', [rid])).rows[0];
   if (!r) return {};
-  const key = rid + '|' + r.name;
+  const key = rid + '|' + r.name + '|' + (r.logo || '');
   if (!forms.has(key)) {
+    for (const k of forms.keys()) if (k.startsWith(rid + '|')) forms.delete(k); // the name or the logo changed
     forms.set(key, (async () => {
-      const out = {};
+      const out = {}, logo = await logoBytes(r.logo);
       for (const type of KINDS) {
-        const f = await hrForm(type, r.name), buf = Buffer.from(f.bytes);
+        const f = await hrForm(type, r.name, logo), buf = Buffer.from(f.bytes);
         const fid = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 32);
         await query('insert into files (id,mime,name,data,pages) values ($1,$2,$3,$4,$5) on conflict (id) do nothing',
           [fid, 'application/pdf', type + '.pdf', buf.toString('base64'), JSON.stringify(f.pages)]);

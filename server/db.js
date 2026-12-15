@@ -4,6 +4,7 @@
 //   That lets you run `npm install && npm run dev` with no database to install.
 import pg from 'pg';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 
 let run = null;
 
@@ -231,6 +232,9 @@ const SCHEMA = [
   `create index if not exists hr_docs_emp_idx on hr_docs(employee_id)`,
   // the colleague asked to take a shift (feuille mauve, échange de quart)
   `alter table hr_docs add column if not exists peer_id text`,
+  // logos (files.id): the residence's on its sheets and internal forms, the agency's on its invoices
+  `alter table residences add column if not exists logo text`,
+  `alter table agencies add column if not exists logo text`,
 ];
 
 export async function migrate() {
@@ -251,8 +255,23 @@ export async function migrate() {
     const n = r.rowCount ?? r.affectedRows; if (n) console.log(`Migration : ${n} feuille(s) déjà approuvée(s) considérée(s) comme validée(s) par l’agence.`);
   }
   await toMultiResidence();
+  await agencyLogos();
   const hasUsers = (await query('select 1 from users limit 1')).rows.length, hasAdmin = (await query(`select 1 from users where role = 'admin' limit 1`)).rows.length;
   if (hasUsers && !hasAdmin) console.log('Aucun compte administrateur : créez-en un avec « npm run make-admin -- <nom_utilisateur> <mot_de_passe> "<Nom complet>" ».');
+}
+
+// Agency logos used to be a small data URL in agencies.profile: move them to the files table.
+async function agencyLogos() {
+  const r = await query(`select id, profile->>'logo' as logo from agencies where logo is null and coalesce(profile->>'logo', '') like 'data:image/%'`);
+  for (const a of r.rows) {
+    const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(a.logo);
+    if (m) {
+      const fid = crypto.createHash('sha256').update(m[2]).digest('hex').slice(0, 32);
+      await query('insert into files (id,mime,name,data,pages) values ($1,$2,$3,$4,$5) on conflict (id) do nothing', [fid, m[1], 'logo', m[2], '[]']);
+      await query('update agencies set logo = $1 where id = $2', [fid, a.id]);
+    }
+    await query(`update agencies set profile = profile - 'logo' where id = $1`, [a.id]);
+  }
 }
 
 // A database from the single-residence version: everything moves under one residence, named as before.

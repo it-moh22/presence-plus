@@ -19,11 +19,13 @@ export async function demoSheet(residence, professions) {
   const field = (id, type, x, y, w, h, extra = {}) => fields.push({ id, type, page: 0, x: +(x / W).toFixed(4), y: +(y / H).toFixed(4), w: +(w / W).toFixed(4), h: +(h / H).toFixed(4), label: '', ...extra });
 
   page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: rgb(0.99, 0.87, 0.91) });
-  text('FEUILLE ROSE', 40, 62, 24, b);
-  text('REMPLACEMENT : PERSONNEL D’AGENCE', 40, 80, 11, b);
-  text(residence, W - 40 - b.widthOfTextAtSize(residence, 12), 62, 12, b);
-  const nb = 'Complétez le formulaire en lettres moulées';
-  text(nb, W - 40 - f.widthOfTextAtSize(nb, 8), 80, 8);
+  // top left: the residence's logo (uploaded by its director or the admin), drawn when the sheet is shown or printed
+  field('logo', 'data', 40, 26, 190, 56, { src: 'logo', label: 'Logo de la résidence' });
+  const right = (s, y, size, font) => text(s, W - 40 - font.widthOfTextAtSize(s, size), y, size, font);
+  right('FEUILLE ROSE', 46, 22, b);
+  right('REMPLACEMENT : PERSONNEL D’AGENCE', 62, 10.5, b);
+  right(residence, 75, 10, b);
+  right('Complétez le formulaire en lettres moulées', 85, 7.5, f);
   hline(40, W - 40, 90);
 
   // profession boxes
