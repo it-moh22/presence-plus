@@ -1138,7 +1138,9 @@ h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; posi
   .ri-view { display: grid; gap: 8px }
   .ri-view .seg { display: grid; width: 100% }
   .ri-view .seg button { padding-inline: 8px }
-  .ri-z { display: grid; grid-template-columns: 1fr auto auto; gap: 8px }
+  .ri-z { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px }
+  .ri-z > .seg { grid-column: 1 / -1 }
+  .ri-z .ri-dlb { font-size: .875rem }
   .ri-z .seg button { display: grid; place-items: center }
   .ri-z .seg .i, .ri-z .btn .i { width: 17px; height: 17px }
   .ri-z .btn { font-size: .8125rem; padding-inline: 10px; gap: 5px }
