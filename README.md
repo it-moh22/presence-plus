@@ -71,6 +71,25 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - **Vérification automatique** de chaque ligne : feuille non approuvée, heures différentes de la feuille approuvée, taux différent du taux convenu, quart déjà facturé, quart approuvé oublié.
 - Flux : *Brouillon → Envoyée → À corriger* (commentaires de la direction, général ou par ligne) *→ Envoyée → Approuvée → Payée*, avec un fil de messages et une version imprimable / PDF.
 
+**Horaire interne et garde-fous (agente aux horaires)**
+- *Horaire* : grille de la semaine des employé·e·s de la résidence (Nuit 23 h–7 h, Jour 7 h–15 h, Soir 15 h–23 h), avec en haut la couverture de chaque quart. Un quart sous le **ratio minimum** (ex. 2 PAB + 1 infirmière auxiliaire la nuit, réglable dans *Règles*) est en rouge ; un clic propose les personnes qui peuvent le combler, classées selon les vérifications.
+- Chaque affectation est vérifiée (dans le navigateur et par le serveur, `public/js/sched.mjs`) :
+  - **bloquée** : congé approuvé (feuille jaune signée par la direction, dates verrouillées), dossier d'embauche incomplet, deux quarts qui se chevauchent, capsule obligatoire non visionnée pour un quart de nuit, la distribution des médicaments ou une unité spécialisée (ou simple avertissement, au choix) ;
+  - **avertissement avec raison obligatoire** : plus de 40 h dans la semaine (taux et demi), repos plus court que le minimum entre deux quarts (12 h par défaut : un soir suivi d'un jour est signalé), congé encore en attente.
+- Absence (maladie) : le quart reste visible, barré, et la case de couverture passe au rouge tout de suite.
+- Un échange de quart (feuille mauve) approuvé par l'agente aux horaires déplace les deux quarts à l'horaire ; avant d'approuver, elle voit les vérifications pour les deux personnes.
+- Les demandes de congé montrent l'heure exacte de réception et l'ordre des autres demandes pour les mêmes jours (ancienneté), ainsi que la banque de congés (vacances et maladie) de l'employé·e.
+
+**Employé·e de la résidence**
+- *Mon horaire* sur le téléphone : prochain quart, trois semaines, quarts *Modifié* mis en évidence (et une notification à chaque changement), bouton pour demander un échange, banque de congés.
+- *Dossier d'embauche* obligatoire avant le premier quart : personne à joindre en cas d'urgence, formulaires d'impôt (TD1 et TP-1015.3), entente de confidentialité signée, spécimen de chèque (photo ou PDF, ouvert seulement par l'agente administrative et la direction). L'agente administrative peut aussi inscrire un document reçu en papier.
+- *Formation* : seulement les capsules de son service et de son poste (la cuisine voit l'hygiène alimentaire et les allergies, pas les soins). Les vidéos sont représentées par des vignettes pour l'instant ; l'employé·e confirme l'avoir visionnée.
+- Une capsule rendue **obligatoire** s'affiche avant tout le reste à la prochaine ouverture de l'application.
+
+**Formation et registre (direction, agente administrative)**
+- *Formation > Capsules* : catalogue par poste, « Vue par a sur b », bouton *Rendre obligatoire*, et *Nouvelle capsule éclair* (titre, résumé, vignette, durée, services visés) quand une erreur revient sur le plancher.
+- *Formation > Registre* : chaque capsule visionnée, politique signée et étape du dossier d'embauche, avec le nom, le poste et la date et l'heure exactes ; export CSV et impression pour la certification des RPA.
+
 Interface en français, avec bouton English.
 
 **Technologies :** Node.js (Express), PostgreSQL, JavaScript côté navigateur (sans framework ni étape de compilation). Connexion par nom d'utilisateur et mot de passe (mots de passe chiffrés avec bcrypt, session dans un cookie sécurisé). Les droits de chaque rôle sont vérifiés par le serveur.
@@ -119,6 +138,8 @@ Vous n'avez **pas besoin d'installer PostgreSQL** : en local, l'application util
 | Agentes aux horaires | `julie` (Bellagio), `genevieve` (Jardins) |
 | Propriétaires d'agence | `nadia` (Soins Plus), `luc` (Relais Santé), `sophie` (Aide Pro) |
 | Employé(e)s | `fatou`, `jp`, `melanie`, `nathalie`, `samuel` (Soins Plus), `rosa`, `kevin` (Relais), `amira`, `olivier` (Aide Pro) |
+| Agente administrative (Bellagio) | `manon` |
+| Employé(e)s de la résidence (Bellagio) | `lina`, `eric`, `sarah`, `yves`, `amelie`, `jonathan`, `denis`, `nadine`, `samira`, `william`, `josee`, `maxime`, `fatima`, `olga`, `karim`, `rachel`, `marieeve`, `chloe` (cuisine, nouvelle) |
 
 Les noms d'utilisateur ont de 3 à 30 caractères : lettres minuscules, chiffres, point, tiret ou trait de soulignement (ex. `marie.tremblay`). Les majuscules sont converties en minuscules.
 
@@ -229,6 +250,12 @@ Les tables sont créées automatiquement au démarrage (`server/db.js`).
 | POST/DELETE | `/api/agencies` : créer une agence (et son propriétaire) / supprimer | administration |
 | PUT | `/api/me/availability` : disponibilités et téléphone | employé(e) d'agence |
 | POST/PUT/DELETE | `/api/assignments` : affecter un·e employé·e à une résidence | propriétaire d'agence |
+| POST/PUT/DELETE | `/api/shifts` : horaire interne (vérifié ; `force` + `reason` pour passer outre un avertissement) ; `POST /api/shifts/check` | agente aux horaires, directeur |
+| PUT | `/api/sched/rules` : ratios minimaux, heures par semaine, repos, formation | agente aux horaires, directeur |
+| POST/DELETE | `/api/capsules`, `/api/capsules/:id/push` : capsules éclair et rappels obligatoires | directeur, agente administrative |
+| POST | `/api/capsules/:id/watch` | employé(e) de la résidence |
+| GET | `/api/training/log` (`?format=csv`) : registre de formation | directeur, agente administrative |
+| PUT | `/api/onboard/:step` (`urgence`, `impots`, `confid`, `cheque`) ; `POST /api/onboard/:uid/:step/paper` ; `PUT /api/hr/bank/:uid` | employé(e) ; directeur, agente administrative |
 
 Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve` (direction) → `valide` (propriétaire de l'agence, facturable), ou `retourne` (l'employé corrige et renvoie).
 

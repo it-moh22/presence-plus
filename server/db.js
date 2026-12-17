@@ -256,6 +256,71 @@ const SCHEMA = [
      read_at timestamptz not null default now(),
      primary key (ann_id, user_id)
    )`,
+  // the residence's own schedule (Horaire) and its safeguards: see server/schedule.js and public/js/sched.mjs
+  // residences.sched: the rules { maxWeek, minRest, training, ratios: { nuit: { PAB: 2, ... } } }
+  `alter table residences add column if not exists sched jsonb not null default '{}'::jsonb`,
+  `create table if not exists shifts (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     user_id text not null references users(id) on delete cascade,
+     date text not null,
+     quart text not null,
+     tasks jsonb not null default '[]'::jsonb,
+     status text not null default 'prevu',
+     absence text not null default '',
+     note text not null default '',
+     forced jsonb,
+     swap_doc text,
+     created_by text,
+     created_at timestamptz not null default now(),
+     updated_by text,
+     updated_at timestamptz not null default now()
+   )`,
+  `create index if not exists shifts_res_idx on shifts(residence_id, date)`,
+  `create index if not exists shifts_user_idx on shifts(user_id, date)`,
+  // training capsules written by the residence (the built-in ones are in sched.mjs), and the "must watch" pushes
+  `create table if not exists capsules (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     title text not null,
+     body text not null default '',
+     cat text not null default '',
+     services jsonb not null default '[]'::jsonb,
+     dur int not null default 60,
+     icon text not null default 'bolt',
+     color text not null default '#d92d20',
+     author_id text,
+     author_name text not null default '',
+     created_at timestamptz not null default now()
+   )`,
+  `create table if not exists capsule_pushes (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     capsule_id text not null,
+     services jsonb not null default '[]'::jsonb,
+     note text not null default '',
+     author_id text,
+     author_name text not null default '',
+     created_at timestamptz not null default now()
+   )`,
+  // the training register (audit trail for the RPA certification): every capsule watched, policy signed and hiring form completed
+  `create table if not exists training_log (
+     id text primary key,
+     residence_id text,
+     user_id text,
+     user_name text not null default '',
+     role text not null default '',
+     poste text not null default '',
+     service text not null default '',
+     kind text not null,
+     ref text not null default '',
+     title text not null default '',
+     by_id text,
+     by_name text not null default '',
+     at timestamptz not null default now()
+   )`,
+  `create index if not exists training_log_res_idx on training_log(residence_id, at desc)`,
+  `create index if not exists training_log_user_idx on training_log(user_id)`,
 ];
 
 export async function migrate() {
@@ -316,5 +381,5 @@ async function toMultiResidence() {
 }
 
 export async function dropAll() {
-  for (const t of ['announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['training_log', 'capsule_pushes', 'capsules', 'shifts', 'announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

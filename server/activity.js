@@ -2,6 +2,7 @@
 import { query } from './db.js';
 import { hrRecipients } from './hr.js';
 import { annRecipients } from './announce.js';
+import { pushRecipients } from './training-notify.js';
 
 // action -> category (used by the filters)
 export const ACTIONS = {
@@ -13,6 +14,8 @@ export const ACTIONS = {
   login: 'logins', res_create: 'forms', code_ok: 'sheets', code_lock: 'sheets',
   asg_create: 'assignments', asg_update: 'assignments', asg_delete: 'assignments',
   hr_submit: 'hr', hr_resubmit: 'hr', hr_sign: 'hr', hr_return: 'hr', hr_file: 'hr', hr_delete: 'hr', hr_profile: 'hr', ann_post: 'hr', ann_delete: 'hr',
+  shift_add: 'hr', shift_update: 'hr', shift_delete: 'hr', shift_absent: 'hr', shift_swap: 'hr', sched_rules: 'hr',
+  cap_new: 'hr', cap_push: 'hr', cap_delete: 'hr', onb_done: 'hr',
 };
 export const CATS = ['sheets', 'hr', 'assignments', 'invoices', 'agencies', 'forms', 'users', 'logins'];
 
@@ -61,6 +64,12 @@ export async function recipients(user, action, t = {}) {
     case 'ag_partner_add': case 'ag_partner_remove': return ownersOf(t.agencyId);
     case 'code_lock': return ownersOf(aid);
     case 'ann_post': return annRecipients(t.id);
+    // the schedule: the employee hears about every change to their shifts; a sick call goes to the scheduling agents
+    case 'shift_add': case 'shift_update': case 'shift_delete': return t.userId ? [t.userId] : [];
+    case 'shift_absent': return [...(t.userId ? [t.userId] : []), ...await staffOf(rid, ['agent_horaire', 'directeur'])];
+    case 'shift_swap': return [t.userId, t.userId2].filter(Boolean);
+    case 'cap_push': return pushRecipients(t.id);
+    case 'onb_done': return staffOf(rid, ['agente_admin', 'agent_horaire', 'directeur']);
     default: return [];
   }
 }

@@ -17,6 +17,9 @@ import { logAct, backfillActivity, sheetMeta, invMeta, ACTIONS, CATS } from './a
 import { SOURCES, SIGS, FILL_TYPES, ROLES as FROLES, fieldsFor } from '../public/js/fieldmap.mjs';
 import { hrRoutes, hrData, hrProfile, RES_ROLES } from './hr.js';
 import { annRoutes, annData } from './announce.js';
+import { schedRoutes, schedData } from './schedule.js';
+import { trainRoutes, trainData, canOpenFile } from './training.js';
+import { seedSchedDemo } from './seed-sched.js';
 import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
 
@@ -295,12 +298,12 @@ app.get('/api/data', auth, wrap(async (req, res) => {
     res0.forEach(r => { r.needsCode = h.has(r.id); });
   }
   const mine = isStaff(u) || u.role === 'employe' ? res0[0] : null;
-  const hr = await hrData(u), announcements = await annData(u);
+  const hr = await hrData(u), announcements = await annData(u), sched = await schedData(u), training = await trainData(u);
   const notifs = (await query(`select n.id as nid, n.read_at, a.* from notifications n join activity a on a.id = n.act_id where n.user_id = $1 order by n.at desc, n.id desc limit 50`, [u.id])).rows;
   const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
     notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
-    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, announcements, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
+    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, announcements, sched, training, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));
@@ -582,12 +585,14 @@ async function fileBuf(fid) {
   return Buffer.from(r.rows[0].data, 'base64');
 }
 app.get('/api/files/:id', auth, wrap(async (req, res) => {
-  const r = (await query('select mime, data from files where id = $1', [req.params.id])).rows[0];
+  const r = (await query('select mime, data, name from files where id = $1', [req.params.id])).rows[0];
   if (!r) throw notFound();
+  // a void cheque of a hiring file: only the employee and the people who keep the files
+  if (!(await canOpenFile(req.user, r.name))) throw notFound();
   const buf = Buffer.from(r.data, 'base64');
   // uploaded PDF sheets, generated forms, and logos (PNG or JPEG)
   res.set('Content-Type', /^image\/(png|jpeg|webp)$/.test(r.mime) ? r.mime : 'application/pdf');
-  res.set('Cache-Control', 'private, max-age=31536000, immutable'); // the id is a hash of the content
+  res.set('Cache-Control', String(r.name || '').startsWith('onb:') ? 'private, no-store' : 'private, max-age=31536000, immutable'); // the id is a hash of the content
   res.send(buf);
 }));
 
@@ -1016,13 +1021,15 @@ app.get('/api/activity', auth, need('directeur'), wrap(async (req, res) => {
 /* ---------- internal HR forms of the residences ---------- */
 hrRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, isDate, isTime, sig, now, id });
 annRoutes(app, { auth, need, wrap, bad, notFound, str, id });
+schedRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, isDate, id });
+trainRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, sig });
 
 /* ---------- static front end ---------- */
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 app.use('/vendor/pdfjs', express.static(path.join(__dirname, '..', 'node_modules', 'pdfjs-dist', 'legacy', 'build'), { maxAge: '7d' }));
 // index.html points to the current version of the CSS and JS, so a new release shows up without a hard refresh
 const PUB = path.join(__dirname, '..', 'public');
-const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js', 'js/fieldmap.mjs', 'js/hrforms.mjs'].map(f => fs.readFileSync(path.join(PUB, f))).join('')).digest('hex').slice(0, 10);
+const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js', 'js/fieldmap.mjs', 'js/hrforms.mjs', 'js/sched.mjs'].map(f => fs.readFileSync(path.join(PUB, f))).join('')).digest('hex').slice(0, 10);
 const INDEX = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').replace('/css/styles.css', `/css/styles.css?v=${VERSION}`).replace('/js/app.js', `/js/app.js?v=${VERSION}`);
 const sendIndex = (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(INDEX); };
 app.get(['/', '/index.html'], sendIndex);
@@ -1045,6 +1052,7 @@ if (process.env.SEED_DEMO === 'true') {
 if ((await getSettings()).demo && await seedHrDemo()) console.log('Démo : formulaires internes (manon, lina, eric, sarah, yves) ajoutés.');
 if ((await getSettings()).demo && await seedHrMore()) console.log('Démo : feuilles bleues et mauves ajoutées.');
 if ((await getSettings()).demo && await seedAnnDemo()) console.log('Démo : annonces de la directrice ajoutées.');
+if ((await getSettings()).demo && await seedSchedDemo()) console.log('Démo : horaire, capsules de formation et dossiers d’embauche ajoutés.');
 if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
 await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));

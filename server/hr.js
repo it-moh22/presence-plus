@@ -7,6 +7,7 @@ import { hrForm } from './hr-pdf.js';
 import { logoBytes } from './logo.js';
 import { stampPdf } from './pdf.js';
 import { logAct } from './activity.js';
+import { applySwap } from './schedule.js';
 import { TYPES, KINDS, STEP_ROLES, stepOf, stepFields, canAct, pdfValues, isDispo, DONE, decided, SECTEURS } from '../public/js/hrforms.mjs';
 
 export const RES_ROLES = ['directeur', 'coordonnateur', 'agent_horaire', 'agente_admin'];
@@ -197,6 +198,8 @@ export function hrRoutes(app, h) {
     if (st.k === 'adm') { vals.informe_date = today; if (vals.infopunch) Object.assign(vals, { adm_name: u.name, adm_date: today }); }
     history.push({ at, by: u.id, action: 'sign', step: st.k, ...(note ? { note } : {}), ...(vals.decision && (st.k === 'hor' || st.k === 'dir') ? { decision: vals.decision } : {}) });
     await query(`update hr_docs set status=$1, vals=$2, sigs=$3, history=$4, updated_at=now() where id=$5`, [st.to, JSON.stringify(vals), JSON.stringify(sigs), JSON.stringify(history), x.id]);
+    // an approved shift swap moves the two shifts on the schedule
+    if (x.type === 'echange' && st.k === 'hor' && vals.decision === 'Acceptée') await applySwap({ ...x, vals }, u);
     await logAct(u, st.to === 'classe' ? 'hr_file' : 'hr_sign', { type: 'hrdoc', id: x.id, residenceId: x.residence_id, meta: meta(x, { step: st.k, ...(vals.decision && T.decides ? { decision: vals.decision } : {}), ...(note ? { note: note.slice(0, 200) } : {}) }) }, at);
     res.json({ ok: true });
   }));
