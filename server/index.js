@@ -82,7 +82,7 @@ const invOut = r => ({
   subtotal: Number(r.subtotal), tps: Number(r.tps), tvq: Number(r.tvq), total: Number(r.total), notes: r.notes, history: r.history,
   createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at,
 });
-const resOut = r => ({ id: r.id, name: r.name, address: r.address || '', logo: logoUrl(r.logo), professions: r.professions?.length ? r.professions : DEFPROF });
+const resOut = r => ({ id: r.id, name: r.name, address: r.address || '', logo: logoUrl(r.logo), professions: r.professions?.length ? r.professions : DEFPROF, features: { horaire: !!r.features?.horaire } });
 const asgOut = r => ({ id: r.id, residenceId: r.residence_id, agencyId: r.agency_id, employeeId: r.employee_id, from: r.date_from, to: r.date_to || '', note: r.note, createdAt: r.created_at });
 
 async function getSettings() {
@@ -363,6 +363,15 @@ app.put('/api/residences/:id/logo', auth, need('admin', 'directeur'), wrap(async
   await query('update residences set logo = $1 where id = $2', [logo, r.id]);
   await logAct(req.user, 'settings_update', { type: 'settings', residenceId: r.id, meta: { name: r.name } });
   res.json({ ok: true, logo: logoUrl(logo) });
+}));
+
+// paid modules (the internal schedule): only the platform admin switches them on or off for a residence
+app.put('/api/residences/:id/features', auth, needAdmin, wrap(async (req, res) => {
+  const r = await loadResidence(req.params.id);
+  const f = { ...(r.features || {}), horaire: req.body?.horaire === true };
+  await query('update residences set features = $1 where id = $2', [JSON.stringify(f), r.id]);
+  await logAct(req.user, 'settings_update', { type: 'settings', residenceId: r.id, meta: { name: r.name } });
+  res.json({ ok: true, features: f });
 }));
 
 /* ---------- assignments: the agency owner sends an employee to a residence ---------- */

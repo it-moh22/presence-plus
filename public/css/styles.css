@@ -1360,3 +1360,15 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
   .capc.wide { grid-template-columns: 132px minmax(0, 1fr) }
 }
 .schinfo .ckok, .schinfo .cklist li { font-size: .875rem; font-weight: 500 } .schinfo .ckok { font-weight: 600 }
+
+/* Horaire module locked (paid option, switched on per residence by the platform admin) */
+.hlock{max-width:560px;margin:40px auto;text-align:center;background:var(--card,#fff);border:1px solid var(--line,#e3e6ea);border-radius:18px;padding:32px 28px}
+.hlock-ic{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#eef3fb;color:var(--accent,#1a62d6)}
+.hlock-ic svg{width:26px;height:26px}
+.hlock h1{font-size:22px;margin:0 0 6px}
+.hlock-l{list-style:none;padding:0;margin:18px 0;text-align:left;display:grid;gap:8px}
+.hlock-l li{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.hlock-l svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--ok,#1a8a4a)}
+.fsw{display:inline-flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer}
+.fsw input{width:auto;margin:0}
+@media (max-width:760px){.hlock{margin:16px 0;padding:24px 18px;border-radius:14px}}

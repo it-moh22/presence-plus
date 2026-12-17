@@ -259,6 +259,8 @@ const SCHEMA = [
   // the residence's own schedule (Horaire) and its safeguards: see server/schedule.js and public/js/sched.mjs
   // residences.sched: the rules { maxWeek, minRest, training, ratios: { nuit: { PAB: 2, ... } } }
   `alter table residences add column if not exists sched jsonb not null default '{}'::jsonb`,
+  // paid modules switched on per residence by the platform admin: { horaire: true } unlocks the schedule and its safeguards
+  `alter table residences add column if not exists features jsonb not null default '{}'::jsonb`,
   `create table if not exists shifts (
      id text primary key,
      residence_id text not null references residences(id) on delete cascade,

@@ -325,7 +325,7 @@ function render(){
  if(!S.meU)return S.needsSetup?vSetup():vLogin();
  const u=me();
  const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew','agency','hrdoc','hrform','dossier','onboard'].includes(S.view)))S.view=nav[0][0];
- const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view==='agency'?'agencies':['inv','invnew'].includes(S.view)?'invoices':S.view==='dossier'?'dossiers':S.view==='onboard'?(u.role==='employe'?'horaire':'dossiers'):S.view==='hrform'?(u.role==='employe'&&!HF.isDispo(S.hrf?.type||S.arg)?'hrnew':u.role==='employe'?'mydispo':'hrdocs'):S.view==='hrdoc'?(S.hrBack?.[0]==='dossier'?'dossiers':S.hrBack?.[0]||'hrdocs'):S.view;
+ const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view==='agency'?'agencies':['inv','invnew'].includes(S.view)?'invoices':S.view==='dossier'?'dossiers':S.view==='onboard'?(u.role==='employe'?(S.sched?.locked?'account':'horaire'):'dossiers'):S.view==='hrform'?(u.role==='employe'&&!HF.isDispo(S.hrf?.type||S.arg)?'hrnew':u.role==='employe'?'mydispo':'hrdocs'):S.view==='hrdoc'?(S.hrBack?.[0]==='dossier'?'dossiers':S.hrBack?.[0]||'hrdocs'):S.view;
 document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew','agency','hrdoc','hrform','dossier','onboard'].includes(S.view)&&!(u.role==='employe'&&S.view==='account')&&!(u.role==='agence_employe'&&S.view==='new');
  app.innerHTML=`${S.offline?`<div class="banner">${esc(t('offline'))}</div>`:''}
  <header class="top"><div class="row1"><div class="brand">${logo}<span>${esc(t('app'))}</span>${S.settings?.name?`<span class="res">· ${esc(S.settings.name)}</span>`:''}</div>
@@ -1131,7 +1131,7 @@ async function vResidences(m,u){m.innerHTML=`<div class="head"><div><h1>${esc(t(
  <label>${esc(t('password'))}<input name="dpw" type="password" required minlength="8" autocomplete="new-password" placeholder="${esc(t('pwMin'))}"></label>
  <p class="small mute" style="margin:0">${esc(t('resNewH'))}</p><button class="btn p">${esc(t('createRes'))}</button></form></div>`;
  try{const d=await api('GET','/api/residences');const el=$('#resList');if(!el)return;
-  el.innerHTML=`<div class="group">${d.residences.map(r=>`<div class="row inline asgrow"><span class="lgrow">${logoThumb(r.logo)}<span class="asgm"><b>${esc(r.name)}${r.id===u.residenceId?` <span class="badge ok">${esc(t('yours'))}</span>`:''}</b><span class="small mute">${esc(r.address||'')}${r.address?' · ':''}${esc(t('dirL'))} ${esc(r.directors||'—')}</span>${logoBtns('res',r.id,r.logo)}</span></span><span class="asga"><span class="small mute resn">${r.staff} ${esc(t('staffN'))} · ${r.agencies} ${esc(t('agN'))} · ${r.sheets} ${esc(t('sheetsN'))}</span></span></div>`).join('')}</div><p class="gf">${esc(t('lgResH'))} ${esc(t('lgFmt'))}</p>`}
+  el.innerHTML=`<div class="group">${d.residences.map(r=>`<div class="row inline asgrow"><span class="lgrow">${logoThumb(r.logo)}<span class="asgm"><b>${esc(r.name)}${r.id===u.residenceId?` <span class="badge ok">${esc(t('yours'))}</span>`:''}</b><span class="small mute">${esc(r.address||'')}${r.address?' · ':''}${esc(t('dirL'))} ${esc(r.directors||'—')}</span>${logoBtns('res',r.id,r.logo)}<label class="small fsw"><input type="checkbox" data-feat="${esc(r.id)}"${r.features?.horaire?' checked':''}> ${esc(t('featHor'))}</label></span></span><span class="asga"><span class="small mute resn">${r.staff} ${esc(t('staffN'))} · ${r.agencies} ${esc(t('agN'))} · ${r.sheets} ${esc(t('sheetsN'))}</span></span></div>`).join('')}</div><p class="gf">${esc(t('lgResH'))} ${esc(t('lgFmt'))}</p>`}
  catch(e){const el=$('#resList');if(el)el.innerHTML=`<p class="empty">${esc(t('err'))}</p>`}}
 
 /* ---------- agencies: marketplace (director) ---------- */
@@ -1568,14 +1568,14 @@ function hrRedoBtn(d){if(d.status==='retourne')return`<div class="filters" style
 const empChip=d=>{const o=empOutcome(d);return`<span class="chip hst-e_${o.k}">${esc(t('es_'+o.k))}</span>`};
 const ymdShort=s=>s?pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'';
 function hrNav(u){const q=hrQueue(u).length;
- if(u.role==='employe')return[['horaire',t('myShifts'),myChanged(u),t('sh_horaire')],['hrdocs',t('hrMine'),hrDocs().filter(d=>d.status==='retourne'&&d.employeeId===u.id).length+q,t('sh_hrMine')],['formation',t('training'),(S.train?.must||[]).length,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['hrnew',t('hrNewS'),0,t('sh_hrNew'),'w'],['mydispo',t('hrMyDispo'),0,t('sh_hrMyDispo'),'w'],['account',t('hrAccountS'),0,t('hrAccountS'),'n']];
+ if(u.role==='employe')return[...(S.sched?.locked?[]:[['horaire',t('myShifts'),myChanged(u),t('sh_horaire')]]),['hrdocs',t('hrMine'),hrDocs().filter(d=>d.status==='retourne'&&d.employeeId===u.id).length+q,t('sh_hrMine')],['formation',t('training'),(S.train?.must||[]).length,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['hrnew',t('hrNewS'),0,t('sh_hrNew'),'w'],['mydispo',t('hrMyDispo'),0,t('sh_hrMyDispo'),'w'],['account',t('hrAccountS'),0,t('hrAccountS'),'n']];
  if(u.role==='coordonnateur')return[['hrdocs',t('hrToSign'),q,t('sh_hrToSign')],['horaire',t('horaire'),0,t('sh_horaire')]];
  if(u.role==='agent_horaire')return[['horaire',t('horaire'),schedShort(),t('sh_horaire')],['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['hrdispos',t('hrDispos'),hrDocs().filter(d=>d.status==='a_recevoir').length,t('sh_hrDispos')]];
  if(u.role==='agente_admin')return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['formation',t('training'),0,t('sh_training')],['horaire',t('horaire'),0,t('sh_horaire'),'w'],['users',t('hrEmps'),0,t('sh_hrEmps')]];
  return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['horaire',t('horaire'),schedShort(),t('sh_horaire')],['annonces',t('annS'),0,t('sh_ann')],['formation',t('training'),0,t('sh_training')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['hrdispos',t('hrDispos'),0,t('sh_hrDispos'),'w'],['users',t('users'),0,t('sh_users')]]}
 // the tab badges: short slots in the next 7 days (scheduling), shifts changed in the last two days (employee)
-function schedShort(){if(!SC||!S.sched)return 0;const td=today(),R=S.sched.rules;let n=0;for(const d of [...Array(7)].map((_,i)=>SC.addDays(td,i)))for(const q of SC.QUARTS)if(SC.coverage(d,q,S.sched.shifts,posteOf,R).short.length)n++;return n}
-function myChanged(u){if(!S.sched)return 0;return S.sched.shifts.filter(s=>s.userId===u.id&&s.date>=today()&&s.updatedAt&&new Date(s.updatedAt)-new Date(s.createdAt)>6e4&&Date.now()-new Date(s.updatedAt)<2*864e5).length}
+function schedShort(){if(!SC||!S.sched||S.sched.locked)return 0;const td=today(),R=S.sched.rules;let n=0;for(const d of [...Array(7)].map((_,i)=>SC.addDays(td,i)))for(const q of SC.QUARTS)if(SC.coverage(d,q,S.sched.shifts,posteOf,R).short.length)n++;return n}
+function myChanged(u){if(!S.sched||S.sched.locked)return 0;return S.sched.shifts.filter(s=>s.userId===u.id&&s.date>=today()&&s.updatedAt&&new Date(s.updatedAt)-new Date(s.createdAt)>6e4&&Date.now()-new Date(s.updatedAt)<2*864e5).length}
 function spaceSw(u){if(!RES_STAFF.includes(u.role))return'';const s=spaceOf(u);
  return`<span class="seg spacesw" role="group" aria-label="${esc(t('spaceL'))}"><button data-act="hrspace" data-v="int" aria-pressed="${s==='int'}">${esc(t('spaceInt'))}</button><button data-act="hrspace" data-v="ag" aria-pressed="${s==='ag'}">${esc(t('spaceAg'))}</button></span>`}
 // one line of a document list
@@ -1834,7 +1834,9 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fAnn')r
 /* ---------- data ---------- */
 /* ---------- the residence's schedule (Horaire), its safeguards, training capsules and the hiring file ----------
    public/js/sched.mjs holds the rules (shared with the server, which enforces them). */
-const sched=()=>S.sched||{shifts:[],rules:SC?.rulesOf({})||{},canEdit:false};
+// the schedule is a paid module (residences.features.horaire, switched on by the platform admin): when it is off the server sends {locked:true}
+const hLocked=()=>!!S.sched?.locked;
+const sched=()=>S.sched&&!S.sched.locked?S.sched:{shifts:[],rules:SC?.rulesOf({})||{},canEdit:false};
 const train=()=>S.train||{caps:[],watched:{},must:[],pushes:[]};
 const QH={nuit:'23 h – 7 h',jour:'7 h – 15 h',soir:'15 h – 23 h'};
 const qL=q=>t('q_'+q);
@@ -1873,7 +1875,7 @@ const fmtH=h=>(Math.round(h*10)/10).toLocaleString(loc())+' h';
 const chkList=list=>list.length?`<ul class="cklist">${list.map(c=>`<li class="ck-${c.level}">${ic(c.level==='block'?'lock':'alert')}<span><b>${esc(t(c.level==='block'?'ckBlock':'ckWarn'))}</b> ${esc(chkTxt(c))}</span></li>`).join('')}</ul>`:`<p class="ckok">${ic('check')}${esc(t('ckOk'))}</p>`;
 
 /* the scheduling agent's week grid */
-function vHoraire(m,u){if(u.role==='employe')return vMyShifts(m,u);
+function vHoraire(m,u){if(hLocked())return vHLocked(m,u);if(u.role==='employe')return vMyShifts(m,u);
  const o=S.hor=S.hor||{start:SC.weekStart(today()),poste:''};const days=[...Array(7)].map((_,i)=>SC.addDays(o.start,i));const sc=sched(),R=sc.rules,can=sc.canEdit;
  const emps=empsOf(u),leaves=SC.leavesFrom(hrDocs());const sh=sc.shifts.filter(s=>s.date>=days[0]&&s.date<=days[6]);
  const postes=[...new Set([...Object.values(R.ratios).flatMap(r=>Object.keys(r)),...emps.map(e=>e.hr?.poste||e.poste).filter(Boolean)])];
@@ -1995,7 +1997,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="myswa
 function onbBanner(u){const n=SC.onbCount(u.hr);return`<button class="alert onbal" data-act="go" data-v="onboard">${ic('onboard')}<span><b>${esc(t('onbBanner').replace('{n}',n).replace('{of}',SC.ONB.length))}</b><br><span class="small">${esc(t('onbBannerH'))}</span></span>${ic('chev')}</button>`}
 function vOnboard(m,u){S.editing=true;const hr=u.hr||{},o=hr.onb||{};const cur=S.onbStep&&!SC.onbDone(hr,S.onbStep)?S.onbStep:SC.ONB.find(k=>!SC.onbDone(hr,k));const n=SC.onbCount(hr);
  const step=(k,i)=>{const done=SC.onbDone(hr,k),open=k===cur;return`<div class="onbs${done?' done':''}${open?' open':''}"><button class="onbh" data-act="onbopen" data-v="${k}"${done?' disabled':''}><span class="onbn">${done?ic('check'):i+1}</span><span><b>${esc(t('onb_'+k))}</b><br><span class="small mute">${done?esc(t('onbDoneAt').replace('{d}',tsShort(o[k].at)))+(o[k].paper?' · '+esc(t('onbPaper')):''):esc(t('onbH_'+k))}</span></span></button>${open&&!done?`<form class="onbf stackf" id="fOnb" data-step="${k}">${onbForm(k,u)}<p id="onbErr" role="alert" style="color:var(--danger);font-weight:600;margin:0"></p><div class="filters" style="margin:0"><button class="btn p">${esc(k==='confid'?t('onbSign'):k==='cheque'?t('onbSend'):t('onbSave'))}</button></div></form>`:''}</div>`};
- m.innerHTML=`<div style="max-width:640px;margin:0 auto">${navbar('go','horaire')}<div class="head"><div><h1>${esc(t('onbT'))}</h1><p class="sub">${esc(t('onbSub'))}</p></div></div>
+ m.innerHTML=`<div style="max-width:640px;margin:0 auto">${navbar('go',hLocked()?'account':'horaire')}<div class="head"><div><h1>${esc(t('onbT'))}</h1><p class="sub">${esc(t('onbSub'))}</p></div></div>
  <div class="onbprog"><b>${n} / ${SC.ONB.length}</b><span class="bar"><i style="width:${n/SC.ONB.length*100}%"></i></span><span class="small ${n===SC.ONB.length?'':'mute'}">${esc(n===SC.ONB.length?t('onbReady'):t('onbNotReady'))}</span></div>
  <div class="onbl">${SC.ONB.map(step).join('')}</div></div>`;
  if(cur==='confid'&&$('#padO'))pad('padO')}
@@ -2102,6 +2104,9 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fBank')
 
 /* on an absence request: exact time it was received, the other requests for the same days (seniority), the balance;
    on a shift swap: what the schedule checks say about the two moves */
+function vHLocked(m,u){m.innerHTML=`<div class="hlock"><div class="hlock-ic">${ic('lock')}</div><h1>${esc(t('hLockT'))}</h1><p class="sub">${esc(t('hLockSub'))}</p>
+ <ul class="hlock-l">${['hLock1','hLock2','hLock3','hLock4','hLock5'].map(k=>`<li>${ic('check')} ${esc(t(k))}</li>`).join('')}</ul>
+ <p class="small mute">${esc(t(u.role==='employe'?'hLockEmp':'hLockH'))}</p>${navFor(u).some(x=>x[0]==='formation')?`<button class="btn" data-act="go" data-v="formation">${esc(t('hLockTrain'))}</button>`:''}</div>`}
 function hrSchedInfo(d,u){const v=d.values||{};
  if(d.type==='jaune'&&v.du){const others=hrDocs().filter(x=>x.type==='jaune'&&x.id!==d.id&&(x.values?.du||'')<=(v.au||v.du)&&(x.values?.au||x.values?.du||'')>=v.du&&!['retourne'].includes(x.status)&&x.values?.decision!=='Refusée');
   const all=[d,...others].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));const rank=all.indexOf(d)+1;const emp=byId('users',d.employeeId);
@@ -2111,12 +2116,19 @@ function hrSchedInfo(d,u){const v=d.values||{};
   ${u.role!=='employe'&&others.length?`<p class="small" style="margin:10px 0 4px"><b>${esc(t('samePeriod').replace('{n}',others.length))}</b> ${esc(t('rankH'))}</p><ol class="rankl">${all.map(x=>`<li${x.id===d.id?' class="me"':''}><b>${esc(byId('users',x.employeeId)?.name||x.empName)}</b> · ${esc(byId('users',x.employeeId)?.poste||'')} · <span class="small">${esc(tsFull(x.createdAt))}</span>${x.id===d.id?'':` <button class="btn s plain" data-act="hropen" data-id="${esc(x.id)}">${esc(t('viewB'))}</button>`}</li>`).join('')}</ol><p class="small mute" style="margin:0">${esc(t('rankIs').replace('{n}',rank))}</p>`:''}
   ${bal?`<div style="margin-top:10px">${bankHtml(bal)}</div>`:''}
   ${u.role!=='employe'&&shOn.length&&v.decision!=='Refusée'?`<p class="note" style="margin:10px 0 0">${ic('alert')} ${esc(t('lvHasShifts').replace('{n}',shOn.length))} ${esc(shOn.map(s=>fdShort(s.date)+' '+qL(s.quart).toLowerCase()).join(', '))}</p>`:''}</div>`}
- if(d.type==='echange'&&u.role!=='employe'&&v.dem_prevu){const q=s=>String(s||'').toLowerCase();const moves=[[d.employeeId,v.dem_prevu,q(v.dem_prevu_q),d.repId],[d.repId,v.rem_prevu,q(v.rem_prevu_q),d.employeeId]];
+ if(d.type==='echange'&&u.role!=='employe'&&v.dem_prevu&&!hLocked()){const q=s=>String(s||'').toLowerCase();const moves=[[d.employeeId,v.dem_prevu,q(v.dem_prevu_q),d.repId],[d.repId,v.rem_prevu,q(v.rem_prevu_q),d.employeeId]];
   const rows=moves.map(([from,date,quart,to])=>{if(!from||!to||!date||!SC.QUARTS.includes(quart))return'';const s=sched().shifts.find(x=>x.userId===from&&x.date===date&&x.quart===quart&&x.status!=='absent');
    const ck=SC.checkShift({id:s?.id||'-',userId:to,date,quart,tasks:s?.tasks||[]},{...shCtx(to),shifts:sched().shifts.filter(x=>x.id!==s?.id)});
    return`<div style="margin-top:8px"><b>${esc(uname(to))}</b> · ${esc(fdShort(date))} ${esc(qL(quart).toLowerCase())}${s?'':` <span class="small" style="color:var(--warn)">${esc(t('swapNoShift').replace('{n}',uname(from)))}</span>`}${chkList(ck)}</div>`}).join('');
   return`<div class="card rv-act schinfo"><h2 class="rv-t">${esc(t('swapCheckT'))}</h2><p class="small mute" style="margin:0">${esc(t('swapCheckH'))}</p>${rows}</div>`}
  return''}
+document.addEventListener('change',async e=>{const c=e.target.closest('[data-feat]');if(!c)return;await write(()=>api('PUT',`/api/residences/${c.dataset.feat}/features`,{horaire:c.checked}),t(c.checked?'featOn':'featOff'));if(S.view==='residences')render()});
+Object.assign(D.fr,{hLockT:'Module Horaire : option payante',hLockSub:'L’horaire, les quarts et les poinçons ne sont pas inclus dans votre forfait actuel. Ils peuvent être activés pour votre résidence.',
+ hLock1:'Grille d’horaire par semaine, par quart et par poste',hLock2:'Congés approuvés verrouillés, dossier d’embauche et formations vérifiés avant chaque affectation',hLock3:'Alertes de temps supplémentaire (40 h) et de repos minimum',hLock4:'Ratios minimums par quart, cases en rouge et remplaçants proposés',hLock5:'Absences, échanges de quarts appliqués automatiquement et horaire mobile',
+ hLockH:'Pour activer ce module, contactez l’administrateur de la plateforme.',hLockEmp:'L’horaire n’est pas encore offert dans Présence+ pour votre résidence.',hLockTrain:'Aller à la formation',featHor:'Module Horaire (payant)',featOn:'Module Horaire activé.',featOff:'Module Horaire désactivé.'});
+Object.assign(D.en,{hLockT:'Schedule module: paid option',hLockSub:'The schedule, shifts and punches are not included in your current plan. They can be turned on for your residence.',
+ hLock1:'Weekly schedule grid by shift and position',hLock2:'Approved leave locked, hiring file and training checked before each assignment',hLock3:'Overtime (40 h) and minimum rest alerts',hLock4:'Minimum ratios per shift, red slots and suggested replacements',hLock5:'Sick calls, shift swaps applied automatically and a mobile schedule',
+ hLockH:'To turn this module on, contact the platform administrator.',hLockEmp:'The schedule is not offered in Présence+ for your residence yet.',hLockTrain:'Go to training',featHor:'Schedule module (paid)',featOn:'Schedule module turned on.',featOff:'Schedule module turned off.'});
 Object.assign(D.fr,{horaire:'Horaire',sh_horaire:'Horaire',myShifts:'Mon horaire',training:'Formation',sh_training:'Formation',onbT:'Dossier d’embauche',sh_onboard:'Embauche',
  q_nuit:'Nuit',q_jour:'Jour',q_soir:'Soir',hAll:'Tous',hToday:'Aujourd’hui',hNoData:'Aucune donnée.',viewB:'Voir',employee:'Employé(e)',
  ck_conge:'Congé approuvé du {a} au {b} : ces dates sont verrouillées.',ck_conge_att:'Demande de congé en attente du {a} au {b}.',ck_dossier:'Dossier d’embauche incomplet ({n} sur {of}) : pas encore prêt(e) pour l’horaire.',

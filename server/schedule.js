@@ -18,11 +18,14 @@ const localDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: '
 
 export const shiftOut = r => ({ id: r.id, userId: r.user_id, date: r.date, quart: r.quart, tasks: r.tasks || [], status: r.status, absence: r.absence || '', note: r.note || '',
   forced: r.forced || null, swapDoc: r.swap_doc || '', createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by || '' });
+// the schedule is a paid module: the platform admin switches it on per residence (residences.features.horaire)
+export const horaireOn = async rid => !!rid && !!(await query('select features from residences where id = $1', [rid])).rows[0]?.features?.horaire;
 export const rulesFor = async rid => rulesOf((await query('select sched from residences where id = $1', [rid])).rows[0]?.sched);
 
 export async function schedData(u) {
   const rid = u.residence_id;
   if (!rid) return null;
+  if (!(await horaireOn(rid))) return (u.role === 'employe' || SCHED_VIEW.includes(u.role)) ? { locked: true } : null;
   if (u.role === 'employe') {
     const shifts = (await query('select * from shifts where user_id = $1 and date >= $2 order by date, quart', [u.id, addDays(localDate(), -21)])).rows;
     return { rules: await rulesFor(rid), shifts: shifts.map(shiftOut) };
@@ -54,6 +57,8 @@ let HttpErr = Error;
 export function schedRoutes(app, h) {
   const { auth, need, wrap, bad, notFound, HttpError, str, isDate, id } = h;
   HttpErr = HttpError;
+  // every schedule route needs the module
+  app.use(['/api/shifts', '/api/sched'], auth, wrap(async (req, res, next) => { if (!(await horaireOn(req.user.residence_id))) throw new HttpError(402, 'feature_locked'); next(); }));
   const cleanTasks = a => (Array.isArray(a) ? [...new Set(a.filter(x => TASKS.includes(x)))] : []);
   async function empOf(u, uid) {
     const e = (await query('select * from users where id = $1', [str(uid, 80)])).rows[0];
@@ -125,6 +130,7 @@ export async function applySwap(doc, actor) {
   const v = doc.vals || {}, q = s => String(s || '').toLowerCase();
   const moves = [[doc.employee_id, v.dem_prevu, q(v.dem_prevu_q), doc.peer_id], [doc.peer_id, v.rem_prevu, q(v.rem_prevu_q), doc.employee_id]];
   let n = 0;
+  if (!(await horaireOn(doc.residence_id))) return 0;
   for (const [from, date, quart, to] of moves) {
     if (!from || !to || !date) continue;
     const s = (await query(`select * from shifts where user_id = $1 and date = $2 and quart = $3 and status = 'prevu' limit 1`, [from, date, quart])).rows[0];
