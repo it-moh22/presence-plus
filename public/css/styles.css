@@ -1379,3 +1379,8 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
 .btn.ok:hover, .btn.p.ok:hover { background: color-mix(in srgb, var(--okBtn) 88%, #000) }
 .seg button.tone-ok[aria-pressed=true] { background: var(--okBtn); color: #fff }
 .seg button.tone-no[aria-pressed=true] { background: var(--noBtn); color: #fff }
+/* before a choice, Acceptée/Refusée already read as green and red (light tint), then turn solid when picked */
+.seg.hrseg:has(.tone-ok) { background: transparent; padding: 0; gap: 10px }
+.seg button.tone-ok { color: var(--okBtn); background: color-mix(in srgb, var(--okBtn) 12%, transparent) }
+.seg button.tone-no { color: var(--noBtn); background: color-mix(in srgb, var(--noBtn) 10%, transparent) }
+.seg button.tone-ok[aria-pressed=true], .seg button.tone-no[aria-pressed=true] { color: #fff; box-shadow: none }
