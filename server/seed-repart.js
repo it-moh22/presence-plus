@@ -24,13 +24,19 @@ const LAST = ['Arsenault', 'Beaulieu', 'Caron', 'Desjardins', 'Émond', 'Fournie
 export async function seedRepartDemo() {
   if (!(await query(`select 1 from users where id = 'u-r1' and residence_id = $1`, [RID])).rows[0]) return false;
   if ((await query(`select 1 from shifts where residence_id = $1 and slot is not null limit 1`, [RID])).rows[0]) return false;
-  const now = new Date();
-  const day = n => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const at = (n, h, m = 0) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n, h, m, 11).toISOString();
+  // dates and times are the residence's (the server may run in UTC): "today" and "6 h 52" are Montréal's
+  const TZ = process.env.APP_TZ || 'America/Toronto';
+  const wall = new Date(new Date().toLocaleString('en-US', { timeZone: TZ }));
+  const off = Date.UTC(wall.getFullYear(), wall.getMonth(), wall.getDate(), wall.getHours(), wall.getMinutes(), wall.getSeconds()) - Date.now();
+  const now = new Date(wall.getFullYear(), wall.getMonth(), wall.getDate());
+  const day = n => { const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + n)); return d.toISOString().slice(0, 10); };
+  const at = (n, h, m = 0) => new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + n, h, m, 11) - off).toISOString();
   const hash = await bcrypt.hash('demo1234', 10);
   const taken = new Set((await query('select username from users')).rows.map(r => r.username));
   const usedNames = new Set((await query('select name from users')).rows.map(r => r.name));
 
+  // the demo shows the schedule module (a paid option the platform admin can switch off on the Résidences page)
+  await query(`update residences set features = coalesce(features, '{}'::jsonb) || '{"horaire": true}'::jsonb where id = $1`, [RID]);
   /* the staff: [service, poste, secteur, preferred quart, how many] */
   const MIX = [
     ['Soins', 'Loi 90', 'RPA', 'jour', 8], ['Soins', 'Loi 90', 'RPA', 'soir', 7],
