@@ -2131,3 +2131,12 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
   html:has(body.printing-ann), body.printing-ann { background: #fff !important }
   .annprint .annsheet { page: annp; max-width: none; width: 100%; aspect-ratio: auto; min-height: 100vh; padding: 17mm 19mm 14mm; box-shadow: none; border-radius: 0; font-size: 11.5pt }
 }
+
+/* Formation: "Vue par a sur b" opens who watched the capsule and who hasn't */
+.chip.seenb { border: 0; cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px }
+.chip.seenb svg, .seenl svg { width: 14px; height: 14px }
+.chip.seenb:hover { filter: brightness(.96) }
+.seenl { border: 0; background: none; padding: 2px 0; font: inherit; color: var(--acc); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; text-align: left }
+.seenl.okt { color: var(--ok) }
+.seenl:hover { text-decoration: underline; text-underline-offset: 3px }
+.chip.seenb:focus-visible, .seenl:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 6px }
