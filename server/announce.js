@@ -8,7 +8,7 @@
 import crypto from 'node:crypto';
 import { query } from './db.js';
 import { logAct } from './activity.js';
-import { SERVICES, inSector } from '../public/js/hrforms.mjs';
+import { SERVICES, ANN_READERS, annFor } from '../public/js/hrforms.mjs';
 
 // audience: { sector: '' | 'CHSLD' | 'RPA', services: [] }; empty means everyone
 export const cleanAudience = a => {
@@ -16,14 +16,9 @@ export const cleanAudience = a => {
   const services = Array.isArray(a?.services) ? [...new Set(a.services.filter(s => SERVICES.includes(s)))] : [];
   return { sector, services };
 };
-export const forUser = (aud, u) => {
-  if (u.role !== 'employe') return false;
-  const hr = u.hr || {}, a = cleanAudience(aud);
-  if (a.sector && !inSector(hr.secteur, a.sector)) return false;
-  if (a.services.length && !a.services.includes(hr.service)) return false;
-  return true;
-};
-const employeesOf = async rid => (await query(`select id, role, hr from users where residence_id = $1 and role = 'employe'`, [rid])).rows;
+// employees and residence staff (agente aux horaires, chefs, coordonnateurs...) read them; the director writes them
+export const forUser = (aud, u) => annFor(cleanAudience(aud), u.role, u.hr || {});
+const employeesOf = async rid => (await query(`select id, role, hr from users where residence_id = $1 and role = any($2)`, [rid, ANN_READERS])).rows;
 export async function annRecipients(annId) {
   const a = (await query('select * from announcements where id = $1', [annId])).rows[0];
   if (!a || a.status !== 'publiee') return [];
@@ -49,7 +44,7 @@ export async function annData(u) {
   if (u.role === 'siege') {
     if (!u.org_id) return [];
     const rows = (await query(`select a.* from announcements a join residences r on r.id = a.residence_id where r.org_id = $1 and a.org_post is not null order by a.created_at desc limit 600`, [u.org_id])).rows;
-    const emps = (await query(`select u.id, u.role, u.hr, u.residence_id from users u join residences r on r.id = u.residence_id where r.org_id = $1 and u.role = 'employe'`, [u.org_id])).rows;
+    const emps = (await query(`select u.id, u.role, u.hr, u.residence_id from users u join residences r on r.id = u.residence_id where r.org_id = $1 and u.role = any($2)`, [u.org_id, ANN_READERS])).rows;
     return withReads(rows, rid => emps.filter(e => e.residence_id === rid));
   }
   if (!u.residence_id) return null;
@@ -58,7 +53,7 @@ export async function annData(u) {
     const emps = await employeesOf(u.residence_id);
     return withReads(rows, () => emps);
   }
-  if (u.role === 'employe') {
+  if (ANN_READERS.includes(u.role)) {
     const rows = (await query(`select * from announcements where residence_id = $1 and status = 'publiee' order by coalesce(published_at, created_at) desc limit 300`, [u.residence_id])).rows.filter(r => forUser(r.audience, u));
     const read = new Set((await query('select ann_id from announcement_reads where user_id = $1', [u.id])).rows.map(r => r.ann_id));
     return rows.map(r => ({ ...annOut(r), read: read.has(r.id) }));
@@ -138,7 +133,7 @@ export function annRoutes(app, h) {
     res.json({ ok: true });
   }));
   // the employee opened their announcements
-  app.post('/api/announcements/read', auth, need('employe'), wrap(async (req, res) => {
+  app.post('/api/announcements/read', auth, need(...ANN_READERS), wrap(async (req, res) => {
     const list = Array.isArray(req.body?.ids) ? req.body.ids.map(String).slice(0, 300) : [];
     if (!list.length) throw bad('ids');
     const mine = (await annData(req.user)).filter(a => list.includes(a.id) && !a.read);
