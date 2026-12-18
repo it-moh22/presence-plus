@@ -2105,6 +2105,8 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 
 @media (min-width: 1000px) {
   .annws { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 28px }
+  .annview .annsheet { aspect-ratio: auto; min-height: max(440px, calc(100vh - var(--annTop, 180px) - 40px)); padding: .55in .75in .45in }
+  .annview .annsheet .as-foot { padding-top: 28pt }
   .annnav { position: sticky; top: calc(var(--toph, 0px) + 16px); max-height: calc(100vh - var(--toph, 0px) - 32px); overflow: auto; padding: 2px; margin: -2px }
 }
 @media screen and (max-width: 999px) {

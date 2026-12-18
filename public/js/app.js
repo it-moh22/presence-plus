@@ -1610,7 +1610,7 @@ function hrRedoBtn(d){if(d.status==='retourne')return`<div class="filters" style
 const empChip=d=>{const o=empOutcome(d);return`<span class="chip hst-e_${o.k}">${esc(t('es_'+o.k))}</span>`};
 const ymdShort=s=>s?pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'';
 function hrNav(u){const q=hrQueue(u).length;
- if(u.role==='employe')return[...(S.sched?.locked?[]:[['horaire',t('myShifts'),myChanged(u),t('sh_horaire')]]),['hrdocs',t('hrMine'),hrDocs().filter(d=>d.status==='retourne'&&d.employeeId===u.id).length+q,t('sh_hrMine')],['formation',t('training'),(S.train?.must||[]).length,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['hrnew',t('hrNewS'),0,t('sh_hrNew'),'w'],['mydispo',t('hrMyDispo'),0,t('sh_hrMyDispo'),'w'],['account',t('hrAccountS'),0,t('hrAccountS'),'n']];
+ if(u.role==='employe')return[...(S.sched?.locked?[]:[['horaire',t('myShifts'),myChanged(u),t('sh_horaire')]]),['hrnew',t('hrNewS'),0,t('sh_hrNew'),'w'],['hrdocs',t('hrMine'),hrDocs().filter(d=>d.status==='retourne'&&d.employeeId===u.id).length+q,t('sh_hrMine')],['formation',t('training'),(S.train?.must||[]).length,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['mydispo',t('hrMyDispo'),0,t('sh_hrMyDispo'),'w'],['account',t('hrAccountS'),0,t('hrAccountS'),'n']];
  if(u.role==='coordonnateur')return[['hrdocs',t('hrToSign'),q,t('sh_hrToSign')],['horaire',t('horaire'),0,t('sh_horaire')]];
  // the head office: its residences (how each is run), the announcements and the training it pushes
  if(u.role==='siege')return[['orga',t('orgaRes'),0,t('orgaResS')],['annonces',t('annS'),0,t('sh_ann')],['formation',t('training'),0,t('sh_training')]];
@@ -1951,7 +1951,11 @@ function vAnn(m,u){const emp=u.role==='employe',hq=u.role==='siege',dir=!emp&&!h
  const keepSig=pads.padAnn?.strokes;
  m.innerHTML=`<div class="anntop${cur&&!wide?' reading':''}"><div class="head"><div><h1>${esc(t('annS'))}</h1><p class="sub">${esc(t(emp?'annEmpH':hq?'annSubHq':'annSub'))}</p></div>${emp?'':`<button class="btn p" data-act="fsopen" data-k="annOpen">${ic('new')}${esc(t('annNew'))}</button>`}</div>${form}
  <div class="annws${cur?' has':''}"><nav class="annnav" aria-label="${esc(t('annS'))}">${index}</nav><section class="annview" aria-live="polite">${page}</section></div></div>`;
- if($('#padAnn'))pad('padAnn',S.annOpen?keepSig:null);else delete pads.padAnn}
+ if($('#padAnn'))pad('padAnn',S.annOpen?keepSig:null);else delete pads.padAnn;
+ requestAnimationFrame(annFit)}
+// on a computer the page fills the window height (not a fixed 11 in), so a short announcement reads in one look, signature included
+function annFit(){const sh=$('.annview .annsheet');if(!sh)return;sh.style.setProperty('--annTop',Math.round(sh.getBoundingClientRect().top+scrollY)+'px')}
+addEventListener('resize',()=>requestAnimationFrame(annFit));
 // the Annonces tab opens on the index (phones) or the newest announcement
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=go][data-v=annonces]');if(b)S.annSel=null},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(!a.startsWith('ann'))return;
