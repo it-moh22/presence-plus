@@ -343,7 +343,14 @@ document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew'
  setTopH();
  const m=$('#main');m.className='';S.editing=false;
  if(u.role==='employe'&&!['account','onboard'].includes(S.view)&&mustGate(m,u)){}else ({horaire:vHoraire,formation:vFormation,onboard:vOnboard,account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore,hrdocs:vHrDocs,hrnew:vHrNew,hrform:vHrForm,hrdoc:vHrDoc,dossiers:vDossiers,dossier:vDossier,hrdispos:vHrDispos,mydispo:vMyDispo,annonces:vAnn,orga:vOrga})[S.view](m,u);
+ pageIn(m);
 }
+// smooth entrance: only when the page itself changes (not on the 20 s refresh), never with reduced motion
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function pageIn(m){const key=S.view+'|'+(S.arg??'');if(S.pgKey===key)return;S.pgKey=key;if(RM.matches)return;
+ m.classList.add('pg-in');setTimeout(()=>m.classList.remove('pg-in'),900);
+ m.querySelectorAll('.kpi b').forEach(b=>{const v=b.textContent.trim();if(!/^\d{1,6}$/.test(v)||v==='0')return;const n=+v,t0=performance.now(),d=Math.min(900,400+n*12);
+  b.style.minWidth=b.offsetWidth+'px';b.textContent='0';const f=now=>{if(!b.isConnected)return;const p=Math.min(1,(now-t0)/d);b.textContent=String(Math.round(n*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f);else b.style.minWidth=''};requestAnimationFrame(f)})}
 // desktop (≥1100px): the chrome is a left sidebar, so nothing sits above the content
 const SIDE=matchMedia('(min-width:1100px)');
 // the sidebar can shrink to an icon rail (small arrow on its edge); the choice is kept on this computer
@@ -396,7 +403,7 @@ return `<div class="l">${S.pubName?`<div class="lbrand">${logo.replace('class="l
 <div class="lx lx-cap"><div class="lxring" style="--p:80"><span>80%</span></div><div><b>${esc(t('lvCap'))}</b><span>${esc(t('lfTrain'))}</span></div></div>
 <div class="lx lx-ann"><span class="lxbell">${ic('annonces')}</span><div><b>${esc(t('lvAnn'))}</b><span>${esc(t('lvAgo'))}</span></div></div>
 </div></div></div>`}
-function vLogin(){const demo=S.publicDemo;
+function vLogin(){const demo=S.publicDemo;S.pgKey=null;
 const G=[['dgHq',[['camille','Directrice des soins RI-RPA'],['stephanie','Directrice RH']]],['Bellagio',[['josee','Directrice générale'],['gwladys','r_agent_horaire'],['esther','r_chef_unite'],['johanne','r_agente_admin'],['valerie','r_coordonnateur'],['mohamed','r_employe'],['robert','r_chef_maint']]],['dgAg',[['carma','r_agence_proprio'],['simon','r_agence_employe']]],['dgOther',[['isabelle','r_directeur','Jardins du Fleuve'],['admin','r_admin']]]];
 const rl=x=>x.startsWith('r_')?t(x):x;
 app.innerHTML=`<div class="login">${loginSide()}

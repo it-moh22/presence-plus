@@ -1923,3 +1923,24 @@ html { scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transpar
 .lh1 { display: flex; align-items: center; gap: .28em }
 .lh1logo { flex: none; width: .78em; height: .94em }
 .demo-list button { align-content: start }
+
+/* ---------- motion: smooth page entrance (only when the page changes) ---------- */
+@keyframes pgIn { from { opacity: 0; translate: 0 10px } }
+@keyframes pgFade { from { opacity: 0 } }
+#main.pg-in > *, #main.pg-in .kpis > *, #main.pg-in .cards > * { animation: pgIn .45s cubic-bezier(.2, .8, .2, 1) backwards }
+#main.pg-in > :nth-child(2), #main.pg-in .kpis > :nth-child(2), #main.pg-in .cards > :nth-child(2) { animation-delay: .04s }
+#main.pg-in > :nth-child(3), #main.pg-in .kpis > :nth-child(3), #main.pg-in .cards > :nth-child(3) { animation-delay: .08s }
+#main.pg-in > :nth-child(4), #main.pg-in .kpis > :nth-child(4), #main.pg-in .cards > :nth-child(4) { animation-delay: .12s }
+#main.pg-in > :nth-child(5), #main.pg-in .kpis > :nth-child(5), #main.pg-in .cards > :nth-child(5) { animation-delay: .16s }
+#main.pg-in > :nth-child(n+6), #main.pg-in .kpis > :nth-child(n+6), #main.pg-in .cards > :nth-child(n+6) { animation-delay: .2s }
+#main.pg-in .cards > :nth-child(n+12) { animation: none }
+/* phones: a fade only, so fixed action bars never move */
+@media (max-width: 760px) {
+  #main.pg-in > *, #main.pg-in .kpis > *, #main.pg-in .cards > * { animation-name: pgFade; animation-duration: .3s }
+}
+@media (prefers-reduced-motion: reduce) { #main.pg-in * { animation: none !important } }
+/* desktop sidebar: the same soft glow as the sign-in page */
+@media (min-width: 1100px) {
+  .top { background: radial-gradient(140% 38% at 0% 100%, rgba(58, 130, 246, .26), transparent 70%), radial-gradient(90% 30% at 100% 0%, rgba(124, 92, 255, .12), transparent 70%), var(--navy) }
+  .tabs button { transition: background-color .18s, color .18s }
+}
