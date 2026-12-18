@@ -8,9 +8,10 @@ import { logoBytes } from './logo.js';
 import { stampPdf } from './pdf.js';
 import { logAct } from './activity.js';
 import { applySwap } from './schedule.js';
-import { TYPES, KINDS, STEP_ROLES, stepOf, stepFields, canAct, pdfValues, isDispo, DONE, decided, SECTEURS } from '../public/js/hrforms.mjs';
+import { TYPES, KINDS, STEP_ROLES, stepOf, stepFields, canAct, pdfValues, isDispo, DONE, decided, SECTEURS, TEAMS } from '../public/js/hrforms.mjs';
 
-export const RES_ROLES = ['directeur', 'coordonnateur', 'agent_horaire', 'agente_admin'];
+// residence staff: the director, the scheduling and administrative agents, the section heads and the coordinators
+export const RES_ROLES = ['directeur', 'coordonnateur', 'agent_horaire', 'agente_admin', 'chef_unite', 'chef_maint'];
 const TZ = process.env.APP_TZ || 'America/Toronto';
 const localDate = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date());
 const initials = n => String(n || '').split(/[\s-]+/).filter(Boolean).map(w => w[0].toUpperCase()).join('');
@@ -53,6 +54,8 @@ export async function hrData(u) {
   // an employee: their own forms, and the shift swaps a colleague asked them to take
   if (u.role === 'employe') docs = (await query('select * from hr_docs where employee_id = $1 or peer_id = $1 order by created_at desc', [u.id])).rows;
   else if (u.role === 'coordonnateur') docs = (await query('select * from hr_docs where residence_id = $1 and sup_id = $2 order by created_at desc', [rid, u.id])).rows;
+  // a section head: the forms they sign, and every form of their team (care, or housekeeping and maintenance)
+  else if (TEAMS[u.role]) docs = (await query(`select d.* from hr_docs d left join users e on e.id = d.employee_id where d.residence_id = $1 and (d.sup_id = $2 or e.hr->>'service' = any($3)) order by d.created_at desc limit 2000`, [rid, u.id, TEAMS[u.role]])).rows;
   else docs = (await query('select * from hr_docs where residence_id = $1 order by created_at desc limit 2000', [rid])).rows;
   return { forms: await residenceForms(rid), docs: docs.map(docOut) };
 }
@@ -91,10 +94,12 @@ export function hrRoutes(app, h) {
     return r;
   }
   // a residence person may see the document; coordinators only the ones they sign
-  function canSee(u, d) {
+  async function canSee(u, d) {
     if (u.role === 'employe') return d.employee_id === u.id || d.peer_id === u.id;
     if (!RES_ROLES.includes(u.role) || u.residence_id !== d.residence_id) return false;
-    return u.role !== 'coordonnateur' || d.sup_id === u.id;
+    if (d.sup_id === u.id) return true;
+    if (TEAMS[u.role]) return TEAMS[u.role].includes((await query('select hr from users where id = $1', [d.employee_id])).rows[0]?.hr?.service);
+    return u.role !== 'coordonnateur';
   }
   async function supervisorOk(rid, supId) {
     return !!(await query(`select 1 from users where id = $1 and residence_id = $2 and role = any($3)`, [supId, rid, STEP_ROLES.sup])).rows[0];
@@ -168,7 +173,7 @@ export function hrRoutes(app, h) {
   // the next step's person signs, decides or files it (action 'sign'), or sends it back to the employee with a comment ('return')
   app.post('/api/hr/docs/:id/act', auth, wrap(async (req, res) => {
     const u = req.user, x = await loadDoc(req.params.id), T = TYPES[x.type];
-    if (!canSee(u, x)) throw notFound();
+    if (!(await canSee(u, x))) throw notFound();
     const doc = docOut(x), st = stepOf(doc);
     if (!st || !canAct(doc, u)) throw new HttpError(409, 'wrong_status');
     const action = req.body.action === 'return' ? 'return' : 'sign', note = str(req.body.note, 500), at = now(), today = localDate();
@@ -207,7 +212,7 @@ export function hrRoutes(app, h) {
   // the directrice may delete a document (a mistake, a duplicate); the employee may withdraw one nobody has acted on yet
   app.delete('/api/hr/docs/:id', auth, wrap(async (req, res) => {
     const u = req.user, x = await loadDoc(req.params.id);
-    if (!canSee(u, x)) throw notFound();
+    if (!(await canSee(u, x))) throw notFound();
     const fresh = x.status === TYPES[x.type].flow[0].to || x.status === 'retourne';
     if (!(u.role === 'directeur' || (u.role === 'employe' && x.employee_id === u.id && fresh))) throw forbid();
     await query('delete from hr_docs where id = $1', [x.id]);
@@ -218,7 +223,7 @@ export function hrRoutes(app, h) {
   // the completed form, stamped on the residence's PDF
   app.get('/api/hr/docs/:id/pdf', auth, wrap(async (req, res) => {
     const u = req.user, x = await loadDoc(req.params.id);
-    if (!canSee(u, x)) throw notFound();
+    if (!(await canSee(u, x))) throw notFound();
     const F = (await residenceForms(x.residence_id))[x.type];
     if (!F) throw notFound();
     const r = (await query('select name from residences where id = $1', [x.residence_id])).rows[0];

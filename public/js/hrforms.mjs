@@ -33,7 +33,15 @@ export const QUARTS = ['Nuit', 'Jour', 'Soir'];
 // who acts at each step: emp = the employee, sup = the supervisor the employee chose,
 // rep = the colleague the employee asked to swap a shift with,
 // hor = scheduling agents (agent_horaire), dir = director, adm = administrative agents (agente_admin)
-export const STEP_ROLES = { hor: ['agent_horaire'], dir: ['directeur'], adm: ['agente_admin'], sup: ['coordonnateur', 'directeur'], rep: ['employe'] };
+export const STEP_ROLES = { hor: ['agent_horaire'], dir: ['directeur'], adm: ['agente_admin'], sup: ['coordonnateur', 'chef_unite', 'chef_maint', 'directeur'], rep: ['employe'] };
+
+// How a residence is run (user's org chart, 2026-12-18): the director leads, with the scheduling agent and the administrative agent.
+// The chef d'unité leads the care section (coordinators, PAB, nurses); the chef de maintenance leads housekeeping and maintenance.
+// TEAMS: the services each section head is responsible for (their team is the employees of those services).
+export const TEAMS = { chef_unite: ['Soins'], chef_maint: ['Entretien', 'Ménage', 'Maintenance', 'Buanderie'] };
+export const inTeam = (role, hr) => !TEAMS[role] || TEAMS[role].includes(hr?.service);
+// the supervisors an employee may ask to sign a green form: the coordinators, the head of their own section, the director
+export const supsFor = (role, hr) => role === 'directeur' || role === 'coordonnateur' || (!!TEAMS[role] && inTeam(role, hr));
 
 const who = [
   { id: 'nom', label: 'Nom', type: 'text', req: true, auto: 'last' },

@@ -1385,3 +1385,40 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
 .seg button.tone-no { color: var(--noBtn); background: color-mix(in srgb, var(--noBtn) 10%, transparent) }
 .seg button.tone-ok[aria-pressed=true], .seg button.tone-no[aria-pressed=true] { color: #fff; box-shadow: none }
 .seg button.tone-no { order: -1 } /* red on the left, green on the right, like the bottom buttons */
+
+/* ---------- the group's head office and the sections of a residence (org chart) ---------- */
+.ro-hq { --fc: light-dark(#0e2a4b, #9cc3ff) } .ro-chef { --fc: light-dark(#0b7a70, #5fd3c6) } .ro-maint { --fc: light-dark(#a35a00, #ffb65c) }
+.orgres, .orghq { margin-bottom: 16px }
+.orgh { display: flex; align-items: center; gap: 12px; margin-bottom: 14px }
+.orgh h2 { margin: 0; font-size: 1.125rem }
+.orgh p { margin: 2px 0 0 }
+.orgh .av { width: 42px; height: 42px }
+.orgh .lgthumb img { width: 42px; height: 42px; object-fit: contain; border-radius: 10px }
+.orgst { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end }
+.orgst button.chip { border: 0; cursor: pointer; font: inherit; font-size: .75rem }
+.orgtree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 1000px) { .orgtree { grid-template-columns: 1fr } }
+.orgcol { border-radius: 12px; padding: 12px; background: color-mix(in srgb, var(--cc, var(--acc)) 5%, var(--panel)); border-top: 3px solid var(--cc, var(--acc)) }
+.orgcol.adm { --cc: #b0277a } .orgcol.soins { --cc: #0b7a70 } .orgcol.maint { --cc: #a35a00 }
+.orgcol h3 { margin: 0 0 10px; font-size: .8125rem; text-transform: uppercase; letter-spacing: .04em; color: var(--cc) }
+.op { display: flex; align-items: center; gap: 10px; padding: 6px 0 }
+.op .av { width: 32px; height: 32px; font-size: .75rem }
+.op > span:last-child { display: grid; line-height: 1.25 }
+.op.none .av { --fc: var(--mute, #8a8a8a); border: 1.5px dashed currentColor; background: none }
+.op.none b { color: var(--mute, #8a8a8a); font-weight: 600 }
+.osub { margin: 4px 0 0 15px; padding-left: 14px; border-left: 2px solid color-mix(in srgb, var(--cc) 35%, transparent) }
+.oteam { padding: 6px 0 }
+.ocount { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
+.ocount span { font-size: .8125rem; padding: 3px 9px; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cc, var(--acc)) 25%, transparent) }
+.oprow { display: flex; flex-wrap: wrap; gap: 6px 28px }
+.hqchip { background: #0e2a4b; color: #fff }
+.hqtag { color: light-dark(#0e2a4b, #9cc3ff); font-weight: 600 }
+.hqnote { display: flex; gap: 10px; align-items: center; margin: 0 0 14px }
+.hqnote .i { flex: none }
+.annc.pend { box-shadow: inset 4px 0 0 var(--sVio, #6a3fd4), var(--shadow) }
+.anndec { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line, rgba(0,0,0,.08)) }
+.anndec .btn.d { order: 0 } .anndec .btn.ok { order: 1 }
+.annno { color: var(--danger) }
+.annres { margin-top: 12px }
+.orgsel { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px }
+.orgsel select { width: auto; min-width: 0; padding-top: 6px; padding-bottom: 6px; font-size: .8125rem }

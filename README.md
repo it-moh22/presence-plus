@@ -140,9 +140,14 @@ Vous n'avez **pas besoin d'installer PostgreSQL** : en local, l'application util
 | Propriétaires d'agence | `nadia` (Soins Plus), `luc` (Relais Santé), `sophie` (Aide Pro) |
 | Employé(e)s | `fatou`, `jp`, `melanie`, `nathalie`, `samuel` (Soins Plus), `rosa`, `kevin` (Relais), `amira`, `olivier` (Aide Pro) |
 | Agente administrative (Bellagio) | `manon` |
-| Employé(e)s de la résidence (Bellagio) | `lina`, `eric`, `sarah`, `yves`, `amelie`, `jonathan`, `denis`, `nadine`, `samira`, `william`, `josee`, `maxime`, `fatima`, `olga`, `karim`, `rachel`, `marieeve`, `chloe` (cuisine, nouvelle) |
+| Siège social du Groupe Bellagio (3 résidences) | `diane` (Directrice RH), `francois` (Directeur des soins RI-RPA) |
+| Chef d'unité, section des soins (Bellagio) | `stephanie` |
+| Chef de la maintenance, entretien ménager et maintenance (Bellagio) | `robert` |
+| Employé(e)s de la résidence (Bellagio) | `lina`, `eric`, `sarah`, `yves`, `amelie`, `jonathan`, `denis`, `nadine`, `samira`, `william`, `josee`, `maxime`, `fatima`, `olga`, `karim`, `rachel`, `marieeve`, `chloe` (cuisine, nouvelle), `ginette` (ménage), `paul` (maintenance) |
 
 Les noms d'utilisateur ont de 3 à 30 caractères : lettres minuscules, chiffres, point, tiret ou trait de soulignement (ex. `marie.tremblay`). Les majuscules sont converties en minuscules.
+
+**Structure d'un groupe** : un groupe (créé par `admin`) possède plusieurs résidences. Son siège social (`diane`, `francois`) publie la formation (capsules obligatoires) pour les résidences choisies et écrit des annonces ; chaque directrice de résidence approuve (ou refuse, avec une raison) l'annonce avant que ses employés la voient. Dans une résidence : la directrice, l'agente aux horaires et l'agente administrative ; le ou la chef d'unité dirige la section des soins (coordonnateurs, PAB, infirmières) et le ou la chef de la maintenance dirige l'entretien ménager, la maintenance et la buanderie. Les chefs voient les documents et la formation de leur équipe et signent les feuilles vertes de leurs employés.
 
 **fatou** est affectée à Bellagio et aux Jardins du Fleuve : elle choisit la résidence en créant sa feuille. **nadia** gère les affectations de Soins Plus.
 

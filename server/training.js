@@ -1,7 +1,8 @@
 // Training capsules, "must watch" refreshers, the hiring file and the training register of a residence.
 // - Each employee sees only the capsules of their service and job (a cook gets food hygiene, not nursing protocols).
-// - The directrice or the administrative agent writes a short capsule when a recurring floor mistake shows up, and can make any
-//   capsule a "must watch": the employees it is for see it before anything else the next time they open the app.
+// - The head office (siège social: Directrice RH, Directeur des soins RI-RPA) pushes the training (user's rule, 2026-12-18):
+//   it writes short capsules for some or all of the group's residences, and makes any capsule a "must watch" for the
+//   employees it is for, who see it before anything else the next time they open the app. Each residence follows completion.
 // - The hiring file (emergency contact, tax forms, confidentiality agreement, void cheque) must be complete before the
 //   scheduling agent can put the employee on the schedule.
 // - Every capsule watched, policy signed and hiring form completed is written to training_log with the employee's name,
@@ -18,12 +19,22 @@ const ICONS = ['bolt', 'hands', 'tray', 'alert', 'shield', 'chef', 'lift', 'pill
 const COLORS = ['#d92d20', '#d4520c', '#16803c', '#1a62d6', '#6a3fd4', '#0b7a70', '#b0306a', '#475569'];
 const cleanServices = a => (Array.isArray(a) ? [...new Set(a.filter(s => SERVICES.includes(s)))] : []);
 
-const capOut = r => ({ id: r.id, title: r.title, body: r.body, cat: r.cat || 'Capsule éclair', dur: r.dur, icon: r.icon, color: r.color, services: r.services || [], locks: [], custom: true, authorName: r.author_name, createdAt: r.created_at });
+const capOut = r => ({ id: r.id, title: r.title, body: r.body, cat: r.cat || 'Capsule éclair', dur: r.dur, icon: r.icon, color: r.color, services: r.services || [], locks: [], custom: true,
+  hq: !!r.org_id, targets: r.targets || [], authorName: r.author_name, createdAt: r.created_at });
+// a residence's capsules: the built-in ones, its own (written before the head office took training over) and the group's meant for it
 export async function allCaps(rid) {
-  const own = rid ? (await query('select * from capsules where residence_id = $1 order by created_at desc', [rid])).rows.map(capOut) : [];
+  const own = rid ? (await query(`select * from capsules where residence_id = $1
+    or (residence_id is null and org_id = (select org_id from residences where id = $1) and (jsonb_array_length(targets) = 0 or targets @> jsonb_build_array($1::text)))
+    order by created_at desc`, [rid])).rows.map(capOut) : [];
   return [...own, ...CAPSULES];
 }
-const pushOut = r => ({ id: r.id, capId: r.capsule_id, services: r.services || [], note: r.note, authorName: r.author_name, at: r.created_at });
+// the head office: the group's capsules and the built-in ones
+export async function orgCaps(oid) {
+  const own = oid ? (await query('select * from capsules where residence_id is null and org_id = $1 order by created_at desc', [oid])).rows.map(capOut) : [];
+  return [...own, ...CAPSULES];
+}
+const orgResIds = async oid => oid ? (await query('select id from residences where org_id = $1 order by name', [oid])).rows.map(r => r.id) : [];
+const pushOut = r => ({ id: r.id, residenceId: r.residence_id, capId: r.capsule_id, services: r.services || [], note: r.note, authorName: r.author_name, hq: !!r.org_id, at: r.created_at });
 // { capId: latest time watched }
 export async function watchedOf(uid) {
   const rows = (await query(`select ref, max(at) as at from training_log where user_id = $1 and kind = 'capsule' group by ref`, [uid])).rows;
@@ -42,6 +53,15 @@ export function mustFor(hr, caps, pushes, watched) {
 export const capsFor = (hr, caps, must) => caps.filter(c => capFor(c, hr) || must.some(m => m.capId === c.id));
 
 export async function trainData(u) {
+  if (u.role === 'siege') {
+    // every residence of the group: the capsules, the pushes and who watched what
+    const rids = await orgResIds(u.org_id);
+    const pushes = (await query('select * from capsule_pushes where residence_id = any($1) order by created_at desc limit 400', [rids])).rows.map(pushOut);
+    const rows = (await query(`select user_id, ref, max(at) as at from training_log where residence_id = any($1) and kind = 'capsule' group by user_id, ref`, [rids])).rows;
+    const watched = {};
+    for (const r of rows) (watched[r.user_id] ||= {})[r.ref] = r.at;
+    return { caps: await orgCaps(u.org_id), pushes, watched, confidText: CONFID_TEXT, canPush: true };
+  }
   const rid = u.residence_id;
   if (!rid || !(RES_ROLES.includes(u.role) || u.role === 'employe')) return null;
   const caps = await allCaps(rid);
@@ -74,40 +94,55 @@ export function trainRoutes(app, h) {
     if (!t || t.role !== 'employe' || t.residence_id !== req.user.residence_id) throw notFound();
     return t;
   }
-  const capById = async (rid, cid) => (await allCaps(rid)).find(c => c.id === cid);
 
-  // the directrice or the administrative agent writes a short capsule (a 60-second refresher), and may make it a must-watch
-  app.post('/api/capsules', auth, need(...FILE_ROLES), wrap(async (req, res) => {
+  // the residences of the head office's group it sends to: the ones chosen, or all of them
+  async function targetsOf(u, list) {
+    const all = await orgResIds(u.org_id);
+    if (!all.length) throw bad('org');
+    const want = Array.isArray(list) && list.length ? all.filter(r => list.includes(r)) : all;
+    if (!want.length) throw bad('cap_residences');
+    return { all, want, targets: want.length === all.length ? [] : want };
+  }
+  // the head office writes a short capsule (a 60-second refresher) for some or all residences, and may make it a must-watch
+  app.post('/api/capsules', auth, need('siege'), wrap(async (req, res) => {
     const u = req.user, b = req.body || {};
+    const { want, targets } = await targetsOf(u, b.residences);
     const title = str(b.title, 120), body = str(b.body, 2000), services = cleanServices(b.services);
     if (!title) throw bad('cap_title');
     const dur = Math.min(600, Math.max(15, Math.round(+b.dur || 60)));
     const icon = ICONS.includes(b.icon) ? b.icon : 'bolt', color = COLORS.includes(b.color) ? b.color : COLORS[0];
     const cid = 'cx-' + crypto.randomUUID().slice(0, 12);
-    await query('insert into capsules (id, residence_id, title, body, cat, services, dur, icon, color, author_id, author_name) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
-      [cid, u.residence_id, title, body, 'Capsule éclair', JSON.stringify(services), dur, icon, color, u.id, u.name]);
+    await query('insert into capsules (id, residence_id, org_id, targets, title, body, cat, services, dur, icon, color, author_id, author_name) values ($1,null,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',
+      [cid, u.org_id, JSON.stringify(targets), title, body, 'Capsule éclair', JSON.stringify(services), dur, icon, color, u.id, u.name]);
     await logAct(u, 'cap_new', { type: 'capsule', id: cid, meta: { title } }, null, { notify: false });
-    let pid = null;
-    if (b.must) pid = await push(u, cid, title, services, str(b.note, 300));
-    res.json({ ok: true, id: cid, push: pid });
+    let n = 0;
+    if (b.must) for (const rid of want) { await push(u, rid, cid, title, services, str(b.note, 300)); n++; }
+    res.json({ ok: true, id: cid, pushed: n });
   }));
-  async function push(u, cid, title, services, note) {
-    const pid = crypto.randomUUID();
-    await query('insert into capsule_pushes (id, residence_id, capsule_id, services, note, author_id, author_name) values ($1,$2,$3,$4,$5,$6,$7)',
-      [pid, u.residence_id, cid, JSON.stringify(services), note, u.id, u.name]);
-    await logAct(u, 'cap_push', { type: 'capsule', id: pid, meta: { title, ...(services.length ? { services: services.join(', ') } : {}) } });
+  // one must-watch in one residence (the head office sends one to each residence it chose)
+  async function push(u, rid, cid, title, services, note) {
+    const pid = crypto.randomUUID(), who = u.profession ? `${u.name} (${u.profession})` : u.name;
+    await query('insert into capsule_pushes (id, residence_id, org_id, capsule_id, services, note, author_id, author_name) values ($1,$2,$3,$4,$5,$6,$7,$8)',
+      [pid, rid, u.org_id || null, cid, JSON.stringify(services), note, u.id, who]);
+    await logAct(u, 'cap_push', { type: 'capsule', id: pid, residenceId: rid, meta: { title, ...(services.length ? { services: services.join(', ') } : {}) } });
     return pid;
   }
-  // any capsule becomes a must-watch for the employees it is for (or for some services only)
-  app.post('/api/capsules/:id/push', auth, need(...FILE_ROLES), wrap(async (req, res) => {
-    const c = await capById(req.user.residence_id, req.params.id);
+  // any capsule becomes a must-watch for the employees it is for (in some or all residences, for some services only)
+  app.post('/api/capsules/:id/push', auth, need('siege'), wrap(async (req, res) => {
+    const u = req.user, { want } = await targetsOf(u, req.body?.residences);
+    const c = (await orgCaps(u.org_id)).find(x => x.id === req.params.id);
     if (!c) throw notFound();
-    res.json({ ok: true, id: await push(req.user, c.id, c.title, cleanServices(req.body?.services), str(req.body?.note, 300)) });
+    const services = cleanServices(req.body?.services), note = str(req.body?.note, 300);
+    // a capsule meant for some residences only is pushed there only
+    const to = c.targets?.length ? want.filter(r => c.targets.includes(r)) : want;
+    if (!to.length) throw bad('cap_residences');
+    for (const rid of to) await push(u, rid, c.id, c.title, services, note);
+    res.json({ ok: true, residences: to.length });
   }));
-  app.delete('/api/capsules/:id', auth, need(...FILE_ROLES), wrap(async (req, res) => {
-    const r = (await query('select * from capsules where id = $1 and residence_id = $2', [req.params.id, req.user.residence_id])).rows[0];
+  app.delete('/api/capsules/:id', auth, need('siege'), wrap(async (req, res) => {
+    const r = (await query('select * from capsules where id = $1 and residence_id is null and org_id = $2', [req.params.id, req.user.org_id])).rows[0];
     if (!r) throw notFound();
-    await query('delete from capsule_pushes where capsule_id = $1 and residence_id = $2', [r.id, r.residence_id]);
+    await query('delete from capsule_pushes where capsule_id = $1', [r.id]);
     await query('delete from capsules where id = $1', [r.id]);
     await logAct(req.user, 'cap_delete', { type: 'capsule', id: r.id, meta: { title: r.title } }, null, { notify: false });
     res.json({ ok: true });
@@ -123,12 +158,15 @@ export function trainRoutes(app, h) {
   }));
 
   // the register, for the directrice and the administrative agent (and as a CSV file for the inspectors)
-  app.get('/api/training/log', auth, need(...FILE_ROLES), wrap(async (req, res) => {
-    const q = req.query, p = [req.user.residence_id], w = ['residence_id = $1'];
+  app.get('/api/training/log', auth, need(...FILE_ROLES, 'siege'), wrap(async (req, res) => {
+    const q = req.query, u = req.user;
+    // the head office reads the register of one of its residences, or of all of them
+    const rids = u.role === 'siege' ? (await orgResIds(u.org_id)).filter(r => !q.residence || r === q.residence) : [u.residence_id];
+    const p = [rids], w = ['residence_id = any($1)'];
     if (q.user) { p.push(String(q.user)); w.push(`user_id = $${p.length}`); }
     if (['capsule', 'policy', 'onboard'].includes(q.kind)) { p.push(q.kind); w.push(`kind = $${p.length}`); }
     const rows = (await query(`select * from training_log where ${w.join(' and ')} order by at desc limit 5000`, p)).rows;
-    const items = rows.map(r => ({ id: r.id, userId: r.user_id, name: r.user_name, role: r.role, poste: r.poste, service: r.service, kind: r.kind, ref: r.ref, title: r.title, byName: r.by_name, byOther: !!r.by_id && r.by_id !== r.user_id, at: r.at }));
+    const items = rows.map(r => ({ id: r.id, residenceId: r.residence_id, userId: r.user_id, name: r.user_name, role: r.role, poste: r.poste, service: r.service, kind: r.kind, ref: r.ref, title: r.title, byName: r.by_name, byOther: !!r.by_id && r.by_id !== r.user_id, at: r.at }));
     if (q.format !== 'csv') return res.json({ items });
     const TZ = process.env.APP_TZ || 'America/Toronto';
     const fmt = d => new Intl.DateTimeFormat('fr-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(d));

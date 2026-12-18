@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { backfillActivity, logAct } from './activity.js';
 import { seedHrDemo, seedHrMore, seedAnnDemo } from './seed-hr.js';
 import { seedSchedDemo } from './seed-sched.js';
+import { seedOrgDemo } from './seed-org.js';
 
 export const DEMO_PASSWORD = 'demo1234';
 const J = v => JSON.stringify(v);
@@ -212,6 +213,7 @@ export async function seedDemo() {
   await seedHrMore();
   await seedAnnDemo();
   await seedSchedDemo();
+  await seedOrgDemo();
 }
 
 // Demo databases made before residence logos: the demo PDF sheet gets its new header, with a logo box at the top left.

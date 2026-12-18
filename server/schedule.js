@@ -12,7 +12,7 @@ import { allCaps, watchedOf } from './training.js';
 import { QUARTS, TASKS, rulesOf, checkShift, blocks, warns, leavesFrom, addDays } from '../public/js/sched.mjs';
 
 export const SCHED_EDIT = ['agent_horaire', 'directeur'];
-export const SCHED_VIEW = [...SCHED_EDIT, 'coordonnateur', 'agente_admin'];
+export const SCHED_VIEW = [...SCHED_EDIT, 'coordonnateur', 'agente_admin', 'chef_unite', 'chef_maint'];
 const TZ = process.env.APP_TZ || 'America/Toronto';
 const localDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 

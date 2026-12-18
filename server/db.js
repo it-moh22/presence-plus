@@ -170,7 +170,7 @@ const SCHEMA = [
   `alter table users add column if not exists phone text not null default ''`,
   // roles: the platform admin and the residence's scheduling agent were added later
   `alter table users drop constraint if exists users_role_check`,
-  `alter table users add constraint users_role_check check (role in ('admin','directeur','coordonnateur','agent_horaire','agente_admin','employe','agence_proprio','agence_employe'))`,
+  `alter table users add constraint users_role_check check (role in ('admin','siege','directeur','coordonnateur','agent_horaire','agente_admin','chef_unite','chef_maint','employe','agence_proprio','agence_employe'))`,
   `alter table users add column if not exists avail jsonb not null default '{}'::jsonb`,
   // end-of-shift presence code: each code holder's secret, each employee's wrong tries, and who validated a sheet
   `alter table users add column if not exists code_secret text`,
@@ -323,6 +323,30 @@ const SCHEMA = [
    )`,
   `create index if not exists training_log_res_idx on training_log(residence_id, at desc)`,
   `create index if not exists training_log_user_idx on training_log(user_id)`,
+  // a group (the business that owns several residences) and its head office (siège social): see server/org.js.
+  // Head-office directors (role 'siege', their title in users.profession) push training to their residences and write
+  // announcements that each residence's director approves before the employees see them.
+  `create table if not exists orgs (
+     id text primary key,
+     name text not null,
+     created_at timestamptz not null default now()
+   )`,
+  `alter table residences add column if not exists org_id text references orgs(id) on delete set null`,
+  `alter table users add column if not exists org_id text references orgs(id) on delete set null`,
+  // announcements: 'publiee' (employees see it), 'a_approuver' (written by the head office, waiting for the residence's director), 'refusee'
+  `alter table announcements add column if not exists status text not null default 'publiee'`,
+  `alter table announcements add column if not exists org_post text`,
+  `alter table announcements add column if not exists author_title text not null default ''`,
+  `alter table announcements add column if not exists published_at timestamptz`,
+  `alter table announcements add column if not exists decided_by text`,
+  `alter table announcements add column if not exists decided_name text not null default ''`,
+  `alter table announcements add column if not exists decided_at timestamptz`,
+  `alter table announcements add column if not exists refuse_note text not null default ''`,
+  // capsules written by the head office belong to the group (org_id) and go to some or all of its residences (targets, [] = all)
+  `alter table capsules alter column residence_id drop not null`,
+  `alter table capsules add column if not exists org_id text`,
+  `alter table capsules add column if not exists targets jsonb not null default '[]'::jsonb`,
+  `alter table capsule_pushes add column if not exists org_id text`,
 ];
 
 export async function migrate() {
@@ -383,5 +407,5 @@ async function toMultiResidence() {
 }
 
 export async function dropAll() {
-  for (const t of ['training_log', 'capsule_pushes', 'capsules', 'shifts', 'announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['training_log', 'capsule_pushes', 'capsules', 'shifts', 'announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'orgs', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

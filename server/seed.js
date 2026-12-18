@@ -16,5 +16,5 @@ if (r.rows[0].n > 0) {
   process.exit(0);
 }
 await seedDemo();
-console.log(`Données de démo ajoutées. Connexion : admin (plateforme), sylvie (direction, Bellagio), isabelle (direction, Jardins du Fleuve), karine (coordination), julie (horaires), manon (agente administrative), lina (employée de la résidence), fatou (employée), nadia (agence). Mot de passe : ${DEMO_PASSWORD}`);
+console.log(`Données de démo ajoutées. Connexion : admin (plateforme), sylvie (direction, Bellagio), isabelle (direction, Jardins du Fleuve), karine (coordination), julie (horaires), manon (agente administrative), diane et francois (siège social), stephanie (chef d’unité), robert (chef de la maintenance), lina (employée de la résidence), fatou (employée), nadia (agence). Mot de passe : ${DEMO_PASSWORD}`);
 process.exit(0);

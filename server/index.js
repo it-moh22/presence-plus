@@ -20,6 +20,7 @@ import { annRoutes, annData } from './announce.js';
 import { schedRoutes, schedData } from './schedule.js';
 import { trainRoutes, trainData, canOpenFile } from './training.js';
 import { seedSchedDemo } from './seed-sched.js';
+import { seedOrgDemo } from './seed-org.js';
 import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
 
@@ -30,7 +31,7 @@ const JWT_SECRET = process.env.JWT_SECRET || (PROD ? null : 'dev-secret-change-m
 if (!JWT_SECRET) { console.error('JWT_SECRET is required in production. Set it in your environment.'); process.exit(1); }
 const COOKIE = 'ft_session';
 
-const ROLES = ['admin', 'directeur', 'coordonnateur', 'agent_horaire', 'agente_admin', 'employe', 'agence_proprio', 'agence_employe'];
+const ROLES = ['admin', 'siege', 'directeur', 'coordonnateur', 'agent_horaire', 'agente_admin', 'chef_unite', 'chef_maint', 'employe', 'agence_proprio', 'agence_employe'];
 const FTYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'date', 'time'];
 const DEFPROF = ['Préposé(e) aux bénéficiaires (PAB)', 'Infirmier(ère) auxiliaire', 'Infirmier(ère)', 'Aide de service', 'Cuisinier(ère)', 'Entretien ménager'];
 
@@ -70,7 +71,7 @@ const sheetOut = r => ({
   start: r.start_time, end: r.end_time, pause: r.pause, hours: Number(r.hours), values: r.vals, status: r.status,
   sigEmp: r.sig_emp, sigCoord: r.sig_coord, sigDir: r.sig_dir, sigAgency: r.sig_agency || null, history: r.history, codeBy: r.code_by || null, codeAt: r.code_at || null, createdAt: r.created_at, updatedAt: r.updated_at, tplPdf: r.tpl_pdf || null,
 });
-const userOut = (r, withLogin, withHr) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', residenceId: r.residence_id || '', profession: r.profession,
+const userOut = (r, withLogin, withHr) => ({ id: r.id, name: r.name, role: r.role, agencyId: r.agency_id || '', residenceId: r.residence_id || '', orgId: r.org_id || '', profession: r.profession,
   ...(withLogin ? { username: r.username, phone: r.phone || '', avail: r.avail || {} } : {}), ...(withHr ? { hr: hrProfile(r), phone: r.phone || '' } : {}), ...(r.role === 'employe' ? { poste: r.hr?.poste || '' } : {}) });
 const tplOut = r => ({ id: r.id, name: r.name, desc: r.description, active: r.active, fields: r.fields, kind: r.kind || 'form', pdf: r.pdf || null, residenceId: r.residence_id, createdAt: r.created_at });
 // full: the director (every agency, to browse and compare) or the agency owner (their own)
@@ -82,7 +83,8 @@ const invOut = r => ({
   subtotal: Number(r.subtotal), tps: Number(r.tps), tvq: Number(r.tvq), total: Number(r.total), notes: r.notes, history: r.history,
   createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at,
 });
-const resOut = r => ({ id: r.id, name: r.name, address: r.address || '', logo: logoUrl(r.logo), professions: r.professions?.length ? r.professions : DEFPROF, features: { horaire: !!r.features?.horaire } });
+const resOut = r => ({ id: r.id, name: r.name, address: r.address || '', orgId: r.org_id || '', logo: logoUrl(r.logo), professions: r.professions?.length ? r.professions : DEFPROF, features: { horaire: !!r.features?.horaire } });
+const orgOut = r => ({ id: r.id, name: r.name, createdAt: r.created_at });
 const asgOut = r => ({ id: r.id, residenceId: r.residence_id, agencyId: r.agency_id, employeeId: r.employee_id, from: r.date_from, to: r.date_to || '', note: r.note, createdAt: r.created_at });
 
 async function getSettings() {
@@ -244,14 +246,21 @@ app.get('/api/data', auth, wrap(async (req, res) => {
   const u = req.user;
   const ord = 'order by date desc, created_at desc';
   const [allAg, settings] = await Promise.all([query('select * from agencies order by name'), getSettings()]);
-  let users = [], sheets = [], templates = [], invoices = [], agencies = [], residences = [], assignments = [];
+  let users = [], sheets = [], templates = [], invoices = [], agencies = [], residences = [], assignments = [], orgs = [];
   if (u.role === 'admin') {
     // the platform: every residence and agency, and the people who run them
     residences = (await query('select * from residences order by name')).rows;
     const prs = (await query('select residence_id, agency_id from partners')).rows;
     const emps = (await query(`select agency_id, count(*)::int as n from users where role = 'agence_employe' group by agency_id`)).rows;
     agencies = allAg.rows.map(a => ({ ...agOut(a, true, null), partnerOf: prs.filter(p => p.agency_id === a.id).map(p => p.residence_id), employees: emps.find(e => e.agency_id === a.id)?.n || 0 }));
-    users = (await query(`select * from users where role in ('admin','directeur','agence_proprio') order by name`)).rows.map(r => userOut(r, true));
+    users = (await query(`select * from users where role in ('admin','siege','directeur','agence_proprio') order by name`)).rows.map(r => userOut(r, true));
+    orgs = (await query('select * from orgs order by name')).rows.map(orgOut);
+  } else if (u.role === 'siege') {
+    // the head office: every residence of the group, the people who run them and their employees (for training and announcements)
+    orgs = u.org_id ? (await query('select * from orgs where id = $1', [u.org_id])).rows.map(orgOut) : [];
+    residences = (await query('select * from residences where org_id = $1 order by name', [u.org_id || ''])).rows;
+    users = (await query(`select * from users where (residence_id = any($1) and (role = 'employe' or role = any($2))) or (org_id = $3 and role = 'siege') order by name`,
+      [residences.map(r => r.id), RES_ROLES, u.org_id || ''])).rows.map(r => ({ ...userOut(r, false, false), ...(r.role === 'employe' ? { hr: { service: r.hr?.service || '', poste: r.hr?.poste || '', secteur: r.hr?.secteur || '' } } : {}) }));
   } else if (u.role === 'employe') {
     // the residence's own employee: their residence, the people who sign their forms, and their own forms (below)
     residences = (await query('select * from residences where id = $1', [u.residence_id])).rows;
@@ -293,17 +302,22 @@ app.get('/api/data', auth, wrap(async (req, res) => {
   }
   const res0 = residences.map(resOut);
   // agency people: which residences ask for a presence code (they have someone who shows codes)
-  if (!isStaff(u) && u.role !== 'admin' && u.role !== 'employe' && res0.length) {
+  if (!isStaff(u) && !['admin', 'employe', 'siege'].includes(u.role) && res0.length) {
     const h = new Set((await query('select distinct residence_id from users where role = any($1) and residence_id = any($2)', [PC.CODE_ROLES, res0.map(r => r.id)])).rows.map(r => r.residence_id));
     res0.forEach(r => { r.needsCode = h.has(r.id); });
   }
   const mine = isStaff(u) || u.role === 'employe' ? res0[0] : null;
+  // residence people: the name of the group their residence belongs to (and who is at its head office)
+  if (mine?.orgId && !orgs.length) {
+    orgs = (await query('select * from orgs where id = $1', [mine.orgId])).rows.map(orgOut);
+    if (u.role === 'directeur') users.push(...(await query(`select * from users where org_id = $1 and role = 'siege' order by name`, [mine.orgId])).rows.map(r => userOut(r, false, false)));
+  }
   const hr = await hrData(u), announcements = await annData(u), sched = await schedData(u), training = await trainData(u);
   const notifs = (await query(`select n.id as nid, n.read_at, a.* from notifications n join activity a on a.id = n.act_id where n.user_id = $1 order by n.at desc, n.id desc limit 50`, [u.id])).rows;
   const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
     notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
-    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, announcements, sched, training, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies,
+    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, announcements, sched, training, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));
@@ -372,6 +386,34 @@ app.put('/api/residences/:id/features', auth, needAdmin, wrap(async (req, res) =
   await query('update residences set features = $1 where id = $2', [JSON.stringify(f), r.id]);
   await logAct(req.user, 'settings_update', { type: 'settings', residenceId: r.id, meta: { name: r.name } });
   res.json({ ok: true, features: f });
+}));
+
+/* ---------- groups: the business that owns several residences, and its head office (siège social) ----------
+   The platform admin creates the group, puts its residences in it and opens its head-office accounts (role 'siege'). */
+app.post('/api/orgs', auth, needAdmin, wrap(async (req, res) => {
+  const name = str(req.body?.name, 80);
+  if (!name) throw bad('org_name');
+  const oid = 'org-' + crypto.randomBytes(5).toString('hex');
+  await query('insert into orgs (id, name) values ($1, $2)', [oid, name]);
+  await logAct(req.user, 'org_create', { type: 'org', id: oid, meta: { name } }, null, { notify: false });
+  res.json({ ok: true, id: oid });
+}));
+app.put('/api/orgs/:id', auth, needAdmin, wrap(async (req, res) => {
+  const o = (await query('select * from orgs where id = $1', [req.params.id])).rows[0];
+  if (!o) throw notFound();
+  const name = str(req.body?.name, 80);
+  if (!name) throw bad('org_name');
+  await query('update orgs set name = $1 where id = $2', [name, o.id]);
+  await logAct(req.user, 'org_update', { type: 'org', id: o.id, meta: { name } }, null, { notify: false });
+  res.json({ ok: true });
+}));
+// the group a residence belongs to ('' takes it out of its group)
+app.put('/api/residences/:id/org', auth, needAdmin, wrap(async (req, res) => {
+  const r = await loadResidence(req.params.id), oid = str(req.body?.orgId, 80) || null;
+  if (oid && !(await query('select 1 from orgs where id = $1', [oid])).rows[0]) throw bad('org');
+  await query('update residences set org_id = $1 where id = $2', [oid, r.id]);
+  await logAct(req.user, 'org_update', { type: 'org', id: oid || '', residenceId: r.id, meta: { name: r.name } }, null, { notify: false });
+  res.json({ ok: true });
 }));
 
 /* ---------- assignments: the agency owner sends an employee to a residence ---------- */
@@ -511,17 +553,19 @@ app.delete('/api/agencies/:id', auth, needAdmin, wrap(async (req, res) => {
 /* ---------- users ---------- */
 // The admin creates directors (for a residence) and agency owners (for an agency).
 // A director creates the residence's supervisors and scheduling agents; an agency owner creates their employees.
-const DIR_CREATES = ['coordonnateur', 'agent_horaire', 'agente_admin', 'employe'];
+const DIR_CREATES = ['coordonnateur', 'agent_horaire', 'agente_admin', 'chef_unite', 'chef_maint', 'employe'];
 async function userInput(req, existing) {
   const me = req.user;
   const name = str(req.body.name, 80), username = uname(req.body.username);
-  let role = req.body.role, agencyId = null, residenceId = null;
+  let role = req.body.role, agencyId = null, residenceId = null, orgId = null;
   if (me.role === 'agence_proprio') { role = 'agence_employe'; agencyId = me.agency_id; }
   else if (me.role === 'agente_admin') { role = 'employe'; residenceId = me.residence_id; } // the administrative agent opens the employees' accounts
   else if (me.role === 'admin') {
     if (existing?.role === 'admin') { role = 'admin'; }
     else if (role === 'directeur') { residenceId = existing?.residence_id || str(req.body.residenceId, 80); if (!(await loadResidence(residenceId).catch(() => null))) throw bad('residence'); }
     else if (role === 'agence_proprio') { agencyId = existing?.agency_id || str(req.body.agencyId, 80); if (!(await query('select 1 from agencies where id = $1', [agencyId])).rows[0]) throw bad('agency'); }
+    // a head-office director of a group (Directrice RH, Directeur des soins RI-RPA...): their title goes in profession
+    else if (role === 'siege') { orgId = existing?.org_id || str(req.body.orgId, 80); if (!(await query('select 1 from orgs where id = $1', [orgId])).rows[0]) throw bad('org'); }
     else throw bad('role');
   } else {
     // a director keeps an existing director as director, but only creates the roles below
@@ -537,10 +581,10 @@ async function userInput(req, existing) {
   const hr = role === 'employe' && req.body.hr && typeof req.body.hr === 'object'
     ? { ...hrProfile(existing || {}), ...Object.fromEntries(['empNo', 'service', 'poste', 'secteur'].map(k => [k, str(req.body.hr[k], 60)])) } : null;
   if (hr && !SECTEURS.includes(hr.secteur)) hr.secteur = '';
-  return { name, username, role, agencyId, residenceId, profession: str(req.body.profession, 80), phone: req.body.phone === undefined && existing ? existing.phone || '' : str(req.body.phone, 30), password, hr };
+  return { name, username, role, agencyId, residenceId, orgId, profession: str(req.body.profession, 80), phone: req.body.phone === undefined && existing ? existing.phone || '' : str(req.body.phone, 30), password, hr };
 }
 function canManage(me, target) {
-  if (me.role === 'admin') return ['directeur', 'agence_proprio'].includes(target.role) || target.id === me.id;
+  if (me.role === 'admin') return ['directeur', 'agence_proprio', 'siege'].includes(target.role) || target.id === me.id;
   if (me.role === 'directeur') return (isStaff(target) || target.role === 'employe') && target.residence_id === me.residence_id;
   if (me.role === 'agente_admin') return target.role === 'employe' && target.residence_id === me.residence_id;
   return me.role === 'agence_proprio' && target.role === 'agence_employe' && target.agency_id === me.agency_id;
@@ -548,8 +592,8 @@ function canManage(me, target) {
 app.post('/api/users', auth, need('admin', 'directeur', 'agence_proprio', 'agente_admin'), wrap(async (req, res) => {
   const v = await userInput(req, null), nu = id();
   try {
-    await query('insert into users (id,username,name,role,agency_id,residence_id,profession,password_hash,phone,hr) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
-      [nu, v.username, v.name, v.role, v.agencyId, v.residenceId, v.profession, await bcrypt.hash(v.password, 10), v.phone, JSON.stringify(v.hr || {})]);
+    await query('insert into users (id,username,name,role,agency_id,residence_id,profession,password_hash,phone,hr,org_id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
+      [nu, v.username, v.name, v.role, v.agencyId, v.residenceId, v.profession, await bcrypt.hash(v.password, 10), v.phone, JSON.stringify(v.hr || {}), v.orgId]);
   } catch (e) { if (String(e.code) === '23505' || /unique/i.test(e.message)) throw new HttpError(409, 'username_taken'); throw e; }
   await logAct(req.user, 'user_create', { type: 'user', id: nu, agencyId: v.agencyId, meta: { name: v.name, role: v.role } });
   res.json({ ok: true });
@@ -1029,7 +1073,7 @@ app.get('/api/activity', auth, need('directeur'), wrap(async (req, res) => {
 
 /* ---------- internal HR forms of the residences ---------- */
 hrRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, isDate, isTime, sig, now, id });
-annRoutes(app, { auth, need, wrap, bad, notFound, str, id });
+annRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, id });
 schedRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, isDate, id });
 trainRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, sig });
 
@@ -1062,6 +1106,7 @@ if ((await getSettings()).demo && await seedHrDemo()) console.log('Démo : formu
 if ((await getSettings()).demo && await seedHrMore()) console.log('Démo : feuilles bleues et mauves ajoutées.');
 if ((await getSettings()).demo && await seedAnnDemo()) console.log('Démo : annonces de la directrice ajoutées.');
 if ((await getSettings()).demo && await seedSchedDemo()) console.log('Démo : horaire, capsules de formation et dossiers d’embauche ajoutés.');
+if ((await getSettings()).demo && await seedOrgDemo()) console.log('Démo : siège social (diane, francois) et chefs de section (stephanie, robert) ajoutés.');
 if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
 await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));
