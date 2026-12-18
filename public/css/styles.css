@@ -1812,6 +1812,21 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .btn.rpp1 { background: var(--navy); color: #fff; box-shadow: none }
 .btn.rpp1:hover { background: color-mix(in srgb, var(--navy) 85%, #fff) }
 .btn.rpp1 svg, .rpnav .btn.p svg { color: currentColor }
+.btn.rpnewb { background: var(--panel); color: var(--acc); box-shadow: inset 0 0 0 1.5px var(--acc) }
+.btn.rpnewb b { font-size: 1.125rem; line-height: 1; margin-right: 2px }
+.btn.rpnewb:hover { background: color-mix(in srgb, var(--acc) 8%, var(--panel)) }
+.rptab.rpnewt { width: 38px; justify-content: center; padding: 8px 0; font-size: 1.25rem; line-height: 1; color: var(--acc); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--acc) 45%, transparent) }
+.rptab.rpnewt:hover { background: color-mix(in srgb, var(--acc) 8%, var(--panel)) }
+.xt { display: block; padding: 0 8px; font-weight: 600; overflow: hidden; text-overflow: ellipsis }
+.xt.abs { text-decoration: line-through; color: var(--mute); padding-top: 4px }
+.xopen { display: block; padding: 0 8px; font-weight: 700; font-size: .75rem; color: var(--sRed) }
+.rpxl td:has(.xopen) { background: color-mix(in srgb, var(--sRed) 9%, var(--panel)) }
+.xbox.dim { opacity: .35 }
+.rpxl td.xempty { padding: 0 12px; color: var(--mute) }
+.rpxl-foot.one { grid-template-columns: 1fr }
+.rpresp.ro { display: inline-flex; gap: 8px; align-items: baseline; grid-template-columns: none }
+.rpresp.ro b { font-size: .875rem; color: var(--ink) }
+.xnotes .rpnote-ro { padding: 2px 0 4px }
 /* the agente's grid: the columns of her Excel sheet, row numbers, gridlines, yellow agency headers */
 :root { --xg: light-dark(#d5d9df, #3a3f47); --xy: light-dark(#ffd966, #6b5714); --xo: light-dark(#ffc000, #8a6400); --xsel: light-dark(#e8f0fe, #1d2b44) }
 .rpx { display: grid; gap: 10px }
@@ -1867,7 +1882,7 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .rpxl td.xact .iconbtn { width: 30px; height: 30px; min-height: 0 }
 .rpxl tr.xnew td { padding: 0; border-bottom: 0 }
 .rpxl caption .xadd.plus { float: right; padding: 0 2px; font-size: .8125rem }
-.xin { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 26px; height: 26px; padding: 2px 6px; border: 0; border-radius: 4px; background: transparent; font: inherit; font-size: .8125rem; font-weight: 600; color: var(--ink); box-shadow: none }
+.xin { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 26px; height: 26px; padding: 2px 4px; border: 0; border-radius: 4px; background: transparent; font: inherit; font-size: .75rem; font-weight: 600; color: var(--ink); box-shadow: none }
 .xin::placeholder { color: var(--sRed); font-weight: 700; opacity: 1 }
 .xin:focus { outline: 2px solid var(--acc); outline-offset: 0; background: var(--panel) }
 .xin:focus::placeholder { color: var(--mute); font-weight: 500 }
