@@ -492,9 +492,9 @@ tr.click:hover td { background: var(--accTint) }
 .eb .rz { display: none } .eb.on .rz { display: block }
 .eb.notitle { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--fc) 22%, transparent) 0 4px, transparent 4px 8px) }
 .eb.on { outline: 2px solid var(--fc); outline-offset: 2px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--fc) 18%, transparent) }
-.selcard { background: var(--panel); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px; border-left: 5px solid var(--fc, var(--acc)); margin-bottom: 4px }
+.selcard { background: color-mix(in srgb, var(--fc, var(--acc)) 5%, var(--panel)); border-radius: var(--r-lg); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--fc, var(--acc)) 45%, transparent), var(--shadow); padding: 14px 16px; margin-bottom: 4px }
 .selcard > div:first-child { display: grid; gap: 2px } .selcard b { font-size: 1.0625rem }
-.selcard.empty { border-left-color: var(--acc) } .selcard ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; color: var(--mute) }
+.selcard.empty { --fc: var(--acc) } .selcard ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; color: var(--mute) }
 .sech { display: flex; gap: 8px; align-items: center }
 .flist .row.link { border-left: 3px solid transparent } .flist .row.link.on { border-left-color: var(--fc, var(--acc)) }
 .flist .row.link.notitle .ln { color: var(--warn); font-style: italic }
@@ -502,7 +502,7 @@ tr.click:hover td { background: var(--accTint) }
 body.dlg { overflow: hidden }
 .fdlg-back { position: fixed; inset: 0; background: rgba(20, 8, 18, .38); z-index: 60; animation: fade .18s var(--ease) }
 .fdlg { position: fixed; z-index: 61; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto;
-  background: var(--bg); border-radius: 22px; padding: 18px 18px 14px; box-shadow: 0 30px 80px -20px rgba(30, 5, 25, .5); border-top: 6px solid var(--fc); animation: pop .22s var(--ease) }
+  background: var(--bg); border-radius: 22px; padding: 18px 18px 14px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--fc, var(--acc)) 55%, transparent), 0 30px 80px -20px rgba(30, 5, 25, .5); animation: pop .22s var(--ease) }
 .fdlg-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px } .fdlg-h h2 { margin: 0 }
 .fdlg .row .k { font-size: .8125rem; font-weight: 600; color: var(--mute) }
 .fdlg .seg.wide2 { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
@@ -682,7 +682,7 @@ a.btn { text-decoration: none }
 .actbar { margin-top: 18px }
 
 /* ---------- activity ---------- */
-.actk .kpi { border-top: 3px solid var(--fc, transparent) }
+.actk .kpi span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--fc, var(--mute)); margin-right: 7px; vertical-align: 1px }
 .group.evs { padding: 0 }
 .ev { display: flex; gap: 12px; align-items: center; width: 100%; padding: 12px 16px; border: 0; background: transparent; text-align: left; font: inherit; color: inherit; border-bottom: 1px solid var(--line) }
 .ev:last-child { border-bottom: 0 }
@@ -767,7 +767,7 @@ button.ev:active { background: var(--fill) }
 .asgrow .asgm .small { overflow-wrap: anywhere }
 .asgrow .asga { display: flex; gap: 6px; align-items: center; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end }
 .asgrow.past { opacity: .6 }
-.asgcard { margin-bottom: 18px; border-left: 4px solid var(--acc) }
+.asgcard { margin-bottom: 18px; background: color-mix(in srgb, var(--acc) 4%, var(--panel)); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--acc) 35%, transparent), var(--shadow) }
 .resn { text-align: right; flex-shrink: 0 }
 .resbadges { display: flex; gap: 4px; flex-wrap: wrap }
 @media (max-width: 760px) {
@@ -1192,9 +1192,9 @@ h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; posi
 .chipbar.wrapc { flex-wrap: wrap; overflow: visible; margin: 0 }
 .chipbar.wrapc button { min-height: 34px; padding: 6px 12px }
 .annc { margin-bottom: 12px }
-.annc.imp { box-shadow: inset 4px 0 0 var(--danger), var(--shadow) }
-.annc.new { box-shadow: inset 4px 0 0 var(--acc), var(--shadow) }
-.annc.imp.new { box-shadow: inset 4px 0 0 var(--danger), var(--shadow) }
+.annc.imp { background: color-mix(in srgb, var(--danger) 4%, var(--panel)); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--danger) 40%, transparent), var(--shadow) }
+.annc.new { background: color-mix(in srgb, var(--acc) 4%, var(--panel)); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--acc) 40%, transparent), var(--shadow) }
+.annc.imp.new { background: color-mix(in srgb, var(--danger) 4%, var(--panel)); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--danger) 40%, transparent), var(--shadow) }
 .annh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
 .annh h3 { margin: 0; flex: 1 1 auto; font-size: 1.0625rem }
 .annb { white-space: pre-wrap; margin: 8px 0 10px; line-height: 1.5 }
@@ -1212,11 +1212,11 @@ h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; posi
 .okt { color: var(--ok); display: inline-flex; align-items: center; gap: 4px; font-weight: 600 } .okt svg, .lockl svg { width: 14px; height: 14px }
 .lockl { display: inline-flex; align-items: center; gap: 4px; color: var(--info); font-weight: 600 }
 .hsum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; margin-bottom: 14px }
-.hs { display: flex; gap: 10px; align-items: flex-start; background: var(--panel); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); border-left: 5px solid var(--ok) }
+.hs { display: flex; gap: 10px; align-items: flex-start; background: var(--panel); border-radius: 16px; padding: 12px 14px; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--hc, var(--ok)) 40%, transparent), var(--shadow); background: color-mix(in srgb, var(--hc, var(--ok)) 5%, var(--panel)) }
 .hs > span { display: grid; gap: 2px } .hs .small { color: var(--mute) }
 .hs svg { flex: none; width: 20px; height: 20px; color: var(--ok); margin-top: 1px }
-.hs.red { border-left-color: var(--sRed) } .hs.red svg { color: var(--sRed) }
-.hs.amb { border-left-color: var(--pend) } .hs.amb svg { color: var(--warn) }
+.hs.red { --hc: var(--sRed) } .hs.red svg { color: var(--sRed) }
+.hs.amb { --hc: var(--pend) } .hs.amb svg { color: var(--warn) }
 .hgridw { overflow: hidden }
 .hgrid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 980px; font-size: .875rem }
 .hgrid th, .hgrid td { border-bottom: 1px solid var(--line); padding: 6px; vertical-align: middle; text-align: center }
@@ -1402,7 +1402,7 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
 .orgst button.chip { border: 0; cursor: pointer; font: inherit; font-size: .75rem }
 .orgtree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
 @media (max-width: 1000px) { .orgtree { grid-template-columns: 1fr } }
-.orgcol { border-radius: 12px; padding: 12px; background: color-mix(in srgb, var(--cc, var(--acc)) 5%, var(--panel)); border-top: 3px solid var(--cc, var(--acc)) }
+.orgcol { border-radius: 12px; padding: 12px; background: color-mix(in srgb, var(--cc, var(--acc)) 5%, var(--panel)); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--cc, var(--acc)) 35%, transparent) }
 .orgcol.adm { --cc: #b0277a } .orgcol.soins { --cc: #0b7a70 } .orgcol.maint { --cc: #a35a00 }
 .orgcol h3 { margin: 0 0 10px; font-size: .8125rem; text-transform: uppercase; letter-spacing: .04em; color: var(--cc) }
 .op { display: flex; align-items: center; gap: 10px; padding: 6px 0 }
@@ -1419,7 +1419,7 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
 .hqtag { color: light-dark(#0e2a4b, #9cc3ff); font-weight: 600 }
 .hqnote { display: flex; gap: 10px; align-items: center; margin: 0 0 14px }
 .hqnote .i { flex: none }
-.annc.pend { box-shadow: inset 4px 0 0 var(--sVio, #6a3fd4), var(--shadow) }
+.annc.pend { background: color-mix(in srgb, var(--sVio) 4%, var(--panel)); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--sVio) 40%, transparent), var(--shadow) }
 .anndec { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line, rgba(0,0,0,.08)) }
 .anndec .btn.d { order: 0 } .anndec .btn.ok { order: 1 }
 .annno { color: var(--danger) }
@@ -1629,3 +1629,22 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
 /* internal documents: the type filter sits above "À faire" and filters both lists; the red count is what is waiting in that type */
 .chipbar.hrtypes { margin: 2px 0 6px }
 .chipbar .tdn { display: inline-block; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: #ff3b30; color: #fff; font-size: .6875rem; line-height: 18px; text-align: center; font-weight: 700; vertical-align: 1px }
+
+/* ---------- polish: browser surfaces, page headers, type scale on computers ---------- */
+::selection { background: color-mix(in srgb, var(--acc) 26%, transparent) }
+input, textarea { caret-color: var(--acc) }
+html { scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent }
+.top :focus-visible { outline-color: #8cc0ff }
+.sub { max-width: 75ch }
+@media (min-width: 1100px) {
+  h1 { font-size: 1.875rem; line-height: 1.12; letter-spacing: -.02em }
+  .head { flex-wrap: nowrap; align-items: flex-start }
+  .head > div:first-child { flex: 1 1 auto }
+  .head > :not(:first-child) { flex: none; margin-top: 2px }
+  .head .sub { margin-top: 4px }
+}
+/* head-office announcement: the per-residence status list is part of the card, not a card inside it */
+.annc .group.annres { box-shadow: none; background: transparent; border-radius: 0; border-top: 1px solid var(--line); margin: 16px -20px -20px; overflow: visible }
+.annc .group.annres .row { padding-left: 20px; padding-right: 20px }
+.annc.imp .group.annres { border-top-color: color-mix(in srgb, var(--danger) 25%, transparent) }
+@media (min-width: 1100px) { .mkf .mkprof { flex: 1 1 360px; max-width: 480px } }
