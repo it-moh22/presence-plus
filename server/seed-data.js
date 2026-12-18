@@ -10,6 +10,7 @@ import { seedHrDemo, seedHrMore, seedAnnDemo } from './seed-hr.js';
 import { seedSchedDemo } from './seed-sched.js';
 import { seedRepartDemo } from './seed-repart.js';
 import { seedOrgDemo } from './seed-org.js';
+import { renameDemoUsers } from './demo-rename.js';
 
 export const DEMO_PASSWORD = 'demo1234';
 const J = v => JSON.stringify(v);
@@ -216,6 +217,7 @@ export async function seedDemo() {
   await seedSchedDemo();
   await seedRepartDemo();
   await seedOrgDemo();
+  await renameDemoUsers();
 }
 
 // Demo databases made before residence logos: the demo PDF sheet gets its new header, with a logo box at the top left.

@@ -21,7 +21,7 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - **Feuilles orange (F9, disponibilités RPA-RI et CHSLD)** : dans *Compte et disponibilités*, l'employé·e remplit les mêmes champs que le papier (poste, service, fins de semaine, grille de deux semaines, sur appel, temps supplémentaire) ; l'agent·e aux horaires la reçoit (initiales et date). La page *Disponibilités* montre les grilles de tout le monde.
 - À chaque étape : signature au doigt, retour à l'employé·e avec commentaire, notifications, journal d'activité, et PDF rempli et signé (ouvrir ou télécharger).
 - Les PDF sont dessinés par l'application (`server/hr-pdf.js`) sur le modèle des formulaires papier, avec le nom de la résidence ; le circuit et les champs sont dans `public/js/hrforms.mjs`, les routes dans `server/hr.js`.
-- Démo (Bellagio, mot de passe demo1234) : `manon` (agente administrative), `lina`, `eric`, `sarah`, `yves` (employé·e·s). Une base de démo existante reçoit ces comptes au prochain démarrage.
+- Démo (Bellagio, mot de passe demo1234) : `johanne` (agente administrative), `mohamed`, `eric`, `sarah`, `yves` (employé·e·s). Une base de démo existante reçoit ces comptes au prochain démarrage.
 
 **Validation par l'agence avant la facturation**
 - Après l'approbation de la direction, la feuille arrive dans l'onglet *À valider* du ou de la propriétaire de l'agence de l'employé·e. Il ou elle la valide (commentaire facultatif) ou la retourne à l'employé·e avec un commentaire obligatoire ; la feuille repasse alors par tout le circuit.
@@ -131,29 +131,32 @@ Vous n'avez **pas besoin d'installer PostgreSQL** : en local, l'application util
 
 ### Comptes de démo (mot de passe pour tous : `demo1234`)
 
-| Rôle | Nom d'utilisateur |
-|---|---|
-| Administration de la plateforme | `admin` |
-| Directrice (Résidence Bellagio) | `sylvie` |
-| Directrice (Les Jardins du Fleuve) | `isabelle` |
-| Directrice (Manoir Saint-Laurent) | `chantal` |
-| Coordonnateurs | `karine`, `marc` (Bellagio), `hugo` (Jardins) |
-| Agentes aux horaires | `julie` (Bellagio), `genevieve` (Jardins) |
-| Propriétaires d'agence | `nadia` (Soins Plus), `luc` (Relais Santé), `sophie` (Aide Pro) |
-| Employé(e)s | `fatou`, `jp`, `melanie`, `nathalie`, `samuel` (Soins Plus), `rosa`, `kevin` (Relais), `amira`, `olivier` (Aide Pro) |
-| Agente administrative (Bellagio) | `manon` |
-| Siège social du Groupe Bellagio (3 résidences) | `diane` (Directrice RH), `francois` (Directeur des soins RI-RPA) |
-| Chef d'unité, section des soins (Bellagio) | `stephanie` |
-| Chef de la maintenance, entretien ménager et maintenance (Bellagio) | `robert` |
-| Employé(e)s de la résidence (Bellagio) | `lina`, `eric`, `sarah`, `yves`, `amelie`, `jonathan`, `denis`, `nadine`, `samira`, `william`, `josee`, `maxime`, `fatima`, `olga`, `karim`, `rachel`, `marieeve`, `chloe` (cuisine, nouvelle), `ginette` (ménage), `paul` (maintenance) |
+| Rôle | Nom d'utilisateur | Emplacement |
+|---|---|---|
+| Directrice des soins RI-RPA | `camille` | Bureau chef (siège social du Groupe Bellagio) |
+| Directrice RH | `stephanie` | Bureau chef |
+| Directrice générale | `josee` | Résidence Bellagio |
+| Agente aux horaires | `gwladys` | Résidence Bellagio |
+| Chef d'unité de soins | `esther` | Résidence Bellagio |
+| Agente administrative | `johanne` | Résidence Bellagio |
+| Coordonnatrice | `valerie` (aussi `marc`) | Résidence Bellagio |
+| Employé | `mohamed` | Résidence Bellagio |
+| Chef de la maintenance | `robert` | Résidence Bellagio |
+| Agence de placement | `carma` (Carma Santé) | — |
+| Employé d'agence | `simon` (Carma Santé) | — |
+| Autres résidences | `isabelle`, `hugo`, `genevieve` (Jardins du Fleuve), `chantal` (Manoir Saint-Laurent) | |
+| Autres agences | `luc` (Relais Santé), `sophie` (Aide Pro) et leurs employé(e)s `rosa`, `kevin`, `amira`, `olivier` | |
+| Administration de la plateforme | `admin` | |
+
+Une base de démo déjà en ligne (Fly) prend ces noms au prochain démarrage : les anciens comptes (sylvie, julie, manon, karine, lina, diane, francois, nadia, fatou) sont renommés, avec leurs formulaires et leur historique. RI et RPA forment une seule section : les postes de la feuille de répartition se lisent « PAB RI-RPA (étage) ».
 
 Les noms d'utilisateur ont de 3 à 30 caractères : lettres minuscules, chiffres, point, tiret ou trait de soulignement (ex. `marie.tremblay`). Les majuscules sont converties en minuscules.
 
-**Structure d'un groupe** : un groupe (créé par `admin`) possède plusieurs résidences. Son siège social (`diane`, `francois`) publie la formation (capsules obligatoires) pour les résidences choisies et écrit des annonces ; chaque directrice de résidence approuve (ou refuse, avec une raison) l'annonce avant que ses employés la voient. Dans une résidence : la directrice, l'agente aux horaires et l'agente administrative ; le ou la chef d'unité dirige la section des soins (coordonnateurs, PAB, infirmières) et le ou la chef de la maintenance dirige l'entretien ménager, la maintenance et la buanderie. Les chefs voient les documents et la formation de leur équipe et signent les feuilles vertes de leurs employés.
+**Structure d'un groupe** : un groupe (créé par `admin`) possède plusieurs résidences. Son siège social (`stephanie`, `camille`) publie la formation (capsules obligatoires) pour les résidences choisies et écrit des annonces ; chaque directrice de résidence approuve (ou refuse, avec une raison) l'annonce avant que ses employés la voient. Dans une résidence : la directrice, l'agente aux horaires et l'agente administrative ; le ou la chef d'unité dirige la section des soins (coordonnateurs, PAB, infirmières) et le ou la chef de la maintenance dirige l'entretien ménager, la maintenance et la buanderie. Les chefs voient les documents et la formation de leur équipe et signent les feuilles vertes de leurs employés.
 
-**fatou** est affectée à Bellagio et aux Jardins du Fleuve : elle choisit la résidence en créant sa feuille. **nadia** gère les affectations de Soins Plus.
+**simon** est affecté à Bellagio et aux Jardins du Fleuve : il choisit la résidence en créant sa feuille. **carma** gère les affectations de Carma Santé.
 
-Pour tester le flux complet : connectez-vous comme **fatou**, créez une feuille et signez → déconnectez-vous, connectez-vous comme **karine** et confirmez → puis **sylvie** pour approuver et voir le tableau de bord.
+Pour tester le flux complet : connectez-vous comme **simon**, créez une feuille et signez → déconnectez-vous, connectez-vous comme **valerie** et confirmez → puis **josee** pour approuver et voir le tableau de bord.
 
 ### Commandes utiles
 | Commande | Effet |

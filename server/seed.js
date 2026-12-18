@@ -16,5 +16,5 @@ if (r.rows[0].n > 0) {
   process.exit(0);
 }
 await seedDemo();
-console.log(`Données de démo ajoutées. Connexion : admin (plateforme), sylvie (direction, Bellagio), isabelle (direction, Jardins du Fleuve), karine (coordination), julie (horaires), manon (agente administrative), diane et francois (siège social), stephanie (chef d’unité), robert (chef de la maintenance), lina (employée de la résidence), fatou (employée), nadia (agence). Mot de passe : ${DEMO_PASSWORD}`);
+console.log(`Données de démo ajoutées. Connexion : camille (directrice des soins RI-RPA) et stephanie (directrice RH) au bureau chef, josee (directrice générale, Bellagio), gwladys (horaires), esther (chef d’unité de soins), johanne (agente administrative), valerie (coordonnatrice), mohamed (employé), robert (chef de la maintenance), carma (agence Carma Santé), simon (employé d’agence), admin (plateforme). Mot de passe : ${DEMO_PASSWORD}`);
 process.exit(0);

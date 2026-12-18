@@ -22,6 +22,7 @@ import { trainRoutes, trainData, canOpenFile } from './training.js';
 import { seedSchedDemo } from './seed-sched.js';
 import { seedRepartDemo } from './seed-repart.js';
 import { seedOrgDemo } from './seed-org.js';
+import { renameDemoUsers } from './demo-rename.js';
 import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
 
@@ -1109,7 +1110,8 @@ if ((await getSettings()).demo && await seedHrMore()) console.log('Démo : feuil
 if ((await getSettings()).demo && await seedAnnDemo()) console.log('Démo : annonces de la directrice ajoutées.');
 if ((await getSettings()).demo && await seedSchedDemo()) console.log('Démo : horaire, capsules de formation et dossiers d’embauche ajoutés.');
 if ((await getSettings()).demo && await seedRepartDemo()) console.log('Démo : feuille de répartition ajoutée.');
-if ((await getSettings()).demo && await seedOrgDemo()) console.log('Démo : siège social (diane, francois) et chefs de section (stephanie, robert) ajoutés.');
+if ((await getSettings()).demo && await seedOrgDemo()) console.log('Démo : siège social et chefs de section ajoutés.');
+if ((await getSettings()).demo && await renameDemoUsers()) console.log('Démo : comptes renommés (camille, stephanie, josee, gwladys, esther, johanne, valerie, mohamed, carma, simon).');
 if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
 await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));

@@ -229,7 +229,7 @@ async function dispo(residence, sector, color) {
   D.band('INFORMATION SUR L’EMPLOYÉ(E)', 30, y, 340); D.band('SECTEUR', 378, y, 204);
   y += 30;
   D.text('Vous devez cocher un seul secteur par feuille de disponibilité', 110, y, 8.5, D.it);
-  D.check(380, y - 8.5, 'RPA - RI', 'sec_rpa', { src: 'f:secteur', match: 'RPA - RI' });
+  D.check(380, y - 8.5, 'RI-RPA', 'sec_rpa', { src: 'f:secteur', match: 'RI-RPA' });
   D.check(470, y - 8.5, 'CHSLD', 'sec_chsld', { src: 'f:secteur', match: 'CHSLD' });
   y += 8;
   const R = 17, top = y;
@@ -424,7 +424,7 @@ async function echange(residence) {
 export async function hrForm(type, residence, logo) {
   const D = type === 'verte' ? await verte(residence) : type === 'jaune' ? await jaune(residence)
     : type === 'paie' ? await paie(residence) : type === 'echange' ? await echange(residence)
-    : type === 'dispo_chsld' ? await dispo(residence, 'CHSLD', 'saumon') : await dispo(residence, 'RPA - RI', 'orange');
+    : type === 'dispo_chsld' ? await dispo(residence, 'CHSLD', 'saumon') : await dispo(residence, 'RI-RPA', 'orange');
   if (D.name) {
     const [name, x, y, size] = D.name;
     // the logo box: from the top band down to the line under the header (y = baseline of the name, from the top)

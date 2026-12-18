@@ -187,11 +187,11 @@ export async function seedRepartDemo() {
     for (const s of shifts) if (s.date === date && s.status !== 'absent' && (past || (date === day(0) && s.quart === 'jour' && s.userId !== 'u-r1'))) d.sig[s.id] = { at: s.quart === 'jour' ? at(n, 6, 48 + (s.id.charCodeAt(0) % 11)) : s.quart === 'soir' ? at(n, 14, 47 + (s.id.charCodeAt(0) % 12)) : at(n, 22, 45 + (s.id.charCodeAt(0) % 14)), by: E[s.userId]?.name || '' };
     if (date === day(0)) {
       const helper = all.find(x => x.hr?.poste === 'PAB' && !shifts.some(s => s.userId === x.id && s.date === date) && !slotOf[x.id]);
-      d.ajouts = [{ id: 'aj-1', sec: 'jour', name: helper?.name || 'Ajout interne', userId: '', shiftId: '', heures: '6 h 30 – 14 h 30', poste: 'AJOUT-PAB 3 - RPA', siAgence: false, motifs: ['acc_ri'], rehaus: 'interne', agency: '', at: at(-1, 15), by: hor?.name || '' },
+      d.ajouts = [{ id: 'aj-1', sec: 'jour', name: helper?.name || 'Ajout interne', userId: '', shiftId: '', heures: '6 h 30 – 14 h 30', poste: 'AJOUT-PAB 3 - RI-RPA', siAgence: false, motifs: ['acc_ri'], rehaus: 'interne', agency: '', at: at(-1, 15), by: hor?.name || '' },
         { id: 'aj-2', sec: 'soir', name: ag[0]?.name || 'Remplaçant agence', userId: '', shiftId: '', heures: '14 h 30 – 22 h', poste: '1/1 ch. 412', siAgence: true, motifs: ['acc_chsld'], rehaus: 'agence', agency: ag[0]?.aname || '', at: at(-1, 15, 20), by: hor?.name || '' },
         { id: 'aj-3', sec: 'gen', name: 'Stagiaire cuisine', userId: '', shiftId: '', heures: '8 h – 12 h', poste: 'Cuisine, avec la technicienne', siAgence: false, motifs: ['orientation'], rehaus: '', agency: '', at: at(-2, 9), by: hor?.name || '' }];
       if (helper) {
-        const s = put(helper.id, date, null, { quart: 'jour', kind: 'ajout', note: 'AJOUT-PAB 3 - RPA' });
+        const s = put(helper.id, date, null, { quart: 'jour', kind: 'ajout', note: 'AJOUT-PAB 3 - RI-RPA' });
         await query(`insert into shifts (id, residence_id, user_id, date, quart, tasks, status, created_by, updated_by, created_at, updated_at, kind, note) values ($1,$2,$3,$4,'jour','[]','prevu',$5,$5,$6,$6,'ajout',$7)`, [s.id, RID, s.userId, date, hor?.id || null, at(-1, 15), s.note]);
         Object.assign(d.ajouts[0], { userId: helper.id, shiftId: s.id });
       }

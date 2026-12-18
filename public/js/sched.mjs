@@ -178,7 +178,9 @@ export function coverage(date, quart, shifts, posteOf, rules) {
 export const SECS = ['jour', 'soir', 'nuit', 'gen']; // the four sheets: Soins jour, soir, nuit, then the general one (orange)
 export const MOTIFS = ['acc_ri', 'acc_chsld', 'formation', 'orientation', 'urgence'];
 const S_ = (id, sec, quart, service, etage, postes, serv, secteur, more = {}) => ({ id, sec, quart, service, etage, postes, serv, secteur, when: 'all', opt: false, tasks: /loi 90/i.test(etage) ? ['meds'] : [], ...more });
-const pab = (q, i, service, etage, sect) => S_(`${q[0]}-${service.replace(/[^a-z0-9]/gi, '').toLowerCase()}-${i}`, 'soins', q, service, etage, /loi 90/i.test(etage) ? ['Loi 90'] : ['PAB', 'Loi 90'], 'Soins', sect);
+// RI and RPA are one section (user, 2026-12-18): the posts read « PAB RI-RPA (floor) »; the ids keep the old labels so saved sheets still match
+export const riRpa = v => String(v || '').replace(/\bPAB-(?:RI|RPA)\b/g, 'PAB RI-RPA').replace(/(\s-\s)RPA\b/g, '$1RI-RPA');
+const pab = (q, i, service, etage, sect) => S_(`${q[0]}-${service.replace(/[^a-z0-9]/gi, '').toLowerCase()}-${i}`, 'soins', q, riRpa(service), etage, /loi 90/i.test(etage) ? ['Loi 90'] : ['PAB', 'Loi 90'], 'Soins', sect);
 const gen = (id, service, quart, serv, more = {}) => S_('g-' + id, 'gen', quart, service, '', [], serv, '', more);
 export const DEFAULT_SLOTS = [
   S_('j-dsi', 'soins', 'jour', 'DSI', '', [], 'Soins', '', { opt: true, when: 'sem' }),
@@ -235,7 +237,7 @@ export function slotsOf(list) {
     const id = s80(x.id, 40).replace(/[^a-z0-9_-]/gi, '') || 'x' + out.length;
     if (seen.has(id)) continue;
     seen.add(id);
-    out.push({ id, sec: x.sec === 'gen' ? 'gen' : 'soins', quart: QUARTS.includes(x.quart) ? x.quart : 'jour', service: s80(x.service) || '—', etage: s80(x.etage, 40),
+    out.push({ id, sec: x.sec === 'gen' ? 'gen' : 'soins', quart: QUARTS.includes(x.quart) ? x.quart : 'jour', service: riRpa(s80(x.service)) || '—', etage: s80(x.etage, 40),
       postes: Array.isArray(x.postes) ? x.postes.map(p => s80(p, 30)).filter(Boolean).slice(0, 6) : [], serv: s80(x.serv, 40), secteur: ['RPA', 'CHSLD'].includes(x.secteur) ? x.secteur : '',
       when: ['fds', 'sem'].includes(x.when) ? x.when : 'all', opt: x.opt === true, tasks: Array.isArray(x.tasks) ? x.tasks.filter(t => TASKS.includes(t)) : [] });
   }

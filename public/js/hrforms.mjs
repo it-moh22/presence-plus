@@ -7,7 +7,7 @@
 //               then the director authorizes it and signs.
 //   echange     Feuille mauve, F1B : demande d'échange de quart. Employee picks a colleague with the same job (a PAB swaps with a PAB);
 //               that colleague accepts and signs, then the scheduling agent approves or refuses it (with reasons), signs and records it.
-//   dispo_rpa   Feuille orange, F9 : disponibilités, secteur RPA-RI.  Employee fills it in from their account settings,
+//   dispo_rpa   Feuille orange, F9 : disponibilités, secteur RI-RPA.  Employee fills it in from their account settings,
 //   dispo_chsld Feuille orange, F9 : disponibilités, secteur CHSLD.   the scheduling agent receives it and initials it.
 // Values live in doc.vals under the field ids below. The same ids are the boxes of the generated PDF (server/hr-pdf.js).
 
@@ -234,7 +234,7 @@ const dispo = (sector, color) => ({
     ] },
   ],
 });
-TYPES.dispo_rpa = dispo('RPA - RI', 'orange');
+TYPES.dispo_rpa = dispo('RI-RPA', 'orange');
 TYPES.dispo_chsld = dispo('CHSLD', 'saumon');
 
 export const KINDS = Object.keys(TYPES);
