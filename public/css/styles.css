@@ -1505,8 +1505,8 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
     box-shadow: inset -1px 0 0 rgba(255, 255, 255, .06);
   }
   .top .row1 { display: contents }
-  .top .brand { grid-area: brand; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 0 6px; white-space: normal }
-  .top .brand .logo { grid-row: span 2 }
+  .top .brand { grid-area: brand; display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: center; padding: 0 6px; white-space: normal; line-height: 1.2 }
+  .top .brand .logo { grid-row: 1; width: 22px; height: 26px; margin-left: -2px }
   .top .brand .res { grid-column: 2; font-size: .8125rem; font-weight: 500; line-height: 1.25; white-space: normal }
   .top .brand .res .sep { display: none }
   .top .bell { grid-area: bell; align-self: center; width: 38px; height: 38px; min-height: 38px }
