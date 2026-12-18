@@ -227,21 +227,32 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px max(4vw, 16px) calc(48px
 .kpi.hi span { color: inherit; opacity: .85 }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .8125rem; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, currentColor 13%, transparent) }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
-.chip.solid, .chip:where([class*="st-"]) { font-weight: 700; color: #fff; letter-spacing: .01em }
-.chip.solid::before, .chip:where([class*="st-"])::before { background: currentColor; opacity: .9 }
+.chip.solid { font-weight: 700; color: #fff; letter-spacing: .01em }
+.chip.solid::before { background: currentColor; opacity: .9 }
+/* Status tags: a soft tint of the status colour, its text in a deeper shade of the same hue and a full-strength dot.
+   Each status keeps its own colour, but the tag reads as a label, not a button. */
+.chip:where([class*="st-"]) {
+  --sc: var(--mute);
+  background: color-mix(in srgb, var(--sc) 14%, var(--panel));
+  color: var(--sct, light-dark(color-mix(in srgb, var(--sc) 74%, #000), color-mix(in srgb, var(--sc) 55%, #fff)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc) 26%, transparent);
+  font-weight: 600; letter-spacing: .005em; padding: 3px 10px 3px 9px
+}
+.chip:where([class*="st-"])::before { background: var(--sc); opacity: 1 }
+.sdot[class*="st-"] { background: var(--sc) }
 /* Sheets: coordinator → director → agency → final */
-.st-a_confirmer { background: var(--sBlue) }
-.st-a_verifier { background: var(--sVio) }
-.st-approuve { background: var(--sGrn) }
-.st-valide { background: var(--sTeal) }
-.st-retourne { background: var(--sRed) }
+.st-a_confirmer { --sc: var(--sBlue) }
+.st-a_verifier { --sc: var(--sVio) }
+.st-approuve { --sc: var(--sGrn) }
+.st-valide { --sc: var(--sTeal) }
+.st-retourne { --sc: var(--sRed) }
 /* Invoices: draft → director checks → fix → approved → paid */
 .ist-brouillon { background: color-mix(in srgb, var(--mute) 16%, transparent); color: var(--ink) }
 .ist-brouillon::before { background: var(--mute) }
-.ist-envoyee { background: var(--sVio) }
-.ist-a_corriger { background: var(--sRed) }
-.ist-approuvee { background: var(--sGrn) }
-.ist-payee { background: var(--sTeal) }
+.ist-envoyee { --sc: var(--sVio) }
+.ist-a_corriger { --sc: var(--sRed) }
+.ist-approuvee { --sc: var(--sGrn) }
+.ist-payee { --sc: var(--sTeal) }
 table { width: 100%; border-collapse: collapse; font-size: .9375rem }
 th { text-align: left; font-size: .8125rem; color: var(--mute); font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--line) }
 td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle }
@@ -1018,20 +1029,20 @@ main.rv { max-width: 1360px }
 
 /* ---------- internal HR forms (feuille verte, jaune, orange) ---------- */
 /* Internal HR forms: one color per step */
-.hst-a_accepter { background: var(--sLime); color: var(--sLimeInk) }
-.hst-a_signer_sup { background: var(--sBlue) }
-.hst-a_valider { background: var(--sOra) }
-.hst-a_traiter { background: var(--sYel); color: var(--sYelInk) }
-.hst-a_signer_dir { background: var(--sVio) }
-.hst-a_classer { background: var(--sMag) }
-.hst-a_recevoir { background: var(--sCyan); color: var(--sCyanInk) }
-.hst-traite { background: var(--sTeal) }
-.hst-recu { background: var(--sGrn) }
-.hst-classe { background: var(--sSlate) }
-.hst-retourne { background: var(--sRed) }
-.hst-e_valide { background: var(--sGrn) }
-.hst-e_refuse { background: var(--sRed) }
-.hst-e_attente { background: var(--sYel); color: var(--sYelInk) }
+.hst-a_accepter { --sc: var(--sLime); --sct: light-dark(var(--sLimeInk), var(--sLime)) }
+.hst-a_signer_sup { --sc: var(--sBlue) }
+.hst-a_valider { --sc: var(--sOra) }
+.hst-a_traiter { --sc: var(--sYel); --sct: light-dark(var(--sYelInk), var(--sYel)) }
+.hst-a_signer_dir { --sc: var(--sVio) }
+.hst-a_classer { --sc: var(--sMag) }
+.hst-a_recevoir { --sc: var(--sCyan); --sct: light-dark(var(--sCyanInk), var(--sCyan)) }
+.hst-traite { --sc: var(--sTeal) }
+.hst-recu { --sc: var(--sGrn) }
+.hst-classe { --sc: var(--sSlate) }
+.hst-retourne { --sc: var(--sRed) }
+.hst-e_valide { --sc: var(--sGrn) }
+.hst-e_refuse { --sc: var(--sRed) }
+.hst-e_attente { --sc: var(--sYel); --sct: light-dark(var(--sYelInk), var(--sYel)) }
 .hrsw { display: inline-grid; place-items: center; width: 44px; height: 52px; border-radius: 10px; font-weight: 800; font-size: .8125rem; letter-spacing: .02em; flex: none;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); vertical-align: middle }
 h1 .hrsw { width: 34px; height: 40px; font-size: .75rem; margin-right: 6px; position: relative; top: -3px }
