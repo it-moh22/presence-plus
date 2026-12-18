@@ -186,6 +186,37 @@ export function repartRoutes(app, h) {
   const stamp = u => ({ at: new Date().toISOString(), by: u.name });
   const yes = v => v === true;
 
+  // a new répartition from another day: POST /api/repart/:date/copy { from, resp }. Each post gets the employee who held it
+  // that day, but only when the post is still free, the person has nothing else that day and every check passes; the
+  // others are left empty (red on the sheet) with the reason, so the agente places them herself.
+  app.post('/api/repart/:date/copy', auth, need(...SCHED_EDIT), wrap(async (req, res) => {
+    const u = req.user, rid = u.residence_id, date = req.params.date, from = req.body?.from;
+    if (!isDate(date) || !isDate(from) || from === date) throw bad();
+    const slots = await slotsFor(rid);
+    const src = (await query(`select * from shifts where residence_id = $1 and date = $2 and kind = 'reg' and coalesce(slot, '') <> ''`, [rid, from])).rows.map(shiftOut);
+    const day = (await query('select * from shifts where residence_id = $1 and date = $2', [rid, date])).rows.map(shiftOut);
+    const made = [], skipped = [];
+    for (const sl of slots) {
+      const x = src.find(s => s.slot === sl.id); if (!x) continue;
+      const emp = (await query('select * from users where id = $1', [x.userId])).rows[0];
+      const why = (code, checks) => skipped.push({ slot: sl.id, name: emp?.name || '', code, checks: (checks || []).filter(c => c.level !== 'ok').slice(0, 3) });
+      if (!emp || emp.role !== 'employe' || emp.residence_id !== rid) { why('gone'); continue; }
+      if (day.some(s => s.slot === sl.id && s.kind === 'reg')) { why('taken'); continue; }
+      if (day.some(s => s.userId === emp.id)) { why('busy'); continue; }
+      const sh = { id: id(), userId: emp.id, date, quart: sl.quart, tasks: x.tasks?.length ? x.tasks : sl.tasks || [], status: 'prevu' };
+      try { await enforce(emp, sh, {}); } catch (e) { if (!e.code?.startsWith('shift_')) throw e; why(e.code, e.extra?.checks); continue; }
+      await query(`insert into shifts (id, residence_id, user_id, date, quart, tasks, created_by, updated_by, slot, kind) values ($1,$2,$3,$4,$5,$6,$7,$7,$8,'reg')`,
+        [sh.id, rid, emp.id, date, sh.quart, JSON.stringify(sh.tasks), u.id, sl.id]);
+      day.push({ ...sh, slot: sl.id, kind: 'reg' }); made.push(sl.id);
+    }
+    if (req.body?.resp === true) {
+      const s0 = await loadRp(rid, from), d = await loadRp(rid, date);
+      if (s0.resp) { d.resp = { ...s0.resp, ...Object.fromEntries(Object.entries(d.resp || {}).filter(([, v]) => v)) }; await saveRp(rid, date, d, u.id); }
+    }
+    await logAct(u, 'repart', { type: 'residence', id: rid, meta: { date, op: 'copy', from, made: made.length } }, null, { notify: false });
+    res.json({ ok: true, made: made.length, skipped });
+  }));
+
   // one change to the day's sheet: PUT /api/repart/:date { op, ... }
   app.put('/api/repart/:date', auth, need(...SCHED_EDIT), wrap(async (req, res) => {
     const u = req.user, rid = u.residence_id, date = req.params.date, b = req.body || {};
