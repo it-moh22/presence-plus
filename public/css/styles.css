@@ -1590,9 +1590,10 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
   :root[data-sb=min] .tabs button .lbl { display: none }
   :root[data-sb=min] .tabs button svg { width: 22px; height: 22px }
   :root[data-sb=min] .tabs .n { position: absolute; top: 3px; right: 6px; min-width: 18px; height: 18px; line-height: 18px; font-size: .6875rem; padding: 0 5px }
-  :root[data-sb=min] .top .who { justify-content: center; padding: 10px 0; border-radius: 12px }
+  :root[data-sb=min] .top .who { justify-content: center; padding: 12px 0 8px; margin-top: 6px; border-radius: 0; border-top: 1px solid rgba(255, 255, 255, .10); background: none }
+  :root[data-sb=min] .top .who:hover .av { background: rgba(255, 255, 255, .26) }
   :root[data-sb=min] .top .who .wt { display: none }
-  :root[data-sb=min] .top > .row1 > .btn[data-act=lang] { justify-self: center; margin: 4px 0 0; padding: 4px 10px }
+  :root[data-sb=min] .top > .row1 > .btn[data-act=lang] { grid-area: lang; justify-self: center; margin: 4px 0 0; padding: 4px 10px }
   :root[data-sb=min] .top .lng-l { display: none }
   :root[data-sb=min] .top .lng-s { display: inline }
 }
@@ -1606,7 +1607,7 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
   .top .sbout { display: inline-flex; grid-area: foot; justify-self: end; gap: 7px; min-height: 32px; padding: 4px 12px; margin: 4px 6px 0 0; font-size: .8125rem; background: transparent; color: #ffb4b8 }
   .top .sbout svg { width: 17px; height: 17px }
   .top .sbout:hover { background: rgba(255, 90, 100, .16); color: #fff }
-  :root[data-sb=min] .top .sbout { justify-self: center; margin: 2px 0 0; padding: 6px 10px }
+  :root[data-sb=min] .top .sbout { grid-area: out; justify-self: center; margin: 2px 0 0; padding: 6px 10px }
   :root[data-sb=min] .top .sbout span { display: none }
 }
 
