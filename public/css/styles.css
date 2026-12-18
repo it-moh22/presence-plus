@@ -1626,3 +1626,6 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
   .fdlg.formdlg.anim { animation: up .28s var(--ease) }
 }
 @media (prefers-reduced-motion: reduce) { .fdlg.formdlg.anim { animation: fade .15s ease } }
+/* internal documents: the type filter sits above "À faire" and filters both lists; the red count is what is waiting in that type */
+.chipbar.hrtypes { margin: 2px 0 6px }
+.chipbar .tdn { display: inline-block; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: #ff3b30; color: #fff; font-size: .6875rem; line-height: 18px; text-align: center; font-weight: 700; vertical-align: 1px }
