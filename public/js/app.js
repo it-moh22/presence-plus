@@ -269,7 +269,7 @@ const fh=n=>(Math.round(n*100)/100).toLocaleString(loc(),{maximumFractionDigits:
 const fdate=s=>s?pd(s).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'';
 const fdt=s=>{try{return new Date(s).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const byId=(c,id)=>S.data[c].find(x=>x.id===id);
-const uname=id=>byId('users',id)?.name||'—';
+const uname=id=>byId('users',id)?.name||S.sched?.board?.names?.[id]||'—';
 const agname=id=>byId('agencies',id)?.name||'—';
 const resName=id=>byId('residences',id)?.name||'—';
 // the job list: the residence's for its staff; for agency people, every job of the residences they work with
@@ -1979,7 +1979,7 @@ const fmtH=h=>(Math.round(h*10)/10).toLocaleString(loc())+' h';
 const chkList=list=>list.length?`<ul class="cklist">${list.map(c=>`<li class="ck-${c.level}">${ic(c.level==='block'?'lock':'alert')}<span><b>${esc(t(c.level==='block'?'ckBlock':'ckWarn'))}</b> ${esc(chkTxt(c))}</span></li>`).join('')}</ul>`:`<p class="ckok">${ic('check')}${esc(t('ckOk'))}</p>`;
 
 /* the scheduling agent's week grid */
-function vHoraire(m,u){if(hLocked())return vHLocked(m,u);if(u.role==='employe')return vMyShifts(m,u);if((S.hmode||'rep')==='rep')return vRepart(m,u);
+function vHoraire(m,u){if(hLocked())return vHLocked(m,u);if(u.role==='employe')return S.hmode==='rep'&&sched().board?vRepart(m,u):vMyShifts(m,u);if((S.hmode||'rep')==='rep')return vRepart(m,u);
  const o=S.hor=S.hor||{start:SC.weekStart(today()),poste:''};const days=[...Array(7)].map((_,i)=>SC.addDays(o.start,i));const sc=sched(),R=sc.rules,can=sc.canEdit;
  const emps=empsOf(u),leaves=SC.leavesFrom(hrDocs());const sh=sc.shifts.filter(s=>s.date>=days[0]&&s.date<=days[6]);
  const postes=[...new Set([...Object.values(R.ratios).flatMap(r=>Object.keys(r)),...emps.map(e=>e.hr?.poste||e.poste).filter(Boolean)])];
@@ -2088,7 +2088,8 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id==='fShift'
    (availability from the feuille orange, leave, hiring file, training, hours and rest checked); the agency columns,
    the temporary additions and the CNESST assignments are kept as on paper. ---------- */
 const slotsAll=()=>sched().slots||SC.DEFAULT_SLOTS;
-const rpOf=d=>sched().repart?.[d]||{};
+const rpS=()=>me()?.role==='employe'?(sched().board||{shifts:[],repart:{},names:{}}):sched();
+const rpOf=d=>rpS().repart?.[d]||{};
 const nowSec=()=>{const h=new Date().getHours();return h>=7&&h<15?'jour':h>=15&&h<23?'soir':'nuit'};
 const secL=s=>s==='gen'?t('rpGen'):t('rpSoins')+' · '+qL(s);
 const shortName=n=>{const p=String(n||'').trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':String(n||'')};
@@ -2098,14 +2099,14 @@ const slotLbl=sl=>sl.service+(sl.etage?' · '+sl.etage:'');
 // which agency employees can hold the post (by their profession)
 const profFits=(sl,p)=>{p=String(p||'');if(sl.postes.some(x=>x==='PAB'||x==='Loi 90'))return/PAB|bénéficiaires/i.test(p);if(sl.postes.includes('Inf. Aux.'))return/auxiliaire/i.test(p);if(sl.postes.some(x=>x==='Inf.'||x==='Coord.'))return/^infirmi/i.test(p)&&!/auxiliaire/i.test(p);
  return sl.serv==='Serv. alimentaire'?/cuisin|aide/i.test(p):sl.serv==='Ménage'||sl.serv==='Buanderie'?/entretien|ménag|aide/i.test(p):false};
-function rpSecCount(sec,date){let n=0;for(const sl of slotsAll())if(SC.secOf(sl)===sec){const st=SC.slotState(sl,date,sched().shifts,rpOf(date)).state;if(st==='open'||st==='absent')n++}return n}
+function rpSecCount(sec,date){let n=0;for(const sl of slotsAll())if(SC.secOf(sl)===sec){const st=SC.slotState(sl,date,rpS().shifts,rpOf(date)).state;if(st==='open'||st==='absent')n++}return n}
 function recChips(sl,date,kind,u,n=3){const r=SC.recommend(sl,date,empsOf(u),shCtx,hrDocs()).filter(x=>!x.b).slice(0,n);
  return`<span class="rprec">${r.map(x=>`<button class="rpc${x.w?' w':''} av-${x.av.a||'x'}" data-act="rppick" data-s="${esc(sl.id)}" data-d="${date}" data-k="${kind}" data-u="${esc(x.e.id)}" title="${esc(x.ck.length?x.ck.map(chkTxt).join(' · '):t('ckOk'))}"><b>${esc(x.e.name)}</b><span>${esc(avL(x.av))}${x.av.ts?' · '+esc(t('av_tsS')):''} · ${esc(fmtH(SC.weekHours(x.e.id,date,sched().shifts)))}${x.w?' · '+esc(t('ckWarnS')):''}</span></button>`).join('')}${r.length?'':`<span class="small mute">${esc(t('rpNobody'))}</span>`}</span>`}
 // what holds a post: the regular employee, then whoever replaces them
 function rpHolder(st){if(st.repl)return{name:uname(st.repl.userId),how:t('rpHowInt'),cls:'int',id:st.repl.id};if(st.ag)return{name:st.ag.name,how:(st.ag.agency?st.ag.agency+' · ':'')+t(st.ag.plan==='np'?'rpAgNPL':'rpAgPL'),cls:'ag',ag:1};return null}
 const rpState=(st,sl)=>st.state==='ok'?(st.repl||st.ag?['rep',t('rpStRep')]:['ok',t('rpStOk')]):st.state==='off'?['off',sl.opt?t('rpStMgr'):t(sl.when==='fds'?'rpStFds':'rpStSem')]:st.state==='cont'?['cont',t('rpCont')]:st.state==='absent'?['abs',t('rpStAbs')]:['open',t('rpOpen')];
-function rpRow(sl,date,rp,can){const st=SC.slotState(sl,date,sched().shifts,rp),[sk,sl2]=rpState(st,sl),h=rpHolder(st),reg=st.reg;
- const emp=reg?`<button class="rpn${reg.status==='absent'?' abs':''}" ${can?`data-act="hedit" data-id="${esc(reg.id)}"`:'data-act="hnone"'}>${esc(uname(reg.userId))}</button>${reg.status==='absent'?`<span class="rpwhy">${esc(t('abs_'+(reg.absence||'maladie')))}${reg.note?' · '+esc(reg.note):''}</span>`:''}`:'<span class="rpnone">—</span>';
+function rpRow(sl,date,rp,can){const st=SC.slotState(sl,date,rpS().shifts,rp),[sk,sl2]=rpState(st,sl),h=rpHolder(st),reg=st.reg;
+ const emp=reg?`<button class="rpn${reg.status==='absent'?' abs':''}" ${can?`data-act="hedit" data-id="${esc(reg.id)}"`:'data-act="hnone"'}>${esc(uname(reg.userId))}</button>${reg.status==='absent'?`<span class="rpwhy">${esc(t('abs_'+('absence' in reg?reg.absence||'maladie':'absence')))}${reg.note?' · '+esc(reg.note):''}</span>`:''}`:'<span class="rpnone">—</span>';
  const rep=h?`<button class="rpn" ${can?(h.ag?`data-act="rpag" data-s="${esc(sl.id)}" data-d="${date}"`:`data-act="hedit" data-id="${esc(h.id)}"`):'data-act="hnone"'}>${esc(h.name)}</button><span class="rphow ${h.cls}">${esc(h.how)}</span>`:'';
  return`<tr class="rp-${sk}${sl.when==='fds'?' rp-fds':''}" id="rp-${esc(sl.id)}"><td class="rpst"><span class="rpstat ${sk}">${esc(sl2)}</span></td>
  <th scope="row" class="rps"><span class="rpsv">${esc(sl.service)}</span>${sl.etage||sl.sec==='gen'?`<span class="rpet">${esc([sl.sec==='gen'?(sl.when==='fds'?'FDS':qL(sl.quart)):'',sl.etage].filter(Boolean).join(' · '))}</span>`:''}</th>
@@ -2115,35 +2116,82 @@ function rpRow(sl,date,rp,can){const st=SC.slotState(sl,date,sched().shifts,rp),
 function rpTodo(sl,date,rp,can,u){const st=SC.slotState(sl,date,sched().shifts,rp),reg=st.reg,fut=date>=today();
  return`<li class="rptd"><div class="rptd-h"><span class="rpstat ${st.state==='absent'?'abs':'open'}">${esc(st.state==='absent'?t('rpStAbs'):t('rpOpen'))}</span><b>${esc(slotLbl(sl))}</b>${reg?`<span class="rpwhy">${esc(t('rpReplaces').replace('{n}',uname(reg.userId)))} · ${esc(t('abs_'+(reg.absence||'maladie')))}${reg.note?' · '+esc(reg.note):''}</span>`:''}</div>
  ${can&&fut?`<div class="rptd-b">${recChips(sl,date,reg?'repl':'reg',u)}<span class="rptd-a"><button class="btn s plain" data-act="rprecs" data-s="${esc(sl.id)}" data-d="${date}" data-k="${reg?'repl':'reg'}">${esc(t('rpMore'))}</button><button class="btn s plain rpagb" data-act="rpag" data-s="${esc(sl.id)}" data-d="${date}">${esc(t('rpAgency'))}</button><button class="btn s plain" data-act="rpcont" data-s="${esc(sl.id)}" data-d="${date}" data-v="1">${esc(t('rpLeave'))}</button></span></div>`:''}</li>`}
-function vRepart(m,u){const td=today();const o=S.rp=S.rp||{date:td,sec:nowSec()};const date=o.date,sec=o.sec,rp=rpOf(date),sc=sched(),can=sc.canEdit;
+// the sheet as one person sees it: the agente aux horaires builds it (Excel-like grid on a computer), everyone else of the
+// residence reads it; employees get the read-only copy the server prepares for them (sched().board)
+const rpWide=matchMedia('(min-width: 1000px)');rpWide.addEventListener('change',()=>{if(document.querySelector('.rphead'))render()});
+function rpHead(u,date,sec,can,sum){const td=today(),emp=u.role==='employe',min=localStorage.getItem('pp-rpmin')==='1',b=rpS();
+ const lo=emp?b.from:null,hi=emp?b.to:null;
+ return`<div class="rphead${min?' min':''}"><div class="rph-t"><h1>${esc(t('rpSheet'))} <span class="rpsecname${sec==='gen'?' gen':''}">${esc(secL(sec))}</span>${min?`<span class="rph-d">${esc(fdLong(date))}</span>`:''}</h1>${min?'':`<p class="sub">${esc(S.settings?.name||'')} · ${esc(fdLong(date))}${date===td?' · '+esc(t('hToday')):''}${sum?' · '+esc(sum):''}</p>`}</div>
+ <div class="rpnav"><div class="seg wkseg"><button data-act="rpday" data-v="-1" aria-label="${esc(t('rpPrev'))}"${lo&&date<=lo?' disabled':''}>${ic('prev')}</button><button data-act="rpday" data-v="0">${esc(t('hToday'))}</button><button data-act="rpday" data-v="1" aria-label="${esc(t('rpNext'))}"${hi&&date>=hi?' disabled':''}>${ic('next')}</button></div><input type="date" id="rpDate" value="${date}"${lo?` min="${lo}" max="${hi}"`:''} aria-label="${esc(t('rpDate'))}">
+ ${can?`<button class="btn s rpp1" data-act="rpprint" data-v="${sec}">${ic('print')}${esc(t('rpPrint'))}</button><button class="btn s p" data-act="rpprint" data-v="all">${ic('print')}${esc(t('rpPrintAll'))}</button>`:''}
+ ${emp?`<div class="seg"><button data-act="hmode" data-v="mine" aria-pressed="false">${esc(t('myShifts'))}</button><button data-act="hmode" data-v="rep" aria-pressed="true">${esc(t('rpSheet'))}</button></div>`
+  :`<div class="seg"><button data-act="hmode" data-v="rep" aria-pressed="true">${esc(t('rpSheet'))}</button><button data-act="hmode" data-v="week" aria-pressed="false">${esc(t('rpWeek'))}</button></div>`}${can&&!min?`<button class="btn s" data-act="hsrules">${ic('sliders')}${esc(t('hRules'))}</button>`:''}
+ <button class="iconbtn rpfold" data-act="rpfold" aria-expanded="${!min}" title="${esc(t(min?'rpUnfold':'rpFold'))}" aria-label="${esc(t(min?'rpUnfold':'rpFold'))}">${ic(min?'down':'up')}</button></div></div>`}
+function rpTabs(date){return`<div class="rptabs" role="tablist">${SC.SECS.map(s=>{const n=rpSecCount(s,date);return`<button role="tab" class="rptab${s==='gen'?' gen':''}" data-act="rpsec" data-v="${s}" aria-selected="${s===S.rp.sec}"><span>${esc(secL(s))}</span>${n?`<b class="rpn-b" aria-label="${esc(t('rpToFill').replace('{n}',n))}">${n}</b>`:`<span class="rpok" aria-label="${esc(t('rpAllHeld'))}">${ic('check')}</span>`}</button>`}).join('')}</div>`}
+// one line of the agente's grid: the same columns as her Excel sheet, each cell clickable, the best person to call in every empty one
+function rpXlRow(sl,i,date,rp,u){const st=SC.slotState(sl,date,rpS().shifts,rp),reg=st.reg,gen=sl.sec==='gen',fut=date>=today(),off=st.state==='off',S_=esc(sl.id);
+ const sug=k=>{if(!fut)return'';const x=SC.recommend(sl,date,empsOf(u),shCtx,hrDocs()).find(y=>!y.b);return x?`<button class="xsug av-${x.av.a||'x'}" data-act="rppick" data-s="${S_}" data-d="${date}" data-k="${k}" data-u="${esc(x.e.id)}" title="${esc(avL(x.av)+' · '+fmtH(SC.weekHours(x.e.id,date,rpS().shifts)))}">${esc(shortName(x.e.name))}</button>`:''};
+ const ask=(k,l)=>`<div class="xfill"><button class="xadd" data-act="rprecs" data-s="${S_}" data-d="${date}" data-k="${k}">${esc(l)} ${ic('chev')}</button>${sug(k)}</div>`;
+ const emp=off?`<span class="xoff">${esc(rpState(st,sl)[1])}</span>`:reg?`<button class="xc${reg.status==='absent'?' abs':''}" data-act="hedit" data-id="${esc(reg.id)}">${esc(uname(reg.userId))}</button>${reg.status==='absent'?`<span class="xwhy">${esc(t('abs_'+(reg.absence||'maladie')))}${reg.note?' · '+esc(reg.note):''}</span>`:''}`
+  :st.cont?`<span class="xoff">${esc(t('rpCont'))}</span>`:st.ag?'':ask('reg',t('rpOpen'));
+ const needRep=reg&&reg.status==='absent'&&!st.repl&&!st.ag&&!st.cont;
+ const rep=st.repl?`<button class="xc" data-act="hedit" data-id="${esc(st.repl.id)}">${esc(uname(st.repl.userId))}</button>`:needRep?ask('repl',t('rpReplace')):'';
+ const red=(!off&&!st.cont&&!reg&&!st.ag)||needRep;
+ const box=p=>`<button class="xbox${st.ag?.plan===p?' on':''}" data-act="rpag" data-s="${S_}" data-d="${date}" data-p="${p}" aria-pressed="${st.ag?.plan===p}" aria-label="${esc(t(p==='p'?'rpAgPL':'rpAgNPL')+' · '+slotLbl(sl))}"${off?' disabled':''}>${st.ag?.plan===p?ic('check'):''}</button>`;
+ const agc=v=>st.ag?`<button class="xc" data-act="rpag" data-s="${S_}" data-d="${date}">${esc(v||'')}</button>`:off?'':`<button class="xc xghost" data-act="rpag" data-s="${S_}" data-d="${date}" aria-label="${esc(t('rpAgency')+' · '+slotLbl(sl))}">+</button>`;
+ return`<tr class="${off?'x-off':''}${red?' x-red':''}" id="rp-${S_}"><td class="rn">${i+1}</td><td class="xsv${sl.when==='fds'?' red':''}">${esc(sl.service)}</td><td class="xq ${gen?(sl.when==='fds'?'fds':'g '+sl.quart):sl.quart}">${esc(gen&&sl.when==='fds'?'FDS':qL(sl.quart))}</td><td class="xet">${esc(sl.etage||'')}</td>
+ <td class="xemp">${emp}</td><td class="xcb">${sl.opt?'':`<input type="checkbox" class="rpchk" data-act="rpcont" data-s="${S_}" data-d="${date}"${st.cont?' checked':''} aria-label="${esc(t('rpCont')+' · '+slotLbl(sl))}">`}</td>
+ <td class="xrep">${rep}</td><td class="xcb">${box('p')}</td><td class="xcb">${box('np')}</td><td class="xag">${agc(st.ag?.name)}</td><td class="xag">${agc(st.ag?.agency)}</td></tr>`}
+function rpXl(u,date,sec,rp){const lines=slotsAll().filter(sl=>SC.secOf(sl)===sec),gen=sec==='gen',aj=(rp.ajouts||[]).filter(a=>a.sec===sec),cn=rp.cnesst?.[sec]||[];
+ const B=on=>`<span class="xbox ro${on?' on':''}">${on?ic('check'):''}</span>`;
+ return`<section class="card flush rpxlw${gen?' gen':''}" aria-label="${esc(secL(sec))}"><div class="rpxl-s"><table class="rpxl">
+ <colgroup><col class="c-rn"><col class="c-sv"><col class="c-q"><col class="c-et"><col class="c-emp"><col class="c-cb"><col class="c-rep"><col class="c-cb"><col class="c-cb"><col class="c-ag"><col class="c-ag"></colgroup>
+ <thead><tr><th class="rn" rowspan="2"></th><th class="xh-soins">${gen?'':esc(t('ppSoins'))}</th><th colspan="3">${esc(t('ppRegular'))}</th><th rowspan="2" class="xh-v">${esc(t('ppCont'))}</th><th>${esc(t('ppInternal'))}</th><th colspan="2" class="y">${esc(t('ppMark'))}</th><th colspan="2" class="y">${esc(t('ppAgency'))}</th></tr>
+ <tr class="xh2"><th>${esc(t('ppServices'))}</th><th>${esc(t('ppQuart'))}</th><th>${esc(t('ppFloor'))}</th><th>${esc(t('ppEmp'))}</th><th>${esc(t('ppRepName'))}</th><th class="y">${esc(t('ppAgP'))}</th><th class="y">${esc(t('ppAgNP'))}</th><th class="y">${esc(t('ppAgName'))}</th><th class="y">${esc(t('ppAgAgency'))}</th></tr></thead>
+ <tbody>${lines.map((sl,i)=>rpXlRow(sl,i,date,rp,u)).join('')}</tbody></table></div></section>
+ <section class="card flush rpxlw" aria-labelledby="xAjT"><div class="rpxl-s"><table class="rpxl rpxl-aj"><caption id="xAjT">${esc(t('ppAjouts'))}</caption><colgroup><col style="width:16%"><col style="width:11%"><col style="width:14%"><col style="width:6%"><col><col style="width:9%"><col style="width:9%"><col style="width:12%"><col style="width:44px"></colgroup>
+ <thead><tr><th>${esc(t(gen?'ppAjNameG':'ppAjName'))}</th><th>${esc(t('ppHeures'))}</th><th>${esc(t(gen?'ppAjPosteH':'ppChambre'))}</th><th class="y">${esc(t('ppSiAg'))}</th><th class="y">${esc(t('ppAjMotifs'))}</th><th>${esc(t('ppRhI'))}</th><th class="y">${esc(t('ppRhA'))}</th><th class="y">${esc(t('ppAjAg'))}</th><th class="xact"></th></tr></thead>
+ <tbody>${aj.map(a=>`<tr><td class="xred">${esc(a.name)}</td><td class="xred">${esc(a.heures||'')}</td><td class="xred">${esc(a.poste||'')}</td><td class="xcb">${B(a.siAgence)}</td><td class="xmo">${a.motifs.map(x=>esc(t('mo_'+x))).join(' · ')}</td><td class="xcb">${B(a.rehaus==='interne')}</td><td class="xcb">${B(a.rehaus==='agence')}</td><td>${esc(a.agency||'')}</td><td class="xact"><button class="iconbtn" data-act="rpajx" data-id="${esc(a.id)}" aria-label="${esc(t('del'))} · ${esc(a.name)}">${ic('trash')}</button></td></tr>`).join('')}
+ <tr class="xnew"><td colspan="9"><button class="xadd plus" data-act="rpaj">+ ${esc(t('rpAjAdd'))}</button></td></tr></tbody></table></div></section>
+ <div class="rpxl-foot"><section class="card flush rpxlw" aria-labelledby="xCnT"><table class="rpxl"><caption id="xCnT">${esc(t('ppCnesst'))}</caption><thead><tr><th>${esc(t('ppCnName'))}</th><th>${esc(t('ppCnPoste'))}</th><th class="xact"></th></tr></thead>
+  <tbody>${cn.map((c,i)=>`<tr><td>${esc(c.name)}</td><td>${esc(c.poste)}</td><td class="xact"><button class="iconbtn" data-act="rpcnx" data-i="${i}" aria-label="${esc(t('del'))}">${ic('trash')}</button></td></tr>`).join('')}</tbody></table>
+  <form id="fCn" class="rpcnf xcnf"><input name="name" maxlength="80" placeholder="${esc(t('rpCnName'))}" list="rpPeople" required aria-label="${esc(t('rpCnName'))}"><input name="poste" maxlength="80" placeholder="${esc(t('rpCnPoste'))}" aria-label="${esc(t('rpCnPoste'))}"><button class="btn s">${esc(t('rpCnAdd'))}</button></form></section>
+ <section class="card flush rpxlw xnotes"><label for="rpNotes" class="xcap">${esc(t('ppNotes'))}</label><textarea id="rpNotes" rows="3" maxlength="2000" placeholder="${esc(t('rpNotesH'))}">${esc(rp.notes?.[sec]||'')}</textarea></section></div>`}
+function vRepart(m,u){const td=today();const o=S.rp=S.rp||{date:td,sec:nowSec()};const emp=u.role==='employe',b=rpS();
+ if(emp){if(o.date<b.from)o.date=b.from;if(o.date>b.to)o.date=b.to}
+ const date=o.date,sec=o.sec,rp=rpOf(date),sc=rpS(),can=!!sched().canEdit;
  const lines=slotsAll().filter(sl=>SC.secOf(sl)===sec);const quarts=sec==='gen'?['jour','soir']:[sec];
  const states=lines.map(sl=>[sl,SC.slotState(sl,date,sc.shifts,rp)]);const todo=states.filter(([,x])=>x.state==='open'||x.state==='absent');
  const agN=states.filter(([,x])=>x.ag).length,agNp=states.filter(([,x])=>x.ag?.plan==='np').length,held=states.filter(([,x])=>x.state==='ok').length,need=states.filter(([,x])=>x.needed).length;
- const loose=sc.shifts.filter(s=>s.date===date&&quarts.includes(s.quart)&&!s.slot&&s.kind==='reg'&&(sec==='gen')===(byId('users',s.userId)?.hr?.service!=='Soins'));
+ const sum=t('rpHeldN').replace('{a}',held).replace('{b}',need)+(todo.length?' · '+t('rpToFill').replace('{n}',todo.length):'');
  const aj=(rp.ajouts||[]).filter(a=>a.sec===sec),cn=rp.cnesst?.[sec]||[],R=rp.resp||{};
- m.innerHTML=`<div class="rphead"><div><h1>${esc(t('rpSheet'))} <span class="rpsecname${sec==='gen'?' gen':''}">${esc(secL(sec))}</span></h1><p class="sub">${esc(S.settings?.name||'')} · ${esc(fdLong(date))}${date===td?' · '+esc(t('hToday')):''}</p></div>
- <div class="rpnav"><div class="seg wkseg"><button data-act="rpday" data-v="-1" aria-label="${esc(t('rpPrev'))}">${ic('prev')}</button><button data-act="rpday" data-v="0">${esc(t('hToday'))}</button><button data-act="rpday" data-v="1" aria-label="${esc(t('rpNext'))}">${ic('next')}</button></div><input type="date" id="rpDate" value="${date}" aria-label="${esc(t('rpDate'))}">
- <button class="btn s p" data-act="rpprint" data-v="${sec}">${ic('print')}${esc(t('rpPrint'))}</button><button class="btn s" data-act="rpprint" data-v="all">${esc(t('rpPrintAll'))}</button>
- <div class="seg"><button data-act="hmode" data-v="rep" aria-pressed="true">${esc(t('rpSheet'))}</button><button data-act="hmode" data-v="week" aria-pressed="false">${esc(t('rpWeek'))}</button></div>${can?`<button class="btn s" data-act="hsrules">${ic('sliders')}${esc(t('hRules'))}</button>`:''}</div></div>
- <div class="rptabs" role="tablist">${SC.SECS.map(s=>{const n=rpSecCount(s,date);return`<button role="tab" class="rptab${s==='gen'?' gen':''}" data-act="rpsec" data-v="${s}" aria-selected="${s===sec}"><span>${esc(secL(s))}</span>${n?`<b class="rpn-b" aria-label="${esc(t('rpToFill').replace('{n}',n))}">${n}</b>`:`<span class="rpok" aria-label="${esc(t('rpAllHeld'))}">${ic('check')}</span>`}</button>`}).join('')}</div>
+ const people=`<datalist id="rpPeople">${S.data.users.filter(x=>x.residenceId===u.residenceId&&x.role!=='admin').map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>`;
+ // the agente on a computer: her Excel sheet, with the building managers in the header as on paper
+ if(can&&rpWide.matches){const min=localStorage.getItem('pp-rpmin')==='1';
+  m.innerHTML=`<div class="rpx">${rpHead(u,date,sec,can,sum)}${min?'':`<div class="rpresp-x"><span class="xcap">${esc(t('ppResp'))}</span>${['jour','soir','nuit'].map(q=>`<label class="rpresp"><span>${esc(qL(q))}</span><input data-rpresp="${q}" value="${esc(R[q]||'')}" maxlength="80" list="rpPeople" placeholder="—"></label>`).join('')}</div>`}
+  ${rpTabs(date)}${rpLoose(u,date,sec,lines,quarts,can)}${rpXl(u,date,sec,rp)}</div>${people}<div id="hDlg"></div>`;return hDlg()}
+ m.innerHTML=`${rpHead(u,date,sec,can,sum)}${rpTabs(date)}
  <div class="rpgrid"><div class="rpmain">
- <section class="card rptodo${todo.length?'':' done'}" aria-labelledby="rpTodoT"><div class="rptodo-h"><h2 id="rpTodoT">${esc(todo.length?t('rpToFill').replace('{n}',todo.length):t('rpAllHeld'))}</h2><span class="small mute">${esc(t('rpHeldN').replace('{a}',held).replace('{b}',need))}${agN?' · '+esc(t('rpAgNH2').replace('{n}',agN).replace('{np}',agNp)):''}</span></div>
-  ${todo.length?`<p class="small mute rptodo-p">${esc(t('rpToFillH2'))}</p><ul class="rptdl">${todo.map(([sl])=>rpTodo(sl,date,rp,can,u)).join('')}</ul>`:`<p class="small mute rptodo-p">${esc(t('rpAllHeldH'))}</p>`}</section>
- ${loose.length?`<div class="card rploose"><b>${esc(t('rpLoose').replace('{n}',loose.length))}</b> <span class="small mute">${esc(t('rpLooseH'))}</span><div class="rplo">${loose.map(s=>{const e=byId('users',s.userId);const free=lines.filter(sl=>sl.quart===s.quart&&SC.fitsSlot(sl,e?.hr)&&!sc.shifts.some(x=>x.date===date&&x.slot===sl.id&&x.kind!=='repl'));
-  return`<span class="rplitem"><b>${esc(e?.name||'—')}</b> · ${esc(qL(s.quart))}${can&&free.length?` <select data-rpplace="${esc(s.id)}" aria-label="${esc(t('rpPlace'))}"><option value="">${esc(t('rpPlace'))}</option>${free.map(sl=>`<option value="${esc(sl.id)}">${esc(slotLbl(sl))}</option>`).join('')}</select>`:''}</span>`}).join('')}</div></div>`:''}
+ ${can?`<section class="card rptodo${todo.length?'':' done'}" aria-labelledby="rpTodoT"><div class="rptodo-h"><h2 id="rpTodoT">${esc(todo.length?t('rpToFill').replace('{n}',todo.length):t('rpAllHeld'))}</h2><span class="small mute">${esc(t('rpHeldN').replace('{a}',held).replace('{b}',need))}${agN?' · '+esc(t('rpAgNH2').replace('{n}',agN).replace('{np}',agNp)):''}</span></div>
+  ${todo.length?`<p class="small mute rptodo-p">${esc(t('rpToFillH2'))}</p><ul class="rptdl">${todo.map(([sl])=>rpTodo(sl,date,rp,can,u)).join('')}</ul>`:`<p class="small mute rptodo-p">${esc(t('rpAllHeldH'))}</p>`}</section>`:''}
+ ${rpLoose(u,date,sec,lines,quarts,can)}
  <section class="card flush rpwrap${sec==='gen'?' gen':''}" aria-label="${esc(secL(sec))}"><table class="rpt"><thead><tr><th class="rpst">${esc(t('rpState'))}</th><th>${esc(t('rpPost'))}</th><th>${esc(t('rpEmp'))}</th><th>${esc(t('rpRepCol'))}</th><th class="c">${esc(t('rpCont'))}</th></tr></thead>
  <tbody>${lines.map(sl=>rpRow(sl,date,rp,can)).join('')}</tbody></table></section></div>
  <aside class="rpside">
-  <section class="card rpbox"><h2>${esc(t('rpResp'))}</h2>${['jour','soir','nuit'].map(q=>`<label class="rpresp"><span>${esc(qL(q))}</span><input data-rpresp="${q}" value="${esc(R[q]||'')}" maxlength="80" list="rpPeople" placeholder="—"${can?'':' disabled'}></label>`).join('')}</section>
+  <section class="card rpbox"><h2>${esc(t('rpResp'))}</h2>${['jour','soir','nuit'].map(q=>can?`<label class="rpresp"><span>${esc(qL(q))}</span><input data-rpresp="${q}" value="${esc(R[q]||'')}" maxlength="80" list="rpPeople" placeholder="—"></label>`:`<div class="rpresp"><span>${esc(qL(q))}</span><b>${esc(R[q]||'—')}</b></div>`).join('')}</section>
   <section class="card rpbox"><div class="rpbox-h"><h2>${esc(t('rpAjouts'))}</h2>${can?`<button class="btn s" data-act="rpaj">${esc(t('rpAjAdd'))}</button>`:''}</div>
-   ${aj.length?`<ul class="rpajl">${aj.map(a=>`<li><div><b>${esc(a.name)}</b><span class="small mute">${esc([a.heures,a.poste].filter(Boolean).join(' · '))}</span><span class="rptags">${a.motifs.map(x=>`<span class="rptag">${esc(t('mo_'+x))}</span>`).join('')}${a.rehaus?`<span class="rptag ${a.rehaus==='agence'?'amb':''}">${esc(t(a.rehaus==='agence'?'rpAjRhA':'rpAjRhI'))}${a.agency?' · '+esc(a.agency):''}</span>`:''}</span></div>${can?`<button class="iconbtn" data-act="rpajx" data-id="${esc(a.id)}" aria-label="${esc(t('del'))} · ${esc(a.name)}">${ic('trash')}</button>`:''}</li>`).join('')}</ul>`:`<p class="small mute">${esc(t('rpAjNone'))}</p>`}</section>
-  <section class="card rpbox"><h2>${esc(t('rpCnesst'))}</h2>${cn.map((c,i)=>`<div class="rpcnr"><div><b>${esc(c.name)}</b><span class="small mute">${esc(c.poste)}</span></div>${can?`<button class="iconbtn" data-act="rpcnx" data-i="${i}" aria-label="${esc(t('del'))}">${ic('trash')}</button>`:''}</div>`).join('')}
-   ${can?`<form id="fCn" class="rpcnf"><input name="name" maxlength="80" placeholder="${esc(t('rpCnName'))}" list="rpPeople" required aria-label="${esc(t('rpCnName'))}"><input name="poste" maxlength="80" placeholder="${esc(t('rpCnPoste'))}" aria-label="${esc(t('rpCnPoste'))}"><button class="btn s">${esc(t('rpCnAdd'))}</button></form>`:cn.length?'':`<p class="small mute">—</p>`}</section>
-  <section class="card rpbox"><h2><label for="rpNotes">${esc(t('rpNotes'))}</label></h2><textarea id="rpNotes" rows="4" maxlength="2000"${can?'':' disabled'} placeholder="${esc(t('rpNotesH'))}">${esc(rp.notes?.[sec]||'')}</textarea></section>
- </aside></div>
- <datalist id="rpPeople">${S.data.users.filter(x=>x.residenceId===u.residenceId&&x.role!=='admin').map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
- <div id="hDlg"></div>`;
+   ${aj.length?`<ul class="rpajl">${aj.map(a=>`<li><div><b>${esc(a.name)}</b><span class="small mute">${esc([a.heures,a.poste].filter(Boolean).join(' · '))}</span>${a.motifs.length||a.rehaus?`<span class="rptags">${a.motifs.map(x=>`<span class="rptag">${esc(t('mo_'+x))}</span>`).join('')}${a.rehaus?`<span class="rptag ${a.rehaus==='agence'?'amb':''}">${esc(t(a.rehaus==='agence'?'rpAjRhA':'rpAjRhI'))}${a.agency?' · '+esc(a.agency):''}</span>`:''}</span>`:''}</div>${can?`<button class="iconbtn" data-act="rpajx" data-id="${esc(a.id)}" aria-label="${esc(t('del'))} · ${esc(a.name)}">${ic('trash')}</button>`:''}</li>`).join('')}</ul>`:`<p class="small mute">${esc(t('rpAjNone'))}</p>`}</section>
+  ${emp?'':`<section class="card rpbox"><h2>${esc(t('rpCnesst'))}</h2>${cn.map((c,i)=>`<div class="rpcnr"><div><b>${esc(c.name)}</b><span class="small mute">${esc(c.poste)}</span></div>${can?`<button class="iconbtn" data-act="rpcnx" data-i="${i}" aria-label="${esc(t('del'))}">${ic('trash')}</button>`:''}</div>`).join('')}
+   ${can?`<form id="fCn" class="rpcnf"><input name="name" maxlength="80" placeholder="${esc(t('rpCnName'))}" list="rpPeople" required aria-label="${esc(t('rpCnName'))}"><input name="poste" maxlength="80" placeholder="${esc(t('rpCnPoste'))}" aria-label="${esc(t('rpCnPoste'))}"><button class="btn s">${esc(t('rpCnAdd'))}</button></form>`:cn.length?'':`<p class="small mute">—</p>`}</section>`}
+  ${can?`<section class="card rpbox"><h2><label for="rpNotes">${esc(t('rpNotes'))}</label></h2><textarea id="rpNotes" rows="4" maxlength="2000" placeholder="${esc(t('rpNotesH'))}">${esc(rp.notes?.[sec]||'')}</textarea></section>`
+   :`<section class="card rpbox"><h2>${esc(t('rpNotes'))}</h2><p class="rpnote-ro">${esc(rp.notes?.[sec]||'—')}</p></section>`}
+ </aside></div>${can?people:''}<div id="hDlg"></div>`;
  hDlg()}
+// shifts of the day not placed on a post yet (only the agente can place them)
+function rpLoose(u,date,sec,lines,quarts,can){if(!can)return'';const sc=rpS();
+ const loose=sc.shifts.filter(s=>s.date===date&&quarts.includes(s.quart)&&!s.slot&&s.kind==='reg'&&(sec==='gen')===(byId('users',s.userId)?.hr?.service!=='Soins'));
+ return loose.length?`<div class="card rploose"><b>${esc(t('rpLoose').replace('{n}',loose.length))}</b> <span class="small mute">${esc(t('rpLooseH'))}</span><div class="rplo">${loose.map(s=>{const e=byId('users',s.userId);const free=lines.filter(sl=>sl.quart===s.quart&&SC.fitsSlot(sl,e?.hr)&&!sc.shifts.some(x=>x.date===date&&x.slot===sl.id&&x.kind!=='repl'));
+  return`<span class="rplitem"><b>${esc(e?.name||'—')}</b> · ${esc(qL(s.quart))}${free.length?` <select data-rpplace="${esc(s.id)}" aria-label="${esc(t('rpPlace'))}"><option value="">${esc(t('rpPlace'))}</option>${free.map(sl=>`<option value="${esc(sl.id)}">${esc(slotLbl(sl))}</option>`).join('')}</select>`:''}</span>`}).join('')}</div></div>`:''}
 /* ---------- the printed sheet: a 1:1 copy of the paper répartition, legal paper in landscape, signed by hand ---------- */
 function rpPrint(date,secs){const rp=rpOf(date),sc=sched(),R=rp.resp||{},res=S.settings?.name||'',logo=S.settings?.logo||'';const yr=date.slice(0,4);
  const box=on=>`<span class="pb">${on?'X':''}</span>`;
@@ -2215,11 +2263,12 @@ function rpAjDlg(w){const D=S.hd,v=D.v,u=me();const quart=D.sec==='gen'?(v.quart
 function rpAjRead(){const v=S.hd?.v;if(!v)return;const g=id=>$('#'+id);if(g('ajN'))v.name=g('ajN').value;if(g('ajA'))v.agency=g('ajA').value;if(g('ajH'))v.heures=g('ajH').value;if(g('ajP'))v.poste=g('ajP').value;v.motifs=[...document.querySelectorAll('[data-mo]')].filter(i=>i.checked).map(i=>i.dataset.mo)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(!/^(rp\w+|hmode)$/.test(a))return;const o=S.rp;
  if(a==='hmode'){S.hmode=b.dataset.v;render();return}
+ if(a==='rpfold'){localStorage.setItem('pp-rpmin',localStorage.getItem('pp-rpmin')==='1'?'0':'1');render();return}
  if(a==='rpsec'){o.sec=b.dataset.v;render();return}
  if(a==='rpday'){const v=+b.dataset.v;o.date=v?SC.addDays(o.date,v):today();render();return}
  if(a==='rppick'){const sl=slotsAll().find(x=>x.id===b.dataset.s);if(!sl)return;S.hd={kind:'shift',userId:b.dataset.u,date:b.dataset.d,quart:sl.quart,tasks:[...(sl.tasks||[])],slot:sl.id,skind:b.dataset.k};hDlg();return}
  if(a==='rprecs'){S.hd={kind:'recs',slot:b.dataset.s,date:b.dataset.d,skind:b.dataset.k};hDlg();return}
- if(a==='rpag'){const cur=rpOf(b.dataset.d).ag?.[b.dataset.s];S.hd={kind:'ag',slot:b.dataset.s,date:b.dataset.d,had:!!cur,v:cur?{...cur,sig:!!cur.sig}:{plan:b.dataset.d===today()?'np':'p'}};hDlg();return}
+ if(a==='rpag'){const cur=rpOf(b.dataset.d).ag?.[b.dataset.s];S.hd={kind:'ag',slot:b.dataset.s,date:b.dataset.d,had:!!cur,v:cur?{...cur,...(b.dataset.p?{plan:b.dataset.p}:{})}:{plan:b.dataset.p||(b.dataset.d===today()?'np':'p')}};hDlg();return}
  if(a==='rpagp'){S.hd.v.name=$('#agN')?.value??S.hd.v.name;S.hd.v.agency=$('#agA')?.value??S.hd.v.agency;S.hd.v.plan=b.dataset.v;hDlg();return}
  if(a==='rpagpick'){const x=byId('users',b.dataset.u);if(!x)return;Object.assign(S.hd.v,{name:x.name,agency:agname(x.agencyId),agencyId:x.agencyId,empId:x.id});hDlg();return}
  if(a==='rpagdel'){if(!armed(b))return;const ok=await rpOp(S.hd.date,{op:'ag',slot:S.hd.slot,value:null},t('rpAgRemoved'));if(ok){S.hd=null;render()}return}
@@ -2278,7 +2327,7 @@ function vMyShifts(m,u){const td=today();const mine=sched().shifts.filter(s=>s.u
  const start=SC.weekStart(td),weeks=[0,1,2].map(i=>SC.addDays(start,7*i));const ready=SC.ready(u.hr);
  const changed=s=>s.updatedAt&&s.createdAt&&new Date(s.updatedAt)-new Date(s.createdAt)>6e4&&Date.now()-new Date(s.updatedAt)<7*864e5;
  const bal=SC.leaveBalance(hrDocs(),u.id,u.hr?.bank,+td.slice(0,4));
- m.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="head"><div><h1>${esc(t('myShifts'))}</h1><p class="sub">${esc(u.name)} · ${esc(S.settings?.name||'')}</p></div></div>
+ m.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="head"><div><h1>${esc(t('myShifts'))}</h1><p class="sub">${esc(u.name)} · ${esc(S.settings?.name||'')}</p></div>${sched().board?`<div class="seg"><button data-act="hmode" data-v="mine" aria-pressed="true">${esc(t('myShifts'))}</button><button data-act="hmode" data-v="rep" aria-pressed="false">${esc(t('rpSheet'))}</button></div>`:''}</div>
  ${ready?'':onbBanner(u)}
  ${next?`<div class="nextsh q-${next.quart}"><span class="small">${esc(t('nextShift'))}</span><b>${esc(fdLong(next.date))}</b><span>${esc(qL(next.quart))} · ${esc(QH[next.quart])}${(next.tasks||[]).map(k=>' · '+t('task_'+k)).join('')}</span>${changed(next)?`<span class="chip solid" style="background:var(--sOra)">${esc(t('changedB'))}</span>`:''}</div>`:`<div class="card"><p class="empty">${esc(t('noShift'))}</p></div>`}
  ${weeks.map(w=>{const ds=[...Array(7)].map((_,i)=>SC.addDays(w,i));const h=SC.weekHours(u.id,w,mine);
@@ -2470,10 +2519,10 @@ const PPT={ppResp:'RESPONSABLES BÂTISSE',ppPeriod:'Période/Jour:',ppRepart:'R�
 // the printed sheet stays in French, like the paper one, whatever the screen language
 Object.assign(D.fr,PPT);Object.assign(D.en,PPT);
 Object.assign(D.fr,{av_tsS:'TS ok',rpNobody:'Personne de disponible sans avertissement : voir « Tous ».',rpHowInt:'Remplacement interne',rpStRep:'Remplacé',rpStOk:'Tenu',rpStMgr:'Cadre',rpStFds:'FDS seulement',rpStSem:'Semaine seulement',rpStAbs:'Absence',
- rpLeave:'Laisser en contingence',rpPrint:'Imprimer',rpPrintAll:'Imprimer les 4 feuilles',rpHeldN:'{a} postes tenus sur {b}',rpAgNH2:'{n} par agence, dont {np} non planifié(s)',rpToFillH2:'Les personnes proposées sont disponibles selon leur feuille orange et passent les vérifications (congés, dossier, formation, heures, repos).',
+ rpUnfold:'Afficher l’en-tête',rpFold:'Réduire l’en-tête',rpReplace:'Remplacer',rpLeave:'Laisser en contingence',rpPrint:'Imprimer',rpPrintAll:'Imprimer les 4 feuilles',rpHeldN:'{a} postes tenus sur {b}',rpAgNH2:'{n} par agence, dont {np} non planifié(s)',rpToFillH2:'Les personnes proposées sont disponibles selon leur feuille orange et passent les vérifications (congés, dossier, formation, heures, repos).',
  rpState:'État',rpPost:'Poste',rpRepCol:'Remplacement'});
 Object.assign(D.en,{av_tsS:'OT ok',rpNobody:'Nobody free without a warning: see “All”.',rpHowInt:'Internal replacement',rpStRep:'Replaced',rpStOk:'Held',rpStMgr:'Manager',rpStFds:'Weekends only',rpStSem:'Weekdays only',rpStAbs:'Absence',
- rpLeave:'Leave as contingency',rpPrint:'Print',rpPrintAll:'Print the 4 sheets',rpHeldN:'{a} of {b} posts held',rpAgNH2:'{n} by agency, {np} unplanned',rpToFillH2:'The people suggested are available on their feuille orange and pass the checks (leave, hiring file, training, hours, rest).',
+ rpUnfold:'Show the header',rpFold:'Collapse the header',rpReplace:'Replace',rpLeave:'Leave as contingency',rpPrint:'Print',rpPrintAll:'Print the 4 sheets',rpHeldN:'{a} of {b} posts held',rpAgNH2:'{n} by agency, {np} unplanned',rpToFillH2:'The people suggested are available on their feuille orange and pass the checks (leave, hiring file, training, hours, rest).',
  rpState:'Status',rpPost:'Post',rpRepCol:'Replacement'});
 Object.assign(D.fr,{hLockT:'Module Horaire : option payante',hLockSub:'L’horaire, les quarts et les poinçons ne sont pas inclus dans votre forfait actuel. Ils peuvent être activés pour votre résidence.',
  hLock1:'Grille d’horaire par semaine, par quart et par poste',hLock2:'Congés approuvés verrouillés, dossier d’embauche et formations vérifiés avant chaque affectation',hLock3:'Alertes de temps supplémentaire (40 h) et de repos minimum',hLock4:'Ratios minimums par quart, cases en rouge et remplaçants proposés',hLock5:'Absences, échanges de quarts appliqués automatiquement et horaire mobile',

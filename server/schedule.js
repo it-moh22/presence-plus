@@ -11,8 +11,9 @@ import { hrProfile } from './hr.js';
 import { allCaps, watchedOf } from './training.js';
 import { QUARTS, TASKS, SECS, MOTIFS, rulesOf, slotsOf, slotState, fitsSlot, checkShift, blocks, warns, leavesFrom, addDays } from '../public/js/sched.mjs';
 
-export const SCHED_EDIT = ['agent_horaire', 'directeur'];
-export const SCHED_VIEW = [...SCHED_EDIT, 'coordonnateur', 'agente_admin', 'chef_unite', 'chef_maint'];
+// only the agente aux horaires builds the répartition and the schedule (user's rule, 2026-12-18); the rest of the staff view it
+export const SCHED_EDIT = ['agent_horaire'];
+export const SCHED_VIEW = [...SCHED_EDIT, 'directeur', 'coordonnateur', 'agente_admin', 'chef_unite', 'chef_maint'];
 const TZ = process.env.APP_TZ || 'America/Toronto';
 const localDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
@@ -32,13 +33,30 @@ export async function schedData(u) {
   if (!(await horaireOn(rid))) return (u.role === 'employe' || SCHED_VIEW.includes(u.role)) ? { locked: true } : null;
   if (u.role === 'employe') {
     const shifts = (await query('select * from shifts where user_id = $1 and date >= $2 order by date, quart', [u.id, addDays(localDate(), -21)])).rows;
-    return { rules: await rulesFor(rid), slots: await slotsFor(rid), shifts: shifts.map(shiftOut) };
+    return { rules: await rulesFor(rid), slots: await slotsFor(rid), shifts: shifts.map(shiftOut), board: await boardFor(rid) };
   }
   if (!SCHED_VIEW.includes(u.role)) return null;
   const t = localDate();
   const shifts = (await query('select * from shifts where residence_id = $1 and date >= $2 and date <= $3 order by date', [rid, addDays(t, -70), addDays(t, 180)])).rows;
   const rp = (await query('select date, data from repart where residence_id = $1 and date >= $2 and date <= $3', [rid, addDays(t, -70), addDays(t, 180)])).rows;
   return { rules: await rulesFor(rid), slots: await slotsFor(rid), repart: repartOut(rp), shifts: shifts.map(shiftOut), canEdit: SCHED_EDIT.includes(u.role) };
+}
+
+// the répartition as every employee of the residence sees it (read only): who holds each post, from yesterday to two weeks
+// ahead. No reason for an absence, no CNESST assignment, no resident in the additions: those stay with the staff.
+async function boardFor(rid) {
+  const t = localDate(), a = addDays(t, -1), b = addDays(t, 14);
+  const sh = (await query(`select s.id, s.user_id, s.date, s.quart, s.status, s.slot, s.kind, s.repl_of, u.name from shifts s left join users u on u.id = s.user_id
+    where s.residence_id = $1 and s.date >= $2 and s.date <= $3 and (coalesce(s.slot, '') <> '' or s.kind = 'ajout')`, [rid, a, b])).rows;
+  const rp = (await query('select date, data from repart where residence_id = $1 and date >= $2 and date <= $3', [rid, a, b])).rows;
+  const names = {};
+  for (const r of sh) names[r.user_id] = r.name || '';
+  const repart = Object.fromEntries(rp.map(r => { const d = r.data || {};
+    return [r.date, { resp: d.resp || {}, cont: d.cont || {}, notes: d.notes || {},
+      ag: Object.fromEntries(Object.entries(d.ag || {}).map(([k, v]) => [k, { plan: v.plan, name: v.name, agency: v.agency }])),
+      ajouts: (d.ajouts || []).map(x => ({ id: x.id, sec: x.sec, name: x.name, heures: x.heures, motifs: [], siAgence: !!x.siAgence })) }]; }));
+  return { from: a, to: b, names, repart,
+    shifts: sh.map(r => ({ id: r.id, userId: r.user_id, date: r.date, quart: r.quart, status: r.status === 'absent' ? 'absent' : 'prevu', slot: r.slot || '', kind: r.kind || 'reg', replOf: r.repl_of || '', tasks: [] })) };
 }
 
 // everything the checks need about one employee around a date

@@ -1801,6 +1801,76 @@ html { scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transpar
 .rptab-t { width: 100%; border-collapse: collapse; font-size: .8125rem } .rptab-t th, .rptab-t td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left }
 .rptab-t thead th { font-size: .6875rem; font-weight: 700; color: var(--mute) }
 .fdlg.sldlg { width: min(900px, 96vw); max-width: none } .sltab input, .sltab select { min-height: 32px; padding: 3px 8px; font-size: .8125rem; width: 100% } .sltab select { padding-right: 26px } .sltab td { padding: 4px }
+/* header that folds up to give the sheet the room (choice kept in localStorage pp-rpmin) */
+.rphead .rpfold svg { transition: transform .2s var(--ease) }
+.rphead.min { margin-bottom: 8px; align-items: center }
+.rphead.min h1 { font-size: 1.125rem; align-items: baseline }
+.rph-d { font-size: .875rem; font-weight: 600; color: var(--mute) }
+.rpnoteRo, .rpnote-ro { margin: 0; white-space: pre-wrap; font-size: .875rem }
+div.rpresp b { color: var(--ink); font-weight: 600 }
+/* the two print buttons: one sheet in navy, all four in the accent blue */
+.btn.rpp1 { background: var(--navy); color: #fff; box-shadow: none }
+.btn.rpp1:hover { background: color-mix(in srgb, var(--navy) 85%, #fff) }
+.btn.rpp1 svg, .rpnav .btn.p svg { color: currentColor }
+/* the agente's grid: the columns of her Excel sheet, row numbers, gridlines, yellow agency headers */
+:root { --xg: light-dark(#d5d9df, #3a3f47); --xy: light-dark(#ffd966, #6b5714); --xo: light-dark(#ffc000, #8a6400); --xsel: light-dark(#e8f0fe, #1d2b44) }
+.rpx { display: grid; gap: 10px }
+.rpx .rphead, .rpx .rptabs { margin-bottom: 0 }
+.rpresp-x { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px; background: var(--panel); border-radius: 12px; box-shadow: 0 0 0 1px var(--line) }
+.rpresp-x .rpresp { grid-template-columns: auto 190px; gap: 6px; padding: 0 }
+.xcap { font-size: .8125rem; font-weight: 700; color: var(--ink) }
+.rpxlw { overflow: hidden }
+.rpxl-s { overflow-x: auto }
+.rpxl { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .8125rem; background: var(--panel) }
+.rpxl caption { caption-side: top; text-align: left; padding: 8px 12px; font-weight: 700; font-size: .875rem; border-bottom: 1px solid var(--xg) }
+.rpxl th, .rpxl td { border: 1px solid var(--xg); padding: 0; height: 32px; vertical-align: middle; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rpxl tr > :first-child { border-left: 0 } .rpxl tr > :last-child { border-right: 0 } .rpxl tbody tr:last-child > td { border-bottom: 0 }
+.rpxl thead th { position: sticky; top: 0; z-index: 1; background: color-mix(in srgb, var(--ink) 5%, var(--panel)); color: var(--ink); font-size: .6875rem; font-weight: 700; text-align: center; white-space: normal; line-height: 1.15; padding: 4px; height: auto }
+.rpxl thead th.y { background: var(--xy) }
+.rpxl thead th.xh-soins { background: var(--xo); color: light-dark(#b00000, #ffd0d0); font-size: .8125rem }
+.rpxlw.gen .rpxl thead th.xh-soins { background: color-mix(in srgb, var(--ink) 5%, var(--panel)) }
+.rpxl thead th.xh-v { font-size: .5625rem; padding: 2px; text-overflow: clip }
+.rpxl-aj thead th { font-size: .625rem; text-overflow: clip }
+.rpxl col.c-rn { width: 36px } .rpxl col.c-sv { width: 16% } .rpxl col.c-q { width: 56px } .rpxl col.c-et { width: 8% } .rpxl col.c-emp { width: 18% } .rpxl col.c-cb { width: 76px } .rpxl col.c-rep { width: 20% } .rpxl col.c-ag { width: 12% }
+.rpxlw.gen .rpxl col.c-sv { width: 25% } .rpxlw.gen .rpxl col.c-et { width: 5% } .rpxlw.gen .rpxl col.c-rep { width: 15% } .rpxlw.gen .rpxl col.c-ag { width: 10% }
+.rpxl .rn { background: color-mix(in srgb, var(--ink) 5%, var(--panel)); color: var(--mute); text-align: center; font-size: .6875rem; font-variant-numeric: tabular-nums }
+.rpxl td.xsv, .rpxl td.xet { padding: 0 8px } .rpxl td.xsv.red { color: var(--sRed); font-weight: 600 }
+.rpxl td.xq { text-align: center; font-weight: 700 }
+.rpxl td.xq.jour { background: var(--xo); color: light-dark(#000, #fff) } .rpxl td.xq.soir { background: light-dark(#ffff66, #5d5d14) } .rpxl td.xq.nuit { background: #1f7fd0; color: #fff }
+.rpxl td.xq.g { background: none; font-weight: 500 } .rpxl td.xq.g.jour { background: color-mix(in srgb, var(--xo) 55%, var(--panel)) } .rpxl td.xq.fds { color: var(--sRed); font-weight: 600 }
+.rpxl td.xcb { text-align: center }
+.rpxl .rpchk { width: 16px; height: 16px }
+.xc { display: block; width: 100%; height: 100%; min-height: 31px; border: 0; background: none; padding: 0 8px; font: inherit; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.xc:hover { background: var(--xsel) } .xc:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px }
+.xc.abs { text-decoration: line-through; color: var(--mute); height: auto; min-height: 0; padding-top: 4px }
+.xwhy { display: block; padding: 0 8px 3px; font-size: .6875rem; color: var(--sRed); overflow: hidden; text-overflow: ellipsis }
+.xc.xghost { color: transparent; text-align: center; font-weight: 400 }
+.rpxl tr:hover .xc.xghost, .xc.xghost:focus-visible { color: var(--acc) }
+.xoff { padding: 0 8px; color: var(--mute); font-size: .75rem }
+.rpxl tr.x-off td:not(.xq):not(.rn) { color: var(--mute) }
+.rpxl tr.x-off td.xq:not(.g) { opacity: .55 }
+.rpxl td:has(.xfill) { background: color-mix(in srgb, var(--sRed) 9%, var(--panel)) }
+.xfill { display: flex; align-items: center; gap: 6px; padding: 0 6px; min-height: 31px }
+.xadd { border: 0; background: none; padding: 2px 2px; font: inherit; font-weight: 700; font-size: .75rem; color: var(--sRed); cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap }
+.xadd svg { width: 12px; height: 12px; transform: rotate(90deg) }
+.xadd:hover { text-decoration: underline } .xadd:focus-visible { outline: 2px solid var(--acc); border-radius: 4px }
+.xadd.plus { color: var(--acc); padding: 8px 10px; font-size: .8125rem }
+.xsug { border: 0; border-radius: 999px; padding: 2px 8px; font: inherit; font-size: .6875rem; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ok); background: color-mix(in srgb, var(--ok) 13%, var(--panel)) }
+.xsug.av-appel, .xsug.av-x { color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, var(--panel)) } .xsug.av-non { color: var(--sOra); background: color-mix(in srgb, var(--sOra) 13%, var(--panel)) }
+.xsug:hover { filter: brightness(.95) } .xsug:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px }
+.xbox { display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border-radius: 4px; border: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent); background: var(--panel); color: #fff; cursor: pointer; vertical-align: middle }
+.xbox svg { width: 12px; height: 12px } .xbox.on { background: var(--acc); border-color: var(--acc) }
+.xbox:disabled { opacity: .35; cursor: default } .xbox.ro { cursor: default }
+.xbox:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
+.rpxl-aj td { padding: 0 8px } .rpxl-aj td.xred { color: var(--sRed); font-weight: 600 } .rpxl-aj td.xmo { font-size: .75rem; color: var(--mute) }
+.rpxl-aj col, .rpxl-aj th.xact { width: auto } .rpxl th.xact, .rpxl td.xact { width: 44px; text-align: center; padding: 0 }
+.rpxl td.xact .iconbtn { width: 30px; height: 30px; min-height: 0 }
+.rpxl tr.xnew td { padding: 0; border-bottom: 0 }
+.rpxl-foot { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 10px; align-items: start }
+.rpxl-foot td { padding: 0 8px }
+.xcnf { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; padding: 8px; margin: 0 }
+.xnotes { padding: 8px 12px 12px; display: grid; gap: 6px }
+.xnotes textarea { width: 100%; resize: vertical }
 @media (max-width: 1180px) { .rpgrid { grid-template-columns: 1fr } .rpside { position: static; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) } }
 @media (max-width: 760px) {
   .rpgrid2, .rpmot { grid-template-columns: 1fr }
@@ -1813,6 +1883,7 @@ html { scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transpar
   .rpt .rps { grid-column: 1; grid-row: 1 }
   .rpt .rpemp, .rpt .rprep { grid-column: 1 / -1 }
   .rpt .rprep:empty, .rpt td.c:has(.rpchk:not(:checked)) { display: none }
+  .rpt tr.rp-open, .rpt tr.rp-abs { background: color-mix(in srgb, var(--sRed) 4%, transparent) } .rpt tr.rp-open > *, .rpt tr.rp-abs > * { background: none }
 }
 /* print: the paper répartition, legal paper landscape, one sheet per page */
 @page rplegal { size: legal landscape; margin: 7mm 8mm }
