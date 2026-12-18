@@ -1384,3 +1384,4 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
 .seg button.tone-ok { color: var(--okBtn); background: color-mix(in srgb, var(--okBtn) 12%, transparent) }
 .seg button.tone-no { color: var(--noBtn); background: color-mix(in srgb, var(--noBtn) 10%, transparent) }
 .seg button.tone-ok[aria-pressed=true], .seg button.tone-no[aria-pressed=true] { color: #fff; box-shadow: none }
+.seg button.tone-no { order: -1 } /* red on the left, green on the right, like the bottom buttons */
