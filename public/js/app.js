@@ -386,8 +386,8 @@ function vSetup(){app.innerHTML=`<div class="login">${loginSide()}
 <label>${esc(t('password'))}<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><button class="btn p">${esc(t('create'))}</button>
 <button type="button" class="btn s" data-act="lang">${L==='fr'?'English':'Français'}</button></form></div></div>`}
 function loginSide(){const W=['nuit','jour','soir'],pat=['1101110','0111011','1010111'],D=L==='fr'?['L','M','M','J','V','S','D']:['M','T','W','T','F','S','S'];
-return `<div class="l"><div class="lbrand">${logo.replace('class="logo"','class="logo" style="width:30px;height:36px"')}${S.pubName?`<span>${esc(t('app'))}</span>`:''}</div>
-<div class="lmain"><h1>${esc(S.pubName||t('app'))}</h1><p class="ltag">${esc(t('tag'))}</p>
+return `<div class="l">${S.pubName?`<div class="lbrand">${logo.replace('class="logo"','class="logo" style="width:30px;height:36px"')}<span>${esc(t('app'))}</span></div>`:''}
+<div class="lmain"><h1 class="lh1">${S.pubName?'':logo.replace('class="logo"','class="logo lh1logo"')}<span>${esc(S.pubName||t('app'))}</span></h1><p class="ltag">${esc(t('tag'))}</p>
 <div class="lstage" aria-hidden="true">
 <div class="lx lx-week"><div class="lxh">${ic('horaire')}<b>${esc(t('lvWeek'))}</b></div><div class="lxg">${D.map(d=>`<i class="lxd">${d}</i>`).join('')}${W.map((w,r)=>[...pat[r]].map(c=>`<i class="lxs ${c==='1'?'s-'+w:''}"></i>`).join('')).join('')}</div></div>
 <div class="lx lx-sheet"><div class="lxh">${ic('forms')}<b>${esc(t('lfSheets'))}</b><span class="lxtag">${esc(t('s_approuve'))}</span></div>

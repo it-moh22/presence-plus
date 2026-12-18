@@ -591,7 +591,7 @@ body.dlg { overflow: hidden }
   .split.inv { grid-template-columns: minmax(0, 1fr) }
   .split { grid-template-columns: minmax(0, 1fr) }
   .login { grid-template-columns: minmax(0, 1fr); align-content: start }
-  .login .l { position: static; height: auto; padding: max(24px, env(safe-area-inset-top)) 24px 28px; gap: 20px }
+  .login .l { position: relative; height: auto; padding: max(24px, env(safe-area-inset-top)) 24px 28px; gap: 20px }
   .login .l h1 { font-size: 2.25rem; margin-bottom: 10px }
   .login .l .ltag { font-size: 1rem; margin: 0 }
   .lstage { display: none }
@@ -1920,3 +1920,6 @@ html { scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transpar
 @media (min-width: 1600px) and (min-height: 900px) {
   .lstage { scale: 1.2; transform-origin: left top; margin-bottom: 66px }
 }
+.lh1 { display: flex; align-items: center; gap: .28em }
+.lh1logo { flex: none; width: .78em; height: .94em }
+.demo-list button { align-content: start }
