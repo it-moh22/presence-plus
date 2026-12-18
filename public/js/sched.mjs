@@ -21,7 +21,7 @@ export const DEFAULT_RULES = {
   maxWeek: 40, // hours in a week (Sunday to Saturday) before overtime
   minRest: 12, // hours of rest between two shifts (a soir then a jour leaves only 8 h)
   training: 'block', // 'block' or 'warn' when a required capsule is missing
-  ratios: { nuit: { PAB: 2, 'Inf. Aux.': 1 }, jour: { PAB: 2, 'Inf. Aux.': 1 }, soir: { PAB: 2, 'Inf. Aux.': 1 } },
+  ratios: { nuit: { PAB: 2, 'Inf.': 1 }, jour: { PAB: 2, 'Inf. Aux.': 1 }, soir: { PAB: 2, 'Inf. Aux.': 1 } },
 };
 export const LEVEL = { conge: 'block', dossier: 'block', double: 'block', conge_att: 'warn', ts: 'warn', repos: 'warn' };
 
@@ -165,4 +165,135 @@ export function coverage(date, quart, shifts, posteOf, rules) {
   for (const s of shifts) if (s.date === date && s.quart === quart && live(s)) { const p = posteOf(s.userId) || '—'; have[p] = (have[p] || 0) + 1; }
   const short = Object.entries(need).filter(([p, n]) => (have[p] || 0) < n).map(([p, n]) => ({ poste: p, miss: n - (have[p] || 0) }));
   return { need, have, short, total: Object.values(have).reduce((a, b) => a + b, 0), min: Object.values(need).reduce((a, b) => a + b, 0) };
+}
+
+/* ---------- the feuille de répartition (the agent's daily sheet, one per quart for Soins, plus the general one) ----------
+   The paper sheet the scheduling agents fill in Excel: one row per post (service, quart, floor/schedule), the regular
+   employee and their signature, "contingence", the internal replacement of an absence, the agency replacement
+   (planned or not), the requester's signature, then the temporary additions (accompaniment, training, orientation,
+   emergency) and, at night, the CNESST temporary assignments.
+   A slot: { id, sec: 'soins' | 'gen', quart, service (the label on the sheet), etage (floor / schedule), postes (jobs that
+   can hold it; empty = anyone of the service), serv (the employee service), secteur ('RPA' | 'CHSLD' | ''),
+   when ('all' | 'fds' weekends only | 'sem' weekdays only), opt (a manager's line: never "to fill"), tasks } */
+export const SECS = ['jour', 'soir', 'nuit', 'gen']; // the four sheets: Soins jour, soir, nuit, then the general one (orange)
+export const MOTIFS = ['acc_ri', 'acc_chsld', 'formation', 'orientation', 'urgence'];
+const S_ = (id, sec, quart, service, etage, postes, serv, secteur, more = {}) => ({ id, sec, quart, service, etage, postes, serv, secteur, when: 'all', opt: false, tasks: /loi 90/i.test(etage) ? ['meds'] : [], ...more });
+const pab = (q, i, service, etage, sect) => S_(`${q[0]}-${service.replace(/[^a-z0-9]/gi, '').toLowerCase()}-${i}`, 'soins', q, service, etage, /loi 90/i.test(etage) ? ['Loi 90'] : ['PAB', 'Loi 90'], 'Soins', sect);
+const gen = (id, service, quart, serv, more = {}) => S_('g-' + id, 'gen', quart, service, '', [], serv, '', more);
+export const DEFAULT_SLOTS = [
+  S_('j-dsi', 'soins', 'jour', 'DSI', '', [], 'Soins', '', { opt: true, when: 'sem' }),
+  S_('j-chef', 'soins', 'jour', 'Chef unité', '', [], 'Soins', '', { opt: true, when: 'sem' }),
+  S_('j-coord', 'soins', 'jour', 'Coordo - soins', '', ['Coord.', 'Inf.'], 'Soins', '', { when: 'fds' }),
+  S_('j-inf', 'soins', 'jour', 'Infirmière CHSLD', '', ['Inf.'], 'Soins', 'CHSLD'),
+  S_('j-infaux', 'soins', 'jour', 'Inf. Aux. CHSLD', '', ['Inf. Aux.'], 'Soins', 'CHSLD', { tasks: ['meds'] }),
+  pab('jour', 1, 'PAB-RI (2e)', 'Loi 90 A', 'RPA'), pab('jour', 2, 'PAB-RI (2e)', 'Loi 90 B', 'RPA'), pab('jour', 3, 'PAB-RI (2e)', 'Volante', 'RPA'),
+  pab('jour', 1, 'PAB-CHSLD (4e)', '', 'CHSLD'), pab('jour', 2, 'PAB-CHSLD (4e)', '', 'CHSLD'), pab('jour', 3, 'PAB-CHSLD (4e)', '', 'CHSLD'), pab('jour', 4, 'PAB-CHSLD (4e)', '', 'CHSLD'), pab('jour', 5, 'PAB-CHSLD (4e)', '', 'CHSLD'),
+  pab('jour', 1, 'PAB-RI (5e)', 'Aile A', 'RPA'), pab('jour', 2, 'PAB-RI (5e)', 'Loi 90 A+B', 'RPA'), pab('jour', 3, 'PAB-RI (5e)', 'Aile B', 'RPA'),
+  pab('jour', 1, 'PAB-RI (RDC)', 'Loi 90', 'RPA'), pab('jour', 1, 'PAB-RPA (6e)', 'Loi 90 6e', 'RPA'), pab('jour', 2, 'PAB-RPA (6e)', '', 'RPA'),
+  S_('s-coord', 'soins', 'soir', 'Coordo - soins', '', ['Coord.', 'Inf.'], 'Soins', ''),
+  S_('s-infaux', 'soins', 'soir', 'Inf. Aux. CHSLD', '', ['Inf. Aux.'], 'Soins', 'CHSLD', { tasks: ['meds'] }),
+  S_('s-inf', 'soins', 'soir', 'Infirmière CHSLD', '', ['Inf.'], 'Soins', 'CHSLD'),
+  pab('soir', 1, 'PAB-RI (2e)', 'Loi 90 A', 'RPA'), pab('soir', 2, 'PAB-RI (2e)', 'Loi 90 B', 'RPA'), pab('soir', 3, 'PAB-RI (2e)', 'Volante', 'RPA'),
+  pab('soir', 1, 'PAB-CHSLD (4e)', '', 'CHSLD'), pab('soir', 2, 'PAB-CHSLD (4e)', '', 'CHSLD'), pab('soir', 3, 'PAB-CHSLD (4e)', '', 'CHSLD'), pab('soir', 4, 'PAB-CHSLD (4e)', '', 'CHSLD'),
+  pab('soir', 1, 'PAB-RI (5e)', 'Aile A', 'RPA'), pab('soir', 2, 'PAB-RI (5e)', 'Loi 90 A+B', 'RPA'), pab('soir', 3, 'PAB-RI (5e)', 'Aile B', 'RPA'),
+  pab('soir', 1, 'PAB-RI (RDC)', 'Loi 90 RDC', 'RPA'), pab('soir', 1, 'PAB-RPA (6e)', '', 'RPA'), pab('soir', 2, 'PAB-RPA (6e)', '', 'RPA'),
+  S_('n-inf', 'soins', 'nuit', 'Infirmière CHSLD', '', ['Inf.'], 'Soins', 'CHSLD'),
+  S_('n-coord', 'soins', 'nuit', 'Coordo - soins', '', ['Coord.', 'Inf.'], 'Soins', ''),
+  pab('nuit', 1, 'PAB-RI (2e)', '', 'RPA'), pab('nuit', 1, 'PAB-CHSLD', '', 'CHSLD'), pab('nuit', 1, 'PAB-RI (5e)', '', 'RPA'), pab('nuit', 1, 'PAB-RI (RDC)', '', 'RPA'), pab('nuit', 1, 'PAB-RPA (6e)', '', 'RPA'),
+  gen('dg', 'DG', 'jour', 'Administration', { opt: true, when: 'sem' }),
+  gen('adm-rh', 'Adjoint(e) admin & RH', 'jour', 'Administration', { when: 'sem' }),
+  gen('adm-hor', 'Adjointe admin - Horaires', 'jour', 'Administration', { when: 'sem' }),
+  gen('adm-rec', 'Adjointe à la réception', 'jour', 'Administration', { when: 'sem' }),
+  gen('adm-chsld', 'Adjointe CHSLD', 'jour', 'Administration', { when: 'sem' }),
+  gen('rec-fds', 'Réceptionniste FDS', 'jour', 'Administration', { when: 'fds' }),
+  gen('buand', 'Préposé buanderie', 'jour', 'Buanderie'),
+  gen('buand-chsld', 'Préposé buanderie CHSLD', 'jour', 'Buanderie'),
+  gen('alim', 'Aide-générale alimentaire', 'jour', 'Serv. alimentaire'),
+  gen('alim-plonge', 'Aide-générale alimentaire (Plonge)', 'jour', 'Serv. alimentaire'),
+  gen('alim-serv', 'Aide-générale alimentaire (serveuse)', 'jour', 'Serv. alimentaire'),
+  gen('alim-tech', 'Technicienne alimentaire', 'jour', 'Serv. alimentaire', { when: 'sem' }),
+  gen('men-rdc', 'Préposé entretien ménager RDC, SS', 'jour', 'Ménage'),
+  gen('men-56', 'Préposé entretien ménager 5, 6', 'jour', 'Ménage'),
+  gen('men-3a', 'Préposé entretien ménager 3', 'jour', 'Ménage'),
+  gen('men-3b', 'Préposé entretien ménager 3', 'jour', 'Ménage'),
+  gen('men-4', 'Préposé entretien ménager 4', 'jour', 'Ménage'),
+  gen('men-26', 'Préposé entretien ménager 2, 6', 'jour', 'Ménage'),
+  gen('maint', 'Responsable maintenance', 'jour', 'Maintenance', { when: 'sem' }),
+  gen('loisirs', 'Responsable des loisirs', 'jour', 'Administration', { when: 'sem' }),
+  gen('rec-soir', 'Réceptionniste Soir', 'soir', 'Administration'),
+  gen('buand-soir', 'Préposé buanderie Soir', 'soir', 'Buanderie'),
+  gen('alim-soir', 'Aide-générale alimentaire (serveuse)', 'soir', 'Serv. alimentaire'),
+  gen('men-soir', 'Préposé entretien ménager 3', 'soir', 'Ménage'),
+  gen('maint-fds', 'Préposé maintenance FDS', 'jour', 'Maintenance', { when: 'fds' }),
+];
+const s80 = (v, n = 80) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+export function slotsOf(list) {
+  if (!Array.isArray(list) || !list.length) return DEFAULT_SLOTS;
+  const seen = new Set(), out = [];
+  for (const x of list.slice(0, 300)) {
+    if (!x || typeof x !== 'object') continue;
+    const id = s80(x.id, 40).replace(/[^a-z0-9_-]/gi, '') || 'x' + out.length;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, sec: x.sec === 'gen' ? 'gen' : 'soins', quart: QUARTS.includes(x.quart) ? x.quart : 'jour', service: s80(x.service) || '—', etage: s80(x.etage, 40),
+      postes: Array.isArray(x.postes) ? x.postes.map(p => s80(p, 30)).filter(Boolean).slice(0, 6) : [], serv: s80(x.serv, 40), secteur: ['RPA', 'CHSLD'].includes(x.secteur) ? x.secteur : '',
+      when: ['fds', 'sem'].includes(x.when) ? x.when : 'all', opt: x.opt === true, tasks: Array.isArray(x.tasks) ? x.tasks.filter(t => TASKS.includes(t)) : [] });
+  }
+  return out.length ? out : DEFAULT_SLOTS;
+}
+// the sheet a slot is on: 'jour' | 'soir' | 'nuit' for Soins, 'gen' for the general one
+export const secOf = sl => (sl.sec === 'gen' ? 'gen' : sl.quart);
+export const isWeekend = date => [0, 6].includes(dow(date));
+// is the post needed that day (weekend-only lines are not needed on weekdays, and the other way round)
+export const slotNeeded = (sl, date) => !sl.opt && (sl.when === 'all' || (sl.when === 'fds') === isWeekend(date));
+// can this employee hold the post (job, then service)
+export const fitsSlot = (sl, hr) => (sl.postes.length ? sl.postes.includes(hr?.poste) : !!sl.serv && hr?.service === sl.serv);
+export const secteurOk = (sl, hr) => !sl.secteur || !hr?.secteur || hr.secteur.includes(sl.secteur);
+
+// what the sheet says for one post on one date: the regular employee, the internal replacement, the agency replacement
+// shifts: the residence's shifts (with slot and kind), rp: the day's répartition record
+export function slotState(sl, date, shifts, rp) {
+  const mine = shifts.filter(s => s.date === date && s.slot === sl.id);
+  const reg = mine.find(s => s.kind !== 'repl') || null;
+  const repl = mine.find(s => s.kind === 'repl' && s.status !== 'absent') || null;
+  const ag = rp?.ag?.[sl.id]?.name ? rp.ag[sl.id] : null;
+  const cont = !!rp?.cont?.[sl.id];
+  const needed = slotNeeded(sl, date);
+  const covered = (reg && reg.status !== 'absent') || repl || ag;
+  // red: a post that must be held and nobody holds it (unless the agent marked it as contingency)
+  const state = covered ? 'ok' : !needed ? 'off' : cont ? 'cont' : reg ? 'absent' : 'open';
+  return { reg, repl, ag, cont, needed, state };
+}
+
+// availability from the latest feuille orange: 'dispo' (regular), 'appel' (on call), 'non', or '' (no form);
+// ts: says yes to overtime on that quart. The two-week grid starts on the week the form is valid from.
+export function availOn(docs, userId, date, quart) {
+  const ds = (docs || []).filter(d => (d.type === 'dispo_rpa' || d.type === 'dispo_chsld') && (d.employeeId || d.employee_id) === userId && ['a_recevoir', 'recu'].includes(d.status))
+    .map(d => ({ d, v: d.values || d.vals || {} })).filter(x => !x.v.valide_du || x.v.valide_du <= date)
+    .sort((a, b) => String(b.v.valide_du || '').localeCompare(String(a.v.valide_du || '')) || String(b.d.createdAt || b.d.created_at || '').localeCompare(String(a.d.createdAt || a.d.created_at || '')));
+  if (!ds.length) return { a: '', ts: false };
+  const v = ds[0].v, from = v.valide_du || date;
+  const wk = (((Math.round((dayMs(weekStart(date)) - dayMs(weekStart(from))) / 6048e5) % 2) + 2) % 2) + 1, d = dow(date);
+  const a = v[`g1_${wk}_${d}_${quart}`] ? 'dispo' : v[`g2_${wk}_${d}_${quart}`] ? 'appel' : 'non';
+  return { a, ts: v.ts === 'Oui' && !!v['ts_' + quart] };
+}
+
+// who to put on a post: the employees who can hold it, best first.
+// ctxOf(uid) gives the checkShift context; docs are the HR forms (availability). Each: { e, ck, b (blocks), w (warns), av, score }
+export function recommend(sl, date, emps, ctxOf, docs) {
+  const out = [];
+  for (const e of emps) {
+    if (!fitsSlot(sl, e.hr)) continue;
+    const ctx = ctxOf(e.id);
+    // someone who called in sick that day is not asked to come in
+    if ((ctx.shifts || []).some(s => s.userId === e.id && s.date === date && s.status === 'absent')) continue;
+    const ck = checkShift({ id: '-', userId: e.id, date, quart: sl.quart, tasks: sl.tasks || [] }, ctx);
+    const b = blocks(ck), w = warns(ck), av = availOn(docs, e.id, date, sl.quart);
+    let score = av.a === 'dispo' ? 30 : av.a === 'appel' ? 18 : av.a === '' ? 8 : 0;
+    for (const x of w) score -= x.code === 'ts' ? (av.ts ? 6 : 22) : x.code === 'repos' ? 20 : 12;
+    if (!secteurOk(sl, e.hr)) score -= 6;
+    score -= weekHours(e.id, date, ctx.shifts || []) / 8; // spread the hours
+    out.push({ e, ck, b: b.length, w: w.length, av, score });
+  }
+  return out.sort((x, y) => x.b - y.b || y.score - x.score || x.e.name.localeCompare(y.e.name));
 }

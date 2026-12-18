@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { backfillActivity, logAct } from './activity.js';
 import { seedHrDemo, seedHrMore, seedAnnDemo } from './seed-hr.js';
 import { seedSchedDemo } from './seed-sched.js';
+import { seedRepartDemo } from './seed-repart.js';
 import { seedOrgDemo } from './seed-org.js';
 
 export const DEMO_PASSWORD = 'demo1234';
@@ -213,6 +214,7 @@ export async function seedDemo() {
   await seedHrMore();
   await seedAnnDemo();
   await seedSchedDemo();
+  await seedRepartDemo();
   await seedOrgDemo();
 }
 

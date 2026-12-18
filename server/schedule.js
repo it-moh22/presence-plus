@@ -9,7 +9,7 @@ import { query } from './db.js';
 import { logAct } from './activity.js';
 import { hrProfile } from './hr.js';
 import { allCaps, watchedOf } from './training.js';
-import { QUARTS, TASKS, rulesOf, checkShift, blocks, warns, leavesFrom, addDays } from '../public/js/sched.mjs';
+import { QUARTS, TASKS, SECS, MOTIFS, rulesOf, slotsOf, slotState, fitsSlot, checkShift, blocks, warns, leavesFrom, addDays } from '../public/js/sched.mjs';
 
 export const SCHED_EDIT = ['agent_horaire', 'directeur'];
 export const SCHED_VIEW = [...SCHED_EDIT, 'coordonnateur', 'agente_admin', 'chef_unite', 'chef_maint'];
@@ -17,10 +17,14 @@ const TZ = process.env.APP_TZ || 'America/Toronto';
 const localDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
 export const shiftOut = r => ({ id: r.id, userId: r.user_id, date: r.date, quart: r.quart, tasks: r.tasks || [], status: r.status, absence: r.absence || '', note: r.note || '',
-  forced: r.forced || null, swapDoc: r.swap_doc || '', createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by || '' });
+  forced: r.forced || null, swapDoc: r.swap_doc || '', slot: r.slot || '', kind: r.kind || 'reg', replOf: r.repl_of || '', createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by || '' });
 // the schedule is a paid module: the platform admin switches it on per residence (residences.features.horaire)
 export const horaireOn = async rid => !!rid && !!(await query('select features from residences where id = $1', [rid])).rows[0]?.features?.horaire;
 export const rulesFor = async rid => rulesOf((await query('select sched from residences where id = $1', [rid])).rows[0]?.sched);
+const schedRaw = async rid => (await query('select sched from residences where id = $1', [rid])).rows[0]?.sched || {};
+// the posts of the feuille de répartition (the residence's own lines, or the default sheet)
+export const slotsFor = async rid => slotsOf((await schedRaw(rid)).slots);
+const repartOut = rows => Object.fromEntries(rows.map(r => [r.date, r.data || {}]));
 
 export async function schedData(u) {
   const rid = u.residence_id;
@@ -28,12 +32,17 @@ export async function schedData(u) {
   if (!(await horaireOn(rid))) return (u.role === 'employe' || SCHED_VIEW.includes(u.role)) ? { locked: true } : null;
   if (u.role === 'employe') {
     const shifts = (await query('select * from shifts where user_id = $1 and date >= $2 order by date, quart', [u.id, addDays(localDate(), -21)])).rows;
-    return { rules: await rulesFor(rid), shifts: shifts.map(shiftOut) };
+    // the employee's own signatures on the sheet (they sign in on arrival, from the phone)
+    const rp = (await query('select date, data from repart where residence_id = $1 and date >= $2', [rid, addDays(localDate(), -21)])).rows;
+    const signed = {};
+    for (const r of rp) for (const s of shifts) if (r.date === s.date && r.data?.sig?.[s.id]) signed[s.id] = r.data.sig[s.id];
+    return { rules: await rulesFor(rid), slots: await slotsFor(rid), shifts: shifts.map(shiftOut), signed };
   }
   if (!SCHED_VIEW.includes(u.role)) return null;
   const t = localDate();
   const shifts = (await query('select * from shifts where residence_id = $1 and date >= $2 and date <= $3 order by date', [rid, addDays(t, -70), addDays(t, 180)])).rows;
-  return { rules: await rulesFor(rid), shifts: shifts.map(shiftOut), canEdit: SCHED_EDIT.includes(u.role) };
+  const rp = (await query('select date, data from repart where residence_id = $1 and date >= $2 and date <= $3', [rid, addDays(t, -70), addDays(t, 180)])).rows;
+  return { rules: await rulesFor(rid), slots: await slotsFor(rid), repart: repartOut(rp), shifts: shifts.map(shiftOut), canEdit: SCHED_EDIT.includes(u.role) };
 }
 
 // everything the checks need about one employee around a date
@@ -58,7 +67,7 @@ export function schedRoutes(app, h) {
   const { auth, need, wrap, bad, notFound, HttpError, str, isDate, id } = h;
   HttpErr = HttpError;
   // every schedule route needs the module
-  app.use(['/api/shifts', '/api/sched'], auth, wrap(async (req, res, next) => { if (!(await horaireOn(req.user.residence_id))) throw new HttpError(402, 'feature_locked'); next(); }));
+  app.use(['/api/shifts', '/api/sched', '/api/repart'], auth, wrap(async (req, res, next) => { if (!(await horaireOn(req.user.residence_id))) throw new HttpError(402, 'feature_locked'); next(); }));
   const cleanTasks = a => (Array.isArray(a) ? [...new Set(a.filter(x => TASKS.includes(x)))] : []);
   async function empOf(u, uid) {
     const e = (await query('select * from users where id = $1', [str(uid, 80)])).rows[0];
@@ -74,11 +83,22 @@ export function schedRoutes(app, h) {
 
   app.post('/api/shifts', auth, need(...SCHED_EDIT), wrap(async (req, res) => {
     const u = req.user, b = req.body || {}, emp = await empOf(u, b.userId);
-    if (!isDate(b.date) || !QUARTS.includes(b.quart)) throw bad('shift');
-    const sh = { id: id(), userId: emp.id, date: b.date, quart: b.quart, tasks: cleanTasks(b.tasks), status: 'prevu' };
+    const slots = await slotsFor(u.residence_id);
+    let sl = b.slot ? slots.find(x => x.id === b.slot) : null;
+    if (b.slot && !sl) throw bad('shift_slot');
+    const quart = sl ? sl.quart : b.quart;
+    if (!isDate(b.date) || !QUARTS.includes(quart)) throw bad('shift');
+    const kind = ['repl', 'ajout'].includes(b.kind) ? b.kind : 'reg';
+    const day = (await query('select * from shifts where residence_id = $1 and date = $2', [u.residence_id, b.date])).rows.map(shiftOut);
+    if (sl && kind === 'reg' && day.some(s => s.slot === sl.id && s.kind === 'reg')) throw new HttpError(409, 'slot_taken');
+    if (sl && kind === 'repl' && day.some(s => s.slot === sl.id && s.kind === 'repl' && s.status !== 'absent')) throw new HttpError(409, 'slot_taken');
+    // a regular shift added from the week grid goes on the first free post of the sheet that fits the employee
+    if (!sl && kind === 'reg') sl = slots.find(x => x.quart === quart && fitsSlot(x, emp.hr) && !day.some(s => s.slot === x.id && s.kind === 'reg')) || null;
+    const replOf = kind === 'repl' && sl ? (day.find(s => s.slot === sl.id && s.kind === 'reg' && s.status === 'absent')?.id || null) : null;
+    const sh = { id: id(), userId: emp.id, date: b.date, quart, tasks: b.tasks ? cleanTasks(b.tasks) : sl?.tasks || [], status: 'prevu' };
     const forced = await enforce(emp, sh, b);
-    await query(`insert into shifts (id, residence_id, user_id, date, quart, tasks, note, forced, created_by, updated_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9)`,
-      [sh.id, u.residence_id, emp.id, sh.date, sh.quart, JSON.stringify(sh.tasks), str(b.note, 200), forced ? JSON.stringify({ ...forced, by: u.name, at: new Date().toISOString() }) : null, u.id]);
+    await query(`insert into shifts (id, residence_id, user_id, date, quart, tasks, note, forced, created_by, updated_by, slot, kind, repl_of) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12)`,
+      [sh.id, u.residence_id, emp.id, sh.date, sh.quart, JSON.stringify(sh.tasks), str(b.note, 200), forced ? JSON.stringify({ ...forced, by: u.name, at: new Date().toISOString() }) : null, u.id, sl?.id || null, kind, replOf]);
     await logAct(u, 'shift_add', { type: 'shift', id: sh.id, userId: emp.id, meta: meta(emp, sh, forced ? { forced: forced.codes.join(', '), reason: forced.reason } : {}) });
     res.json({ ok: true, id: sh.id });
   }));
@@ -87,6 +107,14 @@ export function schedRoutes(app, h) {
   app.put('/api/shifts/:id', auth, need(...SCHED_EDIT), wrap(async (req, res) => {
     const u = req.user, b = req.body || {}, x = await loadShift(u, req.params.id);
     const emp = (await query('select * from users where id = $1', [x.user_id])).rows[0];
+    // put the shift on another post of the sheet (same quart), or take it off the sheet
+    if ('slot' in b && !b.quart && !b.status) {
+      const sl = b.slot ? (await slotsFor(u.residence_id)).find(z => z.id === b.slot) : null;
+      if (b.slot && (!sl || sl.quart !== x.quart)) throw bad('shift_slot');
+      if (sl && (x.kind || 'reg') === 'reg' && (await query(`select 1 from shifts where residence_id = $1 and date = $2 and slot = $3 and kind = 'reg' and id <> $4`, [u.residence_id, x.date, sl.id, x.id])).rows[0]) throw new HttpError(409, 'slot_taken');
+      await query('update shifts set slot = $1, updated_by = $2, updated_at = now() where id = $3', [sl?.id || null, u.id, x.id]);
+      return res.json({ ok: true });
+    }
     if (b.status === 'absent') {
       const why = ['maladie', 'absence', 'autre'].includes(b.absence) ? b.absence : 'maladie';
       await query(`update shifts set status = 'absent', absence = $1, note = $2, updated_by = $3, updated_at = now() where id = $4`, [why, str(b.note, 200), u.id, x.id]);
@@ -118,11 +146,118 @@ export function schedRoutes(app, h) {
 
   // the rules of the residence: weekly limit, rest, training locks, minimum headcount per shift
   app.put('/api/sched/rules', auth, need(...SCHED_EDIT), wrap(async (req, res) => {
-    const r = rulesOf(req.body || {});
-    await query('update residences set sched = $1 where id = $2', [JSON.stringify(r), req.user.residence_id]);
+    const r = rulesOf(req.body || {}), raw = await schedRaw(req.user.residence_id);
+    await query('update residences set sched = $1 where id = $2', [JSON.stringify({ ...r, ...(raw.slots ? { slots: raw.slots } : {}) }), req.user.residence_id]);
     await logAct(req.user, 'sched_rules', { type: 'residence', id: req.user.residence_id, meta: {} }, null, { notify: false });
     res.json({ ok: true, rules: r });
   }));
+}
+
+// the lines of the sheet: PUT /api/sched/slots { slots: [...] } (an empty list goes back to the default sheet)
+export function repartRoutes(app, h) {
+  const { auth, need, wrap, bad, notFound, HttpError, str, isDate, id } = h;
+  app.put('/api/sched/slots', auth, need(...SCHED_EDIT), wrap(async (req, res) => {
+    const raw = await schedRaw(req.user.residence_id), list = Array.isArray(req.body?.slots) ? req.body.slots : null;
+    if (!list) throw bad();
+    const slots = list.length ? slotsOf(list) : null;
+    const next = { ...raw }; if (slots) next.slots = slots; else delete next.slots;
+    await query('update residences set sched = $1 where id = $2', [JSON.stringify(next), req.user.residence_id]);
+    await logAct(req.user, 'sched_rules', { type: 'residence', id: req.user.residence_id, meta: {} }, null, { notify: false });
+    res.json({ ok: true, slots: slotsOf(next.slots) });
+  }));
+
+  const loadRp = async (rid, date) => (await query('select data from repart where residence_id = $1 and date = $2', [rid, date])).rows[0]?.data || {};
+  const saveRp = (rid, date, data, uid) => query(`insert into repart (residence_id, date, data, updated_by, updated_at) values ($1,$2,$3,$4,now())
+    on conflict (residence_id, date) do update set data = excluded.data, updated_by = excluded.updated_by, updated_at = now()`, [rid, date, JSON.stringify(data), uid]);
+  const stamp = u => ({ at: new Date().toISOString(), by: u.name });
+  const yes = v => v === true;
+
+  // one change to the day's sheet: PUT /api/repart/:date { op, ... }
+  app.put('/api/repart/:date', auth, need(...SCHED_EDIT), wrap(async (req, res) => {
+    const u = req.user, rid = u.residence_id, date = req.params.date, b = req.body || {};
+    if (!isDate(date)) throw bad();
+    const d = await loadRp(rid, date), slots = await slotsFor(rid), slot = b.slot ? slots.find(x => x.id === b.slot) : null;
+    const sec = SECS.includes(b.sec) ? b.sec : null;
+    switch (b.op) {
+      case 'resp': { if (!QUARTS.includes(b.quart)) throw bad(); (d.resp ||= {})[b.quart] = str(b.value, 80); break; }
+      case 'cont': { if (!slot) throw bad(); d.cont ||= {}; if (yes(b.value)) d.cont[slot.id] = stamp(u); else delete d.cont[slot.id]; break; }
+      // the agency replacement on a post: planned or not, the person, the agency, their signature; the requester is whoever writes it
+      case 'ag': {
+        if (!slot) throw bad();
+        d.ag ||= {};
+        const v = b.value;
+        if (!v || !str(v.name, 80)) { delete d.ag[slot.id]; break; }
+        const prev = d.ag[slot.id] || {};
+        d.ag[slot.id] = { plan: v.plan === 'np' ? 'np' : 'p', name: str(v.name, 80), agency: str(v.agency, 80), agencyId: str(v.agencyId, 80), empId: str(v.empId, 80),
+          sig: yes(v.sig) ? (prev.sig || stamp(u)) : null, req: prev.req || stamp(u) };
+        break;
+      }
+      // a signature on the sheet (the employee's own, the replacement's or the agency replacement's), confirmed by the agent
+      case 'sig': {
+        const k = str(b.key, 120); if (!k) throw bad();
+        // a shift of that date, an agency replacement on a post, or an addition
+        const okKey = k.startsWith('ag:') ? !!d.ag?.[k.slice(3)] : k.startsWith('aj:') ? (d.ajouts || []).some(a => a.id === k.slice(3))
+          : !!(await query('select 1 from shifts where id = $1 and residence_id = $2 and date = $3', [k, rid, date])).rows[0];
+        if (!okKey) throw bad(); d.sig ||= {}; if (yes(b.value)) d.sig[k] = { ...stamp(u), conf: true }; else delete d.sig[k]; break; }
+      case 'notes': { if (!sec) throw bad(); (d.notes ||= {})[sec] = str(b.value, 2000); break; }
+      case 'cnesst': {
+        if (!sec) throw bad();
+        (d.cnesst ||= {})[sec] = (Array.isArray(b.value) ? b.value : []).slice(0, 12).map(x => ({ name: str(x?.name, 80), poste: str(x?.poste, 80) })).filter(x => x.name);
+        break;
+      }
+      // a temporary addition (accompaniment, training, orientation, emergency): an employee of the residence (gets a shift, checked)
+      // or an agency person (name and agency)
+      case 'ajout': {
+        if (!sec) throw bad();
+        const v = b.value || {};
+        const a = { id: str(v.id, 40) || id(), sec, name: str(v.name, 80), userId: '', shiftId: '', heures: str(v.heures, 40), poste: str(v.poste, 120),
+          siAgence: yes(v.siAgence), motifs: (Array.isArray(v.motifs) ? v.motifs : []).filter(m => MOTIFS.includes(m)), rehaus: ['interne', 'agence'].includes(v.rehaus) ? v.rehaus : '',
+          agency: str(v.agency, 80), at: new Date().toISOString(), by: u.name };
+        const list = (d.ajouts ||= []), old = list.find(x => x.id === a.id);
+        if (old) { a.userId = old.userId; a.shiftId = old.shiftId; a.name = a.name || old.name; }
+        else if (v.userId && !a.siAgence) {
+          const emp = (await query('select * from users where id = $1', [str(v.userId, 80)])).rows[0];
+          if (!emp || emp.role !== 'employe' || emp.residence_id !== rid) throw bad('shift_emp');
+          const quart = sec === 'gen' ? (QUARTS.includes(v.quart) ? v.quart : 'jour') : sec;
+          const sh = { id: id(), userId: emp.id, date, quart, tasks: [], status: 'prevu' };
+          const forced = await enforce(emp, sh, b);
+          await query(`insert into shifts (id, residence_id, user_id, date, quart, tasks, note, forced, created_by, updated_by, kind) values ($1,$2,$3,$4,$5,'[]',$6,$7,$8,$8,'ajout')`,
+            [sh.id, rid, emp.id, date, quart, a.poste, forced ? JSON.stringify({ ...forced, by: u.name, at: new Date().toISOString() }) : null, u.id]);
+          await logAct(u, 'shift_add', { type: 'shift', id: sh.id, userId: emp.id, meta: { name: emp.name, date, quart } });
+          Object.assign(a, { userId: emp.id, shiftId: sh.id, name: emp.name });
+        }
+        if (!a.name) throw bad();
+        if (old) Object.assign(old, a); else list.push(a);
+        if (list.length > 40) throw bad();
+        break;
+      }
+      case 'ajout_del': {
+        const list = d.ajouts || [], a = list.find(x => x.id === b.id);
+        if (!a) throw notFound();
+        if (a.shiftId) await query('delete from shifts where id = $1 and residence_id = $2', [a.shiftId, rid]);
+        d.ajouts = list.filter(x => x !== a);
+        break;
+      }
+      default: throw bad();
+    }
+    await saveRp(rid, date, d, u.id);
+    await logAct(u, 'repart', { type: 'residence', id: rid, meta: { date, op: b.op } }, null, { notify: false });
+    res.json({ ok: true, data: d });
+  }));
+
+  // the employee signs in on arrival, from the phone, for today's shift (or a night that started yesterday evening)
+  app.post('/api/repart/sign', auth, need('employe'), wrap(async (req, res) => {
+    const u = req.user, x = (await query('select * from shifts where id = $1 and user_id = $2', [str(req.body?.shiftId, 80), u.id])).rows[0];
+    if (!x) throw notFound();
+    const t = localDate();
+    if (!(x.date === t || (x.quart === 'nuit' && x.date === addDays(t, -1)))) throw bad('sign_day');
+    if (x.status === 'absent') throw bad();
+    const d = await loadRp(u.residence_id, x.date);
+    (d.sig ||= {})[x.id] ||= { at: new Date().toISOString(), by: u.name };
+    await saveRp(u.residence_id, x.date, d, u.id);
+    res.json({ ok: true, sig: d.sig[x.id] });
+  }));
+  void slotState; void HttpError;
 }
 
 // an approved swap (feuille mauve): the requester's planned shift goes to the colleague, and the colleague's to the requester

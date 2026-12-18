@@ -17,9 +17,10 @@ import { logAct, backfillActivity, sheetMeta, invMeta, ACTIONS, CATS } from './a
 import { SOURCES, SIGS, FILL_TYPES, ROLES as FROLES, fieldsFor } from '../public/js/fieldmap.mjs';
 import { hrRoutes, hrData, hrProfile, RES_ROLES } from './hr.js';
 import { annRoutes, annData } from './announce.js';
-import { schedRoutes, schedData } from './schedule.js';
+import { schedRoutes, schedData, repartRoutes } from './schedule.js';
 import { trainRoutes, trainData, canOpenFile } from './training.js';
 import { seedSchedDemo } from './seed-sched.js';
+import { seedRepartDemo } from './seed-repart.js';
 import { seedOrgDemo } from './seed-org.js';
 import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
@@ -1075,6 +1076,7 @@ app.get('/api/activity', auth, need('directeur'), wrap(async (req, res) => {
 hrRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, isDate, isTime, sig, now, id });
 annRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, id });
 schedRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, isDate, id });
+repartRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, isDate, id });
 trainRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, sig });
 
 /* ---------- static front end ---------- */
@@ -1106,6 +1108,7 @@ if ((await getSettings()).demo && await seedHrDemo()) console.log('Démo : formu
 if ((await getSettings()).demo && await seedHrMore()) console.log('Démo : feuilles bleues et mauves ajoutées.');
 if ((await getSettings()).demo && await seedAnnDemo()) console.log('Démo : annonces de la directrice ajoutées.');
 if ((await getSettings()).demo && await seedSchedDemo()) console.log('Démo : horaire, capsules de formation et dossiers d’embauche ajoutés.');
+if ((await getSettings()).demo && await seedRepartDemo()) console.log('Démo : feuille de répartition ajoutée.');
 if ((await getSettings()).demo && await seedOrgDemo()) console.log('Démo : siège social (diane, francois) et chefs de section (stephanie, robert) ajoutés.');
 if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
 await backfillActivity();

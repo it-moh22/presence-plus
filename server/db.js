@@ -279,6 +279,20 @@ const SCHEMA = [
      updated_at timestamptz not null default now()
    )`,
   `create index if not exists shifts_res_idx on shifts(residence_id, date)`,
+  // the feuille de répartition: the post (slot id from residences.sched.slots) a shift holds, and whether it is the
+  // regular employee ('reg'), an internal replacement ('repl', the absence it covers in repl_of) or a temporary addition ('ajout')
+  `alter table shifts add column if not exists slot text`,
+  `alter table shifts add column if not exists kind text not null default 'reg'`,
+  `alter table shifts add column if not exists repl_of text`,
+  // one record per residence and date: building managers, agency replacements, contingency, signatures, additions, CNESST, notes
+  `create table if not exists repart (
+     residence_id text not null references residences(id) on delete cascade,
+     date text not null,
+     data jsonb not null default '{}'::jsonb,
+     updated_by text,
+     updated_at timestamptz not null default now(),
+     primary key (residence_id, date)
+   )`,
   `create index if not exists shifts_user_idx on shifts(user_id, date)`,
   // training capsules written by the residence (the built-in ones are in sched.mjs), and the "must watch" pushes
   `create table if not exists capsules (
@@ -407,5 +421,5 @@ async function toMultiResidence() {
 }
 
 export async function dropAll() {
-  for (const t of ['training_log', 'capsule_pushes', 'capsules', 'shifts', 'announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'orgs', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['repart', 'training_log', 'capsule_pushes', 'capsules', 'shifts', 'announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'orgs', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

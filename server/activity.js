@@ -14,7 +14,7 @@ export const ACTIONS = {
   login: 'logins', res_create: 'forms', code_ok: 'sheets', code_lock: 'sheets',
   asg_create: 'assignments', asg_update: 'assignments', asg_delete: 'assignments',
   hr_submit: 'hr', hr_resubmit: 'hr', hr_sign: 'hr', hr_return: 'hr', hr_file: 'hr', hr_delete: 'hr', hr_profile: 'hr', ann_post: 'hr', ann_delete: 'hr', ann_submit: 'hr', ann_approve: 'hr', ann_refuse: 'hr', org_create: 'forms', org_update: 'forms',
-  shift_add: 'hr', shift_update: 'hr', shift_delete: 'hr', shift_absent: 'hr', shift_swap: 'hr', sched_rules: 'hr',
+  shift_add: 'hr', shift_update: 'hr', shift_delete: 'hr', shift_absent: 'hr', shift_swap: 'hr', sched_rules: 'hr', repart: 'hr',
   cap_new: 'hr', cap_push: 'hr', cap_delete: 'hr', onb_done: 'hr',
 };
 export const CATS = ['sheets', 'hr', 'assignments', 'invoices', 'agencies', 'forms', 'users', 'logins'];
