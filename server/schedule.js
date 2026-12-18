@@ -32,11 +32,7 @@ export async function schedData(u) {
   if (!(await horaireOn(rid))) return (u.role === 'employe' || SCHED_VIEW.includes(u.role)) ? { locked: true } : null;
   if (u.role === 'employe') {
     const shifts = (await query('select * from shifts where user_id = $1 and date >= $2 order by date, quart', [u.id, addDays(localDate(), -21)])).rows;
-    // the employee's own signatures on the sheet (they sign in on arrival, from the phone)
-    const rp = (await query('select date, data from repart where residence_id = $1 and date >= $2', [rid, addDays(localDate(), -21)])).rows;
-    const signed = {};
-    for (const r of rp) for (const s of shifts) if (r.date === s.date && r.data?.sig?.[s.id]) signed[s.id] = r.data.sig[s.id];
-    return { rules: await rulesFor(rid), slots: await slotsFor(rid), shifts: shifts.map(shiftOut), signed };
+    return { rules: await rulesFor(rid), slots: await slotsFor(rid), shifts: shifts.map(shiftOut) };
   }
   if (!SCHED_VIEW.includes(u.role)) return null;
   const t = localDate();
@@ -181,7 +177,7 @@ export function repartRoutes(app, h) {
     switch (b.op) {
       case 'resp': { if (!QUARTS.includes(b.quart)) throw bad(); (d.resp ||= {})[b.quart] = str(b.value, 80); break; }
       case 'cont': { if (!slot) throw bad(); d.cont ||= {}; if (yes(b.value)) d.cont[slot.id] = stamp(u); else delete d.cont[slot.id]; break; }
-      // the agency replacement on a post: planned or not, the person, the agency, their signature; the requester is whoever writes it
+      // the agency replacement on a post: planned or not, the person, the agency (they sign on the printed sheet); the requester is whoever writes it
       case 'ag': {
         if (!slot) throw bad();
         d.ag ||= {};
@@ -189,16 +185,9 @@ export function repartRoutes(app, h) {
         if (!v || !str(v.name, 80)) { delete d.ag[slot.id]; break; }
         const prev = d.ag[slot.id] || {};
         d.ag[slot.id] = { plan: v.plan === 'np' ? 'np' : 'p', name: str(v.name, 80), agency: str(v.agency, 80), agencyId: str(v.agencyId, 80), empId: str(v.empId, 80),
-          sig: yes(v.sig) ? (prev.sig || stamp(u)) : null, req: prev.req || stamp(u) };
+          req: prev.req || stamp(u) };
         break;
       }
-      // a signature on the sheet (the employee's own, the replacement's or the agency replacement's), confirmed by the agent
-      case 'sig': {
-        const k = str(b.key, 120); if (!k) throw bad();
-        // a shift of that date, an agency replacement on a post, or an addition
-        const okKey = k.startsWith('ag:') ? !!d.ag?.[k.slice(3)] : k.startsWith('aj:') ? (d.ajouts || []).some(a => a.id === k.slice(3))
-          : !!(await query('select 1 from shifts where id = $1 and residence_id = $2 and date = $3', [k, rid, date])).rows[0];
-        if (!okKey) throw bad(); d.sig ||= {}; if (yes(b.value)) d.sig[k] = { ...stamp(u), conf: true }; else delete d.sig[k]; break; }
       case 'notes': { if (!sec) throw bad(); (d.notes ||= {})[sec] = str(b.value, 2000); break; }
       case 'cnesst': {
         if (!sec) throw bad();
@@ -245,18 +234,6 @@ export function repartRoutes(app, h) {
     res.json({ ok: true, data: d });
   }));
 
-  // the employee signs in on arrival, from the phone, for today's shift (or a night that started yesterday evening)
-  app.post('/api/repart/sign', auth, need('employe'), wrap(async (req, res) => {
-    const u = req.user, x = (await query('select * from shifts where id = $1 and user_id = $2', [str(req.body?.shiftId, 80), u.id])).rows[0];
-    if (!x) throw notFound();
-    const t = localDate();
-    if (!(x.date === t || (x.quart === 'nuit' && x.date === addDays(t, -1)))) throw bad('sign_day');
-    if (x.status === 'absent') throw bad();
-    const d = await loadRp(u.residence_id, x.date);
-    (d.sig ||= {})[x.id] ||= { at: new Date().toISOString(), by: u.name };
-    await saveRp(u.residence_id, x.date, d, u.id);
-    res.json({ ok: true, sig: d.sig[x.id] });
-  }));
   void slotState; void HttpError;
 }
 

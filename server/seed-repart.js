@@ -154,8 +154,9 @@ export async function seedRepartDemo() {
   const sick2 = find(day(0), 's-pabri2e-1');
   if (sick2) {
     Object.assign(sick2, { status: 'absent', absence: 'maladie', note: 'Appel à 10 h 15', updatedAt: at(0, 10, 15) });
-    const sl = slots.find(x => x.id === 's-pabri2e-1');
-    const r = all.find(x => x.hr?.poste === 'Loi 90' && ok(x, { id: '-', userId: x.id, date: day(0), quart: 'soir', tasks: sl.tasks, status: 'prevu' }));
+    const sl = slots.find(x => x.id === 's-pabri2e-1'), sick2Poste = all.find(x => x.id === sick2.userId)?.hr?.poste;
+    const free = x => x.id !== sick2.userId && !shifts.some(s => s.userId === x.id && s.date === day(0)) && ok(x, { id: '-', userId: x.id, date: day(0), quart: 'soir', tasks: sl.tasks, status: 'prevu' });
+    const r = all.find(x => x.hr?.poste === 'Loi 90' && free(x)) || all.find(x => x.hr?.poste === sick2Poste && free(x));
     if (r) put(r.id, day(0), sl, { kind: 'repl', replOf: sick2.id, updatedAt: at(0, 10, 40) });
   }
   // tomorrow and the day after: two posts nobody holds yet (shown in red, with the people to call)
@@ -170,21 +171,19 @@ export async function seedRepartDemo() {
   const lc = shifts.find(s => s.userId === 'u-r1' && s.date > day(0) && s.date !== day(5));
   if (lc) await query(`update shifts set updated_at = $1 where id = $2`, [at(-1, 15), lc.id]);
 
-  /* the sheet of each day: building managers, agencies on the CHSLD posts, signatures, additions, CNESST, notes */
+  /* the sheet of each day: building managers, agencies on the CHSLD posts, additions, CNESST, notes */
   const ag = (await query(`select u.id, u.name, a.id as aid, a.name as aname from users u join agencies a on a.id = u.agency_id where u.role = 'agence_employe' and u.id in ('u-e1','u-e3','u-e6')`)).rows;
   const coords = (await query(`select name from users where residence_id = $1 and role in ('coordonnateur','directeur') order by id`, [RID])).rows.map(r => r.name);
   for (let i = 0; i < 35; i++) {
-    const date = addDays(start, i), n = i - 7 - dow(day(0)), past = date < day(0), d = {};
+    const date = addDays(start, i), n = i - 7 - dow(day(0)), d = {};
     const coordOn = q => { const s = shifts.find(x => x.date === date && x.slot === (q === 'soir' ? 's-coord' : 'n-coord') && x.status !== 'absent'); return s ? E[s.userId]?.name : ''; };
     d.resp = { jour: coords[i % Math.max(1, coords.length)] || '', soir: coordOn('soir') || '', nuit: coordOn('nuit') || '' };
     d.ag = {};
     for (const [j, sid] of agencySlots.entries()) {
       const a = ag[j % Math.max(1, ag.length)];
-      if (a && date <= day(14)) d.ag[sid] = { plan: 'p', name: a.name, agency: a.aname, agencyId: a.aid, empId: a.id, sig: past || (date === day(0) && sid[0] === 'j') ? { at: at(n, sid[0] === 'j' ? 6 : 14, 55), by: a.name } : null, req: { at: at(n - 6, 11), by: hor?.name || '' } };
+      if (a && date <= day(14)) d.ag[sid] = { plan: 'p', name: a.name, agency: a.aname, agencyId: a.aid, empId: a.id, req: { at: at(n - 6, 11), by: hor?.name || '' } };
     }
-    if (date === day(0) && nsick) d.ag['n-pabrirdc-1'] = { plan: 'np', name: 'Marie-Soleil Grenier', agency: ag[1]?.aname || 'Agence', agencyId: ag[1]?.aid || '', empId: '', sig: null, req: { at: at(0, 18, 20), by: hor?.name || '' } };
-    d.sig = {};
-    for (const s of shifts) if (s.date === date && s.status !== 'absent' && (past || (date === day(0) && s.quart === 'jour' && s.userId !== 'u-r1'))) d.sig[s.id] = { at: s.quart === 'jour' ? at(n, 6, 48 + (s.id.charCodeAt(0) % 11)) : s.quart === 'soir' ? at(n, 14, 47 + (s.id.charCodeAt(0) % 12)) : at(n, 22, 45 + (s.id.charCodeAt(0) % 14)), by: E[s.userId]?.name || '' };
+    if (date === day(0) && nsick) d.ag['n-pabrirdc-1'] = { plan: 'np', name: 'Marie-Soleil Grenier', agency: ag[1]?.aname || 'Agence', agencyId: ag[1]?.aid || '', empId: '', req: { at: at(0, 18, 20), by: hor?.name || '' } };
     if (date === day(0)) {
       const helper = all.find(x => x.hr?.poste === 'PAB' && !shifts.some(s => s.userId === x.id && s.date === date) && !slotOf[x.id]);
       d.ajouts = [{ id: 'aj-1', sec: 'jour', name: helper?.name || 'Ajout interne', userId: '', shiftId: '', heures: '6 h 30 – 14 h 30', poste: 'AJOUT-PAB 3 - RI-RPA', siAgence: false, motifs: ['acc_ri'], rehaus: 'interne', agency: '', at: at(-1, 15), by: hor?.name || '' },
@@ -199,7 +198,7 @@ export async function seedRepartDemo() {
       d.cnesst = { nuit: cn ? [{ name: cn.name, poste: 'Travaux légers à la réception, 23 h – 3 h' }] : [] };
       d.notes = { nuit: 'Éclosion au 4e : chambres 410 à 418 en isolement, EPI complets.', jour: 'Visite de la pharmacie à 10 h au 5e.' };
     }
-    if (Object.keys(d.ag).length || Object.keys(d.sig).length || d.ajouts) await query('insert into repart (residence_id, date, data, updated_by, updated_at) values ($1,$2,$3,$4,now()) on conflict (residence_id, date) do nothing', [RID, date, J(d), hor?.id || null]);
+    if (Object.keys(d.ag).length || d.resp || d.ajouts) await query('insert into repart (residence_id, date, data, updated_by, updated_at) values ($1,$2,$3,$4,now()) on conflict (residence_id, date) do nothing', [RID, date, J(d), hor?.id || null]);
   }
   return true;
 }
