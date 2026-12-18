@@ -351,6 +351,9 @@ const SCHEMA = [
   `alter table announcements add column if not exists status text not null default 'publiee'`,
   `alter table announcements add column if not exists org_post text`,
   `alter table announcements add column if not exists author_title text not null default ''`,
+  // the printed notice (user's format, 2026-12-18): CC line at the top, the author's drawn signature at the bottom
+  `alter table announcements add column if not exists cc text not null default ''`,
+  `alter table announcements add column if not exists author_sig text`,
   `alter table announcements add column if not exists published_at timestamptz`,
   `alter table announcements add column if not exists decided_by text`,
   `alter table announcements add column if not exists decided_name text not null default ''`,

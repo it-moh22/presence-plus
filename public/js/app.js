@@ -376,7 +376,7 @@ function npHtml(u){const L=S.notifs||[];const un=L.some(n=>!n.read);const seen=n
 function npPlace(){const b=$('.top .bell'),p=$('#np');if(!b||!p)return;const r=b.getBoundingClientRect();if(SIDE.matches){const sb=$('.top').getBoundingClientRect();p.style.top=Math.round(r.top)+'px';p.style.left=Math.round(sb.right+12)+'px';p.style.right='auto'}else{p.style.left='';p.style.top=Math.round(r.bottom+10)+'px';if(innerWidth>760)p.style.right=Math.max(12,Math.round(innerWidth-r.right-8))+'px'}const l=p.querySelector('.np-l');if(l&&S.npScroll)l.scrollTop=S.npScroll}
 async function nRead(ids){const all=ids==='all';for(const n of S.notifs||[])if(all||ids.includes(n.id))n.read=true;S.unread=all?0:(S.notifs||[]).filter(n=>!n.read).length;
  try{const r=await api('POST','/api/notifs/read',all?{all:true}:{ids});S.unread=r.unread}catch(e){console.error(e)}}
-function nGo(n,u){if(n.targetType==='shift'||n.targetType==='capsule'){if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}return go(n.targetType==='shift'?'horaire':navFor(u).some(x=>x[0]==='formation')?'formation':'horaire')}if(n.action==='onb_done'&&byId('users',n.targetId)){S.space='int';LS.set('ft-space','int');return go('dossier',n.targetId)}if(n.targetType==='announcement'){if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}return go('annonces')}if(n.targetType==='hrdoc'){if(!byId('hrDocs',n.targetId))return toast(t('nGone'));if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}S.hrBack=null;S.hrShv=null;return go('hrdoc',n.targetId)}
+function nGo(n,u){if(n.targetType==='shift'||n.targetType==='capsule'){if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}return go(n.targetType==='shift'?'horaire':navFor(u).some(x=>x[0]==='formation')?'formation':'horaire')}if(n.action==='onb_done'&&byId('users',n.targetId)){S.space='int';LS.set('ft-space','int');return go('dossier',n.targetId)}if(n.targetType==='announcement'){if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}S.annSel=n.targetId;return go('annonces')}if(n.targetType==='hrdoc'){if(!byId('hrDocs',n.targetId))return toast(t('nGone'));if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}S.hrBack=null;S.hrShv=null;return go('hrdoc',n.targetId)}
  const nav=navFor(u),has=v=>nav.some(x=>x[0]===v);
  if(n.targetType==='sheet')return byId('sheets',n.targetId)?go('sheet',n.targetId):toast(t('nGone'));
  if(n.targetType==='invoice')return byId('invoices',n.targetId)?go('inv',n.targetId):toast(t('nGone'));
@@ -571,7 +571,7 @@ function vSheet(m,u){const x=byId('sheets',S.arg);if(!x){m.innerHTML=`<p class="
 function hist(x){if(x.history?.length)return x.history;const h=[];if(x.sigEmp)h.push({at:x.sigEmp.at,by:x.sigEmp.by||x.employeeId,action:'submit'});if(x.sigCoord)h.push({at:x.sigCoord.at,by:x.sigCoord.by,action:'confirm'});if(x.sigDir)h.push({at:x.sigDir.at,by:x.sigDir.by,action:'approve'});return h}
 /* signature pad */
 const pads={};
-function pad(id){const el=document.getElementById(id),c=el.querySelector('canvas'),ctx=c.getContext('2d');const P={strokes:[],cur:null};pads[id]=P;
+function pad(id,init){const el=document.getElementById(id),c=el.querySelector('canvas'),ctx=c.getContext('2d');const P={strokes:init?.length?init:[],cur:null};pads[id]=P;if(P.strokes.length)el.querySelector('span').hidden=true;
  const fit=()=>{const r=c.getBoundingClientRect(),dp=window.devicePixelRatio||1;c.width=r.width*dp;c.height=r.height*dp;redraw()};
  const pt=e=>{const r=c.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*300),Math.round((e.clientY-r.top)/r.height*100)]};
  const redraw=()=>{ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle=getComputedStyle(el).color;ctx.lineWidth=2.4*c.width/300*.8;ctx.lineCap=ctx.lineJoin='round';const sx=c.width/300,sy=c.height/100;
@@ -1868,18 +1868,44 @@ const annWhen=at=>{const d=new Date(at);return d.toLocaleDateString(loc(),{day:'
 // who wrote it: the residence's directrice, or a head-office director with their title
 const annWho=a=>(a.authorName||'—')+(a.authorTitle?' · '+a.authorTitle:'');
 const annSt=st=>`<span class="chip hst-${st==='a_approuver'?'a_signer_dir':st==='refusee'?'retourne':'recu'}">${esc(t('annSt_'+st))}</span>`;
-function annCard(a,dir){const nw=!dir&&a.read===false;const pend=dir&&a.status==='a_approuver';const rf=S.annRef?.[a.id];
- return`<article class="card annc${a.important?' imp':''}${nw?' new':''}${pend?' pend':''}"><div class="annh"><h3>${esc(a.title)}</h3>${a.fromHq?`<span class="chip hqchip">${esc(t('fromHq'))}</span>`:''}${a.important?`<span class="chip hst-retourne">${esc(t('annImpB'))}</span>`:''}${nw?`<span class="chip hst-a_signer_sup">${esc(t('annNewB'))}</span>`:''}${dir&&a.fromHq&&!pend?annSt(a.status):''}</div>
- <p class="annb">${esc(a.body)}</p><div class="annf small mute"><span>${esc(t('annBy').replace('{n}',annWho(a)).replace('{d}',annWhen(pend?a.writtenAt:a.createdAt)))}</span><span>${esc(t('annFor').replace('{w}',annAud(a.audience)))}</span>
- ${dir&&a.status==='publiee'?`<span><b>${esc(t('annRead').replace('{a}',a.readBy).replace('{b}',a.sentTo))}</b></span><button class="btn s d" style="margin-left:auto" data-act="anndel" data-id="${esc(a.id)}">${esc(t('del'))}</button>`:''}
- ${dir&&a.status==='refusee'?`<span class="annno"><b>${esc(t('annRefusedBy').replace('{n}',a.decidedName||'—'))}</b> « ${esc(a.refuseNote)} »</span>`:''}</div>
+/* An announcement is a printed notice: a letter-size page (it fits A4 too), the same in the app and on paper.
+   The list on the left is its index; the page on the right is what employees read and what the printer gets. */
+Object.assign(D.fr,{annDoc:'Avis aux employés',annDocHq:'Note du siège social',annFrom:'De',annToL:'À',annDateL:'Date',annObj:'Objet',annPrint:'Imprimer',annPick:'Choisissez une annonce pour la lire.',annSignL:'Signature',annResL:'Résidences',annCc:'CC',annCcH:'Ex. : chefs d’unité, agente aux horaires',annImpL:'Importance',annImpHigh:'Élevée',annImpNorm:'Normale',annSigL:'Votre signature',annSigH:'Elle figure au bas de l’annonce imprimée, avec votre titre.',annNeedSig:'Signez l’annonce avant de la publier.',e_ann_sig:'Signez l’annonce avant de la publier.'});
+Object.assign(D.en,{annDoc:'Notice to employees',annDocHq:'Head office memo',annFrom:'From',annToL:'To',annDateL:'Date',annObj:'Subject',annPrint:'Print',annPick:'Choose an announcement to read it.',annSignL:'Signature',annResL:'Residences',annCc:'CC',annCcH:'E.g. unit heads, scheduling agent',annImpL:'Importance',annImpHigh:'High',annImpNorm:'Normal',annSigL:'Your signature',annSigH:'It appears at the bottom of the printed announcement, with your title.',annNeedSig:'Sign the announcement before publishing it.',e_ann_sig:'Sign the announcement before publishing it.'});
+const annLong=at=>{const d=new Date(at),s=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)};
+const annShortD=at=>new Date(at).toLocaleDateString(loc(),{day:'numeric',month:'short'});
+// rs: the residences a head-office post went to (the head office's own view); otherwise the announcement's residence
+// the author's title under their name: the one written on the announcement, else their job or role
+const annTitleOf=a=>a.authorTitle||(()=>{const x=byId('users',a.authorId);return x?(x.profession||t('r_'+x.role)):''})();
+function annSheet(a,rs){const ttl=annTitleOf(a),hqView=!!rs,rid=a.residenceId,logo=hqView?'':resLogo(rid),brand=hqView?brandName():resName(rid);
+ const when=a.status==='publiee'||!a.status?a.createdAt:a.writtenAt;
+ const to=annAud(a.audience)+(rs?` · ${rs.map(x=>resName(x.residenceId)).join(', ')}`:'');
+ // the residence's own format (user's model, 2026-12-18): Objet and CC top left, Importance top right,
+ // the author's signature and title bottom left, the residence's logo bottom right
+ return`<article class="annsheet${a.important?' imp':''}" aria-label="${esc(a.title)}">
+ <header class="as-head"><dl class="as-memo"><dt>${esc(t('annObj'))} :</dt><dd class="as-title">${esc(a.title)}</dd>
+ <dt>${esc(t('annToL'))} :</dt><dd>${esc(to)}</dd><dt>${esc(t('annCc'))} :</dt><dd>${a.cc?esc(a.cc):'<span class="as-none">—</span>'}</dd></dl>
+ <div class="as-side"><span class="as-impl">${esc(t('annImpL'))}</span><span class="as-imp${a.important?' hi':''}">${esc(t(a.important?'annImpHigh':'annImpNorm'))}</span><time class="as-date">${esc(annLong(when))}</time></div></header>
+ <div class="as-body">${esc(a.body)}</div>
+ <footer class="as-foot"><div class="as-sign"><div class="as-sig">${a.sig?sigSvg(a.sig):''}</div><span class="as-line" aria-hidden="true"></span><b>${esc(a.authorName||'—')}</b>${ttl?`<span>${esc(ttl)}${a.fromHq?` · ${esc(t('fromHq'))}`:''}</span>`:a.fromHq?`<span>${esc(t('fromHq'))}</span>`:''}</div>
+ <div class="as-logo">${logo?`<img src="${esc(logo)}" alt="${esc(brand)}">`:`<b>${esc(brand)}</b>`}</div></footer></article>`}
+function annPrint(html){let el=document.getElementById('printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
+ el.innerHTML=`<div class="annprint">${html}</div>`;document.body.classList.add('printing-ann');
+ const done=()=>{document.body.classList.remove('printing-ann');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+ Promise.all([...el.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)}))).then(()=>window.print())}
+// one line of the index
+function annRow(a,{key,sel,dir,count}){const nw=!dir&&a.read===false,pend=dir&&a.status==='a_approuver';
+ const chips=[a.fromHq&&!S.meU?.role?.startsWith('siege')?`<span class="chip hqchip">${esc(t('fromHq'))}</span>`:'',a.important?`<span class="chip hst-retourne">${esc(t('annImpB'))}</span>`:'',nw?`<span class="chip hst-a_signer_sup">${esc(t('annNewB'))}</span>`:'',pend||(dir&&a.fromHq&&a.status!=='publiee')?annSt(a.status):''].filter(Boolean).join('');
+ return`<button class="annrow${sel?' on':''}${nw?' un':''}" data-act="annsel" data-id="${esc(key)}"${sel?' aria-current="true"':''}><span class="ar-t">${esc(a.title)}</span>
+ <span class="ar-s">${esc(annShortD(pend?a.writtenAt:a.createdAt))} · ${esc(annAud(a.audience))}${count?` · ${esc(count)}`:''}</span>${chips?`<span class="ar-c">${chips}</span>`:''}</button>`}
+// above the page: back (phones), what is known about it, and what can be done with it
+function annBar(a,{dir,hq,post}){const pend=dir&&a.status==='a_approuver',rf=S.annRef?.[a.id];
+ const info=hq?'':dir&&a.status==='publiee'?`<span class="annstat">${ic('check')}${esc(t('annRead').replace('{a}',a.readBy).replace('{b}',a.sentTo))}</span>`:dir&&a.status==='refusee'?`<span class="annno"><b>${esc(t('annRefusedBy').replace('{n}',a.decidedName||'—'))}</b> « ${esc(a.refuseNote)} »</span>`:'';
+ const acts=`${hq?`<button class="btn s d" data-act="annhqdel" data-id="${esc(a.post)}">${esc(t('annWithdraw'))}</button>`:dir&&a.status==='publiee'?`<button class="btn s d" data-act="anndel" data-id="${esc(a.id)}">${esc(t('del'))}</button>`:''}<button class="btn s" data-act="annprint">${ic('print')}${esc(t('annPrint'))}</button>`;
+ return`<div class="annbar"><button class="btn s plain annback" data-act="annsel" data-id="">${ic('back')}${esc(t('annS'))}</button>${info}<span class="annacts">${acts}</span></div>
  ${pend?`<div class="anndec">${rf!=null?`<label class="stackf small" style="flex:1">${esc(t('annWhy'))}<textarea data-annref="${esc(a.id)}" rows="2" maxlength="500" placeholder="${esc(t('annWhyH'))}">${esc(rf)}</textarea></label><div class="filters" style="margin:0"><button class="btn s plain" data-act="annrefx" data-id="${esc(a.id)}">${esc(t('cancel'))}</button><button class="btn d" data-act="annrefok" data-id="${esc(a.id)}">${esc(t('annRefuse'))}</button></div>`
-  :`<p class="small" style="margin:0;flex:1">${esc(t('annPendH').replace('{n}',a.sentTo))}</p><div class="filters" style="margin:0"><button class="btn d" data-act="annref" data-id="${esc(a.id)}">${esc(t('annRefuse'))}</button><button class="btn p ok" data-act="annok" data-id="${esc(a.id)}">${esc(t('annApprove'))}</button></div>`}</div>`:''}</article>`}
-// the head office: one card per announcement, with where it stands in each residence
-function annHqCard(post){const a=post[0];
- return`<article class="card annc${a.important?' imp':''}"><div class="annh"><h3>${esc(a.title)}</h3>${a.important?`<span class="chip hst-retourne">${esc(t('annImpB'))}</span>`:''}</div>
- <p class="annb">${esc(a.body)}</p><div class="annf small mute"><span>${esc(t('annBy').replace('{n}',annWho(a)).replace('{d}',annWhen(a.writtenAt)))}</span><span>${esc(t('annFor').replace('{w}',annAud(a.audience)))}</span><button class="btn s d" style="margin-left:auto" data-act="annhqdel" data-id="${esc(a.post)}">${esc(t('annWithdraw'))}</button></div>
- <div class="group annres">${post.map(x=>`<div class="row inline"><span><b>${esc(resName(x.residenceId))}</b>${x.status==='refusee'?`<br><span class="small annno">${esc(t('annRefusedBy').replace('{n}',x.decidedName||'—'))} « ${esc(x.refuseNote)} »</span>`:x.status==='publiee'?`<br><span class="small mute">${esc(t('annApprovedBy').replace('{n}',x.decidedName||'—').replace('{d}',annWhen(x.createdAt)))} · ${esc(t('annRead').replace('{a}',x.readBy).replace('{b}',x.sentTo))}</span>`:`<br><span class="small mute">${esc(t('annWaitDir').replace('{n}',dirsOf(x.residenceId)))}</span>`}</span>${annSt(x.status)}</div>`).join('')}</div></article>`}
+  :`<p class="small" style="margin:0;flex:1">${esc(t('annPendH').replace('{n}',a.sentTo))}</p><div class="filters" style="margin:0"><button class="btn d" data-act="annref" data-id="${esc(a.id)}">${esc(t('annRefuse'))}</button><button class="btn p ok" data-act="annok" data-id="${esc(a.id)}">${esc(t('annApprove'))}</button></div>`}</div>`:''}
+ ${hq&&post?`<div class="group annres">${post.map(x=>`<div class="row inline"><span><b>${esc(resName(x.residenceId))}</b>${x.status==='refusee'?`<br><span class="small annno">${esc(t('annRefusedBy').replace('{n}',x.decidedName||'—'))} « ${esc(x.refuseNote)} »</span>`:x.status==='publiee'?`<br><span class="small mute">${esc(t('annApprovedBy').replace('{n}',x.decidedName||'—').replace('{d}',annWhen(x.createdAt)))} · ${esc(t('annRead').replace('{a}',x.readBy).replace('{b}',x.sentTo))}</span>`:`<br><span class="small mute">${esc(t('annWaitDir').replace('{n}',dirsOf(x.residenceId)))}</span>`}</span>${annSt(x.status)}</div>`).join('')}</div>`:''}`}
 const dirsOf=rid=>S.data.users.filter(x=>x.role==='directeur'&&x.residenceId===rid).map(x=>x.name).join(', ')||'—';
 // a creation form opened from a "+ Nouvelle…" button, as a sheet over the page (bottom sheet on phones)
 function formSheet(key,title,inner){const anim=S.fsAnim===key;S.fsAnim=null;document.body.classList.add('dlg');
@@ -1888,34 +1914,49 @@ function fsOpen(key){S[key]=true;S.fsAnim=key;render();setTimeout(()=>$('.formdl
 function fsClose(key){S[key]=false;document.body.classList.remove('dlg');render();$(`[data-act="fsopen"][data-k="${key}"]`)?.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fsopen"],[data-act="fsclose"]');if(!b)return;b.dataset.act==='fsopen'?fsOpen(b.dataset.k):fsClose(b.dataset.k)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const k=['annOpen','capOpen'].find(k=>S[k]);if(k&&$('.formdlg')){e.preventDefault();fsClose(k)}});
-function vAnn(m,u){
- if(u.role==='employe'){const L=anns();
-  m.innerHTML=`<div style="max-width:640px;margin:0 auto"><div class="head"><div><h1>${esc(t('annS'))}</h1><p class="sub">${esc(t('annEmpH'))}</p></div></div>${L.length?L.map(a=>annCard(a,false)).join(''):`<div class="card"><p class="empty">${esc(t('annNone'))}</p></div>`}</div>`;
-  const un=L.filter(a=>a.read===false).map(a=>a.id);
-  if(un.length){un.forEach(id=>{const a=L.find(x=>x.id===id);a.read=true});api('POST','/api/announcements/read',{ids:un}).then(()=>{for(const n of S.notifs||[])if(n.targetType==='announcement'&&un.includes(n.targetId)&&!n.read){n.read=true;S.unread=Math.max(0,(S.unread||0)-1)}const bb=$('.top .bell');if(bb)bb.outerHTML=bellBtn();const tb=[...document.querySelectorAll('.tabs button')].find(b=>b.dataset.v==='annonces');tb?.querySelector('.n')?.remove()}).catch(e=>console.error(e))}
-  return}
- const hq=u.role==='siege';
- const f=S.ann||(S.ann={title:'',body:'',sector:'',services:[],important:false,res:[]});
- const emps=S.data.users.filter(x=>x.role==='employe'&&(hq?(!f.res.length||f.res.includes(x.residenceId)):x.residenceId===u.residenceId));const to=emps.filter(x=>annMatch(f,x));
- const miss=emps.filter(x=>!to.includes(x)&&((f.sector&&!x.hr?.secteur)||(f.services.length&&!x.hr?.service))).length;
- S.editing=!!S.annOpen||!!(f.title||f.body)||Object.keys(S.annRef||{}).length>0;
- const L=anns(),pend=hq?[]:L.filter(a=>a.status==='a_approuver'),rest=L.filter(a=>!pend.includes(a));
+function vAnn(m,u){const emp=u.role==='employe',hq=u.role==='siege',dir=!emp&&!hq;
+ const wide=matchMedia('(min-width: 1000px)').matches;
+ // the index: what needs approval first, then everything else (the head office sees one line per post)
+ const L=anns(),pend=dir?L.filter(a=>a.status==='a_approuver'):[],rest=L.filter(a=>!pend.includes(a));
  const posts=hq?[...rest.reduce((mp,a)=>mp.set(a.post,[...(mp.get(a.post)||[]),a]),new Map()).values()]:[];
- m.innerHTML=`<div class="head"><div><h1>${esc(t('annS'))}</h1><p class="sub">${esc(t(hq?'annSubHq':'annSub'))}</p></div><button class="btn p" data-act="fsopen" data-k="annOpen">${ic('new')}${esc(t('annNew'))}</button></div>
- ${pend.length?`<div class="gh" style="margin-top:0">${esc(t('annToApprove'))} <span class="mute">${pend.length}</span></div><p class="small mute" style="margin:-4px 16px 10px">${esc(t('annToApproveH'))}</p>${pend.map(a=>annCard(a,true)).join('')}`:''}
- ${S.annOpen?formSheet('annOpen',t('annNew'),`<form class="stackf" id="fAnn">${hq?`<p class="small mute" style="margin:-4px 0 0">${esc(t('annNewHq'))}</p>`:''}
+ const items=hq?posts.map(p=>({key:p[0].post,a:p[0],post:p})):[...pend,...rest].map(a=>({key:a.id,a}));
+ if(S.annSel&&!items.some(x=>x.key===S.annSel))S.annSel=null;
+ if(!S.annSel&&wide&&items.length)S.annSel=items[0].key;
+ const cur=items.find(x=>x.key===S.annSel)||null;
+ // an employee has read what they opened
+ if(emp&&cur&&cur.a.read===false){const id=cur.a.id;cur.a.read=true;api('POST','/api/announcements/read',{ids:[id]}).then(()=>{for(const n of S.notifs||[])if(n.targetType==='announcement'&&n.targetId===id&&!n.read){n.read=true;S.unread=Math.max(0,(S.unread||0)-1)}const bb=$('.top .bell');if(bb)bb.outerHTML=bellBtn();const tb=[...document.querySelectorAll('.tabs button,.side button')].find(b=>b.dataset.v==='annonces');const n=tb?.querySelector('.n');if(n){const v=annUnread();if(v)n.textContent=v;else n.remove()}}).catch(e=>console.error(e))}
+ let form='';
+ if(!emp){const f=S.ann||(S.ann={title:'',body:'',sector:'',services:[],important:false,res:[]});
+  const emps=S.data.users.filter(x=>x.role==='employe'&&(hq?(!f.res.length||f.res.includes(x.residenceId)):x.residenceId===u.residenceId));const to=emps.filter(x=>annMatch(f,x));
+  const miss=emps.filter(x=>!to.includes(x)&&((f.sector&&!x.hr?.secteur)||(f.services.length&&!x.hr?.service))).length;
+  S.editing=!!S.annOpen||!!(f.title||f.body)||Object.keys(S.annRef||{}).length>0;
+  form=S.annOpen?formSheet('annOpen',t('annNew'),`<form class="stackf" id="fAnn">${hq?`<p class="small mute" style="margin:-4px 0 0">${esc(t('annNewHq'))}</p>`:''}
  <label>${esc(t('annTitle'))}<input name="title" data-ann="title" maxlength="120" value="${esc(f.title)}" required></label>
  <label>${esc(t('annBody'))}<textarea name="body" data-ann="body" rows="5" maxlength="4000" required>${esc(f.body)}</textarea></label>
+ <label>${esc(t('annCc'))}<input name="cc" data-ann="cc" maxlength="300" value="${esc(f.cc||'')}" placeholder="${esc(t('annCcH'))}"></label>
  <div><div class="gh" style="margin:0 0 8px">${esc(t('annTo'))}</div>
  ${hq?`<div class="small mute" style="margin-bottom:6px">${esc(t('residences'))}</div><div class="chipbar wrapc" role="group" aria-label="${esc(t('residences'))}">${hqRes().map(r=>`<button type="button" data-act="annres" data-v="${esc(r.id)}" aria-pressed="${f.res.includes(r.id)}">${esc(r.name)}</button>`).join('')}</div>${f.res.length?'':`<p class="small mute" style="margin:-6px 0 10px">${esc(t('capResH'))}</p>`}`:''}
  <div class="small mute" style="margin-bottom:6px">${esc(t('annSector'))}</div><div class="seg" role="group" aria-label="${esc(t('annSector'))}">${[['',t('annAllSec')],['CHSLD','CHSLD'],['RPA','RI-RPA']].map(([v,l])=>`<button type="button" data-act="annsec" data-v="${v}" aria-pressed="${f.sector===v}">${esc(l)}</button>`).join('')}</div>
  <div class="small mute" style="margin:12px 0 6px">${esc(t('annSvc'))}</div><div class="chipbar wrapc" role="group" aria-label="${esc(t('annSvc'))}">${HF.SERVICES.map(s=>`<button type="button" data-act="annsvc" data-v="${esc(s)}" aria-pressed="${f.services.includes(s)}">${esc(s)}</button>`).join('')}</div>
  ${f.services.length?'':`<p class="small mute" style="margin:-6px 0 0">${esc(t('annSvcH'))}</p>`}</div>
  <label class="lblck"><input type="checkbox" data-ann="important"${f.important?' checked':''}> ${esc(t('annImp'))}</label>
+ <div class="annsigw"><div class="rv-l rv-sigl"><span>${esc(t('annSigL'))}</span><button type="button" class="btn s plain" data-act="clearpad" data-pad="padAnn">${esc(t('clear'))}</button></div>${padHtml('padAnn')}<p class="small mute" style="margin:6px 0 0">${esc(t('annSigH'))}</p></div>
  <div class="annto${to.length?'':' none'}"><b>${esc(to.length?t(hq?'annCountHq':'annCount').replace('{n}',to.length):t('annNoOne'))}</b>${to.length&&!hq?`<span class="small mute">${esc(to.slice(0,12).map(x=>x.name).join(', '))}${to.length>12?' …':''}</span>`:''}${hq&&to.length?`<span class="small mute">${esc(t('annHqFlow'))}</span>`:''}${miss?`<span class="small">${esc(t('annMissing').replace('{n}',miss))}</span>`:''}</div>
  <div class="filters" style="margin:0"><button class="btn p"${to.length?'':' disabled'}>${ic('annonces')}${esc(t(hq?'annSendHq':'annSend'))}</button></div></form>`):''}
- <div class="annlist"><div class="gh" style="margin-top:0">${esc(t(hq?'annListHq':'annList'))} <span class="mute">${hq?posts.length:rest.length}</span></div>${hq?(posts.length?posts.map(annHqCard).join(''):`<div class="card"><p class="empty">${esc(t('annNone'))}</p></div>`):(rest.length?rest.map(a=>annCard(a,true)).join(''):`<div class="card"><p class="empty">${esc(t('annNone'))}</p></div>`)}</div>`}
+ const row=x=>annRow(x.a,{key:x.key,sel:x.key===S.annSel,dir,count:hq?t('orgResN').replace('{n}',x.post.length):dir&&x.a.status==='publiee'?`${x.a.readBy}/${x.a.sentTo}`:''});
+ const none=`<div class="card"><p class="empty">${esc(t('annNone'))}</p></div>`;
+ const index=items.length?`${pend.length?`<div class="gh">${esc(t('annToApprove'))} <span class="mute">${pend.length}</span></div><p class="small mute annidxh">${esc(t('annToApproveH'))}</p><div class="group annidx">${items.slice(0,pend.length).map(row).join('')}</div>`:''}
+  ${items.length>pend.length?`<div class="gh">${esc(t(emp?'annS':hq?'annListHq':'annList'))} <span class="mute">${items.length-pend.length}</span></div><div class="group annidx">${items.slice(pend.length).map(row).join('')}</div>`:''}`:none;
+ const page=cur?`${annBar(cur.a,{dir,hq,post:cur.post})}<div class="annpaper">${annSheet(cur.a,hq?cur.post:null)}</div>`:`<div class="annpick"><p class="empty">${esc(t('annPick'))}</p></div>`;
+ const keepSig=pads.padAnn?.strokes;
+ m.innerHTML=`<div class="anntop${cur&&!wide?' reading':''}"><div class="head"><div><h1>${esc(t('annS'))}</h1><p class="sub">${esc(t(emp?'annEmpH':hq?'annSubHq':'annSub'))}</p></div>${emp?'':`<button class="btn p" data-act="fsopen" data-k="annOpen">${ic('new')}${esc(t('annNew'))}</button>`}</div>${form}
+ <div class="annws${cur?' has':''}"><nav class="annnav" aria-label="${esc(t('annS'))}">${index}</nav><section class="annview" aria-live="polite">${page}</section></div></div>`;
+ if($('#padAnn'))pad('padAnn',S.annOpen?keepSig:null);else delete pads.padAnn}
+// the Annonces tab opens on the index (phones) or the newest announcement
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=go][data-v=annonces]');if(b)S.annSel=null},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(!a.startsWith('ann'))return;
+ if(a==='annsel'){S.annSel=b.dataset.id||null;render();if(!matchMedia('(min-width: 1000px)').matches)window.scrollTo(0,0);else $('.annview')?.scrollIntoView({block:'nearest'});return}
+ if(a==='annprint'){const sh=$('.annview .annsheet');if(sh)annPrint(sh.outerHTML);return}
  if(a==='annsec'){S.ann.sector=b.dataset.v;render();return}
  if(a==='annsvc'){const s=b.dataset.v,L=S.ann.services;S.ann.services=L.includes(s)?L.filter(x=>x!==s):[...L,s];render();return}
  if(a==='anndel'){if(!armed(b))return;await write(()=>api('DELETE','/api/announcements/'+b.dataset.id),t('deleted'));return}
@@ -1931,9 +1972,10 @@ document.addEventListener('input',e=>{const el=e.target;if(!el.dataset?.annref||
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.ann||!S.ann)return;S.ann[el.dataset.ann]=el.type==='checkbox'?el.checked:el.value;S.editing=!!(S.ann.title||S.ann.body)});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fAnn')return;e.preventDefault();const A=S.ann;
  if(!A.title.trim())return toast(t('annNeedT'));if(!A.body.trim())return toast(t('annNeedB'));
- const hq=me()?.role==='siege',body={title:A.title.trim(),body:A.body.trim(),important:A.important,audience:{sector:A.sector,services:A.services},...(hq?{residences:A.res||[]}:{})};
- const ok=await write(()=>api('POST',hq?'/api/org/announcements':'/api/announcements',body),t(hq?'annSentHq':'annSent'));
- if(ok){S.ann=null;S.annOpen=false;document.body.classList.remove('dlg');render()}});
+ const sg=pads.padAnn?.path()||'';if(!sg){toast(t('annNeedSig'));$('#padAnn')?.scrollIntoView({block:'center'});return}
+ const hq=me()?.role==='siege',body={title:A.title.trim(),body:A.body.trim(),cc:(A.cc||'').trim(),sig:sg,important:A.important,audience:{sector:A.sector,services:A.services},...(hq?{residences:A.res||[]}:{})};
+ let res=null;const ok=await write(async()=>{res=await api('POST',hq?'/api/org/announcements':'/api/announcements',body)},t(hq?'annSentHq':'annSent'));
+ if(ok){S.annSel=res?.post||res?.id||null;S.ann=null;S.annOpen=false;delete pads.padAnn;document.body.classList.remove('dlg');render()}});
 
 /* ---------- data ---------- */
 /* ---------- the residence's schedule (Horaire), its safeguards, training capsules and the hiring file ----------

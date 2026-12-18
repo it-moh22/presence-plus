@@ -2029,3 +2029,88 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
   .top { background: radial-gradient(140% 38% at 0% 100%, rgba(58, 130, 246, .26), transparent 70%), radial-gradient(90% 30% at 100% 0%, rgba(124, 92, 255, .12), transparent 70%), var(--navy) }
   .tabs button { transition: background-color .18s, color .18s }
 }
+
+/* ---------- announcements as printed notices (letter size; fits A4) ----------
+   In the app the page is drawn at its real size (8.5 in wide at 100 % zoom): what is on screen is what prints. */
+.annws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start }
+.annws .gh:first-child { margin-top: 0 }
+.annidx { margin-bottom: 18px }
+.annidxh { margin: -4px 16px 10px }
+.annrow { display: grid; gap: 3px; width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); padding: 12px 16px; cursor: pointer; font: inherit; border-top: 1px solid var(--line) }
+.annrow:first-child { border-top: 0 }
+.annrow:hover { background: var(--fill) }
+.annrow:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px }
+.annrow.on { background: color-mix(in srgb, var(--acc) 11%, var(--panel)) }
+.annrow .ar-t { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.annrow.un .ar-t { font-weight: 700 }
+.annrow .ar-s { font-size: .8125rem; color: var(--mute) }
+.annrow .ar-c { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px }
+.annrow .ar-c .chip { font-size: .75rem }
+.annbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; min-height: 36px }
+.annbar .annacts { display: flex; gap: 8px; margin-left: auto }
+.annbar .annback { display: none; margin-left: -8px }
+.annstat { display: inline-flex; gap: 6px; align-items: center; font-size: .875rem; font-weight: 600; color: var(--mute) }
+.annstat svg { width: 16px; height: 16px; color: var(--ok) }
+.annview .anndec { margin: 0 0 16px; padding: 14px 16px; border: 0; border-radius: var(--r); background: color-mix(in srgb, var(--sVio) 9%, var(--panel)) }
+.annview .group.annres { margin: 0 0 16px }
+.annpick { display: grid; place-items: center; min-height: 240px; border: 1.5px dashed var(--line); border-radius: var(--r-lg) }
+.annpaper { display: flex; justify-content: center }
+
+.annsheet {
+  --as-ink: #16191f; --as-mute: #59606c; --as-rule: #0e2a4b; --as-hair: #d5dae2; --as-red: #b3261e;
+  box-sizing: border-box; width: 100%; max-width: 8.5in; aspect-ratio: 8.5 / 11; display: flex; flex-direction: column;
+  padding: .75in .8in .6in; background: #fff; color: var(--as-ink); color-scheme: light;
+  font-size: 11.5pt; line-height: 1.6; border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(16, 20, 28, .06), 0 2px 4px rgba(16, 20, 28, .05), 0 18px 40px -18px rgba(16, 20, 28, .28);
+}
+/* top: Objet, À, CC on the left; Importance (and the date) on the right */
+.annsheet .as-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24pt; align-items: start; padding-bottom: 16pt; border-bottom: 1.5pt solid var(--as-rule) }
+.annsheet .as-memo { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5pt 12pt; margin: 0; align-items: baseline }
+.annsheet .as-memo dt { font-size: 11pt; font-weight: 700; white-space: nowrap }
+.annsheet .as-memo dd { margin: 0; font-size: 11pt }
+.annsheet .as-memo dd.as-title { font-size: 16pt; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; text-wrap: balance }
+.annsheet .as-memo dt:first-child { font-size: 16pt; line-height: 1.25 }
+.annsheet .as-none { color: var(--as-mute) }
+.annsheet .as-side { display: grid; justify-items: end; gap: 4pt; text-align: right; padding-top: 2pt }
+.annsheet .as-impl { font-size: 11pt; font-weight: 700 }
+.annsheet .as-imp { font-size: 9pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border: 1.25pt solid var(--as-hair); color: var(--as-mute); border-radius: 3pt; padding: 1.5pt 8pt; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+.annsheet .as-imp.hi { border-color: var(--as-red); color: #fff; background: var(--as-red) }
+.annsheet .as-date { font-size: 9.5pt; color: var(--as-mute); margin-top: 6pt; white-space: nowrap }
+.annsheet .as-body { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; hyphens: auto; margin-top: 20pt }
+/* bottom: the author's signature and title on the left, the residence's logo on the right */
+.annsheet .as-foot { margin-top: auto; padding-top: 36pt; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24pt; break-inside: avoid }
+.annsheet .as-sign { display: grid; justify-items: start; gap: 1pt; font-size: 10.5pt }
+.annsheet .as-sig { width: 170pt; height: 56pt; color: #13233a; display: flex; align-items: flex-end }
+.annsheet .as-sig svg { width: 100%; height: 100% }
+.annsheet .as-line { width: 190pt; border-top: 1px solid var(--as-ink); margin: 0 0 5pt }
+.annsheet .as-sign span:not(.as-line) { color: var(--as-mute) }
+.annsheet .as-logo { display: flex; justify-content: flex-end; align-items: flex-end; max-width: 210pt }
+.annsheet .as-logo img { max-height: 64pt; max-width: 210pt; object-fit: contain }
+.annsheet .as-logo b { font-size: 13pt; text-align: right }
+
+@media (min-width: 1000px) {
+  .annws { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 28px }
+  .annnav { position: sticky; top: calc(var(--toph, 0px) + 16px); max-height: calc(100vh - var(--toph, 0px) - 32px); overflow: auto; padding: 2px; margin: -2px }
+}
+@media screen and (max-width: 999px) {
+  .annws.has .annnav { display: none }
+  .anntop.reading > .head { display: none }
+  .annbar .annback { display: inline-flex }
+  .annsheet { aspect-ratio: auto; padding: 24px 20px 20px; font-size: 1rem; line-height: 1.55 }
+  .annsheet .as-head { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .annsheet .as-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 0; text-align: left }
+  .annsheet .as-date { flex-basis: 100%; margin: 0 }
+  .annsheet .as-memo dt:first-child, .annsheet .as-memo dd.as-title { font-size: 1.1875rem }
+  .annsheet .as-foot { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 18px }
+  .annsheet .as-logo { justify-content: flex-start }
+  .annsheet .as-sig { width: 150px; height: 50px }
+  .annsheet .as-line { width: 170px }
+}
+@media (max-width: 760px) { .annbar .annacts .btn.d { order: -1 } }
+
+/* print: the page alone; the printer's paper decides (letter in Quebec, A4 elsewhere) */
+@page annp { margin: 0 }
+@media print {
+  html:has(body.printing-ann), body.printing-ann { background: #fff !important }
+  .annprint .annsheet { page: annp; max-width: none; width: 100%; aspect-ratio: auto; min-height: 100vh; padding: 17mm 19mm 14mm; box-shadow: none; border-radius: 0; font-size: 11.5pt }
+}

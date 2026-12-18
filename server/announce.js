@@ -32,7 +32,7 @@ export async function annRecipients(annId) {
 const audMeta = audience => ({ ...(audience.sector ? { sector: audience.sector } : {}), ...(audience.services.length ? { services: audience.services.join(', ') } : {}) });
 
 const annOut = r => ({ id: r.id, residenceId: r.residence_id, title: r.title, body: r.body, audience: cleanAudience(r.audience), important: r.important, authorId: r.author_id || '', authorName: r.author_name,
-  authorTitle: r.author_title || '', fromHq: !!r.org_post, post: r.org_post || '', status: r.status || 'publiee', createdAt: r.published_at || r.created_at, writtenAt: r.created_at,
+  authorTitle: r.author_title || '', cc: r.cc || '', sig: r.author_sig || '', fromHq: !!r.org_post, post: r.org_post || '', status: r.status || 'publiee', createdAt: r.published_at || r.created_at, writtenAt: r.created_at,
   decidedName: r.decided_name || '', decidedAt: r.decided_at || null, refuseNote: r.refuse_note || '' });
 // how many of the employees it is for have read it
 async function withReads(rows, emps) {
@@ -72,20 +72,23 @@ export function annRoutes(app, h) {
     const title = str(b.title, 120), body = str(b.body, 4000), audience = cleanAudience(b.audience);
     if (!title) throw bad('ann_title');
     if (!body) throw bad('ann_body');
-    return { title, body, audience, important: !!b.important };
+    // the notice is signed by whoever writes it (drawn on the pad, like the HR forms)
+    const sig = typeof b.sig === 'string' && b.sig.length > 3 && b.sig.length < 40000 && /^[ML0-9. -]+$/.test(b.sig) ? b.sig : null;
+    if (!sig) throw bad('ann_sig');
+    return { title, body, audience, important: !!b.important, cc: str(b.cc, 300), sig };
   };
   // the residence's directrice: published at once
   app.post('/api/announcements', auth, need('directeur'), wrap(async (req, res) => {
-    const u = req.user, { title, body, audience, important } = input(req.body || {});
+    const u = req.user, { title, body, audience, important, cc, sig } = input(req.body || {});
     const nid = id();
-    await query(`insert into announcements (id, residence_id, author_id, author_name, title, body, audience, important, status, published_at) values ($1,$2,$3,$4,$5,$6,$7,$8,'publiee',now())`,
-      [nid, u.residence_id, u.id, u.name, title, body, JSON.stringify(audience), important]);
+    await query(`insert into announcements (id, residence_id, author_id, author_name, author_title, title, body, audience, important, status, published_at, cc, author_sig) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,'publiee',now(),$10,$11)`,
+      [nid, u.residence_id, u.id, u.name, u.profession || '', title, body, JSON.stringify(audience), important, cc, sig]);
     await logAct(u, 'ann_post', { type: 'announcement', id: nid, meta: { title, ...audMeta(audience) } });
     res.json({ ok: true, id: nid, sentTo: (await annRecipients(nid)).length });
   }));
   // the head office: one copy per chosen residence, each waiting for that residence's directrice
   app.post('/api/org/announcements', auth, need('siege'), wrap(async (req, res) => {
-    const u = req.user, b = req.body || {}, { title, body, audience, important } = input(b);
+    const u = req.user, b = req.body || {}, { title, body, audience, important, cc, sig } = input(b);
     if (!u.org_id) throw bad('org');
     const mine = (await query('select id, name from residences where org_id = $1 order by name', [u.org_id])).rows;
     const want = Array.isArray(b.residences) && b.residences.length ? mine.filter(r => b.residences.includes(r.id)) : mine;
@@ -93,8 +96,8 @@ export function annRoutes(app, h) {
     const post = 'hq-' + crypto.randomUUID().slice(0, 12);
     for (const r of want) {
       const nid = id();
-      await query(`insert into announcements (id, residence_id, author_id, author_name, author_title, title, body, audience, important, status, org_post) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,'a_approuver',$10)`,
-        [nid, r.id, u.id, u.name, u.profession || '', title, body, JSON.stringify(audience), important, post]);
+      await query(`insert into announcements (id, residence_id, author_id, author_name, author_title, title, body, audience, important, status, org_post, cc, author_sig) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,'a_approuver',$10,$11,$12)`,
+        [nid, r.id, u.id, u.name, u.profession || '', title, body, JSON.stringify(audience), important, post, cc, sig]);
       await logAct(u, 'ann_submit', { type: 'announcement', id: nid, residenceId: r.id, meta: { title, residence: r.name, ...audMeta(audience) } });
     }
     res.json({ ok: true, post, residences: want.length });

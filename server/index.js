@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initDb, query } from './db.js';
 import { seedDemo, upgradeDemoSheet } from './seed-data.js';
-import { seedHrDemo, seedHrMore, seedAnnDemo } from './seed-hr.js';
+import { seedHrDemo, seedHrMore, seedAnnDemo, seedAnnSigs } from './seed-hr.js';
 import { totals, lineFromSheet, cents } from './billing.js';
 import { inspectPdf, stampPdf } from './pdf.js';
 import { logAct, backfillActivity, sheetMeta, invMeta, ACTIONS, CATS } from './activity.js';
@@ -1113,5 +1113,6 @@ if ((await getSettings()).demo && await seedRepartDemo()) console.log('Démo : f
 if ((await getSettings()).demo && await seedOrgDemo()) console.log('Démo : siège social et chefs de section ajoutés.');
 if ((await getSettings()).demo && await renameDemoUsers()) console.log('Démo : comptes renommés (camille, stephanie, josee, gwladys, esther, johanne, valerie, mohamed, carma, simon).');
 if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
+if ((await getSettings()).demo && await seedAnnSigs()) console.log('Démo : annonces signées par leur auteur.');
 await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));
