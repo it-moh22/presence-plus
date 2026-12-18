@@ -9,6 +9,7 @@ import { query } from './db.js';
 import { logAct } from './activity.js';
 import { hrProfile } from './hr.js';
 import { allCaps, watchedOf } from './training.js';
+import { canWorkAt, renfortData } from './renfort.js';
 import { QUARTS, TASKS, SECS, MOTIFS, rulesOf, slotsOf, slotState, fitsSlot, checkShift, blocks, warns, leavesFrom, addDays } from '../public/js/sched.mjs';
 
 // only the agente aux horaires builds the répartition and the schedule (user's rule, 2026-12-18); the rest of the staff view it
@@ -17,7 +18,7 @@ export const SCHED_VIEW = [...SCHED_EDIT, 'directeur', 'coordonnateur', 'agente_
 const TZ = process.env.APP_TZ || 'America/Toronto';
 const localDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
-export const shiftOut = r => ({ id: r.id, userId: r.user_id, date: r.date, quart: r.quart, tasks: r.tasks || [], status: r.status, absence: r.absence || '', note: r.note || '',
+export const shiftOut = r => ({ id: r.id, residenceId: r.residence_id || '', userId: r.user_id, date: r.date, quart: r.quart, tasks: r.tasks || [], status: r.status, absence: r.absence || '', note: r.note || '',
   forced: r.forced || null, swapDoc: r.swap_doc || '', slot: r.slot || '', kind: r.kind || 'reg', replOf: r.repl_of || '', createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by || '' });
 // the schedule is a paid module: the platform admin switches it on per residence (residences.features.horaire)
 export const horaireOn = async rid => !!rid && !!(await query('select features from residences where id = $1', [rid])).rows[0]?.features?.horaire;
@@ -33,13 +34,18 @@ export async function schedData(u) {
   if (!(await horaireOn(rid))) return (u.role === 'employe' || SCHED_VIEW.includes(u.role)) ? { locked: true } : null;
   if (u.role === 'employe') {
     const shifts = (await query('select * from shifts where user_id = $1 and date >= $2 order by date, quart', [u.id, addDays(localDate(), -21)])).rows;
-    return { rules: await rulesFor(rid), slots: await slotsFor(rid), shifts: shifts.map(shiftOut), board: await boardFor(rid) };
+    // a shift at a sister residence (renfort) shows that residence's name
+    const others = [...new Set(shifts.map(s => s.residence_id).filter(x => x && x !== rid))];
+    const resNames = others.length ? Object.fromEntries((await query('select id, name from residences where id = any($1)', [others])).rows.map(r => [r.id, r.name])) : {};
+    return { rules: await rulesFor(rid), slots: await slotsFor(rid), shifts: shifts.map(shiftOut), resNames, board: await boardFor(rid) };
   }
   if (!SCHED_VIEW.includes(u.role)) return null;
   const t = localDate();
   const shifts = (await query('select * from shifts where residence_id = $1 and date >= $2 and date <= $3 order by date', [rid, addDays(t, -70), addDays(t, 180)])).rows;
   const rp = (await query('select date, data from repart where residence_id = $1 and date >= $2 and date <= $3', [rid, addDays(t, -70), addDays(t, 180)])).rows;
-  return { rules: await rulesFor(rid), slots: await slotsFor(rid), repart: repartOut(rp), shifts: shifts.map(shiftOut), canEdit: SCHED_EDIT.includes(u.role) };
+  // employees of the sister residences who offered to help here, and the shifts the checks need from the other residences
+  const rf = await renfortData(rid, addDays(t, -70), addDays(t, 180));
+  return { rules: await rulesFor(rid), slots: await slotsFor(rid), repart: repartOut(rp), shifts: shifts.map(shiftOut), canEdit: SCHED_EDIT.includes(u.role), ...rf };
 }
 
 // the répartition as every employee of the residence sees it (read only): who holds each post, from yesterday to two weeks
@@ -60,14 +66,15 @@ async function boardFor(rid) {
 }
 
 // everything the checks need about one employee around a date
-async function ctxFor(emp, date) {
+// (rid: the residence of the shift, whose rules and required training apply; the employee's own by default)
+async function ctxFor(emp, date, rid = emp.residence_id) {
   const shifts = (await query('select * from shifts where user_id = $1 and date >= $2 and date <= $3', [emp.id, addDays(date, -8), addDays(date, 8)])).rows.map(shiftOut);
   const docs = (await query(`select * from hr_docs where employee_id = $1 and type = 'jaune'`, [emp.id])).rows;
-  return { hr: hrProfile(emp), shifts, leaves: leavesFrom(docs), caps: await allCaps(emp.residence_id), watched: await watchedOf(emp.id), rules: await rulesFor(emp.residence_id) };
+  return { hr: hrProfile(emp), shifts, leaves: leavesFrom(docs), caps: await allCaps(rid), watched: await watchedOf(emp.id), rules: await rulesFor(rid) };
 }
 // blocks stop the change; warnings need force + a reason
-async function enforce(emp, sh, b) {
-  const list = checkShift(sh, await ctxFor(emp, sh.date));
+async function enforce(emp, sh, b, rid) {
+  const list = checkShift(sh, await ctxFor(emp, sh.date, rid));
   if (blocks(list).length) throw new HttpErr(409, 'shift_blocked', { checks: list });
   const w = warns(list);
   if (!w.length) return null;
@@ -85,7 +92,8 @@ export function schedRoutes(app, h) {
   const cleanTasks = a => (Array.isArray(a) ? [...new Set(a.filter(x => TASKS.includes(x)))] : []);
   async function empOf(u, uid) {
     const e = (await query('select * from users where id = $1', [str(uid, 80)])).rows[0];
-    if (!e || e.role !== 'employe' || e.residence_id !== u.residence_id) throw bad('shift_emp');
+    // an employee of the residence, or of a sister residence who offered to help here (renfort)
+    if (!e || !(await canWorkAt(e, u.residence_id))) throw bad('shift_emp');
     return e;
   }
   async function loadShift(u, sid) {
@@ -110,10 +118,11 @@ export function schedRoutes(app, h) {
     if (!sl && kind === 'reg') sl = slots.find(x => x.quart === quart && fitsSlot(x, emp.hr) && !day.some(s => s.slot === x.id && s.kind === 'reg')) || null;
     const replOf = kind === 'repl' && sl ? (day.find(s => s.slot === sl.id && s.kind === 'reg' && s.status === 'absent')?.id || null) : null;
     const sh = { id: id(), userId: emp.id, date: b.date, quart, tasks: b.tasks ? cleanTasks(b.tasks) : sl?.tasks || [], status: 'prevu' };
-    const forced = await enforce(emp, sh, b);
+    const forced = await enforce(emp, sh, b, u.residence_id);
     await query(`insert into shifts (id, residence_id, user_id, date, quart, tasks, note, forced, created_by, updated_by, slot, kind, repl_of) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12)`,
       [sh.id, u.residence_id, emp.id, sh.date, sh.quart, JSON.stringify(sh.tasks), str(b.note, 200), forced ? JSON.stringify({ ...forced, by: u.name, at: new Date().toISOString() }) : null, u.id, sl?.id || null, kind, replOf]);
-    await logAct(u, 'shift_add', { type: 'shift', id: sh.id, userId: emp.id, meta: meta(emp, sh, forced ? { forced: forced.codes.join(', '), reason: forced.reason } : {}) });
+    const away = emp.residence_id !== u.residence_id ? { renfort: (await query('select name from residences where id = $1', [u.residence_id])).rows[0]?.name || '' } : {};
+    await logAct(u, 'shift_add', { type: 'shift', id: sh.id, userId: emp.id, homeRid: away.renfort ? emp.residence_id : null, meta: meta(emp, sh, { ...away, ...(forced ? { forced: forced.codes.join(', '), reason: forced.reason } : {}) }) });
     res.json({ ok: true, id: sh.id });
   }));
 
@@ -136,7 +145,7 @@ export function schedRoutes(app, h) {
       return res.json({ ok: true });
     }
     const sh = { id: x.id, userId: x.user_id, date: x.date, quart: QUARTS.includes(b.quart) ? b.quart : x.quart, tasks: b.tasks ? cleanTasks(b.tasks) : x.tasks || [], status: 'prevu' };
-    const forced = await enforce(emp, sh, b);
+    const forced = await enforce(emp, sh, b, u.residence_id);
     await query(`update shifts set quart = $1, tasks = $2, status = 'prevu', absence = '', note = $3, forced = $4, updated_by = $5, updated_at = now() where id = $6`,
       [sh.quart, JSON.stringify(sh.tasks), typeof b.note === 'string' ? str(b.note, 200) : x.note, forced ? JSON.stringify({ ...forced, by: u.name, at: new Date().toISOString() }) : null, u.id, x.id]);
     await logAct(u, 'shift_update', { type: 'shift', id: x.id, userId: x.user_id, meta: meta(emp, sh, { from: x.quart, ...(forced ? { forced: forced.codes.join(', '), reason: forced.reason } : {}) }) });
@@ -155,7 +164,7 @@ export function schedRoutes(app, h) {
   app.post('/api/shifts/check', auth, need(...SCHED_EDIT), wrap(async (req, res) => {
     const b = req.body || {}, emp = await empOf(req.user, b.userId);
     if (!isDate(b.date) || !QUARTS.includes(b.quart)) throw bad('shift');
-    res.json({ checks: checkShift({ id: str(b.id, 80) || '-', userId: emp.id, date: b.date, quart: b.quart, tasks: cleanTasks(b.tasks) }, await ctxFor(emp, b.date)) });
+    res.json({ checks: checkShift({ id: str(b.id, 80) || '-', userId: emp.id, date: b.date, quart: b.quart, tasks: cleanTasks(b.tasks) }, await ctxFor(emp, b.date, req.user.residence_id)) });
   }));
 
   // the rules of the residence: weekly limit, rest, training locks, minimum headcount per shift
@@ -204,7 +213,7 @@ export function repartRoutes(app, h) {
       if (day.some(s => s.slot === sl.id && s.kind === 'reg')) { why('taken'); continue; }
       if (day.some(s => s.userId === emp.id)) { why('busy'); continue; }
       const sh = { id: id(), userId: emp.id, date, quart: sl.quart, tasks: x.tasks?.length ? x.tasks : sl.tasks || [], status: 'prevu' };
-      try { await enforce(emp, sh, {}); } catch (e) { if (!e.code?.startsWith('shift_')) throw e; why(e.code, e.extra?.checks); continue; }
+      try { await enforce(emp, sh, {}, rid); } catch (e) { if (!e.code?.startsWith('shift_')) throw e; why(e.code, e.extra?.checks); continue; }
       await query(`insert into shifts (id, residence_id, user_id, date, quart, tasks, created_by, updated_by, slot, kind) values ($1,$2,$3,$4,$5,$6,$7,$7,$8,'reg')`,
         [sh.id, rid, emp.id, date, sh.quart, JSON.stringify(sh.tasks), u.id, sl.id]);
       day.push({ ...sh, slot: sl.id, kind: 'reg' }); made.push(sl.id);
@@ -255,10 +264,10 @@ export function repartRoutes(app, h) {
         if (old) { a.userId = old.userId; a.shiftId = old.shiftId; a.name = a.name || old.name; }
         else if (v.userId && !a.siAgence) {
           const emp = (await query('select * from users where id = $1', [str(v.userId, 80)])).rows[0];
-          if (!emp || emp.role !== 'employe' || emp.residence_id !== rid) throw bad('shift_emp');
+          if (!emp || !(await canWorkAt(emp, rid))) throw bad('shift_emp');
           const quart = sec === 'gen' ? (QUARTS.includes(v.quart) ? v.quart : 'jour') : sec;
           const sh = { id: id(), userId: emp.id, date, quart, tasks: [], status: 'prevu' };
-          const forced = await enforce(emp, sh, b);
+          const forced = await enforce(emp, sh, b, u.residence_id);
           await query(`insert into shifts (id, residence_id, user_id, date, quart, tasks, note, forced, created_by, updated_by, kind) values ($1,$2,$3,$4,$5,'[]',$6,$7,$8,$8,'ajout')`,
             [sh.id, rid, emp.id, date, quart, a.poste, forced ? JSON.stringify({ ...forced, by: u.name, at: new Date().toISOString() }) : null, u.id]);
           await logAct(u, 'shift_add', { type: 'shift', id: sh.id, userId: emp.id, meta: { name: emp.name, date, quart } });

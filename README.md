@@ -137,7 +137,7 @@ Vous n'avez **pas besoin d'installer PostgreSQL** : en local, l'application util
 
 | Rôle | Nom d'utilisateur | Emplacement |
 |---|---|---|
-| Directrice des soins RI-RPA | `camille` | Bureau chef (siège social du Groupe Bellagio) |
+| Directrice des soins RI-RPA | `camille` | Bureau chef (siège social du groupe Excelsoins) |
 | Directrice RH | `stephanie` | Bureau chef |
 | Directrice générale | `josee` | Résidence Bellagio |
 | Agente aux horaires | `gwladys` | Résidence Bellagio |
@@ -148,7 +148,8 @@ Vous n'avez **pas besoin d'installer PostgreSQL** : en local, l'application util
 | Chef de la maintenance | `robert` | Résidence Bellagio |
 | Agence de placement | `carma` (Carma Santé) | — |
 | Employé d'agence | `simon` (Carma Santé) | — |
-| Autres résidences | `isabelle`, `hugo`, `genevieve` (Jardins du Fleuve), `chantal` (Manoir Saint-Laurent) | |
+| Résidence Les Écluses Saint-Lambert | `isabelle` (directrice), `hugo`, `genevieve` (agente aux horaires), employés `sandrine`, `patrick`, `aminata`, `nicolas` | Groupe Excelsoins |
+| Autres résidences | `chantal` (Manoir Saint-Laurent) | |
 | Autres agences | `luc` (Relais Santé), `sophie` (Aide Pro) et leurs employé(e)s `rosa`, `kevin`, `amira`, `olivier` | |
 | Administration de la plateforme | `admin` | |
 
@@ -158,7 +159,9 @@ Les noms d'utilisateur ont de 3 à 30 caractères : lettres minuscules, chiffres
 
 **Structure d'un groupe** : un groupe (créé par `admin`) possède plusieurs résidences. Son siège social (`stephanie`, `camille`) publie la formation (capsules obligatoires) pour les résidences choisies et écrit des annonces ; chaque directrice de résidence approuve (ou refuse, avec une raison) l'annonce avant que ses employés la voient. Dans une résidence : la directrice, l'agente aux horaires et l'agente administrative ; le ou la chef d'unité dirige la section des soins (coordonnateurs, PAB, infirmières) et le ou la chef de la maintenance dirige l'entretien ménager, la maintenance et la buanderie. Les chefs voient les documents et la formation de leur équipe et signent les feuilles vertes de leurs employés.
 
-**simon** est affecté à Bellagio et aux Jardins du Fleuve : il choisit la résidence en créant sa feuille. **carma** gère les affectations de Carma Santé.
+**simon** est affecté à Bellagio et aux Écluses Saint-Lambert : il choisit la résidence en créant sa feuille. **carma** gère les affectations de Carma Santé.
+
+**Renfort entre résidences du groupe** : un employé d'une résidence Excelsoins s'offre, dans **Compte**, pour travailler dans une autre résidence du groupe (quels quarts, quels jours, une note). L'agente aux horaires de cette résidence en est avisée et le voit dans « Qui appeler » de la feuille de répartition, avec sa résidence d'origine, son téléphone et les vérifications habituelles (chevauchement, heures de la semaine et repos comptent aussi les quarts faits chez lui). Le quart s'affiche dans « Mon horaire » de l'employé avec le nom de la résidence, et son agente aux horaires est avisée. Démo : `sandrine`, `patrick` et `aminata` (Écluses) s'offrent à Bellagio ; `mohamed` et `amelie` (Bellagio) s'offrent aux Écluses. Essayez avec **gwladys** : un poste à combler, puis « Qui appeler ».
 
 Pour tester le flux complet : connectez-vous comme **simon**, créez une feuille et signez → déconnectez-vous, connectez-vous comme **valerie** et confirmez → puis **josee** pour approuver et voir le tableau de bord.
 

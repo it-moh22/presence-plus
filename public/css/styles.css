@@ -2140,3 +2140,22 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .seenl.okt { color: var(--ok) }
 .seenl:hover { text-decoration: underline; text-underline-offset: 3px }
 .chip.seenb:focus-visible, .seenl:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 6px }
+
+/* renfort: an employee of a sister residence of the group */
+.rftag { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: .6875rem; font-weight: 700; color: var(--info); background: color-mix(in srgb, var(--info) 12%, transparent); white-space: nowrap; vertical-align: middle }
+.rftag svg.i, .rfaway svg.i, .rfgh svg.i { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2 }
+.rfaway { display: inline-flex; align-items: center; gap: 4px; font-size: .8125rem; font-weight: 700; color: var(--info) }
+.rfgh { display: flex; align-items: center; gap: 6px; color: var(--info) }
+.rfnone { margin: 4px 16px 8px }
+.rfacct .row:not(.inline) { flex-direction: column; align-items: stretch; gap: 8px }
+.rfacct .seg.wide { width: 100% }
+.rfdays { display: flex; flex-wrap: wrap; gap: 6px }
+.rfdays button { min-width: 46px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: .875rem; font-weight: 600; text-transform: capitalize; cursor: pointer }
+.rfdays button[aria-pressed=true] { background: var(--acc); border-color: var(--acc); color: #fff }
+.rfstat { gap: 12px }
+.fillc .rftag, .rfaway { display: inline-flex; width: fit-content; max-width: 100% }
+.rfgh:first-child, .sub + .rfgh { margin-top: 4px }
+/* a long residence name (Résidence Les Écluses Saint-Lambert) is cut, never drawn over the app's name */
+.top .brand > span:not(.res) { flex-shrink: 0 }
+.top .brand .res { min-width: 0 }
+.xrf { font-size: .6875rem; font-weight: 700; color: var(--info) }

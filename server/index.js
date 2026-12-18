@@ -23,6 +23,8 @@ import { seedSchedDemo } from './seed-sched.js';
 import { seedRepartDemo } from './seed-repart.js';
 import { seedOrgDemo } from './seed-org.js';
 import { renameDemoUsers } from './demo-rename.js';
+import { renfortRoutes, renfortMine } from './renfort.js';
+import { seedRenfortDemo } from './seed-renfort.js';
 import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
 
@@ -315,11 +317,13 @@ app.get('/api/data', auth, wrap(async (req, res) => {
     if (u.role === 'directeur') users.push(...(await query(`select * from users where org_id = $1 and role = 'siege' order by name`, [mine.orgId])).rows.map(r => userOut(r, false, false)));
   }
   const hr = await hrData(u), announcements = await annData(u), sched = await schedData(u), training = await trainData(u);
+  // a residence employee: the sister residences of the group they can offer to help (renfort)
+  const renfort = u.role === 'employe' ? await renfortMine(u) : null;
   const notifs = (await query(`select n.id as nid, n.read_at, a.* from notifications n join activity a on a.id = n.act_id where n.user_id = $1 order by n.at desc, n.id desc limit 50`, [u.id])).rows;
   const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
     notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
-    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, announcements, sched, training, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
+    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, announcements, sched, training, renfort, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));
@@ -1079,6 +1083,7 @@ annRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, id });
 schedRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, isDate, id });
 repartRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, isDate, id });
 trainRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, sig });
+renfortRoutes(app, { auth, need, wrap, bad, str });
 
 /* ---------- static front end ---------- */
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
@@ -1112,6 +1117,7 @@ if ((await getSettings()).demo && await seedSchedDemo()) console.log('Démo : ho
 if ((await getSettings()).demo && await seedRepartDemo()) console.log('Démo : feuille de répartition ajoutée.');
 if ((await getSettings()).demo && await seedOrgDemo()) console.log('Démo : siège social et chefs de section ajoutés.');
 if ((await getSettings()).demo && await renameDemoUsers()) console.log('Démo : comptes renommés (camille, stephanie, josee, gwladys, esther, johanne, valerie, mohamed, carma, simon).');
+if ((await getSettings()).demo && await seedRenfortDemo()) console.log('Démo : groupe Excelsoins, Résidence Les Écluses Saint-Lambert et renfort entre résidences ajoutés.');
 if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
 if ((await getSettings()).demo && await seedAnnSigs()) console.log('Démo : annonces signées par leur auteur.');
 await backfillActivity();

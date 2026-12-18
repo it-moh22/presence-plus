@@ -15,7 +15,7 @@ export const ACTIONS = {
   asg_create: 'assignments', asg_update: 'assignments', asg_delete: 'assignments',
   hr_submit: 'hr', hr_resubmit: 'hr', hr_sign: 'hr', hr_return: 'hr', hr_file: 'hr', hr_delete: 'hr', hr_profile: 'hr', ann_post: 'hr', ann_delete: 'hr', ann_submit: 'hr', ann_approve: 'hr', ann_refuse: 'hr', org_create: 'forms', org_update: 'forms',
   shift_add: 'hr', shift_update: 'hr', shift_delete: 'hr', shift_absent: 'hr', shift_swap: 'hr', sched_rules: 'hr', repart: 'hr',
-  cap_new: 'hr', cap_push: 'hr', cap_delete: 'hr', onb_done: 'hr',
+  cap_new: 'hr', cap_push: 'hr', cap_delete: 'hr', onb_done: 'hr', renfort_set: 'hr',
 };
 export const CATS = ['sheets', 'hr', 'assignments', 'invoices', 'agencies', 'forms', 'users', 'logins'];
 
@@ -68,7 +68,11 @@ export async function recipients(user, action, t = {}) {
     case 'ann_submit': return staffOf(rid, ['directeur']);
     case 'ann_approve': case 'ann_refuse': return t.userId ? [t.userId] : [];
     // the schedule: the employee hears about every change to their shifts; a sick call goes to the scheduling agents
-    case 'shift_add': case 'shift_update': case 'shift_delete': return t.userId ? [t.userId] : [];
+    case 'shift_add': case 'shift_update': case 'shift_delete':
+      // a renfort shift at a sister residence: the employee's own scheduling agent hears about it too
+      return [...(t.userId ? [t.userId] : []), ...(t.homeRid ? await staffOf(t.homeRid, ['agent_horaire']) : [])];
+    // an employee of a sister residence offers to help here
+    case 'renfort_set': return staffOf(rid, ['agent_horaire']);
     case 'shift_absent': return [...(t.userId ? [t.userId] : []), ...await staffOf(rid, ['agent_horaire', 'directeur'])];
     case 'shift_swap': return [t.userId, t.userId2].filter(Boolean);
     case 'cap_push': return pushRecipients(t.id);
