@@ -39,6 +39,17 @@ export const STEP_ROLES = { hor: ['agent_horaire'], dir: ['directeur'], adm: ['a
 // The chef d'unité leads the care section (coordinators, PAB, nurses); the chef de maintenance leads housekeeping and maintenance.
 // TEAMS: the services each section head is responsible for (their team is the employees of those services).
 export const TEAMS = { chef_unite: ['Soins'], chef_maint: ['Entretien', 'Ménage', 'Maintenance', 'Buanderie'] };
+// who reads the residence's announcements: its employees and all its staff except the director, who writes them (user's rule, 2026-12-18)
+export const ANN_READERS = ['employe', 'coordonnateur', 'agent_horaire', 'agente_admin', 'chef_unite', 'chef_maint'];
+// a staff member with no service in their file counts in the services they run; with no sector, in both sectors
+const ROLE_SERVICES = { coordonnateur: ['Soins'], agent_horaire: ['Administration'], agente_admin: ['Administration'] };
+export const annFor = (aud, role, hr) => {
+  if (!ANN_READERS.includes(role)) return false;
+  const staff = role !== 'employe', sector = aud?.sector || '', services = aud?.services || [];
+  if (sector && !(hr?.secteur ? inSector(hr.secteur, sector) : staff)) return false;
+  if (services.length) { const mine = hr?.service ? [hr.service] : staff ? (TEAMS[role] || ROLE_SERVICES[role] || []) : []; if (!mine.some(x => services.includes(x))) return false; }
+  return true;
+};
 export const inTeam = (role, hr) => !TEAMS[role] || TEAMS[role].includes(hr?.service);
 // the supervisors an employee may ask to sign a green form: the coordinators, the head of their own section, the director
 export const supsFor = (role, hr) => role === 'directeur' || role === 'coordonnateur' || (!!TEAMS[role] && inTeam(role, hr));

@@ -1611,13 +1611,13 @@ const empChip=d=>{const o=empOutcome(d);return`<span class="chip hst-e_${o.k}">$
 const ymdShort=s=>s?pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'';
 function hrNav(u){const q=hrQueue(u).length;
  if(u.role==='employe')return[...(S.sched?.locked?[]:[['horaire',t('myShifts'),myChanged(u),t('sh_horaire')]]),['hrnew',t('hrNewS'),0,t('sh_hrNew'),'w'],['hrdocs',t('hrMine'),hrDocs().filter(d=>d.status==='retourne'&&d.employeeId===u.id).length+q,t('sh_hrMine')],['formation',t('training'),(S.train?.must||[]).length,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['mydispo',t('hrMyDispo'),0,t('sh_hrMyDispo'),'w'],['account',t('hrAccountS'),0,t('hrAccountS'),'n']];
- if(u.role==='coordonnateur')return[['hrdocs',t('hrToSign'),q,t('sh_hrToSign')],['horaire',t('horaire'),0,t('sh_horaire')]];
+ if(u.role==='coordonnateur')return[['hrdocs',t('hrToSign'),q,t('sh_hrToSign')],['horaire',t('horaire'),0,t('sh_horaire')],['annonces',t('annS'),annUnread(),t('sh_ann')]];
  // the head office: its residences (how each is run), the announcements and the training it pushes
  if(u.role==='siege')return[['orga',t('orgaRes'),0,t('orgaResS')],['annonces',t('annS'),0,t('sh_ann')],['formation',t('training'),0,t('sh_training')]];
  // a section head: the forms of their team, their team's files and training, the schedule
- if(HF.TEAMS[u.role])return[['hrdocs',t('hrTeamDocs'),q,t('sh_hrTeamDocs')],['dossiers',t('myTeam'),0,t('myTeam')],['formation',t('training'),0,t('sh_training')],['horaire',t('horaire'),0,t('sh_horaire')]];
- if(u.role==='agent_horaire')return[['horaire',t('horaire'),schedShort(),t('sh_horaire')],['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['hrdispos',t('hrDispos'),hrDocs().filter(d=>d.status==='a_recevoir').length,t('sh_hrDispos')]];
- if(u.role==='agente_admin')return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['formation',t('training'),0,t('sh_training')],['horaire',t('horaire'),0,t('sh_horaire'),'w'],['users',t('hrEmps'),0,t('sh_hrEmps')]];
+ if(HF.TEAMS[u.role])return[['hrdocs',t('hrTeamDocs'),q,t('sh_hrTeamDocs')],['dossiers',t('myTeam'),0,t('myTeam')],['formation',t('training'),0,t('sh_training')],['horaire',t('horaire'),0,t('sh_horaire')],['annonces',t('annS'),annUnread(),t('sh_ann')]];
+ if(u.role==='agent_horaire')return[['horaire',t('horaire'),schedShort(),t('sh_horaire')],['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['hrdispos',t('hrDispos'),hrDocs().filter(d=>d.status==='a_recevoir').length,t('sh_hrDispos')],['annonces',t('annS'),annUnread(),t('sh_ann')]];
+ if(u.role==='agente_admin')return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['formation',t('training'),0,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['horaire',t('horaire'),0,t('sh_horaire'),'w'],['users',t('hrEmps'),0,t('sh_hrEmps')]];
  return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['horaire',t('horaire'),schedShort(),t('sh_horaire')],['annonces',t('annS'),anns().filter(a=>a.status==='a_approuver').length,t('sh_ann')],['formation',t('training'),0,t('sh_training')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['hrdispos',t('hrDispos'),0,t('sh_hrDispos'),'w'],['orga',t('orgaMine'),0,t('orgaMine'),'w'],['users',t('users'),0,t('sh_users')]]}
 // the tab badges: short slots in the next 7 days (scheduling), shifts changed in the last two days (employee)
 function schedShort(){if(!SC||!S.sched||S.sched.locked)return 0;if(S.sched.slots){const td=today();let n=0;for(const d of [td,SC.addDays(td,1)])for(const sl of S.sched.slots){const st=SC.slotState(sl,d,S.sched.shifts,S.sched.repart?.[d]).state;if(st==='open'||st==='absent')n++}return n}const td=today(),R=S.sched.rules;let n=0;for(const d of [...Array(7)].map((_,i)=>SC.addDays(td,i)))for(const q of SC.QUARTS)if(SC.coverage(d,q,S.sched.shifts,posteOf,R).short.length)n++;return n}
@@ -1862,7 +1862,7 @@ IC.annonces='M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 
 const secteurL=v=>String(v||'').replace(/\bRPA\b/g,'RI-RPA');
 const anns=()=>S.data.anns||[];
 const annUnread=()=>anns().filter(a=>a.read===false).length;
-const annMatch=(a,x)=>x.role==='employe'&&(!a.sector||HF.inSector(x.hr?.secteur,a.sector))&&(!a.services?.length||a.services.includes(x.hr?.service));
+const annMatch=(a,x)=>HF.annFor(a,x.role,x.hr||{});
 const annAud=a=>!a||(!a.sector&&!a.services?.length)?t('annAll'):[a.sector?t('annSector')+' '+secteurL(a.sector):'',(a.services||[]).join(', ')].filter(Boolean).join(' · ');
 const annWhen=at=>{const d=new Date(at);return d.toLocaleDateString(loc(),{day:'numeric',month:'long'})+' · '+d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})};
 // who wrote it: the residence's directrice, or a head-office director with their title
@@ -1914,7 +1914,7 @@ function fsOpen(key){S[key]=true;S.fsAnim=key;render();setTimeout(()=>$('.formdl
 function fsClose(key){S[key]=false;document.body.classList.remove('dlg');render();$(`[data-act="fsopen"][data-k="${key}"]`)?.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fsopen"],[data-act="fsclose"]');if(!b)return;b.dataset.act==='fsopen'?fsOpen(b.dataset.k):fsClose(b.dataset.k)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const k=['annOpen','capOpen'].find(k=>S[k]);if(k&&$('.formdlg')){e.preventDefault();fsClose(k)}});
-function vAnn(m,u){const emp=u.role==='employe',hq=u.role==='siege',dir=!emp&&!hq;
+function vAnn(m,u){const emp=HF.ANN_READERS.includes(u.role),hq=u.role==='siege',dir=!emp&&!hq;
  const wide=matchMedia('(min-width: 1000px)').matches;
  // the index: what needs approval first, then everything else (the head office sees one line per post)
  const L=anns(),pend=dir?L.filter(a=>a.status==='a_approuver'):[],rest=L.filter(a=>!pend.includes(a));
@@ -1927,7 +1927,7 @@ function vAnn(m,u){const emp=u.role==='employe',hq=u.role==='siege',dir=!emp&&!h
  if(emp&&cur&&cur.a.read===false){const id=cur.a.id;cur.a.read=true;api('POST','/api/announcements/read',{ids:[id]}).then(()=>{for(const n of S.notifs||[])if(n.targetType==='announcement'&&n.targetId===id&&!n.read){n.read=true;S.unread=Math.max(0,(S.unread||0)-1)}const bb=$('.top .bell');if(bb)bb.outerHTML=bellBtn();const tb=[...document.querySelectorAll('.tabs button,.side button')].find(b=>b.dataset.v==='annonces');const n=tb?.querySelector('.n');if(n){const v=annUnread();if(v)n.textContent=v;else n.remove()}}).catch(e=>console.error(e))}
  let form='';
  if(!emp){const f=S.ann||(S.ann={title:'',body:'',sector:'',services:[],important:false,res:[]});
-  const emps=S.data.users.filter(x=>x.role==='employe'&&(hq?(!f.res.length||f.res.includes(x.residenceId)):x.residenceId===u.residenceId));const to=emps.filter(x=>annMatch(f,x));
+  const emps=S.data.users.filter(x=>HF.ANN_READERS.includes(x.role)&&(hq?(!f.res.length||f.res.includes(x.residenceId)):x.residenceId===u.residenceId));const to=emps.filter(x=>annMatch(f,x));
   const miss=emps.filter(x=>!to.includes(x)&&((f.sector&&!x.hr?.secteur)||(f.services.length&&!x.hr?.service))).length;
   S.editing=!!S.annOpen||!!(f.title||f.body)||Object.keys(S.annRef||{}).length>0;
   form=S.annOpen?formSheet('annOpen',t('annNew'),`<form class="stackf" id="fAnn">${hq?`<p class="small mute" style="margin:-4px 0 0">${esc(t('annNewHq'))}</p>`:''}
