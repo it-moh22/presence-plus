@@ -1774,7 +1774,7 @@ html { scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transpar
 .rpprint { color: #000; font: 7.4pt/1.15 Arial, Helvetica, sans-serif; background: #fff }
 .rpp { display: block }
 .pp-h { display: grid; grid-template-columns: 1fr 44px 200px 190px; gap: 18px; align-items: end; margin-bottom: 6px }
-.pp-t { display: flex; align-items: center; gap: 18px } .pp-t h1 { font-size: 12pt; font-weight: 700; margin: 0; letter-spacing: .01em } .pp-t img { max-height: 30px; max-width: 120px }
+.pp-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px } .pp-t h1 { font-size: 12pt; font-weight: 700; margin: 0; letter-spacing: .01em } .pp-t img { max-height: 40px; max-width: 170px; object-fit: contain }
 .pp-clock { width: 40px; height: 40px; fill: none; stroke: #222; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
 .pp-resp, .pp-per { border-collapse: collapse; width: 100%; font-size: 6.6pt }
 .pp-resp th { background: #ffe600; border: 1px solid #000; font-size: 6pt; padding: 1px 4px; text-align: center }
@@ -1792,7 +1792,7 @@ html { scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transpar
 .rpprint .pp-tab .pp-y { background: #ffc000 }
 .rpprint .pp-tab .pp-int { font-size: 7pt !important } .rpprint .pp-tab .pp-cont { font-size: 5pt !important }
 .rpprint .pp-tab .pp-req { font-size: 5.6pt !important }
-.rpprint .pp-tab .pp-q { text-align: center; font-weight: 700; background: #ffff00 } .rpprint .pp-tab .pp-q.nuit { background: #1f8fe5; color: #fff } .rpprint .pp-tab .pp-q.g { background: #fff; font-weight: 400 }
+.rpprint .pp-tab .pp-q { text-align: center; font-weight: 700; background: #ffff00 } .rpprint .pp-tab .pp-q.nuit { background: #1f8fe5; color: #fff } .rpprint .pp-tab .pp-q.g { background: #fff; font-weight: 400 } .rpprint .pp-tab .pp-q.jour { background: #ffc000 }
 .rpprint .pp-tab .red, .rpprint .red { color: #c00000 }
 .rpprint .pp-tab .pp-n { font-weight: 700 }
 .rpprint .pp-tab .c { text-align: center }
