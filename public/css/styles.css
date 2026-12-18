@@ -1372,3 +1372,10 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
 .fsw{display:inline-flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer}
 .fsw input{width:auto;margin:0}
 @media (max-width:760px){.hlock{margin:16px 0;padding:24px 18px;border-radius:14px}}
+
+/* Decisions read at a glance: approve = green, send back / refuse = red (user's rule, 2026-12-18) */
+:root { --okBtn: light-dark(#1d8348, #2f9e5a); --noBtn: light-dark(#c42b36, #d43f4a) }
+.btn.ok, .btn.p.ok { background: var(--okBtn); color: #fff }
+.btn.ok:hover, .btn.p.ok:hover { background: color-mix(in srgb, var(--okBtn) 88%, #000) }
+.seg button.tone-ok[aria-pressed=true] { background: var(--okBtn); color: #fff }
+.seg button.tone-no[aria-pressed=true] { background: var(--noBtn); color: #fff }
