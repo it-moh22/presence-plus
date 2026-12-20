@@ -2222,3 +2222,29 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .synt .syn-n { min-width: 210px; max-width: 250px }
 .filters select[data-syn], .filters select[data-tcal] { flex: 0 1 auto; max-width: 250px }
 .filters input[data-syn] { flex: 1 1 220px }
+
+/* Formation, round 2 (user, 2026-12-20): the whole month fits on screen; the summary slides sideways */
+.tcal { display: flex; flex-direction: column } .tcal .tcal-g { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr) }
+@media (min-width: 761px) { .tcd { min-height: 0; overflow: hidden } }
+.calside { overflow: auto; overscroll-behavior: contain; padding-right: 2px }
+.calside .gh:first-child { margin-top: 0 }
+.tstodo { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--warn); margin: -6px 0 10px } .tstodo svg { width: 18px; height: 18px; flex: none } .tstodo b { color: var(--warn) } .tstodo .linkb { color: var(--ink) }
+.calbar { margin-bottom: 12px }
+.btn.icb { gap: 6px; padding-inline: 12px }
+.synbox { position: relative }
+.synwrap { max-height: none; scrollbar-width: auto; scrollbar-color: color-mix(in srgb, var(--mute) 55%, transparent) transparent; cursor: grab }
+.synwrap.dragging { cursor: grabbing; user-select: none } .synwrap.dragging tr.click { cursor: grabbing }
+.synwrap::-webkit-scrollbar { height: 12px; width: 10px } .synwrap::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--mute) 50%, transparent); border-radius: 6px; border: 3px solid var(--panel) } .synwrap::-webkit-scrollbar-track { background: var(--panel2) }
+.synnav { position: absolute; top: 50%; z-index: 5; width: 40px; height: 40px; border-radius: 50%; border: 0; display: none; place-items: center; cursor: pointer;
+  background: var(--panel); color: var(--ink); box-shadow: 0 2px 10px rgba(0,0,0,.18), 0 0 0 1px var(--line); transform: translateY(-50%) }
+.synnav svg { width: 20px; height: 20px } .synnav:hover { background: var(--fill) }
+.synnav.l { left: 222px } .synnav.r { right: 10px }
+.synbox.canl .synnav.l, .synbox.canr .synnav.r { display: grid }
+.synbox::after { content: ""; position: absolute; top: 0; bottom: 12px; right: 0; width: 56px; pointer-events: none; border-radius: 0 var(--r-lg) var(--r-lg) 0; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--panel) 92%, transparent)); opacity: 0; transition: opacity .2s }
+.synbox.canr::after { opacity: 1 }
+@media (max-width: 760px) { .synnav { display: none !important } .synbox::after { display: none } }
+.synt tr.click:hover td, .synt tr.click:hover td.syn-n, .synt tr.click:focus-visible td { background: color-mix(in srgb, var(--ink) 5%, var(--panel)) }
+.trk { margin-bottom: 12px } .trk .kpi { padding: 12px 16px } .trk .kpi b { font-size: 1.5rem } .trk .kpi span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block }
+.filters input[data-syn] { flex: 1 1 160px; min-width: 140px }
+@media (min-width: 1000px) { .filters:has([data-syn]) { flex-wrap: nowrap } .filters:has([data-syn]) select, .filters:has([data-syn]) input { min-width: 0; flex: 1 1 0 } .filters:has([data-syn]) .btn { flex: none } }
+@media (min-width: 1000px) { .filters:has([data-syn]) select { min-width: 165px } .filters:has([data-syn]) input { min-width: 120px } }
