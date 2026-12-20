@@ -287,3 +287,11 @@ Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve` (direction
 - Courriel facultatif par utilisateur, pour réinitialiser son mot de passe soi-même (aujourd'hui, la direction peut donner un nouveau mot de passe depuis *Utilisateurs*)
 - Export Excel/PDF des feuilles approuvées, par période de paie
 - Notifications (courriel) quand une feuille attend une signature
+
+## Borne de poinçon (tablette)
+
+- La directrice ou l’agente administrative ouvre **Poinçons > Bornes**, ajoute une borne et obtient un code de 8 caractères (valide 15 minutes, une seule fois).
+- Sur la tablette, ouvrir `https://<votre-domaine>/borne`, entrer le code, puis ajouter la page à l’écran d’accueil et verrouiller la tablette sur l’application (accès guidé sur iPad, épinglage d’écran sur Android).
+- Chaque employé(e) choisit son NIP (4 à 6 chiffres) dans **Compte**, avec son mot de passe. À la borne : numéro d’employé, NIP, puis Entrée ou Sortie. 5 erreurs bloquent son poinçon 15 minutes.
+- La tablette ne voit aucune donnée. L’heure est celle du serveur. Les corrections et annulations gardent le nom de la personne et la raison.
+- Le module fait partie de l’option payante Horaire (`residences.features.horaire`). Démo : NIP 2468 pour les employés de Bellagio.

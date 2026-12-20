@@ -26,6 +26,8 @@ import { renameDemoUsers } from './demo-rename.js';
 import { renfortRoutes, renfortMine } from './renfort.js';
 import { seedRenfortDemo } from './seed-renfort.js';
 import { seedTrainDemo } from './seed-train.js';
+import { punchRoutes } from './punch.js';
+import { seedPunchDemo } from './seed-punch.js';
 import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
 
@@ -324,7 +326,7 @@ app.get('/api/data', auth, wrap(async (req, res) => {
   const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
     notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
-    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role) }, hr, announcements, sched, training, renfort, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
+    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role), ...(u.role === 'employe' ? { hasPin: !!u.pin_hash } : {}) }, hr, announcements, sched, training, renfort, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));
@@ -1085,6 +1087,7 @@ schedRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, isDate, id }
 repartRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, isDate, id });
 trainRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, sig });
 renfortRoutes(app, { auth, need, wrap, bad, str });
+punchRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, id });
 
 /* ---------- static front end ---------- */
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
@@ -1122,5 +1125,6 @@ if ((await getSettings()).demo && await seedRenfortDemo()) console.log('Démo : 
 if ((await getSettings()).demo && await seedTrainDemo()) console.log('Démo : calendrier de formation et registre de synthèse ajoutés.');
 if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
 if ((await getSettings()).demo && await seedAnnSigs()) console.log('Démo : annonces signées par leur auteur.');
+if ((await getSettings()).demo && await seedPunchDemo()) console.log('Démo : borne de poinçon, NIP 2468 et poinçons des deux dernières semaines ajoutés.');
 await backfillActivity();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));

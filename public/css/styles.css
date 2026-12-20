@@ -2252,3 +2252,58 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .kpi.kpib:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--fc, var(--ok)) 45%, transparent), var(--shadow); transform: translateY(-1px) }
 .kpi.kpib > svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--mute); opacity: .6 }
 .kpi.kpib:hover > svg { opacity: 1 } .trk .kpi.kpib span { padding-right: 22px }
+
+/* ---------- Poinçons (punch in / punch out at the residence's tablet) ---------- */
+.btn.sm { min-height: 32px; padding: 5px 12px; font-size: .8125rem; border-radius: 9px }
+.pcl { padding: 2px 0 }
+.pcrow { display: grid; grid-template-columns: minmax(160px, 1.4fr) minmax(150px, 1fr) minmax(150px, 1fr) auto; gap: 12px; align-items: center; padding: 11px 18px; border-top: 1px solid var(--line) }
+.pcrow:first-child { border-top: 0 }
+.pcrow > div:first-child { display: grid; gap: 1px; min-width: 0 }
+.pcrow > div:first-child b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pcrow > div:nth-child(3) { display: flex; flex-wrap: wrap; gap: 6px }
+.pcio { font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.pct { font-weight: 600; font-variant-numeric: tabular-nums }
+.pcman { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--info); background: color-mix(in srgb, var(--info) 12%, transparent); padding: 2px 7px; border-radius: 6px; margin-left: 6px; cursor: help }
+.pcact { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap }
+.pcok { display: flex; gap: 10px; align-items: center; color: var(--ok); font-weight: 600; margin: 22px 0 }
+.pcf { align-items: end; gap: 10px; flex-wrap: wrap; margin-bottom: 16px }
+.pcf label { display: grid; gap: 4px; font-size: .8125rem; color: var(--mute); font-weight: 600 }
+.pcf input[type=search] { flex: 1; min-width: 180px }
+.pctab, .pcdt { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+.pctab th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); font-weight: 600; padding: 12px 14px; border-bottom: 1px solid var(--line) }
+.pctab td { padding: 10px 14px; border-top: 1px solid var(--line) }
+.pctab .n { text-align: right }
+.pctab td.neg { color: var(--danger) } .pctab td.pos { color: var(--ok) }
+.pce { cursor: pointer }
+.pce:hover, .pce.pcon { background: var(--accTint) }
+.pcdt .pcv { color: var(--mute); font-size: .75rem; opacity: 0; min-height: 26px; padding: 3px 8px }
+.pcdt tr:hover .pcv, .pcdt .pcv:focus-visible { opacity: 1 }
+@media (hover: none) { .pcdt .pcv { opacity: 1 } }
+.pcn { display: inline-flex; gap: 6px; align-items: center; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer }
+.pcn .i { width: 16px; height: 16px; color: var(--mute) }
+.pcd > td { background: var(--panel2); padding: 4px 14px 10px 36px }
+.pcdt td { padding: 8px 10px; border-top: 1px solid var(--line); font-size: .875rem }
+.pcdt tr:first-child td { border-top: 0 }
+.pcdt .pcact { justify-content: flex-start }
+.pcvd td { color: var(--mute); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--mute) 60%, transparent) }
+.pckadd { display: flex; gap: 10px; margin: 12px 0 24px; flex-wrap: wrap }
+.pckadd input { flex: 1; min-width: 220px }
+.pccode { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; margin-bottom: 18px; border: 2px solid var(--acc) }
+.pccode > div { display: grid; gap: 4px }
+.pccode b { font: 700 2.4rem/1.1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; color: var(--acc) }
+.pccode ol { margin: 0; padding-left: 20px; display: grid; gap: 6px }
+.pccode .iconbtn { position: absolute; top: 10px; right: 10px }
+.pcsec { background: var(--panel2); border-radius: var(--r); padding: 2px 18px 8px; margin-bottom: 22px }
+.pcsec ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--mute) }
+@media (max-width: 760px) {
+  .pcrow { grid-template-columns: 1fr auto; padding: 11px 16px }
+  .pcrow > .pcio { grid-column: 1 }
+  .pcrow > div:nth-child(3) { grid-column: 2; grid-row: 1; justify-content: flex-end }
+  .pcrow > .pcact { grid-column: 1 / -1; justify-content: flex-start }
+  .pcrow > .pcact:empty { display: none }
+  .pccode { grid-template-columns: 1fr }
+  .pctab th:nth-child(2), .pctab td:nth-child(2), .pctab th:nth-child(6), .pctab td:nth-child(6) { display: none }
+}
+.pcgh { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; font: inherit; cursor: pointer; text-align: left; padding-left: 0 }
+.pcgh .i { width: 16px; height: 16px }
+.pcgh + .card { margin-bottom: 8px }

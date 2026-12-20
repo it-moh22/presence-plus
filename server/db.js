@@ -294,6 +294,41 @@ const SCHEMA = [
      primary key (residence_id, date)
    )`,
   `create index if not exists shifts_user_idx on shifts(user_id, date)`,
+  // punch in / punch out on the residence's tablets (server/punch.js). A borne is trusted once paired (hash of its key).
+  `create table if not exists kiosks (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     name text not null,
+     token_hash text unique,
+     pair_hash text,
+     pair_exp timestamptz,
+     paired_at timestamptz,
+     last_seen timestamptz,
+     created_by text,
+     created_at timestamptz not null default now()
+   )`,
+  `create table if not exists punches (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     user_id text not null references users(id) on delete cascade,
+     at timestamptz not null,
+     kind text not null,
+     source text not null default 'borne',
+     kiosk_id text,
+     kiosk_name text,
+     shift_id text,
+     reason text,
+     by_id text,
+     void_at timestamptz,
+     void_by text,
+     void_reason text,
+     created_at timestamptz not null default now()
+   )`,
+  `create index if not exists punches_res_idx on punches(residence_id, at)`,
+  `create index if not exists punches_user_idx on punches(user_id, at)`,
+  `alter table users add column if not exists pin_hash text`,
+  `alter table users add column if not exists pin_fails int not null default 0`,
+  `alter table users add column if not exists pin_lock timestamptz`,
   // training capsules written by the residence (the built-in ones are in sched.mjs), and the "must watch" pushes
   `create table if not exists capsules (
      id text primary key,
@@ -445,5 +480,5 @@ async function toMultiResidence() {
 }
 
 export async function dropAll() {
-  for (const t of ['training_sessions', 'repart', 'training_log', 'capsule_pushes', 'capsules', 'shifts', 'announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'orgs', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['punches', 'kiosks', 'training_sessions', 'repart', 'training_log', 'capsule_pushes', 'capsules', 'shifts', 'announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'orgs', 'settings']) await query(`drop table if exists ${t} cascade`);
 }
