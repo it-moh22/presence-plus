@@ -2248,3 +2248,7 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .filters input[data-syn] { flex: 1 1 160px; min-width: 140px }
 @media (min-width: 1000px) { .filters:has([data-syn]) { flex-wrap: nowrap } .filters:has([data-syn]) select, .filters:has([data-syn]) input { min-width: 0; flex: 1 1 0 } .filters:has([data-syn]) .btn { flex: none } }
 @media (min-width: 1000px) { .filters:has([data-syn]) select { min-width: 165px } .filters:has([data-syn]) input { min-width: 120px } }
+.kpi.kpib { border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; position: relative; transition: box-shadow .15s, transform .15s }
+.kpi.kpib:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--fc, var(--ok)) 45%, transparent), var(--shadow); transform: translateY(-1px) }
+.kpi.kpib > svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--mute); opacity: .6 }
+.kpi.kpib:hover > svg { opacity: 1 } .trk .kpi.kpib span { padding-right: 22px }
