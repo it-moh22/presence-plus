@@ -121,6 +121,37 @@ export function missingFor(sh, hr, caps, watched) {
   return caps.filter(c => (c.locks || []).some(l => need.includes(l)) && capFor(c, hr) && !watched?.[c.id]);
 }
 
+/* ---------- classroom and external training (the training calendar and the summary register) ----------
+   Sessions are planned in the calendar; an employee marked present gets the training in their file, with its expiry.
+   req: the services it is required for ('all' = everyone, null = optional); valid: months before a refresher (0 = never). */
+export const TRAIN_TYPES = [
+  { id: 'rcr', label: 'RCR et secourisme général', short: 'RCR / Secourisme', req: ['Soins'], valid: 36, color: '#d92d20' },
+  { id: 'pdsb', label: 'PDSB : déplacement sécuritaire des bénéficiaires', short: 'PDSB', req: ['Soins'], valid: 36, color: '#1a62d6' },
+  { id: 'aprpa', label: 'Formation de base des préposés en RPA', short: 'Formation PAB RPA', req: ['Soins'], postes: ['PAB'], valid: 0, color: '#0b7a70' },
+  { id: 'meds', label: 'Administration des médicaments (actes délégués)', short: 'Médicaments', req: null, valid: 0, color: '#6a3fd4' },
+  { id: 'maltr', label: 'Lutte contre la maltraitance envers les aînés', short: 'Maltraitance', req: 'all', valid: 0, color: '#7c3aed' },
+  { id: 'feu', label: 'Sécurité incendie et exercice d’évacuation', short: 'Incendie', req: 'all', valid: 12, color: '#d4520c' },
+  { id: 'pci', label: 'Prévention et contrôle des infections (en salle)', short: 'PCI', req: null, valid: 0, color: '#16803c' },
+  { id: 'autre', label: 'Autre formation', short: 'Autre', req: null, valid: 0, color: '#475569' },
+];
+export const ttype = id => TRAIN_TYPES.find(x => x.id === id) || TRAIN_TYPES[TRAIN_TYPES.length - 1];
+export const ttReq = (tt, hr) => (tt.req === 'all' || (Array.isArray(tt.req) && tt.req.includes(hr?.service))) && (!tt.postes || tt.postes.includes(hr?.poste));
+export const addMonths = (ymd, n) => { const [y, m, d] = P(ymd); const t = new Date(Date.UTC(y, m - 1 + n, 1)); const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(d, last)); return t.toISOString().slice(0, 10); };
+// where one employee stands for one training type, from the sessions they attended or are invited to:
+// ok (up to date), soon (expires within 60 days), exp (expired), todo (required, never done), plan (only planned), na (not required, never done)
+export function ttState(tt, hr, uid, sessions, today) {
+  const mine = sessions.filter(s => (s.type || 'autre') === tt.id);
+  const done = mine.filter(s => s.attendance?.[uid] === 'present' && s.date <= today).sort((a, b) => b.date.localeCompare(a.date));
+  const next = mine.filter(s => s.date >= today && (s.invited || []).includes(uid) && s.attendance?.[uid] !== 'absent').sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+  const last = done[0] || null;
+  if (last) {
+    const months = last.valid != null ? +last.valid : tt.valid, exp = months ? addMonths(last.date, months) : null;
+    const state = !exp ? 'ok' : exp < today ? 'exp' : exp <= addDays(today, 60) ? 'soon' : 'ok';
+    return { state, last, exp, next };
+  }
+  return { state: next ? 'plan' : ttReq(tt, hr) ? 'todo' : 'na', last: null, exp: null, next };
+}
+
 /* ---------- the hiring file ---------- */
 export const ONB = ['urgence', 'impots', 'confid', 'cheque'];
 export const onbDone = (hr, k) => !!hr?.onb?.[k]?.at;

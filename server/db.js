@@ -364,6 +364,27 @@ const SCHEMA = [
   `alter table capsules add column if not exists org_id text`,
   `alter table capsules add column if not exists targets jsonb not null default '[]'::jsonb`,
   `alter table capsule_pushes add column if not exists org_id text`,
+  // the training calendar: classroom or external sessions (RCR, PDSB...) of one residence, who is invited and who attended
+  `create table if not exists training_sessions (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     org_id text,
+     type text not null default 'autre',
+     title text not null,
+     date text not null,
+     t_start text not null default '',
+     t_end text not null default '',
+     place text not null default '',
+     trainer text not null default '',
+     valid_months int,
+     notes text not null default '',
+     invited jsonb not null default '[]'::jsonb,
+     attendance jsonb not null default '{}'::jsonb,
+     author_id text,
+     author_name text not null default '',
+     created_at timestamptz not null default now()
+   )`,
+  `create index if not exists training_sessions_res_idx on training_sessions(residence_id, date)`,
 ];
 
 export async function migrate() {
@@ -424,5 +445,5 @@ async function toMultiResidence() {
 }
 
 export async function dropAll() {
-  for (const t of ['repart', 'training_log', 'capsule_pushes', 'capsules', 'shifts', 'announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'orgs', 'settings']) await query(`drop table if exists ${t} cascade`);
+  for (const t of ['training_sessions', 'repart', 'training_log', 'capsule_pushes', 'capsules', 'shifts', 'announcement_reads', 'announcements', 'hr_docs', 'notifications', 'assignments', 'partners', 'activity', 'invoices', 'files', 'sheets', 'users', 'templates', 'agencies', 'residences', 'orgs', 'settings']) await query(`drop table if exists ${t} cascade`);
 }

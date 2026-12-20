@@ -12,7 +12,7 @@ import { query } from './db.js';
 import { logAct } from './activity.js';
 import { hrProfile, RES_ROLES } from './hr.js';
 import { SERVICES } from '../public/js/hrforms.mjs';
-import { CAPSULES, capFor, ONB, ready, CONFID_TEXT } from '../public/js/sched.mjs';
+import { CAPSULES, capFor, ONB, ready, CONFID_TEXT, TRAIN_TYPES, ttype } from '../public/js/sched.mjs';
 
 export const FILE_ROLES = ['directeur', 'agente_admin'];
 const ICONS = ['bolt', 'hands', 'tray', 'alert', 'shield', 'chef', 'lift', 'pill', 'flask', 'moon', 'heart', 'lock', 'hand'];
@@ -60,7 +60,7 @@ export async function trainData(u) {
     const rows = (await query(`select user_id, ref, max(at) as at from training_log where residence_id = any($1) and kind = 'capsule' group by user_id, ref`, [rids])).rows;
     const watched = {};
     for (const r of rows) (watched[r.user_id] ||= {})[r.ref] = r.at;
-    return { caps: await orgCaps(u.org_id), pushes, watched, confidText: CONFID_TEXT, canPush: true };
+    return { caps: await orgCaps(u.org_id), pushes, watched, sessions: await sessionsOf(rids), confidText: CONFID_TEXT, canPush: true, canPlan: true };
   }
   const rid = u.residence_id;
   if (!rid || !(RES_ROLES.includes(u.role) || u.role === 'employe')) return null;
@@ -68,13 +68,25 @@ export async function trainData(u) {
   const pushes = (await query('select * from capsule_pushes where residence_id = $1 order by created_at desc limit 200', [rid])).rows.map(pushOut);
   if (u.role === 'employe') {
     const hr = hrProfile(u), watched = await watchedOf(u.id), must = mustFor(hr, caps, pushes, watched);
-    return { caps: capsFor(hr, caps, must), watched, must, confidText: CONFID_TEXT };
+    // the sessions they are invited to, with their own attendance only
+    const sessions = (await sessionsOf([rid])).filter(x => x.invited.includes(u.id)).map(x => ({ ...x, invited: [u.id], attendance: x.attendance[u.id] ? { [u.id]: x.attendance[u.id] } : {} }));
+    return { caps: capsFor(hr, caps, must), watched, must, sessions, confidText: CONFID_TEXT };
   }
   // staff: who watched what (the schedule's training locks, and the completion of each capsule)
   const rows = (await query(`select user_id, ref, max(at) as at from training_log where residence_id = $1 and kind = 'capsule' group by user_id, ref`, [rid])).rows;
   const watched = {};
   for (const r of rows) (watched[r.user_id] ||= {})[r.ref] = r.at;
-  return { caps, pushes, watched, confidText: CONFID_TEXT };
+  return { caps, pushes, watched, sessions: await sessionsOf([rid]), confidText: CONFID_TEXT, canPlan: PLAN_ROLES.includes(u.role) };
+}
+
+/* ---------- the training calendar (classroom and external sessions) ---------- */
+// who plans the sessions and takes attendance: the residence's director and administrative agent, and the head office
+export const PLAN_ROLES = ['directeur', 'agente_admin', 'siege'];
+const sessOut = r => ({ id: r.id, residenceId: r.residence_id, type: r.type, title: r.title, date: r.date, start: r.t_start, end: r.t_end, place: r.place, trainer: r.trainer,
+  valid: r.valid_months, notes: r.notes, invited: r.invited || [], attendance: r.attendance || {}, authorName: r.author_name, createdAt: r.created_at });
+async function sessionsOf(rids) {
+  if (!rids.length) return [];
+  return (await query('select * from training_sessions where residence_id = any($1) order by date, t_start limit 2000', [rids])).rows.map(sessOut);
 }
 
 /* ---------- the register ---------- */
@@ -164,19 +176,109 @@ export function trainRoutes(app, h) {
     const rids = u.role === 'siege' ? (await orgResIds(u.org_id)).filter(r => !q.residence || r === q.residence) : [u.residence_id];
     const p = [rids], w = ['residence_id = any($1)'];
     if (q.user) { p.push(String(q.user)); w.push(`user_id = $${p.length}`); }
-    if (['capsule', 'policy', 'onboard'].includes(q.kind)) { p.push(q.kind); w.push(`kind = $${p.length}`); }
+    if (['capsule', 'policy', 'onboard', 'session'].includes(q.kind)) { p.push(q.kind); w.push(`kind = $${p.length}`); }
     const rows = (await query(`select * from training_log where ${w.join(' and ')} order by at desc limit 5000`, p)).rows;
     const items = rows.map(r => ({ id: r.id, residenceId: r.residence_id, userId: r.user_id, name: r.user_name, role: r.role, poste: r.poste, service: r.service, kind: r.kind, ref: r.ref, title: r.title, byName: r.by_name, byOther: !!r.by_id && r.by_id !== r.user_id, at: r.at }));
     if (q.format !== 'csv') return res.json({ items });
     const TZ = process.env.APP_TZ || 'America/Toronto';
     const fmt = d => new Intl.DateTimeFormat('fr-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(d));
-    const KIND = { capsule: 'Capsule visionnée', policy: 'Politique signée', onboard: 'Dossier d’embauche' };
+    const KIND = { capsule: 'Capsule visionnée', policy: 'Politique signée', onboard: 'Dossier d’embauche', session: 'Formation suivie' };
     const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [['Date et heure', 'Employé(e)', 'Rôle', 'Poste', 'Service', 'Type', 'Élément', 'Inscrit par'].map(cell).join(';'),
       ...items.map(i => [fmt(i.at), i.name, i.role === 'employe' ? 'Employé(e)' : i.role, i.poste, i.service, KIND[i.kind] || i.kind, i.title, i.byOther ? i.byName + ' (papier reçu)' : i.byName].map(cell).join(';'))];
     res.set('Content-Type', 'text/csv; charset=utf-8');
     res.set('Content-Disposition', `attachment; filename="registre-formation-${new Date().toISOString().slice(0, 10)}.csv"`);
     res.send('\ufeff' + lines.join('\r\n'));
+  }));
+
+  /* ---------- the training calendar ---------- */
+  const TZ = () => process.env.APP_TZ || 'America/Toronto';
+  const todayHere = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const hhmm = v => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '');
+  function sessFields(b) {
+    const type = TRAIN_TYPES.some(x => x.id === b.type) ? b.type : 'autre';
+    const date = typeof b.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && !isNaN(Date.parse(b.date)) ? b.date : '';
+    if (!date) throw bad('ts_date');
+    const title = str(b.title, 140) || ttype(type).label;
+    const v = b.valid === '' || b.valid == null ? null : Math.round(+b.valid);
+    if (v != null && !(v >= 0 && v <= 120)) throw bad('number');
+    return { type, title, date, start: hhmm(b.start), end: hhmm(b.end), place: str(b.place, 120), trainer: str(b.trainer, 120), valid: v, notes: str(b.notes, 1000) };
+  }
+  // the employees of one residence among the ones asked for
+  async function empIds(rid, list) {
+    if (!Array.isArray(list) || !list.length) return [];
+    const ok = new Set((await query(`select id from users where residence_id = $1 and role = 'employe'`, [rid])).rows.map(r => r.id));
+    return [...new Set(list.map(String).filter(x => ok.has(x)))];
+  }
+  async function sessOf(req) {
+    const r = (await query('select * from training_sessions where id = $1', [req.params.id])).rows[0];
+    if (!r) throw notFound();
+    const u = req.user, mine = u.role === 'siege' ? (await orgResIds(u.org_id)).includes(r.residence_id) : r.residence_id === u.residence_id;
+    if (!mine) throw notFound();
+    return r;
+  }
+  const who = u => u.profession ? `${u.name} (${u.profession})` : u.name;
+  // plan a session: the head office for one or more of its residences (one session in each), a residence for itself
+  app.post('/api/training/sessions', auth, need(...PLAN_ROLES), wrap(async (req, res) => {
+    const u = req.user, b = req.body || {}, f = sessFields(b);
+    const rids = u.role === 'siege' ? (await targetsOf(u, b.residences)).want : [u.residence_id];
+    const ids = [];
+    for (const rid of rids) {
+      const invited = await empIds(rid, b.invited);
+      if (u.role === 'siege' && rids.length > 1 && !invited.length && Array.isArray(b.invited) && b.invited.length) continue; // nobody of this residence was invited
+      const id = 'ts-' + crypto.randomUUID().slice(0, 12);
+      await query(`insert into training_sessions (id, residence_id, org_id, type, title, date, t_start, t_end, place, trainer, valid_months, notes, invited, author_id, author_name)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+        [id, rid, u.org_id || null, f.type, f.title, f.date, f.start, f.end, f.place, f.trainer, f.valid, f.notes, JSON.stringify(invited), u.id, who(u)]);
+      await logAct(u, 'ts_new', { type: 'training', id, residenceId: rid, invited, meta: { title: f.title, date: f.date } });
+      ids.push(id);
+    }
+    if (!ids.length) throw bad('ts_nobody');
+    res.json({ ok: true, ids });
+  }));
+  app.put('/api/training/sessions/:id', auth, need(...PLAN_ROLES), wrap(async (req, res) => {
+    const r = await sessOf(req), b = req.body || {}, f = sessFields(b), invited = await empIds(r.residence_id, b.invited);
+    // the people already marked present stay invited
+    const att = r.attendance || {};
+    for (const k of Object.keys(att)) if (att[k] === 'present' && !invited.includes(k)) invited.push(k);
+    await query(`update training_sessions set type=$2, title=$3, date=$4, t_start=$5, t_end=$6, place=$7, trainer=$8, valid_months=$9, notes=$10, invited=$11 where id = $1`,
+      [r.id, f.type, f.title, f.date, f.start, f.end, f.place, f.trainer, f.valid, f.notes, JSON.stringify(invited)]);
+    if (f.title !== r.title) await query(`update training_log set title = $2 where kind = 'session' and ref = $1`, [r.id, f.title]);
+    const moved = f.date !== r.date || f.start !== r.t_start || f.place !== r.place;
+    const added = invited.filter(x => !(r.invited || []).includes(x));
+    await logAct(req.user, 'ts_update', { type: 'training', id: r.id, residenceId: r.residence_id, invited: moved ? invited : added, meta: { title: f.title, date: f.date } }, null, { notify: moved || added.length > 0 });
+    res.json({ ok: true });
+  }));
+  // a session someone attended stays in the register: it cannot be deleted
+  app.delete('/api/training/sessions/:id', auth, need(...PLAN_ROLES), wrap(async (req, res) => {
+    const r = await sessOf(req);
+    if (Object.values(r.attendance || {}).includes('present')) throw bad('ts_has_presence');
+    await query('delete from training_sessions where id = $1', [r.id]);
+    await logAct(req.user, 'ts_delete', { type: 'training', id: r.id, residenceId: r.residence_id, invited: r.date >= todayHere() ? r.invited || [] : [], meta: { title: r.title, date: r.date } });
+    res.json({ ok: true });
+  }));
+  // attendance, once the session has started: present (written to the register, with the session's date and time) or absent
+  app.put('/api/training/sessions/:id/attendance', auth, need(...PLAN_ROLES), wrap(async (req, res) => {
+    const r = await sessOf(req), b = req.body || {}, v = ['present', 'absent'].includes(b.v) ? b.v : '';
+    if (r.date > todayHere()) throw bad('ts_future');
+    const users = Array.isArray(b.users) ? b.users.map(String) : [];
+    const invited = r.invited || [], att = { ...(r.attendance || {}) };
+    const list = users.filter(x => invited.includes(x));
+    if (!list.length) throw bad('ts_nobody');
+    const at = (await query(`select ($1::timestamp at time zone $2) as at`, [`${r.date} ${r.t_start || '09:00'}:00`, TZ()])).rows[0].at;
+    let n = 0;
+    for (const uid of list) {
+      if ((att[uid] || '') === v) continue;
+      const emp = (await query('select * from users where id = $1', [uid])).rows[0];
+      if (!emp) continue;
+      await query(`delete from training_log where kind = 'session' and ref = $1 and user_id = $2`, [r.id, uid]);
+      if (v === 'present') await logTraining(emp, 'session', r.id, r.title, req.user, at);
+      if (v) att[uid] = v; else delete att[uid];
+      n++;
+    }
+    await query('update training_sessions set attendance = $2 where id = $1', [r.id, JSON.stringify(att)]);
+    if (n) await logAct(req.user, 'ts_presence', { type: 'training', id: r.id, residenceId: r.residence_id, meta: { title: r.title, date: r.date, n } }, null, { notify: false });
+    res.json({ ok: true, changed: n });
   }));
 
   /* ---------- the hiring file ---------- */

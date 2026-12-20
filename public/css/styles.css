@@ -2159,3 +2159,66 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .top .brand > span:not(.res) { flex-shrink: 0 }
 .top .brand .res { min-width: 0 }
 .xrf { font-size: .6875rem; font-weight: 700; color: var(--info) }
+
+/* Formation: training calendar, summary register and each employee's training record (2026-12-20) */
+.chip.tst-ok { --sc: var(--ok) } .chip.tst-soon { --sc: var(--warn) } .chip.tst-exp, .chip.tst-todo { --sc: var(--danger) } .chip.tst-plan { --sc: var(--sBlue) }
+.chip.rk-session { color: var(--ok) }
+.ftabs { flex-wrap: wrap }
+.ttdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); margin-right: 6px; vertical-align: 1px; flex: none }
+.linkb { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: inherit } .linkb:hover b, .tstodo .linkb:hover { text-decoration: underline }
+.tstodo .linkb { color: inherit; font-weight: 600 }
+.trk .kpi b, .trk3 .kpi b { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem) }
+.trk .kpi span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--fc, var(--ok)); margin-right: 7px; vertical-align: 1px }
+.trk3 { grid-template-columns: repeat(3, 1fr) } .trk3 .kpi { padding: 12px 14px; box-shadow: none; background: var(--panel2) }
+.synwrap { max-height: calc(100vh - var(--toph, 0px) - 300px); min-height: 320px; overflow: auto }
+.synt { font-size: .8125rem } .synt th { position: sticky; top: 0; z-index: 2; white-space: nowrap }
+.synt td { white-space: nowrap; padding: 8px 10px } .synt th { padding: 9px 10px }
+.synt .syn-n { position: sticky; left: 0; background: var(--panel); z-index: 1; min-width: 190px; white-space: normal; box-shadow: 1px 0 0 var(--line) }
+.synt th.syn-n { background: var(--panel2); z-index: 3 }
+.synt tr.click:hover td { background: var(--fill) } .synt tr.click:hover td.syn-n { background: var(--fill) }
+.synt .chip { font-size: .75rem; padding: 2px 8px }
+.synt .trd, .synt .trnx { display: block; font-size: .72rem; color: var(--mute); margin-top: 3px; font-variant-numeric: tabular-nums } .synt .trnx { color: var(--sBlue) }
+.trbar { display: inline-block; width: 44px; height: 6px; border-radius: 3px; background: var(--fill); margin-right: 7px; vertical-align: 1px; overflow: hidden; position: relative }
+.trbar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--ok); border-radius: 3px }
+.fdlg.formdlg.wide { width: min(780px, calc(100vw - 32px)) }
+.calbar { align-items: center } .calbar .calm { margin: 0 6px; font-size: 1.25rem; text-transform: capitalize; letter-spacing: -.01em }
+.calwrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start }
+.tcal { overflow: hidden } .tcal-h, .tcal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) }
+.tcal-h span { padding: 8px 10px; font-size: .75rem; font-weight: 600; color: var(--mute); text-transform: capitalize; background: var(--panel2); border-bottom: 1px solid var(--line) }
+.tcd { min-height: 104px; padding: 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; min-width: 0 }
+.tcd:nth-child(7n) { border-right: 0 } .tcd.out { background: color-mix(in srgb, var(--panel2) 60%, transparent) } .tcd.out .tcn { opacity: .45 }
+.tcn { font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50% }
+.tcd.today .tcn { background: var(--acc); color: #fff }
+.tspill { border: 0; cursor: pointer; text-align: left; font: inherit; font-size: .72rem; line-height: 1.25; padding: 3px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: color-mix(in srgb, var(--tc) 14%, var(--panel)); color: light-dark(color-mix(in srgb, var(--tc) 72%, #000), color-mix(in srgb, var(--tc) 50%, #fff)); box-shadow: inset 2px 0 0 var(--tc) }
+.tspill.past { opacity: .62 } .tspill:hover { background: color-mix(in srgb, var(--tc) 24%, var(--panel)) }
+.calside .group { margin-bottom: 4px }
+.row.inline.tsrow { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left }
+.gh.flexgh { display: flex; align-items: center; gap: 8px; margin-right: 0 }
+.tsdate { flex: none; width: 44px; height: 46px; border-radius: 10px; display: grid; place-content: center; text-align: center; line-height: 1.05;
+  background: color-mix(in srgb, var(--tc) 14%, var(--panel)); color: light-dark(color-mix(in srgb, var(--tc) 72%, #000), color-mix(in srgb, var(--tc) 50%, #fff)) }
+.tsdate b { font-size: 1.1rem } .tsdate span { font-size: .68rem; text-transform: uppercase; font-weight: 600 }
+.ttlegend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .75rem; color: var(--mute); margin: 12px 4px }
+.tsinfo dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0; font-size: .875rem } .tsinfo dt { color: var(--mute); font-weight: 600 } .tsinfo dd { margin: 0 }
+.chip.tst-type { font-weight: 600 }
+.tsatt { flex: none } .tsatt button { padding: 5px 12px; font-size: .8125rem }
+.tal { text-align: left }
+.tsgrid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px } .tsgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.tsinvh { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.tsinv { max-height: 300px; overflow: auto } .tsck { cursor: pointer; gap: 10px } .tsck input { margin-right: 6px }
+@media (max-width: 1099px) { .calwrap { grid-template-columns: 1fr } }
+@media (max-width: 760px) {
+  .calwrap .tcal { display: none } .calbar .calm { font-size: 1.05rem }
+  .tsgrid, .tsgrid2 { grid-template-columns: 1fr 1fr } .tsgrid label:first-child { grid-column: 1 / -1 }
+  .trk3 { grid-template-columns: repeat(3, 1fr); gap: 8px } .trk3 .kpi { padding: 10px }
+  .synwrap { max-height: none }
+}
+@page land { size: letter landscape; margin: 10mm }
+@media print {
+  .synprint { page: land } .synprint table { font-size: 8pt } .synprint td.ps-exp, .synprint td.ps-todo { font-weight: 700 }
+  .invdoc h3 { font-size: 11pt; margin: 14px 0 6px }
+}
+.synt td.syn-n .small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px }
+.synt .syn-n { min-width: 210px; max-width: 250px }
+.filters select[data-syn], .filters select[data-tcal] { flex: 0 1 auto; max-width: 250px }
+.filters input[data-syn] { flex: 1 1 220px }

@@ -25,6 +25,7 @@ import { seedOrgDemo } from './seed-org.js';
 import { renameDemoUsers } from './demo-rename.js';
 import { renfortRoutes, renfortMine } from './renfort.js';
 import { seedRenfortDemo } from './seed-renfort.js';
+import { seedTrainDemo } from './seed-train.js';
 import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
 
@@ -1118,6 +1119,7 @@ if ((await getSettings()).demo && await seedRepartDemo()) console.log('Démo : f
 if ((await getSettings()).demo && await seedOrgDemo()) console.log('Démo : siège social et chefs de section ajoutés.');
 if ((await getSettings()).demo && await renameDemoUsers()) console.log('Démo : comptes renommés (camille, stephanie, josee, gwladys, esther, johanne, valerie, mohamed, carma, simon).');
 if ((await getSettings()).demo && await seedRenfortDemo()) console.log('Démo : groupe Excelsoins, Résidence Les Écluses Saint-Lambert et renfort entre résidences ajoutés.');
+if ((await getSettings()).demo && await seedTrainDemo()) console.log('Démo : calendrier de formation et registre de synthèse ajoutés.');
 if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo : feuille rose avec l’emplacement du logo de la résidence.');
 if ((await getSettings()).demo && await seedAnnSigs()) console.log('Démo : annonces signées par leur auteur.');
 await backfillActivity();
