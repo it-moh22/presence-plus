@@ -3,6 +3,7 @@
 // the same way as the agency sheets (signature pad, timestamped steps, returns with a comment, notifications, stamped PDF).
 import crypto from 'node:crypto';
 import { query } from './db.js';
+import { decData } from './security.js';
 import { hrForm } from './hr-pdf.js';
 import { logoBytes } from './logo.js';
 import { stampPdf } from './pdf.js';
@@ -227,7 +228,7 @@ export function hrRoutes(app, h) {
     const F = (await residenceForms(x.residence_id))[x.type];
     if (!F) throw notFound();
     const r = (await query('select name from residences where id = $1', [x.residence_id])).rows[0];
-    const buf = Buffer.from((await query('select data from files where id = $1', [F.fileId])).rows[0].data, 'base64');
+    const buf = decData((await query('select data from files where id = $1', [F.fileId])).rows[0].data);
     const out = await stampPdf(buf, F.fields, { values: pdfValues(docOut(x), r?.name), sigs: x.sigs || {} });
     const fname = `${x.type}-${(x.vals?.date || '').replace(/[^0-9-]/g, '')}-${(x.emp_name || 'employe').normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()}.pdf`;
     res.set('Content-Type', 'application/pdf');

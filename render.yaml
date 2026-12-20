@@ -21,6 +21,12 @@ services:
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
+      # encryption of the hiring-file documents, and the signature of the security journal (keep them: losing them
+      # makes the encrypted documents unreadable and the journal unverifiable)
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      - key: SECURITY_LOG_KEY
+        generateValue: true
       # Adds the demo accounts on first start (empty database only).
       # Set to "false" (or delete) before real use.
       - key: SEED_DEMO

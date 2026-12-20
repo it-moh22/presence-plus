@@ -10,7 +10,12 @@ let run = null;
 
 export async function initDb() {
   if (process.env.DATABASE_URL) {
-    const ssl = process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined;
+    // TLS to the database, with the server's certificate checked (DATABASE_SSL_CA: the provider's CA in PEM, if it is not a public one).
+    // DATABASE_SSL=true: TLS with the certificate checked; false: no TLS (a local or private-network database only); DATABASE_SSL=no-verify keeps TLS without the check (not recommended).
+    // (unset = as before: TLS only when the URL asks for it with sslmode=...; the security console reports it)
+    const mode = process.env.DATABASE_SSL || 'false';
+    const ssl = mode === 'false' ? undefined : mode === 'no-verify' ? { rejectUnauthorized: false }
+      : { rejectUnauthorized: true, ...(process.env.DATABASE_SSL_CA ? { ca: process.env.DATABASE_SSL_CA.replace(/\\n/g, '\n') } : {}) };
     const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl, max: 10 });
     run = (text, params) => pool.query(text, params);
     console.log('Base de données : PostgreSQL (DATABASE_URL)');
@@ -170,7 +175,7 @@ const SCHEMA = [
   `alter table users add column if not exists phone text not null default ''`,
   // roles: the platform admin and the residence's scheduling agent were added later
   `alter table users drop constraint if exists users_role_check`,
-  `alter table users add constraint users_role_check check (role in ('admin','siege','directeur','coordonnateur','agent_horaire','agente_admin','chef_unite','chef_maint','employe','agence_proprio','agence_employe'))`,
+  `alter table users add constraint users_role_check check (role in ('admin','siege','directeur','coordonnateur','agent_horaire','agente_admin','chef_unite','chef_maint','employe','agence_proprio','agence_employe','securite'))`,
   `alter table users add column if not exists avail jsonb not null default '{}'::jsonb`,
   // end-of-shift presence code: each code holder's secret, each employee's wrong tries, and who validated a sheet
   `alter table users add column if not exists code_secret text`,

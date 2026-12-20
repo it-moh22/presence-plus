@@ -30,6 +30,8 @@ import { punchRoutes } from './punch.js';
 import { seedPunchDemo } from './seed-punch.js';
 import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
+import * as SEC from './security.js';
+import { securityRoutes } from './security-routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -38,21 +40,19 @@ const JWT_SECRET = process.env.JWT_SECRET || (PROD ? null : 'dev-secret-change-m
 if (!JWT_SECRET) { console.error('JWT_SECRET is required in production. Set it in your environment.'); process.exit(1); }
 const COOKIE = 'ft_session';
 
-const ROLES = ['admin', 'siege', 'directeur', 'coordonnateur', 'agent_horaire', 'agente_admin', 'chef_unite', 'chef_maint', 'employe', 'agence_proprio', 'agence_employe'];
+const ROLES = ['admin', 'siege', 'directeur', 'coordonnateur', 'agent_horaire', 'agente_admin', 'chef_unite', 'chef_maint', 'employe', 'agence_proprio', 'agence_employe', 'securite'];
 const FTYPES = ['text', 'textarea', 'number', 'select', 'checkbox', 'date', 'time'];
 const DEFPROF = ['Préposé(e) aux bénéficiaires (PAB)', 'Infirmier(ère) auxiliaire', 'Infirmier(ère)', 'Aide de service', 'Cuisinier(ère)', 'Entretien ménager'];
 
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
+app.use(SEC.context);
+app.use(SEC.headers);
+app.use(SEC.watch);
 app.use(express.json({ limit: '1mb' }));
+app.use(SEC.cardGuard); // PCI-DSS: payment card numbers are refused, never stored
 app.use(cookieParser());
-app.use((req, res, next) => {
-  res.set('X-Content-Type-Options', 'nosniff');
-  res.set('X-Frame-Options', 'DENY');
-  res.set('Referrer-Policy', 'same-origin');
-  next();
-});
 
 /* ---------- helpers ---------- */
 class HttpError extends Error { constructor(status, code, extra) { super(code); this.status = status; this.code = code; this.extra = extra; } }
@@ -124,10 +124,16 @@ async function auth(req, res, next) {
     if (!t) throw 0;
     const { uid } = jwt.verify(t, JWT_SECRET);
     const r = await query('select * from users where id = $1', [uid]);
-    if (!r.rows[0]) throw 0;
+    if (!r.rows[0]) throw 1;
+    // an account suspended by the security analyst is cut off at once, even with a valid session
+    if (r.rows[0].disabled_at) { res.clearCookie(COOKIE, { path: '/' }); return res.status(401).json({ error: 'account_disabled' }); }
     req.user = r.rows[0];
     next();
-  } catch (e) { res.status(401).json({ error: 'unauthenticated' }); }
+  } catch (e) {
+    // a session cookie that does not verify (forged, from another server, or for a deleted account)
+    if (e !== 0 && !(e instanceof jwt.TokenExpiredError)) SEC.secLog('session_invalid', { req, status: 401, meta: { reason: e === 1 ? 'unknown_user' : String(e?.name || 'error') } });
+    res.status(401).json({ error: 'unauthenticated' });
+  }
 }
 // 'as' tells the page which account the browser is signed in with (another tab may have signed in as someone else)
 const need = (...roles) => (req, res, next) => (roles.includes(req.user.role) ? next() : res.status(403).json({ error: 'forbidden', as: req.user.username }));
@@ -155,6 +161,7 @@ app.post('/api/setup', wrap(async (req, res) => {
   if (typeof password !== 'string' || password.length < 8) throw bad('weak_password');
   const uid = id();
   await query('insert into users (id,username,name,role,password_hash) values ($1,$2,$3,$4,$5)', [uid, username, name, 'admin', await bcrypt.hash(password, 10)]);
+  await SEC.secLog('setup', { req, user: { id: uid, name, role: 'admin' }, meta: { username } });
   setSession(res, uid);
   res.json({ ok: true });
 }));
@@ -168,18 +175,26 @@ async function defaultTemplate(rid) {
 
 app.post('/api/login', wrap(async (req, res) => {
   const ip = req.ip;
-  if (limited(ip)) return res.status(429).json({ error: 'too_many_attempts' });
   const username = str(req.body.username, 120).toLowerCase(), password = typeof req.body.password === 'string' ? req.body.password : '';
+  if (limited(ip)) { SEC.secLog('login_blocked', { req, status: 429, meta: { username: username.slice(0, 40) } }); return res.status(429).json({ error: 'too_many_attempts' }); }
   const r = await query('select * from users where username = $1', [username]);
   const u = r.rows[0];
-  if (!u || !(await bcrypt.compare(password, u.password_hash))) { failed(ip); return res.status(401).json({ error: 'bad_credentials' }); }
+  // the username tried is kept (never the password), to spot password guessing on one account
+  if (!u || !(await bcrypt.compare(password, u.password_hash))) { failed(ip); await SEC.secLog('login_fail', { req, status: 401, meta: { username: username.slice(0, 40), known: !!u } }); return res.status(401).json({ error: 'bad_credentials' }); }
+  if (u.disabled_at) { await SEC.secLog('login_disabled', { req, user: u, status: 401 }); return res.status(401).json({ error: 'account_disabled' }); }
   fails.delete(ip);
+  await SEC.secLog('login_ok', { req, user: u });
   setSession(res, u.id);
   await logAct(u, 'login');
   res.json({ ok: true });
 }));
 
-app.post('/api/logout', (req, res) => { res.clearCookie(COOKIE, { path: '/' }); res.json({ ok: true }); });
+app.post('/api/logout', wrap(async (req, res) => {
+  let uid = null;
+  try { uid = jwt.verify(req.cookies[COOKIE] || '', JWT_SECRET).uid; } catch (e) { /* already signed out */ }
+  if (uid) { const u = (await query('select id, name, role, residence_id from users where id = $1', [uid])).rows[0]; if (u) await SEC.secLog('logout', { req, user: u }); }
+  res.clearCookie(COOKIE, { path: '/' }); res.json({ ok: true });
+}));
 
 /* ---------- availability: the agency employee says when the agency can call them ---------- */
 const SLOTS = ['jour', 'soir', 'nuit'];
@@ -254,13 +269,15 @@ app.get('/api/data', auth, wrap(async (req, res) => {
   const ord = 'order by date desc, created_at desc';
   const [allAg, settings] = await Promise.all([query('select * from agencies order by name'), getSettings()]);
   let users = [], sheets = [], templates = [], invoices = [], agencies = [], residences = [], assignments = [], orgs = [];
+  // the security analyst works in the security console only: no sheets, no files, no people's information here
+  if (u.role === 'securite') return res.json({ me: userOut(u, true), console: '/securite', settings: {}, agencies: [], users: [], templates: [], sheets: [], invoices: [], residences: [], assignments: [], hrDocs: [], notifs: [], unread: 0 });
   if (u.role === 'admin') {
     // the platform: every residence and agency, and the people who run them
     residences = (await query('select * from residences order by name')).rows;
     const prs = (await query('select residence_id, agency_id from partners')).rows;
     const emps = (await query(`select agency_id, count(*)::int as n from users where role = 'agence_employe' group by agency_id`)).rows;
     agencies = allAg.rows.map(a => ({ ...agOut(a, true, null), partnerOf: prs.filter(p => p.agency_id === a.id).map(p => p.residence_id), employees: emps.find(e => e.agency_id === a.id)?.n || 0 }));
-    users = (await query(`select * from users where role in ('admin','siege','directeur','agence_proprio') order by name`)).rows.map(r => userOut(r, true));
+    users = (await query(`select * from users where role in ('admin','siege','directeur','agence_proprio','securite') order by name`)).rows.map(r => userOut(r, true));
     orgs = (await query('select * from orgs order by name')).rows.map(orgOut);
   } else if (u.role === 'siege') {
     // the head office: every residence of the group, the people who run them and their employees (for training and announcements)
@@ -575,6 +592,8 @@ async function userInput(req, existing) {
     else if (role === 'agence_proprio') { agencyId = existing?.agency_id || str(req.body.agencyId, 80); if (!(await query('select 1 from agencies where id = $1', [agencyId])).rows[0]) throw bad('agency'); }
     // a head-office director of a group (Directrice RH, Directeur des soins RI-RPA...): their title goes in profession
     else if (role === 'siege') { orgId = existing?.org_id || str(req.body.orgId, 80); if (!(await query('select 1 from orgs where id = $1', [orgId])).rows[0]) throw bad('org'); }
+    // the security analyst: the security console only (journal, accounts, incident register), no residence or agency
+    else if (role === 'securite') { /* no residence, no agency */ }
     else throw bad('role');
   } else {
     // a director keeps an existing director as director, but only creates the roles below
@@ -586,6 +605,8 @@ async function userInput(req, existing) {
   if (existing && existing.id === me.id && role !== me.role) throw bad('cannot_change_own_role');
   const password = req.body.password;
   if (!existing || password) { if (typeof password !== 'string' || password.length < 8) throw bad('weak_password'); }
+  // the security analyst's account opens the whole security journal: a longer password (PCI-DSS 8.3.6: 12 characters)
+  if (role === 'securite' && password && String(password).length < 12) throw bad('weak_password');
   // a residence employee's file: number, service, job (kept with what the employee already gave, like a second phone)
   const hr = role === 'employe' && req.body.hr && typeof req.body.hr === 'object'
     ? { ...hrProfile(existing || {}), ...Object.fromEntries(['empNo', 'service', 'poste', 'secteur'].map(k => [k, str(req.body.hr[k], 60)])) } : null;
@@ -593,7 +614,7 @@ async function userInput(req, existing) {
   return { name, username, role, agencyId, residenceId, orgId, profession: str(req.body.profession, 80), phone: req.body.phone === undefined && existing ? existing.phone || '' : str(req.body.phone, 30), password, hr };
 }
 function canManage(me, target) {
-  if (me.role === 'admin') return ['directeur', 'agence_proprio', 'siege'].includes(target.role) || target.id === me.id;
+  if (me.role === 'admin') return ['directeur', 'agence_proprio', 'siege', 'securite'].includes(target.role) || target.id === me.id;
   if (me.role === 'directeur') return (isStaff(target) || target.role === 'employe') && target.residence_id === me.residence_id;
   if (me.role === 'agente_admin') return target.role === 'employe' && target.residence_id === me.residence_id;
   return me.role === 'agence_proprio' && target.role === 'agence_employe' && target.agency_id === me.agency_id;
@@ -644,14 +665,16 @@ app.post('/api/files', auth, need('directeur'), express.raw({ type: 'application
 async function fileBuf(fid) {
   const r = await query('select data from files where id = $1', [fid]);
   if (!r.rows[0]) throw notFound();
-  return Buffer.from(r.rows[0].data, 'base64');
+  return SEC.decData(r.rows[0].data);
 }
 app.get('/api/files/:id', auth, wrap(async (req, res) => {
   const r = (await query('select mime, data, name from files where id = $1', [req.params.id])).rows[0];
   if (!r) throw notFound();
   // a void cheque of a hiring file: only the employee and the people who keep the files
   if (!(await canOpenFile(req.user, r.name))) throw notFound();
-  const buf = Buffer.from(r.data, 'base64');
+  const buf = SEC.decData(r.data);
+  // a hiring-file document (bank details, tax forms): who opened it goes to the security journal
+  if (SEC.sensitiveFile(r.name)) await SEC.secLog('sensitive_file_open', { req, target: { type: 'file', id: req.params.id }, meta: { owner: r.name.slice(4), self: r.name.slice(4) === req.user.id } });
   // uploaded PDF sheets, generated forms, and logos (PNG or JPEG)
   res.set('Content-Type', /^image\/(png|jpeg|webp)$/.test(r.mime) ? r.mime : 'application/pdf');
   res.set('Cache-Control', String(r.name || '').startsWith('onb:') ? 'private, no-store' : 'private, max-age=31536000, immutable'); // the id is a hash of the content
@@ -1088,6 +1111,28 @@ repartRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, isDate, id 
 trainRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, sig });
 renfortRoutes(app, { auth, need, wrap, bad, str });
 punchRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, id });
+securityRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str });
+
+/* ---------- security: start-up checks, encryption of old files, retention, anchor of the journal ---------- */
+async function seedSecurityDemo() {
+  if ((await query(`select 1 from users where role = 'securite' limit 1`)).rows[0]) return false;
+  if ((await query(`select 1 from users where username = 'securite'`)).rows[0]) return false;
+  await query('insert into users (id,username,name,role,profession,password_hash) values ($1,$2,$3,$4,$5,$6)', ['u-sec', 'securite', 'Analyste sécurité', 'securite', 'Analyste en sécurité de l’information', await bcrypt.hash('demo1234', 10)]);
+  return true;
+}
+async function securityStart() {
+  const n = await SEC.encryptSensitiveFiles();
+  if (n) console.log(`Sécurité : ${n} document(s) du dossier d’embauche chiffré(s) (AES-256-GCM).`);
+  await SEC.purgeOld();
+  const bad = (await SEC.configFindings()).filter(f => !f.ok);
+  await SEC.secLog('app_start', { meta: { node: process.version, findings: bad.map(f => f.id) } });
+  for (const f of bad.filter(f => f.level === 'critical')) { console.warn(`Sécurité : à corriger avant la production : ${f.id}`); }
+  if (!SEC.KEYS.dataSet || !SEC.KEYS.logSet) await SEC.secLog('config_warning', { meta: { missing: [!SEC.KEYS.dataSet && 'DATA_ENCRYPTION_KEY', !SEC.KEYS.logSet && 'SECURITY_LOG_KEY'].filter(Boolean) } });
+  // the latest hash, written to the server's own logs (kept by the host): cutting rows off the end of the journal shows up against it
+  const anchor = async () => { const l = (await query('select id, hash from security_events order by id desc limit 1')).rows[0]; if (l) console.log(`Ancre du journal de sécurité : #${l.id} ${l.hash}`); };
+  await anchor();
+  setInterval(() => { SEC.purgeOld(); anchor(); }, 24 * 3600e3).unref();
+}
 
 /* ---------- static front end ---------- */
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
@@ -1098,6 +1143,7 @@ const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js',
 const INDEX = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').replace('/css/styles.css', `/css/styles.css?v=${VERSION}`).replace('/js/app.js', `/js/app.js?v=${VERSION}`);
 const sendIndex = (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(INDEX); };
 app.get(['/', '/index.html'], sendIndex);
+app.get(['/securite', '/confidentialite'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUB, req.path.slice(1) + '.html')); });
 app.use(express.static(PUB, { extensions: ['html'], index: false, setHeaders: (res, p) => { if (/\.(css|m?js)$/.test(p)) res.set('Cache-Control', 'no-cache'); } }));
 app.get('*', sendIndex);
 
@@ -1109,6 +1155,7 @@ app.use((err, req, res, next) => {
 });
 
 await initDb();
+await SEC.migrateSecurity();
 if (process.env.SEED_DEMO === 'true') {
   const r = await query('select count(*)::int as n from users');
   if (r.rows[0].n === 0) { await seedDemo(); console.log('Données de démo ajoutées (SEED_DEMO=true).'); }
@@ -1127,4 +1174,6 @@ if ((await getSettings()).demo && await upgradeDemoSheet()) console.log('Démo :
 if ((await getSettings()).demo && await seedAnnSigs()) console.log('Démo : annonces signées par leur auteur.');
 if ((await getSettings()).demo && await seedPunchDemo()) console.log('Démo : borne de poinçon, NIP 2468 et poinçons des deux dernières semaines ajoutés.');
 await backfillActivity();
+if ((await getSettings()).demo && await seedSecurityDemo()) console.log('Démo : compte « securite » (analyste sécurité) ajouté.');
+await securityStart();
 app.listen(PORT, () => console.log(`Présence+ : http://localhost:${PORT}`));

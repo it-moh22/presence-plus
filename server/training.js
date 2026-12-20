@@ -9,6 +9,7 @@
 //   job and the exact time: the register shown during an RPA certification visit.
 import crypto from 'node:crypto';
 import { query } from './db.js';
+import { encB64, secLog } from './security.js';
 import { logAct } from './activity.js';
 import { hrProfile, RES_ROLES } from './hr.js';
 import { SERVICES } from '../public/js/hrforms.mjs';
@@ -314,7 +315,8 @@ export function trainRoutes(app, h) {
       if (!okSig || buf.length < 100) throw bad('onb_cheque');
       const fid = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 32);
       // name 'onb:<user>': only the employee and the people who keep the files may open it (see /api/files/:id)
-      await query('insert into files (id,mime,name,data,pages) values ($1,$2,$3,$4,$5) on conflict (id) do nothing', [fid, m[1], 'onb:' + u.id, m[2], '[]']);
+      await query('insert into files (id,mime,name,data,pages) values ($1,$2,$3,$4,$5) on conflict (id) do nothing', [fid, m[1], 'onb:' + u.id, encB64(m[2]), '[]']); // encrypted at rest (AES-256-GCM)
+      await secLog('sensitive_file_upload', { user: u, target: { type: 'file', id: fid }, meta: { step } });
       data = { file: fid, mime: m[1], fname: str(b.fname, 120) };
     }
     const hr = await saveStep(u, step, data);

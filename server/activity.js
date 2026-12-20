@@ -1,5 +1,6 @@
 // Activity log: who did what, and when, in the residence. Shown to the director under "Activité".
 import { query } from './db.js';
+import { secLog } from './security.js';
 import { hrRecipients } from './hr.js';
 import { annRecipients } from './announce.js';
 import { pushRecipients } from './training-notify.js';
@@ -18,12 +19,19 @@ export const ACTIONS = {
   cap_new: 'hr', cap_push: 'hr', cap_delete: 'hr', onb_done: 'hr', renfort_set: 'hr', ts_new: 'hr', ts_update: 'hr', ts_delete: 'hr', ts_presence: 'hr',
   kiosk_add: 'hr', kiosk_del: 'hr', kiosk_pair: 'hr', punch_fix: 'hr', punch_void: 'hr', pin_reset: 'hr', pin_lock: 'hr',
 };
+const SEC_DIRECT = { user_create: 'user_create', user_delete: 'user_delete', pw_change: 'pw_change', pin_reset: 'pin_reset', pin_lock: 'pin_lock', code_lock: 'code_lock', kiosk_add: 'kiosk_add', kiosk_del: 'kiosk_del', kiosk_pair: 'kiosk_pair' };
+const SEC_OF = (action, m) => action === 'user_update' ? (m.from ? 'role_change' : m.pw ? 'pw_reset' : 'user_update') : SEC_DIRECT[action] || null;
+// only the short, non-sensitive details (who, which role), never free text
+const pickMeta = m => Object.fromEntries(Object.entries(m || {}).filter(([k]) => ['name', 'role', 'from', 'pw', 'borne'].includes(k)).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 80) : v]));
 export const CATS = ['sheets', 'hr', 'assignments', 'invoices', 'agencies', 'forms', 'users', 'logins'];
 
 // target: { type: 'sheet'|'invoice'|'user'|'template'|'agency'|'assignment', id, agencyId, residenceId, meta: { short display details } }
 // residenceId defaults to the actor's residence (directors, coordinators); agency-only actions have none.
 export async function logAct(user, action, target = {}, at, opts = {}) {
   if (!ACTIONS[action]) throw new Error('unknown action ' + action);
+  // account, PIN and device changes also go to the security journal (tamper-evident, for the security analyst)
+  const sec = SEC_OF(action, target.meta || {});
+  if (sec) secLog(sec, { user, target: { type: target.type, id: target.id, residenceId: target.residenceId }, meta: { action, ...pickMeta(target.meta) } });
   try {
     const r = await query(`insert into activity (at, actor_id, actor_name, actor_role, action, cat, target_type, target_id, agency_id, residence_id, meta)
       values (coalesce($1::timestamptz, now()), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id, at`,

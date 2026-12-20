@@ -295,3 +295,8 @@ Statuts d'une feuille : `a_confirmer` → `a_verifier` → `approuve` (direction
 - Chaque employé(e) choisit son NIP (4 à 6 chiffres) dans **Compte**, avec son mot de passe. À la borne : numéro d’employé, NIP, puis Entrée ou Sortie. 5 erreurs bloquent son poinçon 15 minutes.
 - La tablette ne voit aucune donnée. L’heure est celle du serveur. Les corrections et annulations gardent le nom de la personne et la raison.
 - Le module fait partie de l’option payante Horaire (`residences.features.horaire`). Démo : NIP 2468 pour les employés de Bellagio.
+
+## Sécurité, Loi 25, LPRPDE et PCI-DSS
+
+Voir [SECURITY.md](SECURITY.md). En bref : journal de sécurité inaltérable et chaîné, console `/securite` pour le rôle **Analyste sécurité** (démo : `securite` / `demo1234` ; l’administrateur crée ces comptes dans Résidences), registre des incidents de confidentialité, chiffrement des documents du dossier d’embauche, refus automatique des numéros de carte, politique publique à `/confidentialite`, copie de ses renseignements dans « Compte ».
+Secrets à ajouter en production : `DATA_ENCRYPTION_KEY` et `SECURITY_LOG_KEY` (32 octets aléatoires chacun), en plus de `JWT_SECRET`.

@@ -13,6 +13,7 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { query } from './db.js';
+import { secLog } from './security.js';
 import { logAct } from './activity.js';
 import { horaireOn } from './schedule.js';
 import { QDEF } from '../public/js/sched.mjs';
@@ -90,7 +91,7 @@ export function punchRoutes(app, { auth, need, wrap, bad, forbid, notFound, Http
     if (f && f.n >= 10 && f.until > Date.now()) throw new HttpError(429, 'too_many');
     const code = str(req.body?.code, 20).toUpperCase().replace(/[^A-Z0-9]/g, '');
     const k = code.length === 8 ? (await query('select * from kiosks where pair_hash = $1 and pair_exp > now()', [sha(code)])).rows[0] : null;
-    if (!k) { if (!f || f.until < Date.now()) pairFails.set(ip, { n: 1, until: Date.now() + 15 * 60e3 }); else f.n++; throw new HttpError(400, 'kiosk_code'); }
+    if (!k) { if (!f || f.until < Date.now()) pairFails.set(ip, { n: 1, until: Date.now() + 15 * 60e3 }); else f.n++; await secLog('kiosk_pair_fail', { req, status: 400 }); throw new HttpError(400, 'kiosk_code'); }
     const key = crypto.randomBytes(32).toString('base64url');
     await query('update kiosks set token_hash = $1, pair_hash = null, pair_exp = null, paired_at = now(), last_seen = now() where id = $2', [sha(key), k.id]);
     res.cookie(KCOOKIE, key, { httpOnly: true, sameSite: 'strict', secure: PROD, maxAge: 5 * 365 * 864e5, path: '/api/kiosk' });
