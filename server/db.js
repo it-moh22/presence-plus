@@ -8,15 +8,33 @@ import crypto from 'node:crypto';
 
 let run = null;
 
+// the database provider's CA (Supabase: "prod-ca-2021.crt"), for DATABASE_SSL=true:
+// DATABASE_SSL_CA = the PEM text (real line breaks or \n), or base64 of it; DATABASE_SSL_CA_FILE = a path to the file
+function sslCa() {
+  if (process.env.DATABASE_SSL_CA_FILE) return fs.readFileSync(process.env.DATABASE_SSL_CA_FILE, 'utf8');
+  let v = (process.env.DATABASE_SSL_CA || '').trim();
+  if (!v) return undefined;
+  if (!v.includes('-----BEGIN')) { try { const d = Buffer.from(v, 'base64').toString('utf8'); if (d.includes('-----BEGIN')) v = d; } catch (e) { /* not base64 */ } }
+  return v.replace(/\\n/g, '\n');
+}
+
 export async function initDb() {
   if (process.env.DATABASE_URL) {
     // TLS to the database, with the server's certificate checked (DATABASE_SSL_CA: the provider's CA in PEM, if it is not a public one).
     // DATABASE_SSL=true: TLS with the certificate checked; false: no TLS (a local or private-network database only); DATABASE_SSL=no-verify keeps TLS without the check (not recommended).
     // (unset = as before: TLS only when the URL asks for it with sslmode=...; the security console reports it)
     const mode = process.env.DATABASE_SSL || 'false';
+    const ca = sslCa();
     const ssl = mode === 'false' ? undefined : mode === 'no-verify' ? { rejectUnauthorized: false }
-      : { rejectUnauthorized: true, ...(process.env.DATABASE_SSL_CA ? { ca: process.env.DATABASE_SSL_CA.replace(/\\n/g, '\n') } : {}) };
-    const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl, max: 10 });
+      : { rejectUnauthorized: true, ...(ca ? { ca } : {}) };
+    // With DATABASE_SSL set, the TLS settings come from here only: an sslmode=... left in the URL (Supabase and Neon
+    // add one) would otherwise replace them and drop the CA, and the connection would fail.
+    let url = process.env.DATABASE_URL;
+    if (process.env.DATABASE_SSL) {
+      try { const u = new URL(url); for (const k of ['sslmode', 'ssl', 'sslrootcert', 'sslcert', 'sslkey', 'uselibpqcompat']) u.searchParams.delete(k); url = u.toString(); } catch (e) { /* not a URL: used as is */ }
+    }
+    const pool = new pg.Pool({ connectionString: url, ssl, max: Number(process.env.DATABASE_POOL_MAX || 10) });
+    pool.on('error', e => console.error('PostgreSQL :', e.message)); // a dropped idle connection must not stop the app
     run = (text, params) => pool.query(text, params);
     console.log('Base de données : PostgreSQL (DATABASE_URL)');
   } else {
