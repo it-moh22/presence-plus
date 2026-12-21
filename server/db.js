@@ -425,6 +425,31 @@ const SCHEMA = [
      created_at timestamptz not null default now()
    )`,
   `create index if not exists training_sessions_res_idx on training_sessions(residence_id, date)`,
+  // hiring by QR code: the residence's secret link, the sign-ups waiting for the agente administrative, Auth0 accounts
+  `alter table residences add column if not exists join_token text`,
+  `create unique index if not exists residences_join_token_idx on residences(join_token)`,
+  `alter table users add column if not exists auth0_sub text`,
+  `create unique index if not exists users_auth0_sub_idx on users(auth0_sub)`,
+  `create table if not exists signups (
+     id text primary key,
+     residence_id text not null references residences(id) on delete cascade,
+     first_name text not null,
+     last_name text not null,
+     birth_month int not null,
+     username text not null unique,
+     phone text not null default '',
+     email text not null default '',
+     password_hash text,
+     auth0_sub text,
+     status text not null default 'attente',
+     reason text not null default '',
+     user_id text references users(id) on delete set null,
+     decided_by text,
+     decided_name text not null default '',
+     decided_at timestamptz,
+     created_at timestamptz not null default now()
+   )`,
+  `create index if not exists signups_res_idx on signups(residence_id, status)`,
 ];
 
 export async function migrate() {

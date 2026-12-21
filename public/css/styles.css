@@ -2307,3 +2307,27 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .pcgh { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; font: inherit; cursor: pointer; text-align: left; padding-left: 0 }
 .pcgh .i { width: 16px; height: 16px }
 .pcgh + .card { margin-bottom: 8px }
+
+/* ---------- hiring by QR code (Embauche) and a new hire's first steps ---------- */
+.hjgrid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start }
+@media (max-width: 860px) { .hjgrid { grid-template-columns: 1fr } }
+.hjqr { text-align: center }
+.hjqr h2 { margin: 0 0 12px; font-size: 1rem }
+.hjqr img { display: block; margin: 0 auto; width: 220px; height: 220px; max-width: 100%; border-radius: 12px; background: #fff; padding: 8px }
+.hjc { display: flex; gap: 14px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 10px }
+.hjc-m { display: flex; gap: 12px; align-items: flex-start; flex: 1 1 280px }
+.hjc-m code { font-size: .8125rem; background: var(--fill); padding: 1px 6px; border-radius: 6px; color: var(--ink) }
+.hjc-a { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.login .a0b { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none }
+.login .a0or { display: flex; align-items: center; gap: 10px; color: var(--mute); font-size: .8125rem; margin: 4px 0 }
+.login .a0or::before, .login .a0or::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+.fsgate .mg-i { background: var(--accTint); color: var(--acc) }
+.fsl { padding: 6px 18px }
+.fsx { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line) }
+.fsx:last-child { border-bottom: 0 }
+.fsx .onbn { flex: none }
+.fsx.done .onbn { background: var(--ok); color: #fff }
+.fsx.lock { opacity: .5 }
+.fsx > div { flex: 1 }
+.fscaps { display: grid; gap: 8px; margin-top: 12px }
+.fscaps .capc.seen { opacity: .75 }

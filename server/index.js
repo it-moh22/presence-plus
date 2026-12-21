@@ -32,6 +32,8 @@ import { SECTEURS } from '../public/js/hrforms.mjs';
 import { parseLogo, storeLogo, logoBytes, logoUrl } from './logo.js';
 import * as SEC from './security.js';
 import { securityRoutes } from './security-routes.js';
+import { A0, a0On, a0CreateUser, auth0Routes } from './auth0.js';
+import { hiringRoutes, hiringPending } from './hiring.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -114,8 +116,8 @@ async function assignmentFor(empId, rid, date) {
 }
 
 /* ---------- auth ---------- */
-function setSession(res, uid) {
-  const token = jwt.sign({ uid }, JWT_SECRET, { expiresIn: '14d' });
+function setSession(res, uid, via) {
+  const token = jwt.sign({ uid, ...(via ? { via } : {}) }, JWT_SECRET, { expiresIn: '14d' });
   res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: PROD, maxAge: 14 * 864e5, path: '/' });
 }
 async function auth(req, res, next) {
@@ -148,7 +150,7 @@ app.get('/api/status', wrap(async (req, res) => {
   const r = await query('select count(*)::int as n from users');
   const s = await getSettings();
   const rs = (await query('select name from residences order by created_at limit 2')).rows;
-  res.json({ needsSetup: r.rows[0].n === 0, name: rs.length === 1 ? rs[0].name : '', demo: !!s.demo });
+  res.json({ needsSetup: r.rows[0].n === 0, name: rs.length === 1 ? rs[0].name : '', demo: !!s.demo, auth0: a0On(), auth0Only: a0On() && A0.only });
 }));
 
 // first start: the platform administrator, who then creates the residences and the agencies
@@ -179,21 +181,37 @@ app.post('/api/login', wrap(async (req, res) => {
   if (limited(ip)) { SEC.secLog('login_blocked', { req, status: 429, meta: { username: username.slice(0, 40) } }); return res.status(429).json({ error: 'too_many_attempts' }); }
   const r = await query('select * from users where username = $1', [username]);
   const u = r.rows[0];
+  // a new hire whose sign-up the agente administrative has not approved yet
+  if (!u) {
+    const su = (await query('select status, password_hash from signups where username = $1', [username])).rows[0];
+    if (su?.status === 'attente' && su.password_hash && (await bcrypt.compare(password, su.password_hash))) return res.status(403).json({ error: 'hire_pending' });
+  }
+  // with AUTH0_ONLY=true, everyone signs in with Auth0; the platform admin keeps the password as a way back in
+  if (u && a0On() && A0.only && u.role !== 'admin') return res.status(403).json({ error: 'use_auth0' });
   // the username tried is kept (never the password), to spot password guessing on one account
   if (!u || !(await bcrypt.compare(password, u.password_hash))) { failed(ip); await SEC.secLog('login_fail', { req, status: 401, meta: { username: username.slice(0, 40), known: !!u } }); return res.status(401).json({ error: 'bad_credentials' }); }
   if (u.disabled_at) { await SEC.secLog('login_disabled', { req, user: u, status: 401 }); return res.status(401).json({ error: 'account_disabled' }); }
   fails.delete(ip);
   await SEC.secLog('login_ok', { req, user: u });
   setSession(res, u.id);
+  // moving to Auth0: the first sign-in with the password creates the same account in Auth0 (same username and
+  // password), so the person then signs in there with MFA. A password Auth0 finds too weak is skipped quietly.
+  if (a0On() && !u.auth0_sub && process.env.AUTH0_MIGRATE !== 'false') {
+    a0CreateUser({ username: u.username, password, name: u.name, meta: { pp_uid: u.id } })
+      .then(sub => query('update users set auth0_sub = $1 where id = $2 and auth0_sub is null', [sub, u.id]))
+      .then(() => SEC.secLog('auth0_link', { user: u }))
+      .catch(e => console.log('auth0 migrate skipped', u.username, e.message));
+  }
   await logAct(u, 'login');
   res.json({ ok: true });
 }));
 
 app.post('/api/logout', wrap(async (req, res) => {
-  let uid = null;
-  try { uid = jwt.verify(req.cookies[COOKIE] || '', JWT_SECRET).uid; } catch (e) { /* already signed out */ }
+  let uid = null, via = null;
+  try { ({ uid, via } = jwt.verify(req.cookies[COOKIE] || '', JWT_SECRET)); } catch (e) { /* already signed out */ }
   if (uid) { const u = (await query('select id, name, role, residence_id from users where id = $1', [uid])).rows[0]; if (u) await SEC.secLog('logout', { req, user: u }); }
-  res.clearCookie(COOKIE, { path: '/' }); res.json({ ok: true });
+  // signed in with Auth0: the browser also goes through Auth0's sign-out
+  res.clearCookie(COOKIE, { path: '/' }); res.json({ ok: true, ...(via === 'a0' && a0On() ? { redirect: '/auth/logout' } : {}) });
 }));
 
 /* ---------- availability: the agency employee says when the agency can call them ---------- */
@@ -336,14 +354,14 @@ app.get('/api/data', auth, wrap(async (req, res) => {
     orgs = (await query('select * from orgs where id = $1', [mine.orgId])).rows.map(orgOut);
     if (u.role === 'directeur') users.push(...(await query(`select * from users where org_id = $1 and role = 'siege' order by name`, [mine.orgId])).rows.map(r => userOut(r, false, false)));
   }
-  const hr = await hrData(u), announcements = await annData(u), sched = await schedData(u), training = await trainData(u);
+  const hr = await hrData(u), announcements = await annData(u), sched = await schedData(u), training = await trainData(u), hiring = await hiringPending(u);
   // a residence employee: the sister residences of the group they can offer to help (renfort)
   const renfort = u.role === 'employe' ? await renfortMine(u) : null;
   const notifs = (await query(`select n.id as nid, n.read_at, a.* from notifications n join activity a on a.id = n.act_id where n.user_id = $1 order by n.at desc, n.id desc limit 50`, [u.id])).rows;
   const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
     notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
-    me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role), ...(u.role === 'employe' ? { hasPin: !!u.pin_hash } : {}) }, hr, announcements, sched, training, renfort, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
+    hiring, me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role), ...(u.role === 'employe' ? { hasPin: !!u.pin_hash } : {}) }, hr, announcements, sched, training, renfort, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));
@@ -1112,6 +1130,27 @@ trainRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, sig 
 renfortRoutes(app, { auth, need, wrap, bad, str });
 punchRoutes(app, { auth, need, wrap, bad, forbid, notFound, HttpError, str, id });
 securityRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str });
+hiringRoutes(app, { auth, need, wrap, bad, notFound, HttpError, str, id });
+auth0Routes(app, {
+  secret: JWT_SECRET, prod: PROD, wrap,
+  // the app's account for an Auth0 sign-in: linked by Auth0's id, or by username the first time (sign-ups on the
+  // Auth0 side are turned off, so only this app creates usernames there)
+  async findUser(sub, username) {
+    let u = (await query('select * from users where auth0_sub = $1', [sub])).rows[0];
+    if (!u && username) {
+      u = (await query('select * from users where username = $1 and auth0_sub is null', [username])).rows[0];
+      if (u) { await query('update users set auth0_sub = $1 where id = $2', [sub, u.id]); await SEC.secLog('auth0_link', { user: u }); }
+    }
+    if (u) return u;
+    const su = (await query('select status from signups where auth0_sub = $1', [sub])).rows[0];
+    return su ? { pending: su.status === 'attente', refused: su.status === 'refuse' } : null;
+  },
+  async startSession(res, u, req) {
+    await SEC.secLog('login_ok', { req, user: u, meta: { via: 'auth0' } });
+    setSession(res, u.id, 'a0');
+    await logAct(u, 'login');
+  },
+});
 
 /* ---------- security: start-up checks, encryption of old files, retention, anchor of the journal ---------- */
 async function seedSecurityDemo() {
@@ -1143,7 +1182,7 @@ const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js',
 const INDEX = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').replace('/css/styles.css', `/css/styles.css?v=${VERSION}`).replace('/js/app.js', `/js/app.js?v=${VERSION}`);
 const sendIndex = (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(INDEX); };
 app.get(['/', '/index.html'], sendIndex);
-app.get(['/securite', '/confidentialite'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUB, req.path.slice(1) + '.html')); });
+app.get(['/securite', '/confidentialite', '/embauche'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(PUB, req.path.slice(1) + '.html')); });
 app.use(express.static(PUB, { extensions: ['html'], index: false, setHeaders: (res, p) => { if (/\.(css|m?js)$/.test(p)) res.set('Cache-Control', 'no-cache'); } }));
 app.get('*', sendIndex);
 

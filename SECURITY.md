@@ -29,7 +29,16 @@ Tests : `npm test` (dont `test/security.test.mjs` : refus des modifications, dé
 5. **Responsable de la protection** : le désigner dans la console (onglet Confidentialité) pour publier ses coordonnées.
 6. **Journaux de l’hébergeur** : les conserver au moins 12 mois (l’« ancre » quotidienne du journal y est écrite).
 
-## Prévu avec Auth0 (hors de ce lot)
+## Auth0 (connexion) et embauche par code QR
+
+- Activé par les secrets `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET` (code : `server/auth0.js`). Sans eux, la connexion par mot de passe de l’application reste (démo).
+- Connexion : bouton « Connexion sécurisée » → Auth0 (nom d’utilisateur, mot de passe, code MFA) → `/auth/callback` vérifie le jeton (RS256, émetteur, audience, nonce) puis ouvre la session de l’application. La déconnexion ferme aussi la session Auth0.
+- Migration douce : quand Auth0 est actif, la première connexion par mot de passe crée le même compte dans Auth0 (désactivable avec `AUTH0_MIGRATE=false`). Ensuite `AUTH0_ONLY=true` ferme la connexion par mot de passe (sauf `admin`, porte de secours).
+- Embauche (`server/hiring.js`, page publique `/embauche`) : un code QR secret par résidence (remplaçable). Nom d’utilisateur = prénom.nom + mois de naissance (`baseUsername`). Le mot de passe part directement à Auth0, l’application ne le garde pas. Le compte attend l’approbation de l’agente administrative ou de la directrice ; un refus bloque le compte Auth0. 20 inscriptions par heure et par adresse au maximum. Consentement exigé (Loi 25).
+- Premier accès : l’employé embauché voit seulement ses premiers pas (dossier d’embauche, puis capsules `HIRE_CAPS` de son service, `public/js/sched.mjs`) jusqu’à ce qu’ils soient faits.
+- Réglages Auth0 requis : base « Username-Password-Authentication » avec le nom d’utilisateur comme identifiant, courriel facultatif, longueur max du nom d’utilisateur ≥ 30, inscriptions publiques désactivées (seule l’application crée les comptes), MFA « Always ».
+
+## Encore à faire avec Auth0
 
 - Authentification multifacteur pour les comptes à privilèges et l’accès à la console de sécurité (PCI 8.4).
 - Mots de passe de 12 caractères minimum, verrouillage par compte, délai d’inactivité de 15 minutes (PCI 8.3, 8.2.8).

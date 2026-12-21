@@ -17,6 +17,7 @@ export const ACTIONS = {
   hr_submit: 'hr', hr_resubmit: 'hr', hr_sign: 'hr', hr_return: 'hr', hr_file: 'hr', hr_delete: 'hr', hr_profile: 'hr', ann_post: 'hr', ann_delete: 'hr', ann_submit: 'hr', ann_approve: 'hr', ann_refuse: 'hr', org_create: 'forms', org_update: 'forms',
   shift_add: 'hr', shift_update: 'hr', shift_delete: 'hr', shift_absent: 'hr', shift_swap: 'hr', sched_rules: 'hr', repart: 'hr',
   cap_new: 'hr', cap_push: 'hr', cap_delete: 'hr', onb_done: 'hr', renfort_set: 'hr', ts_new: 'hr', ts_update: 'hr', ts_delete: 'hr', ts_presence: 'hr',
+  hire_signup: 'users', hire_ok: 'users', hire_no: 'users',
   kiosk_add: 'hr', kiosk_del: 'hr', kiosk_pair: 'hr', punch_fix: 'hr', punch_void: 'hr', pin_reset: 'hr', pin_lock: 'hr',
 };
 const SEC_DIRECT = { user_create: 'user_create', user_delete: 'user_delete', pw_change: 'pw_change', pin_reset: 'pin_reset', pin_lock: 'pin_lock', code_lock: 'code_lock', kiosk_add: 'kiosk_add', kiosk_del: 'kiosk_del', kiosk_pair: 'kiosk_pair' };
@@ -87,6 +88,9 @@ export async function recipients(user, action, t = {}) {
     case 'cap_push': return pushRecipients(t.id);
     case 'ts_new': case 'ts_update': case 'ts_delete': return t.invited || [];
     case 'onb_done': return staffOf(rid, ['agente_admin', 'agent_horaire', 'directeur']);
+    // a new hire signed up with the QR code: the people who approve accounts; the approved employee hears it
+    case 'hire_signup': return staffOf(rid, ['agente_admin', 'directeur']);
+    case 'hire_ok': return t.userId ? [t.userId] : [];
     case 'pin_lock': return staffOf(rid, ['agente_admin', 'agent_horaire']);
     default: return [];
   }

@@ -157,6 +157,17 @@ export const ONB = ['urgence', 'impots', 'confid', 'cheque'];
 export const onbDone = (hr, k) => !!hr?.onb?.[k]?.at;
 export const onbCount = hr => ONB.filter(k => onbDone(hr, k)).length;
 export const ready = hr => onbCount(hr) === ONB.length;
+
+/* ---------- a new hire's first steps (account made with the hiring QR code) ----------
+   Until they are done, the new employee sees only these steps: the hiring file, then the basic capsules of their job.
+   HIRE_CAPS: the capsules every new hire watches when they are meant for their service or job (capFor). */
+export const HIRE_CAPS = ['c-confid', 'c-maltr', 'c-pci', 'c-pdsb', 'c-simdut', 'c-mapaq', 'c-cadenas'];
+export function hireCaps(hr, caps) { return HIRE_CAPS.map(id => caps.find(c => c.id === id)).filter(c => c && capFor(c, hr)); }
+export function firstSteps(hr, caps, watched) {
+  const list = hireCaps(hr, caps), seen = list.filter(c => watched?.[c.id]).length;
+  const fileDone = ready(hr), capsDone = seen === list.length;
+  return { on: !!hr?.newHire && !(fileDone && capsDone), fileDone, capsDone, caps: list, seen, file: onbCount(hr), fileOf: ONB.length };
+}
 export const CONFID_TEXT = [
   'Je m’engage à garder confidentiels tous les renseignements personnels, médicaux et familiaux des résidents, ainsi que ceux de mes collègues, dont je prends connaissance dans le cadre de mon travail.',
   'Je ne discute pas de la situation d’un résident en dehors des personnes qui participent à ses soins, et jamais dans un lieu public ni sur les réseaux sociaux.',

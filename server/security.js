@@ -146,9 +146,9 @@ export async function migrateSecurity() { for (const s of SCHEMA) await query(s)
 export const EVENTS = {
   login_ok: ['info', 'auth'], login_fail: ['warning', 'auth'], login_blocked: ['high', 'auth'], login_disabled: ['warning', 'auth'], logout: ['info', 'auth'],
   session_invalid: ['warning', 'auth'], setup: ['high', 'auth'], pw_change: ['info', 'auth'],
-  access_denied: ['warning', 'access'], rate_limited: ['warning', 'access'], kiosk_pair_fail: ['warning', 'access'], kiosk_locked: ['high', 'access'],
+  access_denied: ['warning', 'access'], rate_limited: ['warning', 'access'], kiosk_pair_fail: ['warning', 'access'], kiosk_locked: ['high', 'access'], hire_flood: ['warning', 'access'],
   user_create: ['info', 'accounts'], user_update: ['info', 'accounts'], user_delete: ['warning', 'accounts'], role_change: ['high', 'accounts'], pw_reset: ['warning', 'accounts'],
-  account_disabled: ['high', 'accounts'], account_enabled: ['warning', 'accounts'], pin_reset: ['warning', 'accounts'], pin_lock: ['high', 'accounts'], code_lock: ['warning', 'accounts'],
+  account_disabled: ['high', 'accounts'], account_enabled: ['warning', 'accounts'], pin_reset: ['warning', 'accounts'], pin_lock: ['high', 'accounts'], code_lock: ['warning', 'accounts'], hire_qr_new: ['info', 'accounts'], auth0_link: ['info', 'accounts'],
   kiosk_add: ['info', 'devices'], kiosk_del: ['warning', 'devices'], kiosk_pair: ['info', 'devices'],
   sensitive_file_open: ['info', 'privacy'], sensitive_file_upload: ['info', 'privacy'], personal_export: ['info', 'privacy'], data_encrypted: ['info', 'privacy'],
   card_data_refused: ['high', 'pci'],

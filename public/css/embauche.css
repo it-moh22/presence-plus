@@ -1,0 +1,30 @@
+/* The page a new employee opens with the residence's hiring QR code (phone first). */
+body.hire { min-height: 100dvh; background: var(--bg) }
+.hj-top { background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: calc(12px + env(safe-area-inset-top)) 18px 12px }
+.hj-brand { font-weight: 700; font-size: 1.125rem; letter-spacing: -.01em }
+.hj-brand b { color: #7fb4ff }
+.hj-lang { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .8125rem; cursor: pointer }
+.hj-main { max-width: 520px; margin: 0 auto; padding: 22px 18px calc(40px + env(safe-area-inset-bottom)) }
+.hj-main h1 { font-size: 1.625rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.02em }
+.hj-main .sub { color: var(--mute); margin: 0 0 20px }
+.hj-card { background: var(--panel); border-radius: 16px; padding: 18px; box-shadow: 0 1px 2px rgba(0,0,0,.05); margin-bottom: 14px }
+.hj-card h2 { font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 0 0 12px; font-weight: 600 }
+.hj-f { display: grid; gap: 12px }
+.hj-f label { display: grid; gap: 5px; font-size: .875rem; font-weight: 600 }
+.hj-f input, .hj-f select { font: inherit; font-size: 1rem; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); width: 100% }
+.hj-f input:focus, .hj-f select:focus { outline: 2px solid var(--acc); outline-offset: 0; border-color: transparent }
+.hj-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.hj-h { font-weight: 400; color: var(--mute); font-size: .8125rem }
+.hj-user { display: flex; align-items: center; gap: 10px; background: var(--accTint); border-radius: 12px; padding: 12px 14px }
+.hj-user span { font-size: .8125rem; color: var(--mute) }
+.hj-user b { font-size: 1.125rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all }
+.hj-ck { display: flex !important; grid-template-columns: none; gap: 10px !important; align-items: flex-start; font-weight: 400 !important; line-height: 1.45 }
+.hj-ck input { width: 22px !important; height: 22px; flex: none; margin-top: 1px; accent-color: var(--acc) }
+.hj-err { color: var(--danger); font-weight: 600; margin: 0; min-height: 1px }
+.hj-go { width: 100%; font: inherit; font-weight: 600; font-size: 1.0625rem; padding: 15px; border: 0; border-radius: 12px; background: var(--acc); color: var(--accInk); cursor: pointer }
+.hj-go:disabled { opacity: .55; cursor: default }
+.hj-done { text-align: center; padding: 28px 18px }
+.hj-done .hj-ok { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 14px; background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok) }
+.hj-done .hj-user { justify-content: center; flex-direction: column; gap: 2px; margin: 16px 0 }
+.hj-steps { text-align: left; margin: 18px 0 0; padding-left: 20px; line-height: 1.6 }
+.hj-a { display: inline-block; margin-top: 18px; color: var(--acc); font-weight: 600 }

@@ -293,7 +293,7 @@ async function api(method,url,body){const r=await fetch(url,{method,headers:body
  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.error||'http_'+r.status);er.status=r.status;er.code=j.error;er.data=j;throw er}return j}
 const errMsg=e=>{const c=String(e?.code||'');if(c==='forbidden'&&e.data?.as&&S.meU&&e.data.as!==S.meU.username)return t('e_other_session').replace('{u}',e.data.as);if(c.startsWith('required:'))return t('needF')+c.slice(9);return t('e_'+c)!=='e_'+c?t('e_'+c):t('err')};
 async function write(fn,okMsg){if(S.busy)return false;S.busy=true;try{await fn();if(okMsg)toast(okMsg);await load();return true}catch(e){console.error(e);if(e.status===401){S.meU=null;render()}else toast(errMsg(e));return false}finally{S.busy=false}}
-async function load(){try{const d=await api('GET','/api/data');if(d.me?.role==='securite'){location.replace('/securite');return}if(S.meU&&d.me&&S.meU.id!==d.me.id){S.view=null;S.editing=false;S.formKeep=null;setTimeout(()=>toast(t('switchedTo').replace('{u}',d.me.username)),50)}const pu=S.meU&&S.meU.id===d.me?.id?S.unread:null;S.notifs=d.notifs||[];S.unread=d.unread||0;if(pu!=null&&S.unread>pu){const n=S.notifs.find(x=>!x.read);setTimeout(()=>toast(n?nPlain(n):t('nNew').replace('{n}',S.unread-pu)),60)}S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[],residences:d.residences||[],assignments:d.assignments||[],hrDocs:d.hr?.docs||[],anns:d.announcements||[],orgs:d.orgs||[]};S.hr=d.hr||null;S.sched=d.sched||null;S.train=d.training||null;S.renfort=d.renfort||null;S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
+async function load(){try{const d=await api('GET','/api/data');if(d.me?.role==='securite'){location.replace('/securite');return}if(S.meU&&d.me&&S.meU.id!==d.me.id){S.view=null;S.editing=false;S.formKeep=null;setTimeout(()=>toast(t('switchedTo').replace('{u}',d.me.username)),50)}const pu=S.meU&&S.meU.id===d.me?.id?S.unread:null;S.notifs=d.notifs||[];S.unread=d.unread||0;if(pu!=null&&S.unread>pu){const n=S.notifs.find(x=>!x.read);setTimeout(()=>toast(n?nPlain(n):t('nNew').replace('{n}',S.unread-pu)),60)}S.meU=d.me;S.settings=d.settings;S.data={agencies:d.agencies,users:d.users,templates:d.templates,sheets:d.sheets,invoices:d.invoices||[],residences:d.residences||[],assignments:d.assignments||[],hrDocs:d.hr?.docs||[],anns:d.announcements||[],orgs:d.orgs||[]};S.hr=d.hr||null;S.sched=d.sched||null;S.train=d.training||null;S.renfort=d.renfort||null;S.hiringN=d.hiring||0;S.ready=true;onData()}catch(e){if(e.status===401){S.meU=null;S.ready=true;const st=await api('GET','/api/status').catch(()=>({}));S.needsSetup=!!st.needsSetup;S.publicDemo=!!st.demo;S.auth0=!!st.auth0;S.auth0Only=!!st.auth0Only;S.pubName=st.name||'';render()}else{S.ready=true;S.offline=true;render()}}}
 const now=()=>new Date().toISOString();
 
 /* visibility */
@@ -327,7 +327,7 @@ function render(){
  if(!S.ready){app.innerHTML=`<main><p class="mute">${esc(t('loading'))}</p></main>`;return}
  if(!S.meU)return S.needsSetup?vSetup():vLogin();
  const u=me();
- const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew','agency','hrdoc','hrform','dossier','onboard'].includes(S.view)))S.view=nav[0][0];
+ const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew','agency','hrdoc','hrform','dossier','onboard','hiring'].includes(S.view)))S.view=nav[0][0];
  const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view==='agency'?'agencies':['inv','invnew'].includes(S.view)?'invoices':S.view==='dossier'?'dossiers':S.view==='onboard'?(u.role==='employe'?(S.sched?.locked?'account':'horaire'):'dossiers'):S.view==='hrform'?(u.role==='employe'&&!HF.isDispo(S.hrf?.type||S.arg)?'hrnew':u.role==='employe'?'mydispo':'hrdocs'):S.view==='hrdoc'?(S.hrBack?.[0]==='dossier'?'dossiers':S.hrBack?.[0]||'hrdocs'):S.view;
 document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew','agency','hrdoc','hrform','dossier','onboard'].includes(S.view)&&!(u.role==='employe'&&S.view==='account')&&!(u.role==='agence_employe'&&S.view==='new');
  app.innerHTML=`${S.offline?`<div class="banner">${esc(t('offline'))}</div>`:''}
@@ -343,7 +343,7 @@ document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew'
  requestAnimationFrame(rvFit);
  setTopH();
  const m=$('#main');m.className='';S.editing=false;
- if(u.role==='employe'&&!['account','onboard'].includes(S.view)&&mustGate(m,u)){}else ({horaire:vHoraire,formation:vFormation,onboard:vOnboard,account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore,hrdocs:vHrDocs,hrnew:vHrNew,hrform:vHrForm,hrdoc:vHrDoc,dossiers:vDossiers,dossier:vDossier,hrdispos:vHrDispos,mydispo:vMyDispo,annonces:vAnn,orga:vOrga,punch:vPunch})[S.view](m,u);
+ if(u.role==='employe'&&!['account','onboard'].includes(S.view)&&(firstGate(m,u)||mustGate(m,u))){}else ({hiring:vHiring,horaire:vHoraire,formation:vFormation,onboard:vOnboard,account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore,hrdocs:vHrDocs,hrnew:vHrNew,hrform:vHrForm,hrdoc:vHrDoc,dossiers:vDossiers,dossier:vDossier,hrdispos:vHrDispos,mydispo:vMyDispo,annonces:vAnn,orga:vOrga,punch:vPunch})[S.view](m,u);
  pageIn(m);
 }
 // smooth entrance: only when the page itself changes (not on the 20 s refresh), never with reduced motion
@@ -404,16 +404,17 @@ return `<div class="l">${S.pubName?`<div class="lbrand">${logo.replace('class="l
 <div class="lx lx-cap"><div class="lxring" style="--p:80"><span>80%</span></div><div><b>${esc(t('lvCap'))}</b><span>${esc(t('lfTrain'))}</span></div></div>
 <div class="lx lx-ann"><span class="lxbell">${ic('annonces')}</span><div><b>${esc(t('lvAnn'))}</b><span>${esc(t('lvAgo'))}</span></div></div>
 </div></div></div>`}
-function vLogin(){const demo=S.publicDemo;S.pgKey=null;
+function vLogin(){const demo=S.publicDemo;S.pgKey=null;const a0q=new URLSearchParams(location.search).get('auth');const a0Msg=a0q&&t('a0_'+a0q)!=='a0_'+a0q?t('a0_'+a0q):'';
 const G=[['dgHq',[['camille','Directrice des soins RI-RPA'],['stephanie','Directrice RH']]],['Bellagio',[['josee','Directrice générale'],['gwladys','r_agent_horaire'],['esther','r_chef_unite'],['johanne','r_agente_admin'],['valerie','r_coordonnateur'],['mohamed','r_employe'],['robert','r_chef_maint']]],['dgAg',[['carma','r_agence_proprio'],['simon','r_agence_employe']]],['Les Écluses Saint-Lambert',[['isabelle','r_directeur'],['genevieve','r_agent_horaire'],['sandrine','r_employe']]],['dgOther',[['admin','r_admin'],['securite','r_securite']]]];
 const rl=x=>x.startsWith('r_')?t(x):x;
 app.innerHTML=`<div class="login">${loginSide()}
 <div class="r"><div class="rin"><form id="fLogin" class="stackf"><div class="lhead"><h2>${esc(t('signin'))}</h2><button type="button" class="btn s lngb" data-act="lang" lang="${L==='fr'?'en':'fr'}">${L==='fr'?'English':'Français'}</button></div>
 <p class="lsubt">${esc(t('signinSub'))}</p>
-<label>${esc(t('username'))}<input name="username" required maxlength="120" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+${a0Msg?`<p class="lerr" role="alert" style="margin:0">${esc(a0Msg)}</p>`:''}${S.auth0?`<a class="btn p big block a0b" href="/auth/login${L==='en'?'?lang=en':''}">${ic('lock')}${esc(t('a0Btn'))}</a><p class="small mute" style="text-align:center;margin:-4px 0 0">${esc(t('a0Sub'))}</p>${S.auth0Only?'':`<div class="a0or"><span>${esc(t('a0Or'))}</span></div>`}`:''}
+${S.auth0Only?'<div hidden>':''}<label>${esc(t('username'))}<input name="username" required maxlength="120" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
 <label>${esc(t('password'))}<input name="password" type="password" required autocomplete="current-password"></label>
 <p id="pinErr" class="lerr" role="alert"></p>
-<button class="btn p big block">${esc(t('signinBtn'))}</button><p class="small mute" style="text-align:center;margin:4px 0 0"><a href="/confidentialite">${esc(t('privacyL'))}</a></p></form>
+<button class="btn ${S.auth0?'':'p '}big block">${esc(t('signinBtn'))}</button>${S.auth0Only?'</div>':''}<p class="small mute" style="text-align:center;margin:4px 0 0"><a href="/confidentialite">${esc(t('privacyL'))}</a></p></form>
 ${demo?`<section class="demo" aria-labelledby="demoT"><div class="demoh"><h3 id="demoT">${esc(t('demoT'))}</h3><p>${esc(t('demoH'))}</p></div>
 ${G.map(([g,xs])=>`<div class="dgrp"><h4>${esc(g.startsWith('dg')?t(g):g)}</h4><div class="demo-list">${xs.map(x=>`<button type="button" data-act="demo" data-e="${x[0]}"><b>${x[0]}</b><span>${esc(rl(x[1]))}${x[2]?' · '+esc(x[2]):''}</span></button>`).join('')}</div></div>`).join('')}</section>`:''}
 </div></div></div>`}
@@ -1356,7 +1357,7 @@ function sigSteps(x,compact){const H=hist(x);const lastOf=a=>[...H].reverse().fi
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=me();
  if(a==='lang'){L=L==='fr'?'en':'fr';LS.set('ft-lang',L);document.documentElement.lang=L;if(S.view==='tpl'||S.view==='new'||S.view==='edit'){S.formKeep=$('#fSheet')?readSheetForm():null}render();return}
- if(a==='logout'){S.editing=false;S.np=false;S.notifs=[];S.unread=null;S.filt={period:'30',agency:'',status:'',q:'',from:'',to:''};await api('POST','/api/logout').catch(()=>{});S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[],hrDocs:[]};S.hr=null;S.space=null;render();return}
+ if(a==='logout'){S.editing=false;S.np=false;S.notifs=[];S.unread=null;S.filt={period:'30',agency:'',status:'',q:'',from:'',to:''};const lo=await api('POST','/api/logout').catch(()=>({}));if(lo?.redirect){location.href=lo.redirect;return}S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[],hrDocs:[]};S.hr=null;S.space=null;render();return}
  if(a==='demo'){const f=$('#fLogin');f.elements.username.value=b.dataset.e;f.elements.password.value='demo1234';f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return}
  if(a==='rvzoom'){setZoom(b.dataset.v);return}
  if(a==='notifs'){S.np=!S.np;render();return}
@@ -1481,7 +1482,7 @@ document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.fi!=null){const f=S.tpl.fields[+el.dataset.fi],k=el.dataset.fk;if(k==='req')f.req=el.checked;else if(k==='opts')f.opts=el.value.split(',').map(s=>s.trim());else f[k]=el.value;if(k==='type')vTpl($('#main'));else prevTpl()}}});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.up){uploadPdf(el.files?.[0],el.dataset.up);el.value=''}if(el.dataset.logo!=null){pickLogo(el.files?.[0]);el.value=''}if(el.dataset.lg){const [k,id]=el.dataset.lg.split(':');const fl=el.files?.[0];el.value='';if(fl)setLogo(k,id,fl)}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,u=me(),fd=new FormData(f);
- if(f.id==='fLogin'){const btn=f.querySelector('.btn.p');btn.disabled=true;try{await api('POST','/api/login',{username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')});S.view=null;S.editing=false;await load()}catch(er){$('#pinErr').textContent=er.code==='too_many_attempts'?t('e_too_many_attempts'):er.code==='account_disabled'?t('e_account_disabled'):t('badpin')}finally{if(btn.isConnected)btn.disabled=false}return}
+ if(f.id==='fLogin'){const btn=f.querySelector('.btn.p');btn.disabled=true;try{await api('POST','/api/login',{username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')});S.view=null;S.editing=false;await load()}catch(er){$('#pinErr').textContent=er.code==='too_many_attempts'?t('e_too_many_attempts'):er.code==='account_disabled'?t('e_account_disabled'):er.code==='hire_pending'?t('e_hire_pending'):er.code==='use_auth0'?t('e_use_auth0'):t('badpin')}finally{if(btn.isConnected)btn.disabled=false}return}
  if(f.id==='fSetup'){const body={name:fd.get('dir'),username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('password')};if(String(body.password).length<8){toast(t('pwMin'));return}
   try{await api('POST','/api/setup',body);S.needsSetup=false;await load()}catch(er){toast(errMsg(er))}return}
  if(f.id==='fPw'){if(await write(()=>api('POST','/api/me/password',{current:fd.get('current'),password:fd.get('password')}),t('pwChanged')))f.reset();return}
@@ -1620,8 +1621,8 @@ function hrNav(u){const q=hrQueue(u).length;
  // a section head: the forms of their team, their team's files and training, the schedule
  if(HF.TEAMS[u.role])return[['hrdocs',t('hrTeamDocs'),q,t('sh_hrTeamDocs')],['dossiers',t('myTeam'),0,t('myTeam')],['formation',t('training'),0,t('sh_training')],['horaire',t('horaire'),0,t('sh_horaire')],['annonces',t('annS'),annUnread(),t('sh_ann')]];
  if(u.role==='agent_horaire')return[['horaire',t('repartNav'),schedShort(),t('sh_repart')],...pcNav(u),['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['hrdispos',t('hrDispos'),hrDocs().filter(d=>d.status==='a_recevoir').length,t('sh_hrDispos')],['annonces',t('annS'),annUnread(),t('sh_ann')]];
- if(u.role==='agente_admin')return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['formation',t('training'),0,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['horaire',t('repartNav'),0,t('sh_repart'),'w'],...pcNav(u,'w'),['users',t('hrEmps'),0,t('sh_hrEmps')]];
- return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['horaire',t('repartNav'),schedShort(),t('sh_repart')],...pcNav(u,'w'),['annonces',t('annS'),anns().filter(a=>a.status==='a_approuver').length,t('sh_ann')],['formation',t('training'),0,t('sh_training')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['hrdispos',t('hrDispos'),0,t('sh_hrDispos'),'w'],['orga',t('orgaMine'),0,t('orgaMine'),'w'],['users',t('users'),0,t('sh_users')]]}
+ if(u.role==='agente_admin')return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['formation',t('training'),0,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['horaire',t('repartNav'),0,t('sh_repart'),'w'],...pcNav(u,'w'),['hiring',t('hjNav'),S.hiringN||0,t('sh_hj')],['users',t('hrEmps'),0,t('sh_hrEmps')]];
+ return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['horaire',t('repartNav'),schedShort(),t('sh_repart')],...pcNav(u,'w'),['annonces',t('annS'),anns().filter(a=>a.status==='a_approuver').length,t('sh_ann')],['formation',t('training'),0,t('sh_training')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['hrdispos',t('hrDispos'),0,t('sh_hrDispos'),'w'],['orga',t('orgaMine'),0,t('orgaMine'),'w'],['hiring',t('hjNav'),S.hiringN||0,t('sh_hj'),'w'],['users',t('users'),0,t('sh_users')]]}
 // the tab badges: short slots in the next 7 days (scheduling), shifts changed in the last two days (employee)
 function schedShort(){if(!SC||!S.sched||S.sched.locked)return 0;if(S.sched.slots){const td=today();let n=0;for(const d of [td,SC.addDays(td,1)])for(const sl of S.sched.slots){const st=SC.slotState(sl,d,S.sched.shifts,S.sched.repart?.[d]).state;if(st==='open'||st==='absent')n++}return n}const td=today(),R=S.sched.rules;let n=0;for(const d of [...Array(7)].map((_,i)=>SC.addDays(td,i)))for(const q of SC.QUARTS)if(SC.coverage(d,q,S.sched.shifts,posteOf,R).short.length)n++;return n}
 function myChanged(u){if(!S.sched||S.sched.locked)return 0;return S.sched.shifts.filter(s=>s.userId===u.id&&s.date>=today()&&s.updatedAt&&new Date(s.updatedAt)-new Date(s.createdAt)>6e4&&Date.now()-new Date(s.updatedAt)<2*864e5).length}
@@ -3216,5 +3217,90 @@ Object.assign(D.en,{punchNav:'Punches',sh_punch:'Punches',repartNav:'Staffing sh
  e_pin_format:'The PIN must have 4 to 6 digits.',e_pin_weak:'PIN too simple (e.g. 1111 or 1234). Choose another one.',e_reason_required:'The reason is required.',e_punch_future:'This punch is in the future.',e_punch_void:'This punch is already cancelled.',
  a_kiosk_add:'added the kiosk {name}',a_kiosk_del:'removed the kiosk {name}',a_kiosk_pair:'kiosk {name} paired with a tablet',a_punch_fix:'added a punch for {name}: {reason}',a_punch_void:'cancelled a punch of {name}: {reason}',a_pin_reset:'erased {name}’s PIN',a_pin_lock:'{name}’s PIN locked after 5 wrong tries at kiosk {borne}'});
 
-}
+/* ---------- hiring by QR code (agente administrative, directrice) and a new hire's first steps ----------
+   The residence's QR code opens /embauche: the new employee creates their account (username: first.last + birth month),
+   it waits here for approval; the approved employee then goes through their first steps before the rest of the app. */
+const HIRE_ROLES=['agente_admin','directeur'];
+function hireState(){return S.hire||(S.hire={data:null,at:0,loading:false,tab:'attente',dlg:null})}
+async function hireLoad(force){const o=hireState();if(o.loading||(!force&&o.data&&Date.now()-o.at<30e3))return;o.loading=true;
+ try{o.data=await api('GET','/api/hiring');o.at=Date.now()}catch(e){if(e.status===401)S.meU=null;else toast(errMsg(e))}finally{o.loading=false}if(S.view==='hiring'&&!o.dlg)render()}
+const hireMonth=n=>new Date(2000,(n||1)-1,1).toLocaleDateString(loc(),{month:'long'});
+function vHiring(m,u){const o=hireState();hireLoad();const d=o.data;
+ const list=d?d.signups.filter(s=>o.tab==='attente'?s.status==='attente':s.status!=='attente'):[];const nWait=d?d.signups.filter(s=>s.status==='attente').length:0;
+ const card=s=>`<div class="card hjc"><div class="hjc-m"><span class="hrav">${esc((s.first[0]||'')+(s.last[0]||'')).toUpperCase()}</span><div><b>${esc(s.first+' '+s.last)}</b>
+  <div class="small mute">${esc(t('hjUser'))} <code>${esc(s.username)}</code></div>
+  <div class="small mute">${esc(t('hjBorn').replace('{m}',hireMonth(s.month)))} · ${esc(s.phone||'—')}${s.email?' · '+esc(s.email):''}</div>
+  <div class="small mute">${esc(t('hjSent').replace('{d}',tsShort(s.createdAt)))}${s.decidedAt?' · '+esc(t(s.status==='approuve'?'hjOkBy':'hjNoBy').replace('{n}',s.decidedBy||'').replace('{d}',tsShort(s.decidedAt))):''}</div>
+  ${s.status==='refuse'&&s.reason?`<div class="small" style="margin-top:4px">« ${esc(s.reason)} »</div>`:''}</div></div>
+  <div class="hjc-a">${s.status==='attente'?`<button class="btn d" data-act="hjno" data-id="${esc(s.id)}">${esc(t('hjRefuse'))}</button><button class="btn ok" data-act="hjok" data-id="${esc(s.id)}">${ic('check')}${esc(t('hjApprove'))}</button>`
+  :`<span class="chip ${s.status==='approuve'?'st-approuve':'st-retourne'}">${esc(t(s.status==='approuve'?'hjApproved':'hjRefused'))}</span>${s.status==='approuve'&&s.userId&&byId('users',s.userId)?`<button class="btn s" data-act="go" data-v="dossier" data-id="${esc(s.userId)}">${esc(t('hjFile'))}</button>`:''}`}</div></div>`;
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('hjT'))}</h1><p class="sub">${esc(t('hjSub'))}</p></div></div>
+ <div class="hjgrid"><section class="card hjqr"><h2>${esc(t('hjQr'))}</h2>${d?`<img src="/api/hiring/qr.svg?k=${encodeURIComponent(d.url.slice(-8))}" alt="${esc(t('hjQrAlt'))}" width="220" height="220">
+  <p class="small mute" style="word-break:break-all;margin:8px 0">${esc(d.url)}</p>
+  <div class="filters" style="margin:0;justify-content:center"><button class="btn p" data-act="hjprint">${ic('print')}${esc(t('hjPrint'))}</button><button class="btn s" data-act="hjcopy">${esc(t('hjCopy'))}</button></div>
+  <p class="small mute" style="margin:12px 0 0">${esc(t('hjQrH'))}</p><button class="btn s plain" data-act="hjnew" style="margin-top:6px">${esc(t('hjNewQr'))}</button>`:`<p class="mute">${esc(t('loading'))}</p>`}</section>
+ <section><div class="seg" style="margin-bottom:12px"><button aria-pressed="${o.tab==='attente'}" data-act="hjtab" data-v="attente">${esc(t('hjWait'))}${nWait?` <span class="bdg red">${nWait}</span>`:''}</button><button aria-pressed="${o.tab!=='attente'}" data-act="hjtab" data-v="done">${esc(t('hjDone'))}</button></div>
+ ${!d?'':list.length?list.map(card).join(''):`<div class="card"><p class="empty">${esc(t(o.tab==='attente'?'hjNone':'hjNoneDone'))}</p></div>`}</section></div><div id="hjDlg"></div>`;hireDlg()}
+function hireDlg(){const w=$('#hjDlg'),o=hireState();if(!w)return;const s=o.dlg&&o.data?.signups.find(x=>x.id===o.dlg.id);if(!s){w.innerHTML='';document.body.classList.remove('dlg');return}document.body.classList.add('dlg');
+ const ok=o.dlg.kind==='ok';
+ w.innerHTML=`<div class="fdlg-back" data-act="hjx"></div><form class="fdlg hdlg" id="fHire" role="dialog" aria-modal="true" aria-labelledby="hjT" style="--fc:${ok?'var(--ok)':'var(--sRed)'}"><div class="fdlg-h"><h2 id="hjT">${esc(t(ok?'hjApproveT':'hjRefuseT').replace('{n}',s.first+' '+s.last))}</h2><button type="button" class="iconbtn" data-act="hjx" aria-label="${esc(t('close'))}">✕</button></div>
+ <div class="stackf">${ok?`<p class="small mute" style="margin:0">${esc(t('hjApproveH'))}</p>
+  <label>${esc(t('service'))}<select name="service" required><option value="">—</option>${HF.SERVICES.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>
+  <label>${esc(t('poste'))}<select name="poste"><option value="">—</option>${HF.POSTES.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>
+  <label>${esc(t('secteur'))}<select name="secteur"><option value="">—</option>${HF.SECTEURS.map(x=>`<option value="${esc(x)}">${esc(secteurL(x))}</option>`).join('')}</select></label>
+  <label>${esc(t('empNo'))}<input name="empNo" maxlength="30"></label>`
+  :`<label>${esc(t('hjReason'))}<textarea name="reason" required maxlength="300" rows="3"></textarea></label><p class="small mute" style="margin:0">${esc(t('hjRefuseH'))}</p>`}
+ <p id="hjErr" role="alert" style="color:var(--danger);font-weight:600;margin:0"></p></div>
+ <div class="fdlg-f"><span style="flex:1"></span><button type="button" class="btn" data-act="hjx">${esc(t('cancel'))}</button><button class="btn ${ok?'ok':'d'}">${esc(t(ok?'hjApprove':'hjRefuse'))}</button></div></form>`;
+ w.querySelector('select,textarea')?.focus()}
+function hirePrint(){const d=hireState().data;if(!d)return;const r=S.data.residences[0]?.name||S.settings?.name||'';const wn=window.open('','_blank');if(!wn)return toast(t('hjPopup'));
+ wn.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(t('hjQr'))}</title><style>@page{size:letter;margin:18mm}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;color:#0e2a4b}h1{font-size:34px;margin:10mm 0 4mm}p{font-size:18px;margin:0 0 3mm}img{width:120mm;height:120mm;margin:10mm 0}ol{display:inline-block;text-align:left;font-size:17px;line-height:1.6}.u{font-size:12px;color:#555;word-break:break-all}</style></head><body>
+ <h1>${esc(r)}</h1><p><b>Bienvenue dans l’équipe !</b> Créez votre compte Présence+.</p><img src="/api/hiring/qr.svg" alt="">
+ <ol><li>Ouvrez l’appareil photo de votre téléphone et visez le code.</li><li>Créez votre compte (nom, mois de naissance, mot de passe).</li><li>Attendez l’approbation de l’agente administrative.</li><li>Connectez-vous, remplissez votre dossier d’embauche et regardez vos capsules de formation.</li></ol>
+ <p class="u">${esc(d.url)}</p></body></html>`);wn.document.close();const img=wn.document.querySelector('img');let done=false;const pr=()=>{if(done)return;done=true;wn.focus();wn.print()};if(img.complete)setTimeout(pr,200);else{img.onload=()=>setTimeout(pr,200);setTimeout(pr,2500)}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(!a.startsWith('hj')&&a!=='fsgo')return;const o=hireState();
+ if(a==='fsgo'){return go(b.dataset.v)}
+ if(a==='hjtab'){o.tab=b.dataset.v;render();return}
+ if(a==='hjok'||a==='hjno'){o.dlg={id:b.dataset.id,kind:a==='hjok'?'ok':'no'};hireDlg();return}
+ if(a==='hjx'){o.dlg=null;hireDlg();return}
+ if(a==='hjprint'){hirePrint();return}
+ if(a==='hjcopy'){try{await navigator.clipboard.writeText(o.data.url);toast(t('hjCopied'))}catch(x){toast(o.data.url)}return}
+ if(a==='hjnew'){if(!b.dataset.armed){b.dataset.armed='1';b.textContent=t('hjNewSure');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t('hjNewQr')}},4000);return}
+  try{await api('POST','/api/hiring/token');await hireLoad(true);toast(t('hjNewDone'))}catch(x){toast(errMsg(x))}return}});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fHire')return;e.preventDefault();const o=hireState(),fd=new FormData(f),ok=o.dlg.kind==='ok',btn=f.querySelector('button:not([type])');btn.disabled=true;
+ try{if(ok)await api('POST',`/api/hiring/${o.dlg.id}/approve`,{service:fd.get('service'),poste:fd.get('poste'),secteur:fd.get('secteur'),empNo:fd.get('empNo')});else await api('POST',`/api/hiring/${o.dlg.id}/refuse`,{reason:fd.get('reason')});
+  o.dlg=null;hireDlg();toast(t(ok?'hjOkDone':'hjNoDone'));await hireLoad(true);await load()}catch(x){$('#hjErr').textContent=errMsg(x);btn.disabled=false}});
 
+// a new hire: nothing else opens until the hiring file is complete and the basic capsules of their job are watched
+function firstGate(m,u){if(!SC||!S.train)return false;const T=train(),F=SC.firstSteps(u.hr||{},T.caps||[],T.watched||{});if(!F.on)return false;
+ const step=(n,done,lock,title,sub,body)=>`<div class="fsx${done?' done':''}${lock?' lock':''}"><span class="onbn">${done?ic('check'):n}</span><div><b>${esc(title)}</b><div class="small mute">${esc(sub)}</div>${body||''}</div></div>`;
+ m.innerHTML=`<div style="max-width:620px;margin:0 auto"><div class="mustgate fsgate"><span class="mg-i">${ic('onboard')}</span><h1>${esc(t('fsT').replace('{n}',(u.name||'').split(' ')[0]))}</h1><p class="sub">${esc(t('fsH'))}</p></div>
+ <div class="card fsl">${step(1,F.fileDone,false,t('fs1'),t('fs1H').replace('{n}',F.file).replace('{of}',F.fileOf),F.fileDone?'':`<button class="btn p" data-act="fsgo" data-v="onboard" style="margin-top:10px">${esc(t(F.file?'fsContinue':'fsStart'))}</button>`)}
+ ${step(2,F.capsDone,!F.fileDone,t('fs2'),F.fileDone?t('fs2H').replace('{n}',F.seen).replace('{of}',F.caps.length):t('fs2Lock'),F.fileDone?`<div class="fscaps">${F.caps.map(c=>{const w=T.watched?.[c.id];return`<button class="capc click wide${w?' seen':''}" data-act="cplay" data-id="${esc(c.id)}">${capThumb(c)}<span class="capm"><b>${esc(c.title)}</b><span class="small ${w?'okt':'mute'}">${w?ic('check')+esc(t('fsSeen')):esc(t('fsToWatch'))}</span></span></button>`}).join('')}</div>`:'')}
+ ${step(3,false,!(F.fileDone&&F.capsDone),t('fs3'),t('fs3H'))}</div>
+ <p class="small mute" style="text-align:center;margin-top:16px">${esc(t('fsHelp'))}</p></div><div id="capDlg"></div>`;capDlg();return true}
+
+Object.assign(D.fr,{hjNav:'Embauche',sh_hj:'Embauche',hjT:'Embauche',hjSub:'Les nouveaux employés créent leur compte avec le code QR. Approuvez-les ici.',hjQr:'Code QR d’embauche',hjQrAlt:'Code QR pour créer un compte',
+ hjPrint:'Imprimer l’affiche',hjCopy:'Copier le lien',hjCopied:'Lien copié',hjQrH:'Donnez-le au nouvel employé à l’embauche, ou affichez-le à la réception.',hjNewQr:'Remplacer le code QR',hjNewSure:'Sûr ? L’ancien code ne marchera plus',hjNewDone:'Nouveau code QR créé. L’ancien ne fonctionne plus.',
+ hjWait:'À approuver',hjDone:'Traitées',hjNone:'Aucune inscription en attente.',hjNoneDone:'Aucune inscription traitée.',hjUser:'Nom d’utilisateur :',hjBorn:'Né(e) en {m}',hjSent:'Inscrit(e) le {d}',hjOkBy:'approuvé par {n} le {d}',hjNoBy:'refusé par {n} le {d}',
+ hjApprove:'Approuver',hjRefuse:'Refuser',hjApproved:'Approuvé',hjRefused:'Refusé',hjFile:'Dossier',hjApproveT:'Approuver {n}',hjRefuseT:'Refuser {n}',
+ hjApproveH:'Le compte s’ouvre. À sa première connexion, l’employé remplit son dossier d’embauche puis regarde les capsules de son service.',hjReason:'Raison du refus',hjRefuseH:'Le compte reste fermé. Personne ne pourra s’y connecter.',
+ hjOkDone:'Compte approuvé',hjPopup:'Autorisez les fenêtres surgissantes pour imprimer.',hjNoDone:'Inscription refusée',a_hire_signup:'s’est inscrit(e) avec le code QR d’embauche',a_hire_ok:'a approuvé le compte de {name}',a_hire_no:'a refusé l’inscription de {name}',
+ fsT:'Bienvenue, {n} !',fsH:'Avant de commencer, faites ces étapes dans l’ordre. Le reste de l’application s’ouvre ensuite.',fs1:'Dossier d’embauche',fs1H:'Contact d’urgence, formulaires d’impôt, entente de confidentialité, spécimen de chèque · {n} sur {of}',
+ fsStart:'Commencer',fsContinue:'Continuer',fs2:'Capsules de formation obligatoires',fs2H:'{n} sur {of} regardées',fs2Lock:'Après le dossier d’embauche',fsSeen:'Regardée',fsToWatch:'À regarder',fs3:'Accès à Présence+',fs3H:'Horaire, documents, formation et annonces',fsHelp:'Une question ? Adressez-vous à l’agente administrative.',
+ e_hire_pending:'Votre compte attend l’approbation de l’agente administrative.',e_use_auth0:'Utilisez le bouton « Connexion sécurisée ».',e_hire_service:'Choisissez le service.',e_hire_reason:'Écrivez la raison du refus.',e_hire_done:'Cette inscription a déjà été traitée.',
+ a0Btn:'Connexion sécurisée',a0Or:'ou avec le mot de passe de démonstration',a0Sub:'Nom d’utilisateur, mot de passe et code de sécurité sur votre téléphone.',
+ a0_pending:'Votre compte attend l’approbation de l’agente administrative.',a0_refused:'Votre inscription a été refusée. Adressez-vous à l’agente administrative.',a0_unknown:'Ce compte n’existe pas dans Présence+. Adressez-vous à l’agente administrative.',a0_disabled:'Ce compte est suspendu.',a0_error:'La connexion n’a pas fonctionné. Réessayez.',a0_expired:'La connexion a pris trop de temps. Réessayez.',a0_denied:'Connexion annulée.'});
+Object.assign(D.en,{hjNav:'Hiring',sh_hj:'Hiring',hjT:'Hiring',hjSub:'New employees create their account with the QR code. Approve them here.',hjQr:'Hiring QR code',hjQrAlt:'QR code to create an account',
+ hjPrint:'Print the poster',hjCopy:'Copy link',hjCopied:'Link copied',hjQrH:'Give it to the new employee when they are hired, or post it at the front desk.',hjNewQr:'Replace the QR code',hjNewSure:'Sure? The old code will stop working',hjNewDone:'New QR code created. The old one no longer works.',
+ hjWait:'To approve',hjDone:'Handled',hjNone:'No sign-up waiting.',hjNoneDone:'No handled sign-up.',hjUser:'Username:',hjBorn:'Born in {m}',hjSent:'Signed up on {d}',hjOkBy:'approved by {n} on {d}',hjNoBy:'refused by {n} on {d}',
+ hjApprove:'Approve',hjRefuse:'Refuse',hjApproved:'Approved',hjRefused:'Refused',hjFile:'File',hjApproveT:'Approve {n}',hjRefuseT:'Refuse {n}',
+ hjApproveH:'The account opens. At first sign-in, the employee fills in their hiring file, then watches their service’s capsules.',hjReason:'Reason',hjRefuseH:'The account stays closed. Nobody can sign in with it.',
+ hjOkDone:'Account approved',hjPopup:'Allow pop-ups to print.',hjNoDone:'Sign-up refused',a_hire_signup:'signed up with the hiring QR code',a_hire_ok:'approved {name}’s account',a_hire_no:'refused {name}’s sign-up',
+ fsT:'Welcome, {n}!',fsH:'Before you start, do these steps in order. The rest of the app opens after.',fs1:'Hiring file',fs1H:'Emergency contact, tax forms, confidentiality agreement, void cheque · {n} of {of}',
+ fsStart:'Start',fsContinue:'Continue',fs2:'Required training capsules',fs2H:'{n} of {of} watched',fs2Lock:'After the hiring file',fsSeen:'Watched',fsToWatch:'To watch',fs3:'Access to Présence+',fs3H:'Schedule, documents, training and announcements',fsHelp:'A question? Ask the administrative agent.',
+ e_hire_pending:'Your account is waiting for the administrative agent’s approval.',e_use_auth0:'Use the “Secure sign-in” button.',e_hire_service:'Choose the service.',e_hire_reason:'Write the reason.',e_hire_done:'This sign-up was already handled.',
+ a0Btn:'Secure sign-in',a0Or:'or with the demo password',a0Sub:'Username, password and a security code on your phone.',
+ a0_pending:'Your account is waiting for the administrative agent’s approval.',a0_refused:'Your sign-up was refused. Ask the administrative agent.',a0_unknown:'This account does not exist in Présence+. Ask the administrative agent.',a0_disabled:'This account is suspended.',a0_error:'Sign-in did not work. Try again.',a0_expired:'Sign-in took too long. Try again.',a0_denied:'Sign-in cancelled.'});
+Object.assign(IC,{hiring:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2M7 7h0M17 7h0M7 17h0'});
+}
