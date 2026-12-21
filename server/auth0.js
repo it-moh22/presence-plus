@@ -36,7 +36,9 @@ async function post(path, body, token) {
 let mgmt = { token: null, until: 0 };
 async function mgmtToken() {
   if (mgmt.token && mgmt.until > Date.now() + 60e3) return mgmt.token;
-  const d = await post('/oauth/token', { grant_type: 'client_credentials', client_id: A0.clientId, client_secret: A0.secret, audience: `https://${A0.domain}/api/v2/` });
+  let d;
+  try { d = await post('/oauth/token', { grant_type: 'client_credentials', client_id: A0.clientId, client_secret: A0.secret, audience: `https://${A0.domain}/api/v2/` }); }
+  catch (e) { e.step = 'token'; throw e; }
   mgmt = { token: d.access_token, until: Date.now() + (d.expires_in || 3600) * 1000 };
   return mgmt.token;
 }
@@ -60,6 +62,9 @@ export const a0UpdateUser = (sub, body) => mgmtCall('PATCH', '/users/' + encodeU
 // why Auth0 refused an account, in the app's own error codes
 export function a0Reason(e) {
   const m = `${e?.a0?.message || e?.message || ''}`;
+  // the app's keys or its Management API rights are wrong (not the person's fault)
+  if (e?.step === 'token' || e?.status === 401 || e?.status === 403 || /insufficient_scope|unauthorized|access_denied|not authorized/i.test(m)) return 'a0_config';
+  if (/connection/i.test(m) && /(not found|disabled|not enabled)/i.test(m)) return 'a0_config';
   if (/password/i.test(m) && /(strength|weak|policy|dictionary|history|too)/i.test(m)) return 'a0_password';
   if (e?.status === 409 || /exists/i.test(m)) return 'username_taken';
   if (/username/i.test(m)) return 'a0_username';

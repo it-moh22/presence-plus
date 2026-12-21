@@ -97,7 +97,7 @@ export function hiringRoutes(app, { auth, need, wrap, bad, notFound, HttpError, 
     if (a0On()) {
       // the password goes straight to Auth0: the app never keeps it
       try { sub = await a0CreateUser({ username, password, name, givenName: n.first, familyName: n.last, meta: { pp_signup: sid, pp_residence: r.id } }); }
-      catch (e) { console.error('auth0 create user', e.message); throw bad(a0Reason(e)); }
+      catch (e) { console.error('auth0 create user refused:', a0Reason(e), e.status || '', e.step || '', JSON.stringify(e.a0 || { message: e.message })); throw bad(a0Reason(e)); }
     } else hash = await bcrypt.hash(password, 10);
     await query(`insert into signups (id,residence_id,first_name,last_name,birth_month,username,phone,email,password_hash,auth0_sub) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [sid, r.id, n.first, n.last, n.month, username, phone, email, hash, sub]);
