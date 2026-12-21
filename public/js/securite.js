@@ -22,7 +22,7 @@ const ago = s => { if (!s) return 'jamais'; const d = (Date.now() - new Date(s))
 const EV = {
   login_ok: 'Connexion réussie', login_fail: 'Échec de connexion', login_blocked: 'Connexion bloquée (trop d’essais)', login_disabled: 'Connexion d’un compte suspendu', logout: 'Déconnexion',
   session_invalid: 'Session invalide ou falsifiée', setup: 'Création du compte administrateur', pw_change: 'Mot de passe changé par la personne',
-  access_denied: 'Accès refusé', rate_limited: 'Trop de tentatives', kiosk_pair_fail: 'Code de borne erroné', kiosk_locked: 'Borne bloquée', hire_flood: 'Trop d’inscriptions par code QR', hire_qr_new: 'Nouveau code QR d’embauche', auth0_link: 'Compte relié à Auth0',
+  access_denied: 'Accès refusé', rate_limited: 'Trop de tentatives', kiosk_pair_fail: 'Code de borne erroné', kiosk_locked: 'Borne bloquée', hire_flood: 'Trop d’inscriptions par code QR', hire_qr_new: 'Nouveau code QR d’embauche', hire_delete: 'Inscription d’embauche supprimée', auth0_link: 'Compte relié à Auth0',
   user_create: 'Compte créé', user_update: 'Compte modifié', user_delete: 'Compte supprimé', role_change: 'Rôle changé', pw_reset: 'Mot de passe réinitialisé par un gestionnaire',
   account_disabled: 'Compte suspendu', account_enabled: 'Compte réactivé', pin_reset: 'NIP réinitialisé', pin_lock: 'NIP bloqué (5 essais)', code_lock: 'Code de confirmation bloqué',
   kiosk_add: 'Borne ajoutée', kiosk_del: 'Borne supprimée', kiosk_pair: 'Borne associée',

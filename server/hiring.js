@@ -8,7 +8,7 @@ import QRCode from 'qrcode';
 import { query } from './db.js';
 import { logAct } from './activity.js';
 import { secLog } from './security.js';
-import { a0On, a0CreateUser, a0UpdateUser, a0Reason } from './auth0.js';
+import { a0On, a0CreateUser, a0UpdateUser, a0DeleteUser, a0Reason } from './auth0.js';
 import { SERVICES, POSTES, SECTEURS } from '../public/js/hrforms.mjs';
 
 export const HIRE_ROLES = ['agente_admin', 'directeur'];
@@ -157,6 +157,32 @@ export function hiringRoutes(app, { auth, need, wrap, bad, notFound, HttpError, 
     if (s.auth0_sub) await a0UpdateUser(s.auth0_sub, { blocked: true }).catch(e => console.error('auth0 block', e.message));
     await logAct(u, 'hire_no', { type: 'signup', id: s.id, residenceId: s.residence_id, meta: { name: `${s.first_name} ${s.last_name}` } });
     res.json({ ok: true });
+  }));
+  // delete a sign-up for good (a test, a mistake): the sign-up, the employee account made from it and the Auth0
+  // account. Without the delete:users right in Auth0, the Auth0 account is blocked instead.
+  app.delete('/api/hiring/:id', auth, need(...HIRE_ROLES), wrap(async (req, res) => {
+    const u = req.user;
+    const s = (await query('select * from signups where id = $1 and residence_id = $2', [req.params.id, u.residence_id])).rows[0];
+    if (!s) throw notFound();
+    const name = `${s.first_name} ${s.last_name}`;
+    const emp = s.user_id ? (await query(`select * from users where id = $1 and role = 'employe' and residence_id = $2`, [s.user_id, u.residence_id])).rows[0] : null;
+    const sub = emp?.auth0_sub || s.auth0_sub;
+    let auth0 = sub ? 'deleted' : 'none';
+    if (sub && a0On()) {
+      try { await a0DeleteUser(sub); }
+      catch (e) {
+        if (e.status === 404) auth0 = 'gone';
+        else { console.error('auth0 delete user', e.status || '', e.message); auth0 = 'blocked'; await a0UpdateUser(sub, { blocked: true }).catch(() => { auth0 = 'failed'; }); }
+      }
+    }
+    if (emp) {
+      await query('delete from users where id = $1', [emp.id]);
+      await query('delete from notifications where user_id = $1', [emp.id]);
+      await logAct(u, 'user_delete', { type: 'user', id: emp.id, residenceId: u.residence_id, meta: { name, role: 'employe' } });
+    }
+    await query('delete from signups where id = $1', [s.id]);
+    secLog('hire_delete', { req, user: u, target: { type: 'signup', id: s.id, residenceId: u.residence_id }, meta: { name, username: s.username, account: !!emp, auth0 } });
+    res.json({ ok: true, auth0 });
   }));
 }
 export { STATUSES };

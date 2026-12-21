@@ -59,6 +59,7 @@ export async function a0CreateUser({ username, password, name, givenName, family
   return d.user_id;
 }
 export const a0GetUser = sub => mgmtCall('GET', '/users/' + encodeURIComponent(sub));
+export const a0DeleteUser = sub => mgmtCall('DELETE', '/users/' + encodeURIComponent(sub));
 export const a0UpdateUser = (sub, body) => mgmtCall('PATCH', '/users/' + encodeURIComponent(sub), body);
 // why Auth0 refused an account, in the app's own error codes
 export function a0Reason(e) {
