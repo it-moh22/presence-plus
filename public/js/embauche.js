@@ -15,11 +15,11 @@
       s2a0: 'Connectez-vous avec ce nom d’utilisateur et votre mot de passe. La première fois, vous ajouterez un code de sécurité sur votre téléphone.',
       s3: 'Remplissez votre dossier d’embauche et regardez les capsules de formation obligatoires.', goLogin: 'Aller à la connexion',
       e_mismatch: 'Les deux mots de passe ne sont pas pareils.', e_hire_name: 'Écrivez votre prénom et votre nom.', e_hire_month: 'Choisissez votre mois de naissance.',
-      e_hire_phone: 'Écrivez un numéro de téléphone complet.', e_email: 'Ce courriel n’est pas valide.', e_weak_password: 'Le mot de passe doit avoir au moins 8 caractères.',
+      e_hire_phone: 'Écrivez un numéro de téléphone canadien à 10 chiffres, par exemple (514) 555-1234.', e_hire_email: 'Écrivez une adresse courriel valide, par exemple nom@exemple.com.', e_email: 'Ce courriel n’est pas valide.', e_weak_password: 'Le mot de passe doit avoir au moins 8 caractères.',
       e_hire_consent: 'Cochez la case pour accepter.', e_a0_password: 'Mot de passe trop faible : utilisez au moins 8 caractères, avec une majuscule, une minuscule et un chiffre.',
       e_username_taken: 'Ce nom d’utilisateur vient d’être pris. Réessayez.',
       e_a0_username: 'Auth0 refuse ce nom d’utilisateur (il est sans doute trop long pour les réglages actuels). Avertissez l’agente administrative.',
-      e_a0_email: 'Auth0 exige un courriel pour ce compte. Avertissez l’agente administrative, ou écrivez votre courriel ci-dessus.',
+      e_a0_email: 'Auth0 exige un courriel pour ce compte. Avertissez l’agente administrative.',
       e_a0_config: 'La création de compte n’est pas encore bien configurée. Avertissez l’agente administrative.',
       e_a0_error: 'Auth0 a refusé la création du compte. Avertissez l’agente administrative.', e_too_many_attempts: 'Trop de tentatives. Réessayez dans une heure.', e_err: 'Une erreur est survenue. Réessayez.',
       months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], other: 'English',
@@ -36,11 +36,11 @@
       s2a0: 'Sign in with this username and your password. The first time, you will add a security code on your phone.',
       s3: 'Fill in your hiring file and watch the required training capsules.', goLogin: 'Go to sign-in',
       e_mismatch: 'The two passwords are not the same.', e_hire_name: 'Type your first and last name.', e_hire_month: 'Choose your birth month.',
-      e_hire_phone: 'Type a full phone number.', e_email: 'This email is not valid.', e_weak_password: 'The password needs at least 8 characters.',
+      e_hire_phone: 'Type a 10-digit Canadian phone number, e.g. (514) 555-1234.', e_hire_email: 'Type a valid email address, e.g. name@example.com.', e_email: 'This email is not valid.', e_weak_password: 'The password needs at least 8 characters.',
       e_hire_consent: 'Tick the box to agree.', e_a0_password: 'Password too weak: use at least 8 characters, with an uppercase letter, a lowercase letter and a number.',
       e_username_taken: 'This username was just taken. Try again.',
       e_a0_username: 'Auth0 refuses this username (probably too long for the current settings). Tell the administrative agent.',
-      e_a0_email: 'Auth0 requires an email for this account. Tell the administrative agent, or type your email above.',
+      e_a0_email: 'Auth0 requires an email for this account. Tell the administrative agent.',
       e_a0_config: 'Account creation is not set up correctly yet. Tell the administrative agent.',
       e_a0_error: 'Auth0 refused to create the account. Tell the administrative agent.', e_too_many_attempts: 'Too many tries. Try again in an hour.', e_err: 'Something went wrong. Try again.',
       months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], other: 'Français',
@@ -78,8 +78,8 @@
         <div class="hj-2"><label>${esc(t('first'))}<input name="first" required maxlength="40" autocomplete="given-name" value="${v('first')}"></label>
         <label>${esc(t('last'))}<input name="last" required maxlength="40" autocomplete="family-name" value="${v('last')}"></label></div>
         <label>${esc(t('month'))} <span class="hj-h">${esc(t('monthH'))}</span><select name="month" required><option value="">${esc(t('pick'))}</option>${t('months').map((m, i) => `<option value="${i + 1}"${String(keep.month) === String(i + 1) ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
-        <label>${esc(t('phone'))}<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" value="${v('phone')}"></label>
-        <label>${esc(t('email'))} <span class="hj-h">${esc(t('opt'))}</span><input name="email" type="email" maxlength="120" autocomplete="email" value="${v('email')}"></label>
+        <label>${esc(t('phone'))}<input name="phone" type="tel" required maxlength="14" autocomplete="tel-national" inputmode="numeric" placeholder="(514) 555-1234" value="${v('phone')}"></label>
+        <label>${esc(t('email'))}<input name="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="nom@exemple.com" value="${v('email')}"></label>
       </section>
       <section class="hj-card hj-f"><h2>${esc(t('account'))}</h2>
         <div class="hj-user" id="hjU" aria-live="polite"></div>
@@ -113,12 +113,26 @@
       userBox();
     }, 250);
   }
-  el.addEventListener('input', e => { if (['first', 'last', 'month'].includes(e.target.name)) preview(); });
+  // the phone number formats itself as they type: (450) 626-0540
+  const fmtPhone = v => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); d = d.slice(0, 10);
+    return d.length > 6 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : d; };
+  const okPhone = v => /^[2-9]\d{2}[2-9]\d{6}$/.test(String(v || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''));
+  const okEmail = v => /^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(String(v || '').trim().toLowerCase()) && !String(v).includes('..');
+  el.addEventListener('input', e => {
+    if (e.target.name === 'phone') { const f = fmtPhone(e.target.value); if (f !== e.target.value) e.target.value = f; }
+    if (['first', 'last', 'month'].includes(e.target.name)) preview();
+  });
+  el.addEventListener('focusout', e => {
+    const n = e.target.name, v = e.target.value, bad = (n === 'phone' && v && !okPhone(v)) || (n === 'email' && v && !okEmail(v));
+    if (n === 'phone' || n === 'email') { e.target.setAttribute('aria-invalid', bad ? 'true' : 'false'); document.getElementById('hjE').textContent = bad ? t(n === 'phone' ? 'e_hire_phone' : 'e_hire_email') : ''; }
+  });
   el.addEventListener('change', e => { if (e.target.name === 'month') preview(); });
   el.addEventListener('submit', async e => {
     e.preventDefault();
     const k = read(), err = document.getElementById('hjE'), btn = e.target.querySelector('.hj-go');
     err.textContent = '';
+    if (!okPhone(k.phone)) { err.textContent = t('e_hire_phone'); return; }
+    if (!okEmail(k.email)) { err.textContent = t('e_hire_email'); return; }
     if (k.password !== k.password2) { err.textContent = t('e_mismatch'); return; }
     btn.disabled = true; btn.textContent = t('sending');
     try {

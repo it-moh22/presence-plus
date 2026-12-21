@@ -34,6 +34,21 @@ export async function freeUsername(first, last, month) {
   return `${base}-${crypto.randomInt(100, 999)}`;
 }
 
+/* ---------- contact details (the user's rule, 2026-12-21: email required, a real Canadian phone number) ---------- */
+// a North American number: 10 digits (a leading 1 is dropped), area code and exchange do not start with 0 or 1
+export function cleanPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '1') d = d.slice(1);
+  if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(d) || /^(\d)\1+$/.test(d)) return null;
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
+export const isEmail = v => typeof v === 'string' && v.length <= 120 && /^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(v) && !v.includes('..');
+// the next free employee number of the residence (the number typed at the punch kiosk)
+async function nextEmpNo(rid) {
+  const r = (await query(`select max((hr->>'empNo')::bigint) as m from users where residence_id = $1 and role = 'employe' and hr->>'empNo' ~ '^[0-9]{1,12}$'`, [rid])).rows[0];
+  return String(Math.max(Number(r?.m || 0) + 1, 10001));
+}
+
 const token = () => crypto.randomBytes(12).toString('base64url');
 async function tokenOf(rid) {
   const r = (await query('select join_token from residences where id = $1', [rid])).rows[0];
@@ -83,9 +98,9 @@ export function hiringRoutes(app, { auth, need, wrap, bad, notFound, HttpError, 
     const r = await resByToken(req.params.t), b = req.body || {};
     if (tooMany(req.ip)) { secLog('hire_flood', { req, status: 429, meta: { residence: r.id } }); throw new HttpError(429, 'too_many_attempts'); }
     const n = names(b);
-    const phone = str(b.phone, 30), email = str(b.email, 120).toLowerCase(), password = typeof b.password === 'string' ? b.password : '';
-    if (!/\d{3}.*\d{4}/.test(phone)) throw bad('hire_phone');
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw bad('email');
+    const phone = cleanPhone(str(b.phone, 30)), email = str(b.email, 120).toLowerCase(), password = typeof b.password === 'string' ? b.password : '';
+    if (!phone) throw bad('hire_phone');
+    if (!isEmail(email)) throw bad('hire_email');
     if (password.length < 8 || password.length > 128) throw bad('weak_password');
     if (b.consent !== true) throw bad('hire_consent'); // Law 25: the person agrees to what is collected and why
     // the same person sending the form twice (a double tap, a slow network): the account already made
@@ -131,7 +146,10 @@ export function hiringRoutes(app, { auth, need, wrap, bad, notFound, HttpError, 
   };
   app.post('/api/hiring/:id/approve', auth, need(...HIRE_ROLES), wrap(async (req, res) => {
     const u = req.user, s = await pendingOf(req), b = req.body || {};
-    const service = str(b.service, 40), poste = str(b.poste, 40), secteur = str(b.secteur, 40), empNo = str(b.empNo, 30);
+    const service = str(b.service, 40), poste = str(b.poste, 40), secteur = str(b.secteur, 40);
+    // the employee number is what they type at the punch kiosk: given one if left empty
+    const empNo = str(b.empNo, 30) || await nextEmpNo(s.residence_id);
+    if ((await query(`select 1 from users where residence_id = $1 and role = 'employe' and hr->>'empNo' = $2`, [s.residence_id, empNo])).rows.length) throw bad('hire_empno');
     if (!SERVICES.includes(service)) throw bad('hire_service');
     if (poste && service === 'Soins' && !POSTES.includes(poste)) throw bad('option');
     if (secteur && !SECTEURS.includes(secteur)) throw bad('option');

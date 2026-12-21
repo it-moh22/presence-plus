@@ -252,7 +252,11 @@ export function punchRoutes(app, { auth, need, wrap, bad, forbid, notFound, Http
   // the employee chooses their PIN, with their password
   app.put('/api/me/pin', auth, need('employe'), wrap(async (req, res) => {
     const u = req.user, pin = str(req.body?.pin, 8);
-    if (!(await bcrypt.compare(String(req.body?.password || ''), u.password_hash))) throw new HttpError(400, 'bad_credentials');
+    // changing a PIN asks for the password again; an Auth0 account (no password here) must have signed in within 15 minutes.
+    // The first PIN of an account needs neither: the person just signed in (a new hire's first steps).
+    const a0only = String(u.password_hash).startsWith('!a0:');
+    if (u.pin_hash && a0only && Date.now() - (req.session?.at || 0) > 15 * 60e3) throw new HttpError(400, 'pin_reauth');
+    if (u.pin_hash && !a0only && !(await bcrypt.compare(String(req.body?.password || ''), u.password_hash))) throw new HttpError(400, 'bad_credentials');
     if (!/^\d{4,6}$/.test(pin)) throw bad('pin_format');
     if (/^(\d)\1+$/.test(pin) || '0123456789'.includes(pin) || '9876543210'.includes(pin)) throw bad('pin_weak');
     await query('update users set pin_hash = $1, pin_fails = 0, pin_lock = null where id = $2', [await bcrypt.hash(pin, 10), u.id]);

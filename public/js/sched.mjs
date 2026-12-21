@@ -163,10 +163,11 @@ export const ready = hr => onbCount(hr) === ONB.length;
    HIRE_CAPS: the capsules every new hire watches when they are meant for their service or job (capFor). */
 export const HIRE_CAPS = ['c-confid', 'c-maltr', 'c-pci', 'c-pdsb', 'c-simdut', 'c-mapaq', 'c-cadenas'];
 export function hireCaps(hr, caps) { return HIRE_CAPS.map(id => caps.find(c => c.id === id)).filter(c => c && capFor(c, hr)); }
-export function firstSteps(hr, caps, watched) {
+// pin: { need: the residence punches at a kiosk, has: the employee chose their PIN } (the user's rule: right after the void cheque)
+export function firstSteps(hr, caps, watched, pin = {}) {
   const list = hireCaps(hr, caps), seen = list.filter(c => watched?.[c.id]).length;
-  const fileDone = ready(hr), capsDone = seen === list.length;
-  return { on: !!hr?.newHire && !(fileDone && capsDone), fileDone, capsDone, caps: list, seen, file: onbCount(hr), fileOf: ONB.length };
+  const fileDone = ready(hr), capsDone = seen === list.length, pinDone = !pin.need || !!pin.has;
+  return { on: !!hr?.newHire && !(fileDone && pinDone && capsDone), fileDone, pinNeed: !!pin.need, pinDone, capsDone, caps: list, seen, file: onbCount(hr), fileOf: ONB.length };
 }
 export const CONFID_TEXT = [
   'Je m’engage à garder confidentiels tous les renseignements personnels, médicaux et familiaux des résidents, ainsi que ceux de mes collègues, dont je prends connaissance dans le cadre de mon travail.',

@@ -124,7 +124,8 @@ async function auth(req, res, next) {
   try {
     const t = req.cookies[COOKIE];
     if (!t) throw 0;
-    const { uid } = jwt.verify(t, JWT_SECRET);
+    const { uid, iat, via } = jwt.verify(t, JWT_SECRET);
+    req.session = { at: (iat || 0) * 1000, via: via || 'pw' };
     const r = await query('select * from users where id = $1', [uid]);
     if (!r.rows[0]) throw 1;
     // an account suspended by the security analyst is cut off at once, even with a valid session
@@ -361,7 +362,7 @@ app.get('/api/data', auth, wrap(async (req, res) => {
   const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
     notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
-    hiring, me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role), ...(u.role === 'employe' ? { hasPin: !!u.pin_hash } : {}) }, hr, announcements, sched, training, renfort, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
+    hiring, me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role), ...(u.role === 'employe' ? { hasPin: !!u.pin_hash, pinPw: !!u.pin_hash && !String(u.password_hash).startsWith('!a0:') } : {}) }, hr, announcements, sched, training, renfort, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));

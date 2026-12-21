@@ -2331,3 +2331,16 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .fsx > div { flex: 1 }
 .fscaps { display: grid; gap: 8px; margin-top: 12px }
 .fscaps .capc.seen { opacity: .75 }
+.fspin { display: grid; gap: 10px; margin-top: 12px }
+.fspin-r { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.fspin label { display: grid; gap: 4px; font-size: .8125rem; font-weight: 600 }
+.fspin input { font: inherit; font-size: 1.25rem; letter-spacing: .3em; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink) }
+.fserr { color: var(--danger); font-weight: 600; margin: 0 }
+.fshow .fsno { display: flex; justify-content: space-between; align-items: center; background: var(--accTint); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px }
+.fshow .fsno b { font-size: 1.375rem; letter-spacing: .06em; font-variant-numeric: tabular-nums }
+.fshl { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 12px }
+.fshl li { display: flex; gap: 12px; align-items: flex-start }
+.fshn { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: var(--accInk); font-weight: 700; font-size: .875rem }
+.fspin .fsno { display: flex; justify-content: space-between; align-items: center; background: var(--accTint); border-radius: 12px; padding: 10px 14px }
+.fspin .fsno b { font-size: 1.25rem; letter-spacing: .06em; font-variant-numeric: tabular-nums }
+.fspin .fspinin { font-size: 1.75rem; letter-spacing: .5em; text-align: center; max-width: 220px }
