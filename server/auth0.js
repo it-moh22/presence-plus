@@ -59,6 +59,12 @@ export async function a0CreateUser({ username, password, name, givenName, family
   return d.user_id;
 }
 export const a0GetUser = sub => mgmtCall('GET', '/users/' + encodeURIComponent(sub));
+// the Auth0 accounts of the app's database with this exact username (search index, needs read:users)
+export async function a0FindByUsername(username) {
+  const q = new URLSearchParams({ q: `username:"${String(username).replace(/["\\]/g, '')}"`, search_engine: 'v3', fields: 'user_id,username,identities,blocked', include_fields: 'true' });
+  const list = await mgmtCall('GET', '/users?' + q);
+  return (Array.isArray(list) ? list : []).filter(x => String(x.username || '').toLowerCase() === String(username).toLowerCase() && (x.identities || []).some(i => i.connection === A0.connection));
+}
 export const a0DeleteUser = sub => mgmtCall('DELETE', '/users/' + encodeURIComponent(sub));
 export const a0UpdateUser = (sub, body) => mgmtCall('PATCH', '/users/' + encodeURIComponent(sub), body);
 // why Auth0 refused an account, in the app's own error codes

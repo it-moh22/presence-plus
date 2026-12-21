@@ -8,7 +8,7 @@ import QRCode from 'qrcode';
 import { query } from './db.js';
 import { logAct } from './activity.js';
 import { secLog } from './security.js';
-import { a0On, a0CreateUser, a0UpdateUser, a0DeleteUser, a0Reason } from './auth0.js';
+import { a0On, a0CreateUser, a0UpdateUser, a0DeleteUser, a0FindByUsername, a0Reason } from './auth0.js';
 import { SERVICES, POSTES, SECTEURS } from '../public/js/hrforms.mjs';
 
 export const HIRE_ROLES = ['agente_admin', 'directeur'];
@@ -25,7 +25,21 @@ export function baseUsername(first, last, month) {
   return name + mm;
 }
 async function taken(u) {
-  return (await query('select 1 from users where username = $1 union all select 1 from signups where username = $1 limit 1', [u])).rows.length > 0;
+  if ((await query('select 1 from users where username = $1 union all select 1 from signups where username = $1 limit 1', [u])).rows.length) return true;
+  return a0On() ? a0Taken(u) : false;
+}
+// Auth0 may still hold the username: an account deleted in the app while Auth0 could only block it (no delete:users).
+// Such an orphan (linked to no account or sign-up here) is erased when Auth0 allows it; otherwise the username is taken.
+async function a0Taken(u) {
+  let list;
+  try { list = await a0FindByUsername(u); } catch (e) { console.error('auth0 username lookup', e.status || '', e.message); return false; }
+  for (const x of list) {
+    const linked = (await query('select 1 from users where auth0_sub = $1 union all select 1 from signups where auth0_sub = $1 limit 1', [x.user_id])).rows.length;
+    if (linked) return true;
+    try { await a0DeleteUser(x.user_id); console.log('auth0 orphan deleted', u); }
+    catch (e) { console.error('auth0 orphan kept (add delete:users)', u, e.status || ''); return true; }
+  }
+  return false;
 }
 export async function freeUsername(first, last, month) {
   const base = baseUsername(first, last, month);
@@ -107,12 +121,20 @@ export function hiringRoutes(app, { auth, need, wrap, bad, notFound, HttpError, 
     const dup = (await query(`select username from signups where residence_id = $1 and status = 'attente' and lower(first_name) = lower($2) and lower(last_name) = lower($3) and birth_month = $4 and phone = $5`,
       [r.id, n.first, n.last, n.month, phone])).rows[0];
     if (dup) return res.json({ ok: true, username: dup.username });
-    const username = await freeUsername(n.first, n.last, n.month), sid = id(), name = `${n.first} ${n.last}`;
+    let username = await freeUsername(n.first, n.last, n.month);
+    const sid = id(), name = `${n.first} ${n.last}`;
     let sub = null, hash = null;
     if (a0On()) {
       // the password goes straight to Auth0: the app never keeps it
-      try { sub = await a0CreateUser({ username, password, name, givenName: n.first, familyName: n.last, meta: { pp_signup: sid, pp_residence: r.id } }); }
-      catch (e) { console.error('auth0 create user refused:', a0Reason(e), e.status || '', e.step || '', JSON.stringify(e.a0 || { message: e.message })); throw bad(a0Reason(e)); }
+      // Auth0's search can lag behind: if it still says the username exists, take the next one (up to 5 tries)
+      for (let tries = 0; ; tries++) {
+        try { sub = await a0CreateUser({ username, password, name, givenName: n.first, familyName: n.last, meta: { pp_signup: sid, pp_residence: r.id } }); break; }
+        catch (e) {
+          const why = a0Reason(e);
+          if (why === 'username_taken' && tries < 5) { const m = username.match(/^(.*?)(?:-(\d+))?$/); username = `${m[1]}-${Number(m[2] || 1) + 1}`; while (await taken(username)) { const k = username.match(/^(.*)-(\d+)$/); username = `${k[1]}-${Number(k[2]) + 1}`; } continue; }
+          console.error('auth0 create user refused:', why, e.status || '', e.step || '', JSON.stringify(e.a0 || { message: e.message })); throw bad(why);
+        }
+      }
     } else hash = await bcrypt.hash(password, 10);
     await query(`insert into signups (id,residence_id,first_name,last_name,birth_month,username,phone,email,password_hash,auth0_sub) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [sid, r.id, n.first, n.last, n.month, username, phone, email, hash, sub]);
