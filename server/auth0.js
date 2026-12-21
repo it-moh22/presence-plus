@@ -8,6 +8,7 @@
 // - /auth/logout      -> ends the app session and the Auth0 session (a shared tablet must not stay signed in)
 // - management API    -> creates the account of a new hire (their password goes straight to Auth0, the app never keeps it),
 //                        and blocks it when the agente administrative refuses the sign-up.
+// AUTH0_CONNECTION: the Auth0 database the app creates accounts in and signs people in with (default Username-Password-Authentication).
 // AUTH0_ONLY=true turns the app's own password sign-in off (except for the platform admin, as a way back in).
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
@@ -99,7 +100,7 @@ export function auth0Routes(app, { secret, prod, findUser, startSession, wrap })
     if (!a0On()) return res.redirect('/');
     const state = crypto.randomBytes(16).toString('hex'), nonce = crypto.randomBytes(16).toString('hex');
     res.cookie(STATE, jwt.sign({ state, nonce }, secret, { expiresIn: '10m' }), { httpOnly: true, sameSite: 'lax', secure: prod, maxAge: 10 * 60e3, path: '/auth' });
-    const q = new URLSearchParams({ response_type: 'code', client_id: A0.clientId, redirect_uri: appUrl(req) + '/auth/callback', scope: 'openid profile', state, nonce,
+    const q = new URLSearchParams({ response_type: 'code', client_id: A0.clientId, redirect_uri: appUrl(req) + '/auth/callback', scope: 'openid profile', state, nonce, connection: A0.connection,
       ...(req.query.lang === 'en' ? { ui_locales: 'en' } : { ui_locales: 'fr-CA fr' }) });
     res.redirect(`https://${A0.domain}/authorize?${q}`);
   });
