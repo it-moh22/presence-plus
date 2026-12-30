@@ -2446,4 +2446,9 @@ h1 + .acct { margin-top: 20px }
   [data-role=agence_employe] .tabs button[aria-current=page] svg { color: #ff9cc8 }
   [data-role=agence_employe] .tabs button[aria-current=page]::after { background: #ff9cc8 }
 }
-@media (min-width: 1100px) { .cards > .sc.shcard .m b { max-width: 62% } }
+/* on a computer the hours always show whole; a long residence name gives way first */
+@media (min-width: 1100px) {
+  .cards > .sc.shcard .m b { flex: 0 1 auto; max-width: none }
+  .cards > .sc.shcard .m > span { flex: none }
+  .cards > .sc.shcard .h { grid-template-columns: 4.5em 11em }
+}
