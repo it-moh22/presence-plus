@@ -300,10 +300,12 @@ const now=()=>new Date().toISOString();
 function visible(){const u=me();if(!u)return[];const s=S.data.sheets;
  if(u.role==='agence_employe')return s.filter(x=>x.employeeId===u.id);
  if(u.role==='agence_proprio')return s.filter(x=>x.agencyId===u.agencyId);return s}
-function navFor(u){if(spaceOf(u)==='int')return hrNav(u);if(u.role==='agente_admin')return[['list',t('all'),0,t('sh_list')],['planning',t('planning'),0,t('sh_planning')]];const n0=navFor0(u);if(u.showsCode&&u.role!=='directeur')n0.unshift(['code',t('codeTab'),0,t('sh_code')]);return n0}
+// every section a role can open; the app family (APPS, below) groups them into one app each
+function navAll(u){if(INT_ONLY.includes(u.role))return hrNav(u);return RES_STAFF.includes(u.role)?[...hrNav(u),...agNav(u)]:agNav(u)}
+function agNav(u){if(u.role==='agente_admin')return[['list',t('all'),0,t('sh_list')],['planning',t('planning'),0,t('sh_planning')]];const n0=navFor0(u);if(u.showsCode&&u.role!=='directeur')n0.unshift(['code',t('codeTab'),0,t('sh_code')]);return n0}
 function navFor0(u){const q=s=>S.data.sheets.filter(x=>x.status===s).length;const qi=s=>S.data.invoices.filter(x=>x.status===s).length;
  // 5th item: 'w' = computer only (moved under "Plus" on phones), 'n' = phone only
- if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['invoices',t('invoices'),qi('envoyee'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms'),'w'],['users',t('users'),0,t('sh_users'),'w'],['agencies',t('agencies'),0,t('sh_agencies'),'w'],['activity',t('activity'),0,t('sh_activity'),'w'],['more',t('more'),0,t('more'),'n']];
+ if(u.role==='directeur')return[['dash',t('dash'),0,t('sh_dash')],['queue',t('verify'),q('a_verifier'),t('sh_queue_d')],['invoices',t('invoices'),qi('envoyee'),t('sh_inv')],['list',t('all'),0,t('sh_list')],['forms',t('forms'),0,t('sh_forms'),'w'],['agencies',t('agencies'),0,t('sh_agencies'),'w'],['activity',t('activity'),0,t('sh_activity')],['more',t('more'),0,t('more'),'n']];
  if(u.role==='coordonnateur')return[['queue',t('confirm'),q('a_confirmer'),t('sh_queue_c')],['list',t('all'),0,t('sh_list')],['planning',t('planning'),0,t('sh_planning')]];
  if(u.role==='agent_horaire')return[['planning',t('planning'),0,t('sh_planning')],['list',t('all'),0,t('sh_list')]];
  if(u.role==='admin')return[['residences',t('residences'),0,t('residences')],['platformAg',t('agencies'),0,t('agencies')]];
@@ -320,6 +322,9 @@ function range(p){const n=new Date(),y=n.getFullYear(),m=n.getMonth();
  const ds=S.data.sheets.map(x=>x.date).filter(Boolean).sort();return[ds[0]||today(),ds[ds.length-1]||today()]}
 
 /* ---------- render ---------- */
+// the section the current page belongs to (a sheet belongs to the list it was opened from)
+function tabCur(u){return ['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view==='agency'?'agencies':['inv','invnew'].includes(S.view)?'invoices':S.view==='dossier'?'dossiers':S.view==='onboard'?(u.role==='employe'?(S.sched?.locked?'account':'horaire'):'dossiers'):S.view==='hrform'?(u.role==='employe'&&!HF.isDispo(S.hrf?.type||S.arg)?'hrnew':u.role==='employe'?'mydispo':'hrdocs'):S.view==='hrdoc'?(S.hrBack?.[0]==='dossier'?'dossiers':S.hrBack?.[0]||'hrdocs'):S.view}
+
 let ro=null;
 function render(){
  if(ro){ro.disconnect();ro=null}
@@ -327,23 +332,25 @@ function render(){
  if(!S.ready){app.innerHTML=`<main><p class="mute">${esc(t('loading'))}</p></main>`;return}
  if(!S.meU)return S.needsSetup?vSetup():vLogin();
  const u=me();
- const nav=navFor(u);if(!S.view||(!nav.some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew','agency','hrdoc','hrform','dossier','onboard','hiring'].includes(S.view)))S.view=nav[0][0];
- const tabsCur=['sheet','edit'].includes(S.view)?(u.role==='agence_employe'?'list':u.role==='coordonnateur'?'queue':S.prev||'list'):S.view==='tpl'?'forms':S.view==='agency'?'agencies':['inv','invnew'].includes(S.view)?'invoices':S.view==='dossier'?'dossiers':S.view==='onboard'?(u.role==='employe'?(S.sched?.locked?'account':'horaire'):'dossiers'):S.view==='hrform'?(u.role==='employe'&&!HF.isDispo(S.hrf?.type||S.arg)?'hrnew':u.role==='employe'?'mydispo':'hrdocs'):S.view==='hrdoc'?(S.hrBack?.[0]==='dossier'?'dossiers':S.hrBack?.[0]||'hrdocs'):S.view;
+ const multi=appsFor(u).length>1;
+ if(!S.view||(S.view==='home'?!multi:!navAll(u).some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew','agency','hrdoc','hrform','dossier','onboard','hiring'].includes(S.view)))S.view=multi&&!(u.role==='employe'&&PHONE.matches)?'home':navAll(u)[0][0];
+ const nav=navFor(u),cur=tabId(u),app0=curApp(u);if(S.view!=='account')S.app=app0;
+ document.title=(app0&&multi?t('app')+' '+t('ap_'+app0):t('app'));document.body.dataset.home=S.view==='home';
 document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew','agency','hrdoc','hrform','dossier','onboard'].includes(S.view)&&!(u.role==='employe'&&S.view==='account')&&!(u.role==='agence_employe'&&S.view==='new');
  app.innerHTML=`${S.offline?`<div class="banner">${esc(t('offline'))}</div>`:''}
- <header class="top"><div class="row1"><div class="brand">${logo}<span>${esc(t('app'))}</span>${brandName()?`<span class="res"><span class="sep">· </span>${esc(brandName())}</span>`:''}</div>
+ <header class="top"><div class="row1"><div class="brand">${app0&&multi?appArt(app0,u.role==='employe'?'only-wide':''):''}${app0&&multi&&u.role!=='employe'?'':app0&&multi?`<span class="only-narrow lgw">${logo}</span>`:logo}<span class="bn1">${app0&&multi&&u.role!=='employe'?`<span class="only-wide">${esc(t('app'))}</span>`:esc(t('app'))}${app0&&multi?` <span class="apn${u.role==='employe'?' only-wide':''}">${esc(t('ap_'+app0))}</span>`:''}</span>${brandName()?`<span class="res"><span class="sep">· </span>${esc(brandName())}</span>`:''}</div>
  <button class="who only-wide" data-act="go" data-v="account" title="${esc(t('account'))}"><span class="av" aria-hidden="true">${esc(initials(u.name))}</span><span class="wt"><b>${esc(u.name)}</b><span>${esc(u.role==='siege'&&u.profession?u.profession:t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</span></span></button>
  <button class="btn s only-wide" data-act="lang" title="${L==='fr'?'English':'Français'}"><span class="lng-l">${L==='fr'?'English':'Français'}</span><span class="lng-s" aria-hidden="true">${L==='fr'?'EN':'FR'}</span></button>
  <button class="btn s sbout" data-act="logout" title="${esc(t('sbOut'))}" aria-label="${esc(t('sbOut'))}">${ic('logout')}<span>${esc(t('sbOut'))}</span></button>
- ${spaceSw(u)}${bellBtn()}<button class="iconbtn" data-act="go" data-v="account" aria-label="${esc(t('account'))}" title="${esc(t('account'))}">${ic('account')}</button></div>
+ ${multi?appsBtn(u):''}${bellBtn()}<button class="iconbtn" data-act="go" data-v="account" aria-label="${esc(t('account'))}" title="${esc(t('account'))}">${ic('account')}</button></div>
  <button class="sbtog" data-act="sbtog" aria-expanded="${!S.sbMin}" aria-label="${esc(t(S.sbMin?'sbShow':'sbHide'))}" title="${esc(t(S.sbMin?'sbShow':'sbHide'))}">${ic('sbl')}</button>
- <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${n[0]}" title="${esc(n[1])}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${tabsCur===n[0]||(n[0]==='more'&&['forms','users','agencies','tpl','activity','agency','planning'].includes(S.view))?' aria-current="page"':''}>${ic(n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
- <main id="main"></main>${S.np?npHtml(u):''}`;
- if(S.np)npPlace();
+ <nav class="tabs" aria-label="Navigation">${nav.map(n=>`<button data-act="go" data-v="${navId(n)}" title="${esc(n[1])}"${n[4]?` class="${n[4]==='w'?'wide-tab':'narrow-tab'}"`:''}${cur===navId(n)||cur===n[0]||(n[0]==='more'&&['forms','agencies','tpl','agency'].includes(S.view))?' aria-current="page"':''}>${n[0].startsWith('app:')?appArt(n[0].slice(4)):ic(n[5]?'f_'+n[5]:n[0])}<span class="lbl"><span class="only-wide">${esc(n[1])}</span><span class="only-narrow">${esc(n[3])}</span></span>${n[2]?`<span class="n">${n[2]}</span>`:''}</button>`).join('')}</nav></header>
+ <main id="main"></main>${S.np?npHtml(u):''}${S.ap&&multi?apHtml(u):''}`;
+ if(S.np)npPlace();if(S.ap)apPlace();
  requestAnimationFrame(rvFit);
  setTopH();
  const m=$('#main');m.className='';S.editing=false;
- if(u.role==='employe'&&!['account','onboard'].includes(S.view)&&(firstGate(m,u)||mustGate(m,u))){}else ({hiring:vHiring,horaire:vHoraire,formation:vFormation,onboard:vOnboard,account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore,hrdocs:vHrDocs,hrnew:vHrNew,hrform:vHrForm,hrdoc:vHrDoc,dossiers:vDossiers,dossier:vDossier,hrdispos:vHrDispos,mydispo:vMyDispo,annonces:vAnn,orga:vOrga,punch:vPunch})[S.view](m,u);
+ if(u.role==='employe'&&!['account','onboard'].includes(S.view)&&(firstGate(m,u)||mustGate(m,u))){}else ({home:vHome,hiring:vHiring,horaire:vHoraire,formation:vFormation,onboard:vOnboard,account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore,hrdocs:vHrDocs,hrnew:vHrNew,hrform:vHrForm,hrdoc:vHrDoc,dossiers:vDossiers,dossier:vDossier,hrdispos:vHrDispos,mydispo:vMyDispo,annonces:vAnn,orga:vOrga,punch:vPunch})[S.view](m,u);
  pageIn(m);
 }
 // smooth entrance: only when the page itself changes (not on the 20 s refresh), never with reduced motion
@@ -360,8 +367,8 @@ function sbToggle(){S.sbMin=!S.sbMin;LS.set('pp-sbmin',S.sbMin?'1':'0');const r=
  const b=$('.sbtog');if(b){const l=t(S.sbMin?'sbShow':'sbHide');b.setAttribute('aria-expanded',String(!S.sbMin));b.setAttribute('aria-label',l);b.title=l}
  setTimeout(()=>{r.classList.remove('sbanim');dispatchEvent(new Event('resize'))},340)}
 function setTopH(){const h=$('.top');if(h)document.documentElement.style.setProperty('--toph',(SIDE.matches?0:h.offsetHeight)+'px')}
-SIDE.addEventListener('change',()=>{setTopH();if(S.np)npPlace()});
-function go(v,arg){S.annOpen=false;S.capOpen=false;S.tsOpen=false;S.tsf=null;if(v!=='formation'){S.tsSel=null}S.tfiche=null;if(v!=='myavail'){S.av=null;S.avHours=null}if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;if(v!=='sheet')S.shv=null;S.sel=null;S.place=null;S.fedit=null;S.agDlg=false;if(v!=='agprofile'){S.agLogo=undefined;S.agKeep=null}document.body.classList.remove('dlg');S.hd=null;S.cap=null;if(v!=='onboard'){S.onbStep=null;S.onbFile=null}S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
+SIDE.addEventListener('change',()=>{setTopH();if(S.np)npPlace();if(S.ap)apPlace()});
+function go(v,arg){if(v.startsWith('app:'))v=navId(appNav(me(),v.slice(4))[0]);if(v.startsWith('formation:')){S.ftab=v.slice(10);v='formation'}S.ap=false;S.annOpen=false;S.capOpen=false;S.tsOpen=false;S.tsf=null;if(v!=='formation'){S.tsSel=null}S.tfiche=null;if(v!=='myavail'){S.av=null;S.avHours=null}if(['dash','queue','list'].includes(S.view))S.prev=S.view;if(v!=='sheet')S.retInv=null;if(v!=='inv'){S.inv=null;S.invc={}}if(v!=='invnew')S.invNew=null;if(v!=='sheet')S.shv=null;S.sel=null;S.place=null;S.fedit=null;S.agDlg=false;if(v!=='agprofile'){S.agLogo=undefined;S.agKeep=null}document.body.classList.remove('dlg');S.hd=null;S.cap=null;if(v!=='onboard'){S.onbStep=null;S.onbFile=null}S.view=v;S.arg=arg??null;S.tpl=null;S.pane='edit';render();window.scrollTo(0,0)}
 
 /* ---------- notifications ---------- */
 function bellBtn(){const n=S.unread||0;return`<button class="iconbtn bell" data-act="notifs" aria-haspopup="dialog" aria-expanded="${!!S.np}" aria-label="${esc(t('notifs'))}${n?` (${n})`:''}" title="${esc(t('notifs'))}">${ic('bell')}${n?`<span class="bn">${n>99?'99+':n}</span>`:''}</button>`}
@@ -377,8 +384,8 @@ function npHtml(u){const L=S.notifs||[];const un=L.some(n=>!n.read);const seen=n
 function npPlace(){const b=$('.top .bell'),p=$('#np');if(!b||!p)return;const r=b.getBoundingClientRect();if(SIDE.matches){const sb=$('.top').getBoundingClientRect();p.style.top=Math.round(r.top)+'px';p.style.left=Math.round(sb.right+12)+'px';p.style.right='auto'}else{p.style.left='';p.style.top=Math.round(r.bottom+10)+'px';if(innerWidth>760)p.style.right=Math.max(12,Math.round(innerWidth-r.right-8))+'px'}const l=p.querySelector('.np-l');if(l&&S.npScroll)l.scrollTop=S.npScroll}
 async function nRead(ids){const all=ids==='all';for(const n of S.notifs||[])if(all||ids.includes(n.id))n.read=true;S.unread=all?0:(S.notifs||[]).filter(n=>!n.read).length;
  try{const r=await api('POST','/api/notifs/read',all?{all:true}:{ids});S.unread=r.unread}catch(e){console.error(e)}}
-function nGo(n,u){if(n.targetType==='training'){if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}if(u.role!=='employe'&&tsById(n.targetId)){S.ftab='cal';S.tsSel=n.targetId;const s=tsById(n.targetId);S.tcal={m:s.date.slice(0,7),res:'',type:''}}return go('formation')}if(n.targetType==='shift'||n.targetType==='capsule'){if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}return go(n.targetType==='shift'?'horaire':navFor(u).some(x=>x[0]==='formation')?'formation':'horaire')}if(n.action==='onb_done'&&byId('users',n.targetId)){S.space='int';LS.set('ft-space','int');return go('dossier',n.targetId)}if(n.targetType==='announcement'){if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}S.annSel=n.targetId;return go('annonces')}if(n.targetType==='hrdoc'){if(!byId('hrDocs',n.targetId))return toast(t('nGone'));if(RES_STAFF.includes(u.role)){S.space='int';LS.set('ft-space','int')}S.hrBack=null;S.hrShv=null;return go('hrdoc',n.targetId)}
- const nav=navFor(u),has=v=>nav.some(x=>x[0]===v);
+function nGo(n,u){if(n.targetType==='training'){if(u.role!=='employe'&&tsById(n.targetId)){S.ftab='cal';S.tsSel=n.targetId;const s=tsById(n.targetId);S.tcal={m:s.date.slice(0,7),res:'',type:''}}return go('formation')}if(n.targetType==='shift'||n.targetType==='capsule'){return go(n.targetType==='shift'?'horaire':navAll(u).some(x=>x[0]==='formation')?'formation':'horaire')}if(n.action==='onb_done'&&byId('users',n.targetId))return go('dossier',n.targetId);if(n.targetType==='announcement'){S.annSel=n.targetId;return go('annonces')}if(n.targetType==='hrdoc'){if(!byId('hrDocs',n.targetId))return toast(t('nGone'));S.hrBack=null;S.hrShv=null;return go('hrdoc',n.targetId)}
+ const nav=navAll(u),has=v=>nav.some(x=>x[0]===v);
  if(n.targetType==='sheet')return byId('sheets',n.targetId)?go('sheet',n.targetId):toast(t('nGone'));
  if(n.targetType==='invoice')return byId('invoices',n.targetId)?go('inv',n.targetId):toast(t('nGone'));
  if(n.targetType==='assignment')return go(has('planning')?'planning':has('myavail')?'myavail':nav[0][0]);
@@ -828,7 +835,7 @@ function printInv(){const v=S.inv&&S.inv.id===S.arg?S.inv:byId('invoices',S.arg)
  ${v.notes?`<p class="nt">${esc(v.notes)}</p>`:''}<p class="ft">${esc(t('app'))}</p></div>`;
  // wait for the logo before printing (at most 3 s)
  const im=el.querySelector('img.ilogo');if(im&&!im.complete)Promise.race([new Promise(ok=>{im.onload=im.onerror=ok}),new Promise(ok=>setTimeout(ok,3000))]).then(()=>window.print());else window.print()}
-function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['users',t('users')],['agencies',t('agencies')],['activity',t('activity')],['planning',t('planning')],...(u.showsCode?[['code',t('codeTab')]]:[]),['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
+function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['agencies',t('agencies')],...(u.showsCode?[['code',t('codeTab')]]:[]),['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
 
 /* ---------- residence PDF sheets ---------- */
 let PJ=null;const pdfDocs={};
@@ -1357,10 +1364,12 @@ function sigSteps(x,compact){const H=hist(x);const lastOf=a=>[...H].reverse().fi
 function armed(btn){if(btn.dataset.armed)return true;btn.dataset.armed='1';btn.textContent=t('sure');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t('del')}},3500);return false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=me();
  if(a==='lang'){L=L==='fr'?'en':'fr';LS.set('ft-lang',L);document.documentElement.lang=L;if(S.view==='tpl'||S.view==='new'||S.view==='edit'){S.formKeep=$('#fSheet')?readSheetForm():null}render();return}
- if(a==='logout'){S.editing=false;S.np=false;S.notifs=[];S.unread=null;S.filt={period:'30',agency:'',status:'',q:'',from:'',to:''};const lo=await api('POST','/api/logout').catch(()=>({}));if(lo?.redirect){location.href=lo.redirect;return}S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[],hrDocs:[]};S.hr=null;S.space=null;render();return}
+ if(a==='logout'){S.editing=false;S.np=false;S.notifs=[];S.unread=null;S.filt={period:'30',agency:'',status:'',q:'',from:'',to:''};const lo=await api('POST','/api/logout').catch(()=>({}));if(lo?.redirect){location.href=lo.redirect;return}S.meU=null;S.view=null;S.data={agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[],hrDocs:[]};S.hr=null;S.app=null;S.ap=false;render();return}
  if(a==='demo'){const f=$('#fLogin');f.elements.username.value=b.dataset.e;f.elements.password.value='demo1234';f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return}
  if(a==='rvzoom'){setZoom(b.dataset.v);return}
- if(a==='notifs'){S.np=!S.np;render();return}
+ if(a==='notifs'){S.np=!S.np;S.ap=false;render();return}
+ if(a==='apps'){S.ap=!S.ap;S.np=false;S.apAnim=S.ap;render();S.apAnim=false;$(S.ap?'#ap .apt':'.appsbtn')?.focus({preventScroll:true});return}
+ if(a==='apx'){S.ap=false;render();return}
  if(a==='npx'){S.np=false;render();return}
  if(a==='nall'){await nRead('all');render();return}
  if(a==='nopen'){const n=(S.notifs||[]).find(x=>x.id===b.dataset.id);S.np=false;if(!n){render();return}if(!n.read)nRead([n.id]);nGo(n,u);return}
@@ -1508,8 +1517,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 });
 
 /* ---------- internal HR forms of the residence (feuille verte, jaune, orange) and employees' files ---------- */
-// The residence's staff work here first ("Interne"), and switch to the agency sheets ("Agences") when they want.
-Object.assign(D.fr,{r_agente_admin:'Agente administrative',r_employe:'Employé(e) de la résidence',spaceInt:'Interne',spaceAg:'Agences',spaceL:'Espace de travail',
+// The residence's own staff: internal documents, employee files and availability.
+Object.assign(D.fr,{r_agente_admin:'Agente administrative',r_employe:'Employé(e) de la résidence',
  hrInternal:'Documents internes',sh_hrInternal:'Documents',hrMine:'Mes documents',sh_hrMine:'Documents',hrNewS:'Nouveau document',sh_hrNew:'Nouveau',hrSettings:'Compte et disponibilités',sh_hrSettings:'Compte',
  hrToSign:'À signer',sh_hrToSign:'À signer',dossiers:'Dossiers des employés',sh_dossiers:'Dossiers',hrEmps:'Employés',sh_hrEmps:'Employés',hrDispos:'Disponibilités',sh_hrDispos:'Dispos',
  hrT_verte:'feuille verte',hrT_jaune:'feuille jaune',hrT_dispo_rpa:'feuille de disponibilités (RI-RPA)',hrT_dispo_chsld:'feuille de disponibilités (CHSLD)',
@@ -1548,7 +1557,7 @@ Object.assign(D.fr,{r_agente_admin:'Agente administrative',r_employe:'Employé(e
  hrAct_hor_echange:'Signer la décision',hrLead_hor_echange:'Approuvez l’échange (même poste, pas de temps supplémentaire) et inscrivez-le à l’horaire, ou refusez-le en expliquant pourquoi. Votre signature va dans « Approuvé par ».',hrLead_dir_paie:'Confirmez la décision de l’agente aux horaires (vous pouvez la changer), puis autorisez et signez.',
  hrSwapTodo:'À faire',hrSwapsIn:'Échanges qu’on m’a demandés',hrSwapWith:'Échange avec {n}',hrSwapFor:'Remplace {n}',hrHours:'{n} h à corriger',
  e_hr_peer:'Choisissez un(e) collègue de la résidence.',e_hr_peer_poste:'Ce ou cette collègue n’a pas le même poste que vous.',e_hr_no_poste:'Votre poste n’est pas inscrit à votre dossier.'});
-Object.assign(D.en,{r_agente_admin:'Administrative agent',r_employe:'Residence employee',spaceInt:'Internal',spaceAg:'Agencies',spaceL:'Workspace',
+Object.assign(D.en,{r_agente_admin:'Administrative agent',r_employe:'Residence employee',
  hrInternal:'Internal documents',sh_hrInternal:'Documents',hrMine:'My documents',sh_hrMine:'Documents',hrNewS:'New document',sh_hrNew:'New',hrSettings:'Account & availability',sh_hrSettings:'Account',
  hrToSign:'To sign',sh_hrToSign:'To sign',dossiers:'Employee files',sh_dossiers:'Files',hrEmps:'Employees',sh_hrEmps:'Employees',hrDispos:'Availability',sh_hrDispos:'Avail.',
  hrT_verte:'green form',hrT_jaune:'yellow form',hrT_dispo_rpa:'availability form (RI-RPA)',hrT_dispo_chsld:'availability form (CHSLD)',
@@ -1593,8 +1602,6 @@ ACATS.splice(1,0,'hr');
 const RES_STAFF=['directeur','coordonnateur','agent_horaire','agente_admin','chef_unite','chef_maint'];
 // the head office and the section heads work only in the internal system (no agency sheets or invoices)
 const INT_ONLY=['employe','siege','chef_unite','chef_maint'];
-// residence staff land in the internal system; they can switch to the agency system (sheets, invoices, agencies) at any time
-const spaceOf=u=>INT_ONLY.includes(u.role)?'int':RES_STAFF.includes(u.role)?(S.space||LS.get('ft-space')||'int'):'ag';
 const hrDocs=()=>S.data.hrDocs||[];
 const hrQueue=u=>hrDocs().filter(d=>HF.canAct(d,u));
 const hrForm=type=>S.hr?.forms?.[type]||null;
@@ -1621,13 +1628,11 @@ function hrNav(u){const q=hrQueue(u).length;
  // a section head: the forms of their team, their team's files and training, the schedule
  if(HF.TEAMS[u.role])return[['hrdocs',t('hrTeamDocs'),q,t('sh_hrTeamDocs')],['dossiers',t('myTeam'),0,t('myTeam')],['formation',t('training'),0,t('sh_training')],['horaire',t('horaire'),0,t('sh_horaire')],['annonces',t('annS'),annUnread(),t('sh_ann')]];
  if(u.role==='agent_horaire')return[['horaire',t('repartNav'),schedShort(),t('sh_repart')],...pcNav(u),['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['hrdispos',t('hrDispos'),hrDocs().filter(d=>d.status==='a_recevoir').length,t('sh_hrDispos')],['annonces',t('annS'),annUnread(),t('sh_ann')]];
- if(u.role==='agente_admin')return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['formation',t('training'),0,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['horaire',t('repartNav'),0,t('sh_repart'),'w'],...pcNav(u,'w'),['hiring',t('hjNav'),S.hiringN||0,t('sh_hj')],['users',t('hrEmps'),0,t('sh_hrEmps')]];
- return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['horaire',t('repartNav'),schedShort(),t('sh_repart')],...pcNav(u,'w'),['annonces',t('annS'),anns().filter(a=>a.status==='a_approuver').length,t('sh_ann')],['formation',t('training'),0,t('sh_training')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['hrdispos',t('hrDispos'),0,t('sh_hrDispos'),'w'],['orga',t('orgaMine'),0,t('orgaMine'),'w'],['hiring',t('hjNav'),S.hiringN||0,t('sh_hj'),'w'],['users',t('users'),0,t('sh_users')]]}
+ if(u.role==='agente_admin')return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['formation',t('training'),0,t('sh_training')],['annonces',t('annS'),annUnread(),t('sh_ann')],['horaire',t('repartNav'),0,t('sh_repart')],...pcNav(u),['hiring',t('hjNav'),S.hiringN||0,t('sh_hj')],['users',t('hrEmps'),0,t('sh_hrEmps')]];
+ return[['hrdocs',t('hrInternal'),q,t('sh_hrInternal')],['horaire',t('repartNav'),schedShort(),t('sh_repart')],...pcNav(u),['annonces',t('annS'),anns().filter(a=>a.status==='a_approuver').length,t('sh_ann')],['formation',t('training'),0,t('sh_training')],['dossiers',t('dossiers'),0,t('sh_dossiers')],['hrdispos',t('hrDispos'),0,t('sh_hrDispos')],['orga',t('orgaMine'),0,t('orgaMine')],['hiring',t('hjNav'),S.hiringN||0,t('sh_hj')],['users',t('users'),0,t('sh_users')]]}
 // the tab badges: short slots in the next 7 days (scheduling), shifts changed in the last two days (employee)
 function schedShort(){if(!SC||!S.sched||S.sched.locked)return 0;if(S.sched.slots){const td=today();let n=0;for(const d of [td,SC.addDays(td,1)])for(const sl of S.sched.slots){const st=SC.slotState(sl,d,S.sched.shifts,S.sched.repart?.[d]).state;if(st==='open'||st==='absent')n++}return n}const td=today(),R=S.sched.rules;let n=0;for(const d of [...Array(7)].map((_,i)=>SC.addDays(td,i)))for(const q of SC.QUARTS)if(SC.coverage(d,q,S.sched.shifts,posteOf,R).short.length)n++;return n}
 function myChanged(u){if(!S.sched||S.sched.locked)return 0;return S.sched.shifts.filter(s=>s.userId===u.id&&s.date>=today()&&s.updatedAt&&new Date(s.updatedAt)-new Date(s.createdAt)>6e4&&Date.now()-new Date(s.updatedAt)<2*864e5).length}
-function spaceSw(u){if(!RES_STAFF.includes(u.role)||INT_ONLY.includes(u.role))return'';const s=spaceOf(u);
- return`<span class="seg spacesw" role="group" aria-label="${esc(t('spaceL'))}"><button data-act="hrspace" data-v="int" aria-pressed="${s==='int'}">${esc(t('spaceInt'))}</button><button data-act="hrspace" data-v="ag" aria-pressed="${s==='ag'}">${esc(t('spaceAg'))}</button></span>`}
 // one line of a document list
 function hrSubline(d){const v=d.values||{};const mine=me()?.id;
  if(d.type==='paie')return[v.nb_heures?t('hrHours').replace('{n}',v.nb_heures):'',(v.decision&&(me()?.role!=='employe'||HF.decided(d)))?v.decision:''].filter(Boolean).join(' · ');
@@ -1831,7 +1836,6 @@ const hrSecSel=(name,v,ro)=>`<label>${esc(t('secteur'))}<select name="${name}"${
 function hrUserFields(e,role){const p=e?.hr||{};return`<div data-hruf${role==='employe'?'':' hidden'} class="stackf" style="gap:12px;display:${role==='employe'?'grid':'none'}"><label>${esc(t('empNo'))}<input name="hr_empNo" maxlength="60" value="${esc(p.empNo||'')}"></label><label>${esc(t('service'))}<input name="hr_service" maxlength="60" list="hrSvcL2" value="${esc(p.service||'')}"></label><label>${esc(t('poste'))}<input name="hr_poste" maxlength="60" list="hrPosL2" value="${esc(p.poste||'')}"></label>${hrSecSel('hr_secteur',p.secteur)}
  <datalist id="hrSvcL2">${HF.SERVICES.map(s=>`<option value="${esc(s)}">`).join('')}</datalist><datalist id="hrPosL2">${HF.POSTES.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=me();if(!a.startsWith('hr'))return;
- if(a==='hrspace'){S.space=b.dataset.v;LS.set('ft-space',S.space);S.view=null;S.np=false;render();window.scrollTo(0,0);return}
  if(a==='hropen'){const from=S.view;S.hrBack=from==='dossier'?['dossier',S.arg]:['dossiers','hrdispos','mydispo','account','activity'].includes(from)?[from]:null;S.hrShv=null;go('hrdoc',b.dataset.id);return}
  if(a==='hrft'){S.hf.type=b.dataset.v;render();return}
  if(a==='hrsel'){const inp=document.getElementById('hv_'+b.dataset.f)||b.parentElement.nextElementSibling;const on=inp.value===b.dataset.v;inp.value=on?'':b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&!on));inp.dispatchEvent(new Event('input',{bubbles:true}));return}
@@ -2450,7 +2454,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fOnb')r
 function vFormation(m,u){if(u.role==='employe')return vMyTraining(m,u);
  // the section heads follow their team's training (capsules, calendar, summary); the full register is kept by the director, the administrative agent and the head office
  const reg=!HF.TEAMS[u.role];const tabs=['caps','cal','syn',...(reg?['reg']:[])];const tab=tabs.includes(S.ftab)?S.ftab:'caps';const hq=u.role==='siege';
- m.innerHTML=`<div class="head"><div><h1>${esc(t('training'))}</h1><p class="sub">${esc(t({reg:'regSub',cal:'calSub',syn:'synSub'}[tab]||(hq?'trainSubHq':'trainSubRes')))}</p></div><div class="seg ftabs">${tabs.map(k=>`<button data-act="ftab" data-v="${k}" aria-pressed="${tab===k}">${esc(t({caps:'capsT',cal:'calT',syn:'synT',reg:'regT'}[k]))}</button>`).join('')}</div>${hq&&tab==='caps'?`<button class="btn p" data-act="fsopen" data-k="capOpen">${ic('new')}${esc(t('capNew'))}</button>`:''}${tab==='cal'&&canPlan(u)?`<button class="btn p" data-act="tsnew">${ic('new')}${esc(t('tsNewT'))}</button>`:''}</div><div id="fBody"></div>`;
+ m.innerHTML=`<div class="head"><div><h1>${esc(t({caps:'capsT',cal:'calT',syn:'synT',reg:'regT'}[tab]))}</h1><p class="sub">${esc(t({reg:'regSub',cal:'calSub',syn:'synSub'}[tab]||(hq?'trainSubHq':'trainSubRes')))}</p></div>${hq&&tab==='caps'?`<button class="btn p" data-act="fsopen" data-k="capOpen">${ic('new')}${esc(t('capNew'))}</button>`:''}${tab==='cal'&&canPlan(u)?`<button class="btn p" data-act="tsnew">${ic('new')}${esc(t('tsNewT'))}</button>`:''}</div><div id="fBody"></div>`;
  ({caps:capsAdmin,cal:calView,syn:synView,reg:regView})[tab]($('#fBody'),u)}
 // the head office's residences (the ones a capsule or a push goes to)
 const hqRes=()=>[...S.data.residences].sort((a,b)=>a.name.localeCompare(b.name));
@@ -2778,7 +2782,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fBank')
    on a shift swap: what the schedule checks say about the two moves */
 function vHLocked(m,u){m.innerHTML=`<div class="hlock"><div class="hlock-ic">${ic('lock')}</div><h1>${esc(t('hLockT'))}</h1><p class="sub">${esc(t('hLockSub'))}</p>
  <ul class="hlock-l">${['hLock1','hLock2','hLock3','hLock4','hLock5'].map(k=>`<li>${ic('check')} ${esc(t(k))}</li>`).join('')}</ul>
- <p class="small mute">${esc(t(u.role==='employe'?'hLockEmp':'hLockH'))}</p>${navFor(u).some(x=>x[0]==='formation')?`<button class="btn" data-act="go" data-v="formation">${esc(t('hLockTrain'))}</button>`:''}</div>`}
+ <p class="small mute">${esc(t(u.role==='employe'?'hLockEmp':'hLockH'))}</p>${navAll(u).some(x=>x[0]==='formation')?`<button class="btn" data-act="go" data-v="formation">${esc(t('hLockTrain'))}</button>`:''}</div>`}
 function hrSchedInfo(d,u){const v=d.values||{};
  if(d.type==='jaune'&&v.du){const others=hrDocs().filter(x=>x.type==='jaune'&&x.id!==d.id&&(x.values?.du||'')<=(v.au||v.du)&&(x.values?.au||x.values?.du||'')>=v.du&&!['retourne'].includes(x.status)&&x.values?.decision!=='Refusée');
   const all=[d,...others].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));const rank=all.indexOf(d)+1;const emp=byId('users',d.employeeId);
@@ -3013,7 +3017,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fOrg'&&
  // refresh every 20 s so everyone sees new sheets; skipped while someone is typing or signing
  setInterval(()=>{if(S.meU&&!S.busy&&document.visibilityState==='visible'&&!S.editing)load()},20000);
  document.addEventListener('visibilitychange',()=>{if(S.meU&&document.visibilityState==='visible')load()})})();
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.np){S.np=false;render();$('.top .bell')?.focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ap){S.ap=false;render();$('.appsbtn')?.focus();return}if(e.key==='Escape'&&S.np){S.np=false;render();$('.top .bell')?.focus()}});
 
 /* ---------- renfort: working at a sister residence of the group (user's ask, 2026-12-18) ----------
    The employee offers, in their account, to help at another residence of the group (which quarts, which days).
@@ -3326,4 +3330,81 @@ Object.assign(D.en,{hjNav:'Hiring',sh_hj:'Hiring',hjT:'Hiring',hjSub:'New employ
  a0Btn:'Secure sign-in',a0Or:'or with the demo password',a0Sub:'Username, password and a security code on your phone.',
  a0_pending:'Your account is waiting for the administrative agent’s approval.',a0_refused:'Your sign-up was refused. Ask the administrative agent.',a0_unknown:'This account does not exist in Présence+. Ask the administrative agent.',a0_disabled:'This account is suspended.',a0_error:'Sign-in did not work. Try again.',a0_expired:'Sign-in took too long. Try again.',a0_denied:'Sign-in cancelled.'});
 Object.assign(IC,{hiring:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2M7 7h0M17 7h0M7 17h0'});
+
+/* ---------- the app family ----------
+   Présence+ is one product made of linked apps, each with a single job. They share the login, the people and the
+   data; a person only sees the apps their role uses, and someone with one app (agencies, the platform admin) goes
+   straight into it. Every section (navAll) belongs to exactly one app (appOf). */
+const APPS=['horaire','documents','formation','annonces','agences','gestion'];
+const PHONE=matchMedia('(max-width:760px)');
+PHONE.addEventListener('change',()=>{if(S.meU&&!S.editing)render()});
+function appOf(v,u){
+ if(['horaire','punch','hrdispos'].includes(v))return'horaire';
+ if(v==='mydispo')return S.sched?.locked?'documents':'horaire'; // no Horaire app for employees when the module is off
+ if(['hrdocs','hrnew','dossiers'].includes(v))return'documents';
+ if(v==='formation'||v==='annonces')return v;
+ if(['orga','hiring','residences','platformAg'].includes(v))return'gestion';
+ if(v==='activity'||v==='users')return u.role==='agence_proprio'?'agences':'gestion';
+ return v==='account'?null:'agences'}
+const appsFor=u=>{const has=new Set(navAll(u).map(n=>appOf(n[0],u)));return APPS.filter(k=>has.has(k))};
+const navId=n=>n[5]?n[0]+':'+n[5]:n[0];
+// the sections of one app, main one first
+function appNav(u,k){const L=navAll(u).filter(n=>appOf(n[0],u)===k);
+ if(k==='formation'&&u.role!=='employe')return[['caps','capsT'],['cal','calT'],['syn','synT'],...(HF.TEAMS[u.role]?[]:[['reg','regT']])].map(([f,l])=>['formation',t(l),0,t(l),undefined,f]);
+ if(k==='documents')L.sort((a,b)=>(b[0]==='hrdocs')-(a[0]==='hrdocs'));return L}
+// the section to mark in the menu
+function tabId(u){const v=tabCur(u);if(v!=='formation'||u.role==='employe')return v;const T=appNav(u,'formation').map(n=>n[5]);return'formation:'+(T.includes(S.ftab)?S.ftab:'caps')}
+function curApp(u){const v=S.view==='account'?'account':tabCur(u);const k=v==='account'?S.app:v==='home'?null:appOf(v,u);return appsFor(u).includes(k)?k:null}
+const appCount=(u,k)=>navAll(u).filter(n=>appOf(n[0],u)===k).reduce((a,n)=>a+(n[2]||0),0);
+/* the menu: the current app's sections (the apps themselves on the home page). Employees keep their phone bar,
+   where each tab already is one app. 'w' = computer only, 'n' = phone only. */
+function navFor(u){const ap=appsFor(u);if(ap.length<2)return navAll(u);
+ const k=curApp(u),home=['home',t('home'),0,t('home')];const L=k?appNav(u,k):ap.map(x=>['app:'+x,t('ap_'+x),appCount(u,x),t('ap_'+x),'w']);
+ if(u.role==='employe'){const fl=(n,f)=>[n[0],n[1],n[2],n[3],f,n[5]];return[home,...L].filter(n=>n[4]!=='n').map(n=>fl(n,'w')).concat(hrNav(u).filter(n=>n[4]!=='w').map(n=>fl(n,'n')))}
+ if(L.filter(n=>n[4]!=='w').length>4)home[4]='w';return[home,...L]}
+
+/* icons: one flat colour and one object per app, so each is recognised at a glance */
+const APP_GLYPH={
+ horaire:'<rect x="12" y="15" width="36" height="35" rx="7" fill="#fff"/><path d="M12 22a7 7 0 0 1 7-7h22a7 7 0 0 1 7 7v4H12z" fill="#a9caff"/><path d="M21 11v8M39 11v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M19 33h6M19 41h6M30 33h4" stroke="#a9caff" stroke-width="4" stroke-linecap="round"/><circle cx="43" cy="43" r="12" fill="#ffd23f" stroke="#1a62d6" stroke-width="3"/><path d="M43 36.5V43l4.5 3" stroke="#0e2a4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+ documents:'<path d="M15 16a6 6 0 0 1 6-6h15l12 12v27a6 6 0 0 1-6 6H21a6 6 0 0 1-6-6z" fill="#fff"/><path d="M36 10l12 12h-8a4 4 0 0 1-4-4z" fill="#ffc39a"/><path d="M22 28h16M22 35h11" stroke="#ffc39a" stroke-width="4" stroke-linecap="round"/><path d="M22 47c3-6 6-6 6-2s3 3 5 0 4-1 7-1" stroke="#0e2a4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+ formation:'<path d="M18 31v12c0 4 6.500 7 14 7s14-3 14-7V31z" fill="#cfc0ff"/><path d="M32 13 7 25.500 32 38l25-12.500z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M32 25.500l19 5V43" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="51" cy="45" r="4" fill="#ffd23f"/>',
+ annonces:'<path d="M19 38h9l3 13a3 3 0 0 1-3 4h-3a4 4 0 0 1-4-3z" fill="#ffb3dc"/><path d="M12 26a4 4 0 0 1 4-4h12v18H16a4 4 0 0 1-4-4z" fill="#ffb3dc"/><path d="M26 22 42 12.500a2 2 0 0 1 3 1.700v33.600a2 2 0 0 1-3 1.700L26 40z" fill="#fff"/><path d="M50.500 25a8 8 0 0 1 0 12" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" fill="none"/>',
+ agences:'<path d="M11 52V21a4 4 0 0 1 2.300-3.600l13-6a4 4 0 0 1 3.400 0l13 6A4 4 0 0 1 45 21v31z" fill="#fff"/><path d="M19 24h5M32 24h5M19 32h5M32 32h5M19 40h5" stroke="#8fd8cf" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="37" r="7" fill="#ffd23f" stroke="#0b7a70" stroke-width="3"/><path d="M31 56c0-7 5.500-11 13-11s13 4 13 11z" fill="#ffd23f" stroke="#0b7a70" stroke-width="3" stroke-linejoin="round"/>',
+ gestion:'<rect x="9" y="17" width="46" height="34" rx="7" fill="#fff"/><path d="M26 12h12a3 3 0 0 1 3 3v5H23v-5a3 3 0 0 1 3-3z" fill="#ffd23f"/><circle cx="23" cy="31" r="5" fill="#3e4c60"/><path d="M14.500 44c0-5 3.500-7.500 8.500-7.500s8.500 2.500 8.500 7.500z" fill="#3e4c60"/><path d="M38 31h10M38 39h7" stroke="#b9c4d4" stroke-width="4" stroke-linecap="round"/>'};
+const appArt=(k,c)=>`<span class="apic ap-${k}${c?' '+c:''}" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none">${APP_GLYPH[k]}</svg></span>`;
+Object.assign(IC,{home:'M3.500 11 12 4l8.500 7M6 9.500V20h4.500v-5.500h3V20H18V9.500',f_caps:IC.formation,f_cal:IC.planning,f_syn:'M4 5h16v14H4zM4 10h16M10 10v9',f_reg:IC.list});
+
+/* the app switcher (nine dots) */
+const appsBtn=u=>`<button class="iconbtn appsbtn${u.role==='employe'?' only-wide':''}" data-act="apps" aria-haspopup="dialog" aria-expanded="${!!S.ap}" aria-label="${esc(t('apSwitch'))}" title="${esc(t('apSwitch'))}"><svg viewBox="0 0 24 24" aria-hidden="true">${[5,12,19].map(y=>[5,12,19].map(x=>`<circle cx="${x}" cy="${y}" r="2.1"/>`).join('')).join('')}</svg></button>`;
+const apN=n=>n?`<span class="n">${n>99?'99+':n}</span>`:'';
+function apHtml(u){const k=curApp(u);return`<div class="np-back" data-act="apx"></div><section id="ap" class="ap${S.apAnim?' anim':''}" role="dialog" aria-label="${esc(t('apSwitch'))}">
+ <div class="apg">${appsFor(u).map(x=>{const n=appCount(u,x);return`<button class="apt" data-act="go" data-v="app:${x}"${x===k?' aria-current="true"':''}>${appArt(x)}<span>${esc(t('ap_'+x))}</span>${apN(n)}</button>`}).join('')}</div>
+ <button class="btn aph" data-act="go" data-v="home">${ic('home')}${esc(t('apHome'))}</button></section>`}
+function apPlace(){const b=$('.appsbtn'),p=$('#ap');if(!b||!p)return;const r=b.getBoundingClientRect();
+ if(SIDE.matches){const sb=$('.top').getBoundingClientRect();p.style.top=Math.round(Math.max(12,r.top-6))+'px';p.style.left=Math.round(sb.right+12)+'px';p.style.right='auto'}
+ else{p.style.left='';p.style.top=Math.round(r.bottom+10)+'px';p.style.right=Math.max(12,Math.round(innerWidth-r.right-8))+'px'}}
+
+/* the home page: the person's apps, then everything waiting for them across those apps */
+function homeTodo(u){const pl=(k,n)=>t(k+(n>1?'_n':'_1')).replace('{n}',n);
+ const key={horaire:u.role==='employe'?'td_myshift':S.sched?.slots?'td_short':'td_short7',hrdocs:u.role==='employe'?'td_mydoc':'td_doc',hrdispos:'td_dispo',annonces:u.role==='directeur'?'td_annok':'td_ann',formation:'td_cap',queue:u.role==='coordonnateur'?'td_conf':'td_verif',invoices:'td_inv',hiring:'td_hire'};
+ return navAll(u).filter(n=>n[2]&&key[n[0]]).map(n=>({v:n[0],k:appOf(n[0],u),label:n[1],text:pl(key[n[0]],n[2])})).sort((a,b)=>APPS.indexOf(a.k)-APPS.indexOf(b.k))}
+function vHome(m,u){const T=homeTodo(u);m.className='home';
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('homeHi').replace('{n}',u.name.split(' ')[0]))}</h1><p class="sub">${esc(t('homeSub'))}</p></div></div>
+ <div class="hm-grid">${appsFor(u).map(k=>{const L=appNav(u,k).filter(n=>n[0]!=='more').map(n=>n[1]);return`<button class="hm-tile" data-act="go" data-v="app:${k}">${appArt(k)}<span class="hm-ht"><span class="hm-hn"><b>${esc(t('ap_'+k))}</b>${apN(appCount(u,k))}</span><span class="hm-hd">${esc(t('apd_'+k))}</span>${L.length>1?`<span class="hm-hs">${esc(L.join(' · '))}</span>`:''}</span></button>`}).join('')}</div>
+ <h2 class="hm-hh">${esc(t('homeTodo'))}</h2>
+ ${T.length?`<div class="hm-todo">${T.map(x=>`<button data-act="go" data-v="${x.v}">${appArt(x.k)}<b>${esc(x.text)}</b><span>${esc(t('ap_'+x.k)===x.label?x.label:t('ap_'+x.k)+' › '+x.label)}</span>${ic('chev')}</button>`).join('')}</div>`:`<p class="mute">${esc(t('homeNone'))}</p>`}`}
+Object.assign(D.fr,{home:'Accueil',homeHi:'Bonjour {n}',homeSub:'Vos applications, avec un seul compte.',homeTodo:'À faire',homeNone:'Rien ne vous attend pour le moment.',apSwitch:'Changer d’application',apHome:'Accueil Présence+',
+ ap_horaire:'Horaire',ap_documents:'Documents',ap_formation:'Formation',ap_annonces:'Annonces',ap_agences:'Agences',ap_gestion:'Gestion',
+ apd_horaire:'Qui travaille, quand, et qui remplace qui.',apd_documents:'Remplir, signer et suivre les formulaires.',apd_formation:'Les formations à faire et celles déjà faites.',apd_annonces:'Les nouvelles de la résidence.',apd_agences:'Le personnel d’agence, ses feuilles et ses factures.',apd_gestion:'Les comptes et l’organisation.',
+ td_myshift_1:'1 quart modifié récemment',td_myshift_n:'{n} quarts modifiés récemment',td_short_1:'1 poste à combler aujourd’hui ou demain',td_short_n:'{n} postes à combler aujourd’hui et demain',td_short7_1:'1 quart à combler d’ici 7 jours',td_short7_n:'{n} quarts à combler d’ici 7 jours',
+ td_doc_1:'1 document attend votre décision',td_doc_n:'{n} documents attendent votre décision',td_mydoc_1:'1 document attend votre réponse',td_mydoc_n:'{n} documents attendent votre réponse',td_dispo_1:'1 feuille de disponibilités à recevoir',td_dispo_n:'{n} feuilles de disponibilités à recevoir',
+ td_annok_1:'1 annonce du siège social à approuver',td_annok_n:'{n} annonces du siège social à approuver',td_ann_1:'1 nouvelle annonce à lire',td_ann_n:'{n} nouvelles annonces à lire',td_cap_1:'1 capsule obligatoire à visionner',td_cap_n:'{n} capsules obligatoires à visionner',
+ td_conf_1:'1 feuille d’agence à confirmer',td_conf_n:'{n} feuilles d’agence à confirmer',td_verif_1:'1 feuille d’agence à vérifier',td_verif_n:'{n} feuilles d’agence à vérifier',td_inv_1:'1 facture d’agence à vérifier',td_inv_n:'{n} factures d’agence à vérifier',td_hire_1:'1 inscription à approuver',td_hire_n:'{n} inscriptions à approuver'});
+Object.assign(D.en,{home:'Home',homeHi:'Hello {n}',homeSub:'Your apps, with a single account.',homeTodo:'To do',homeNone:'Nothing is waiting for you right now.',apSwitch:'Switch app',apHome:'Présence+ home',
+ ap_horaire:'Schedule',ap_documents:'Documents',ap_formation:'Training',ap_annonces:'Announcements',ap_agences:'Agencies',ap_gestion:'Management',
+ apd_horaire:'Who works, when, and who replaces whom.',apd_documents:'Fill in, sign and follow forms.',apd_formation:'Training to do and training done.',apd_annonces:'News from the residence.',apd_agences:'Agency staff, their sheets and invoices.',apd_gestion:'Accounts and organization.',
+ td_myshift_1:'1 shift changed recently',td_myshift_n:'{n} shifts changed recently',td_short_1:'1 position to fill today or tomorrow',td_short_n:'{n} positions to fill today and tomorrow',td_short7_1:'1 shift to fill in the next 7 days',td_short7_n:'{n} shifts to fill in the next 7 days',
+ td_doc_1:'1 document needs your decision',td_doc_n:'{n} documents need your decision',td_mydoc_1:'1 document needs your answer',td_mydoc_n:'{n} documents need your answer',td_dispo_1:'1 availability form to receive',td_dispo_n:'{n} availability forms to receive',
+ td_annok_1:'1 head-office announcement to approve',td_annok_n:'{n} head-office announcements to approve',td_ann_1:'1 new announcement to read',td_ann_n:'{n} new announcements to read',td_cap_1:'1 required capsule to watch',td_cap_n:'{n} required capsules to watch',
+ td_conf_1:'1 agency sheet to confirm',td_conf_n:'{n} agency sheets to confirm',td_verif_1:'1 agency sheet to verify',td_verif_n:'{n} agency sheets to verify',td_inv_1:'1 agency invoice to verify',td_inv_n:'{n} agency invoices to verify',td_hire_1:'1 sign-up to approve',td_hire_n:'{n} sign-ups to approve'});
 }
