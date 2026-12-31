@@ -152,7 +152,8 @@ input[type=checkbox].switch:checked::before { transform: translateX(20px) }
 .top .btn { background: rgba(255, 255, 255, .14); color: #fff }
 .top .btn:hover { background: rgba(255, 255, 255, .22) }
 .top .iconbtn { background: rgba(255, 255, 255, .14); color: #fff; border-radius: 50% }
-.logo { width: 26px; height: 31px; flex: none }
+.logo { width: 30px; height: 30px; flex: none }
+.lg-p { fill: url(#apg-d-logo) } .lg-x { fill: none; stroke: #7fb4ff; stroke-width: 7.500; stroke-linecap: round }
 
 .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-top: 6px }
 .tabs::-webkit-scrollbar { display: none }
@@ -369,8 +370,8 @@ body:has(> #app > .login) { padding-left: 0 }
 .orb-logo { position: absolute; left: 50%; top: 50%; z-index: 2; width: 156px; height: 156px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; transform: translate(-50%, -50%); -webkit-tap-highlight-color: transparent }
 .orb-logo:focus-visible { outline: 3px solid #9cc4ff; outline-offset: 4px }
 .orb-sh { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; filter: drop-shadow(0 18px 26px rgba(2, 8, 23, .5)) }
-.orb-mk { position: relative; width: 66px; height: 79px }
-.orb-mk .lg-b { fill: #1a62d6 } .orb-mk .lg-f { fill: #7fb0fa } .orb-mk .lg-l, .orb-mk .lg-s { stroke: #fff }
+.orb-mk { position: relative; width: 88px; height: 88px }
+.orb-mk .lg-p { fill: url(#apg-l-logo) } .orb-mk .lg-x { stroke: #7fb4ff }
 .lx { position: absolute; background: rgba(148, 187, 246, .11); color: #e6effc; border-radius: 18px; padding: 14px 16px; box-shadow: inset 0 0 0 1px rgba(190, 214, 252, .16); animation: lvIn 1s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s) }
 .lx b { font-weight: 600 }
 .lxh { display: flex; align-items: center; gap: 8px; font-size: .8125rem; margin-bottom: 10px }
@@ -605,10 +606,10 @@ body.dlg { overflow: hidden }
   .lmain { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: none }
   .lstage { order: -1; width: 100%; max-width: 420px; height: 164px; margin: 0 }
   .lback { display: none }
-  .orb { top: 47%; width: min(290px, 78vw); height: 80px }
+  .orb { top: 47%; width: min(290px, 78vw); height: 104px }
   .orb-i { width: 40px }
   .orb-logo { width: 100px; height: 100px }
-  .orb-mk { width: 38px; height: 46px }
+  .orb-mk { width: 54px; height: 54px }
   .login .r { justify-content: center; align-items: flex-start; padding-top: 28px; padding-bottom: 40px }
   .login .rin { gap: 28px }
 }
@@ -1517,7 +1518,7 @@ input[type=radio] { width: 22px; min-height: 22px; height: 22px; padding: 0; acc
   }
   .top .row1 { display: contents }
   .top .brand { grid-area: brand; align-self: center; align-content: center; display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: center; padding: 0 6px; white-space: normal; line-height: 1.2 }
-  .top .brand .logo { grid-row: 1; grid-column: 1; align-self: center; width: 22px; height: 26px; margin-left: -2px }
+  .top .brand .logo { grid-row: 1; grid-column: 1; align-self: center; width: 28px; height: 28px; margin-left: -4px }
   .top .brand > span:not(.res) { grid-row: 1; grid-column: 2; align-self: center }
   .top .brand .res { grid-row: 2; grid-column: 2; font-size: .8125rem; font-weight: 500; line-height: 1.25; white-space: normal }
   .top .brand .res .sep { display: none }
