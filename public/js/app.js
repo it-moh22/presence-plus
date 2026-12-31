@@ -3392,16 +3392,17 @@ const appArt=(k,c)=>`<span class="apic ap-${k}${c?' '+c:''}" aria-hidden="true">
 /* ---------- login: the six apps come out of the logo one by one, then turn around it ----------
    One clock drives everything: each icon has a springy distance from the logo (0 = hidden behind it, 1 = on the ring),
    a wobble that dies out, and a shared angle. The turn only starts once all six are out (T1); the glimpse of the app
-   fades in after that (delays in styles.css, .lx). The turn glides to a stop while someone types.
-   Reduced motion: everything is simply in place. Clicking the logo plays it again. */
-const ORB={t:0,ang:0,sp:1,last:0,seen:0,raf:0};
+   fades in after that (delays in styles.css, .lx). It never stops while the page is open.
+   Reduced motion (a setting of the computer): no burst and no wobble, the icons are in place and turn slowly.
+   Clicking the logo plays the whole thing, in both cases. */
+const ORB={t:0,ang:0,calm:false,last:0,seen:0,raf:0};
 const RMO=matchMedia('(prefers-reduced-motion:reduce)');
 const orbHtml=()=>`<div class="orb">${APPS.map(k=>appArt(k,'orb-i')).join('')}<button type="button" class="orb-logo" data-act="orbplay" aria-label="${esc(t('orbPlay'))}" title="${esc(t('orbPlay'))}"><svg class="orb-sh" viewBox="-60 -60 120 120" aria-hidden="true"><path/></svg>${logo.replace('class="logo"','class="logo orb-mk"')}</button></div>`;
 // underdamped spring from 0 to 1, x = seconds since it was released
 const orbSpring=(x,z,w)=>{if(x<=0)return 0;const d=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*x)*(Math.cos(d*x)+z*w/d*Math.sin(d*x))};
 const orbCookie=a=>{let d='';for(let i=0;i<=108;i++){const h=i/108*Math.PI*2,r=52*(1+a*Math.cos(9*h));d+=(i?'L':'M')+(r*Math.cos(h)).toFixed(2)+' '+(r*Math.sin(h)).toFixed(2)}return d+'z'};
 function orbMount(replay){cancelAnimationFrame(ORB.raf);const el=$('.orb');if(!el)return;
- const now=performance.now();if(replay||now-ORB.seen>1500){ORB.t=0;ORB.ang=0;ORB.sp=1} // same page redrawn (language, wrong password): keep turning
+ const now=performance.now();if(replay||now-ORB.seen>1500){ORB.calm=RMO.matches&&!replay;ORB.t=ORB.calm?99:0;ORB.ang=0} // same page redrawn (language, wrong password): keep turning
  const its=[...el.querySelectorAll('.orb-i')],btn=el.querySelector('.orb-logo'),sh=el.querySelector('.orb-sh'),path=sh.firstElementChild,mk=el.querySelector('.orb-mk');
  const T0=.7,GAP=.17,T1=T0+6*GAP+.55;let rx,ry,shape=-1;
  const W=()=>el.clientWidth+el.clientHeight*1e4;let sz;
@@ -3417,10 +3418,9 @@ function orbMount(replay){cancelAnimationFrame(ORB.raf);const el=$('.orb');if(!e
   const am=+(.055*orbSpring(T-T0,.5,9)).toFixed(4);if(am!==shape)path.setAttribute('d',orbCookie(shape=am));
   const s=orbSpring(T,.62,11)*(1+.05*kick);btn.style.transform=`translate(-50%,-50%) scale(${s.toFixed(4)})`;
   sh.style.transform=`rotate(${(-ORB.ang*22).toFixed(2)}deg)`;mk.style.transform=`rotate(${(5*kick).toFixed(2)}deg)`};
- if(RMO.matches){ORB.t=99;draw();return}
  ORB.last=now;const step=ts=>{if(!el.isConnected)return;const dt=Math.min(.05,Math.max(0,(ts-ORB.last)/1000));ORB.last=ORB.seen=ts;
-  ORB.t+=dt;const typing=document.activeElement?.matches?.('.login input');ORB.sp+=((typing?0:1)-ORB.sp)*Math.min(1,dt*2.5);
-  const x=ORB.t-T1,w=x<=0?0:(1-Math.exp(-2.2*x))*(.24+1.5*Math.exp(-.6*x));ORB.ang+=w*dt*ORB.sp;
+  ORB.t+=dt;
+  const x=ORB.t-T1,w=ORB.calm?.16:x<=0?0:(1-Math.exp(-2.2*x))*(.28+1.5*Math.exp(-.6*x));ORB.ang+=w*dt;
   if(sz!==W())size();draw();ORB.raf=requestAnimationFrame(step)};
  draw();ORB.raf=requestAnimationFrame(step)}
 Object.assign(IC,{home:'M3.500 11 12 4l8.500 7M6 9.500V20h4.500v-5.500h3V20H18V9.500',f_caps:IC.formation,f_cal:IC.planning,f_syn:'M4 5h16v14H4zM4 10h16M10 10v9',f_reg:IC.list});
