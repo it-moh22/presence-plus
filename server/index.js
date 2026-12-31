@@ -12,6 +12,7 @@ import { initDb, query } from './db.js';
 import { seedDemo, upgradeDemoSheet } from './seed-data.js';
 import { seedHrDemo, seedHrMore, seedAnnDemo, seedAnnSigs } from './seed-hr.js';
 import { totals, lineFromSheet, cents } from './billing.js';
+import { styleIn, styleOf, DEF as INV_STYLE } from '../public/js/invoice-doc.mjs';
 import { inspectPdf, stampPdf } from './pdf.js';
 import { logAct, backfillActivity, sheetMeta, invMeta, ACTIONS, CATS } from './activity.js';
 import { SOURCES, SIGS, FILL_TYPES, ROLES as FROLES, fieldsFor } from '../public/js/fieldmap.mjs';
@@ -90,6 +91,8 @@ const agOut = (r, full, pr) => ({ id: r.id, name: r.name, phone: r.phone, partne
 const invOut = r => ({
   id: r.id, agencyId: r.agency_id, residenceId: r.residence_id, number: r.number, from: r.period_from, to: r.period_to, status: r.status, lines: r.lines, taxable: r.taxable,
   subtotal: Number(r.subtotal), tps: Number(r.tps), tvq: Number(r.tvq), total: Number(r.total), notes: r.notes, history: r.history,
+  // a draft with no template of its own follows the agency's usual one; invoices sent before templates existed stay classic
+  style: styleIn(r.style) || (r.status === 'brouillon' ? null : INV_STYLE),
   createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at,
 });
 const resOut = r => ({ id: r.id, name: r.name, address: r.address || '', orgId: r.org_id || '', logo: logoUrl(r.logo), professions: r.professions?.length ? r.professions : DEFPROF, features: { horaire: !!r.features?.horaire } });
@@ -945,6 +948,15 @@ app.put('/api/agencies/:id/billing', auth, need('agence_proprio'), wrap(async (r
   res.json({ ok: true });
 }));
 
+// the template the agency's next invoices are printed with
+app.put('/api/agencies/:id/invoice-style', auth, need('agence_proprio'), wrap(async (req, res) => {
+  const a = await loadAgency(req.params.id), style = styleIn(req.body);
+  if (req.user.agency_id !== a.id) throw forbid();
+  if (!style) throw bad('inv_style');
+  await query('update agencies set billing = $1 where id = $2', [JSON.stringify({ ...(a.billing || {}), style }), a.id]);
+  res.json({ ok: true });
+}));
+
 /* ---------- invoices ---------- */
 // brouillon (draft) -> envoyee (sent) -> approuvee -> payee
 //                         \-> a_corriger (director's comments) -> envoyee again ...
@@ -1028,6 +1040,15 @@ app.put('/api/invoices/:id', auth, need('agence_proprio'), wrap(async (req, res)
   res.json({ ok: true });
 }));
 
+// another template for this invoice only, while the agency can still edit it
+app.put('/api/invoices/:id/style', auth, need('agence_proprio'), wrap(async (req, res) => {
+  const v = await loadInvoice(req.params.id, req.user), style = styleIn(req.body);
+  if (!['brouillon', 'a_corriger'].includes(v.status)) throw new HttpError(409, 'inv_locked');
+  if (!style) throw bad('inv_style');
+  await query('update invoices set style = $1, updated_at = now() where id = $2', [JSON.stringify(style), v.id]);
+  res.json({ ok: true });
+}));
+
 app.delete('/api/invoices/:id', auth, need('agence_proprio'), wrap(async (req, res) => {
   const v = await loadInvoice(req.params.id, req.user);
   if (v.status !== 'brouillon') throw new HttpError(409, 'inv_locked');
@@ -1051,8 +1072,10 @@ app.post('/api/invoices/:id/send', auth, need('agence_proprio'), wrap(async (req
     if (sids.some(sid => taken.has(sid))) throw bad('inv_dup');
   }
   const note = str(req.body.note, 1000);
-  await query(`update invoices set status='envoyee', history=$1, updated_at=now() where id=$2`,
-    [hist(v, { by: u.id, action: v.status === 'a_corriger' ? 'resend' : 'send', ...(note ? { note } : {}) }), v.id]);
+  // the template is kept with the invoice from here on: changing the usual one later does not change what was sent
+  const style = v.status === 'brouillon' ? styleOf(v, (await loadAgency(v.agency_id)).billing) : styleIn(v.style) || INV_STYLE;
+  await query(`update invoices set status='envoyee', history=$1, style=$3, updated_at=now() where id=$2`,
+    [hist(v, { by: u.id, action: v.status === 'a_corriger' ? 'resend' : 'send', ...(note ? { note } : {}) }), v.id, JSON.stringify(style)]);
   await logInv(u, v.status === 'a_corriger' ? 'inv_resend' : 'inv_send', v, note);
   res.json({ ok: true });
 }));
@@ -1185,7 +1208,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 app.use('/vendor/pdfjs', express.static(path.join(__dirname, '..', 'node_modules', 'pdfjs-dist', 'legacy', 'build'), { maxAge: '7d' }));
 // index.html points to the current version of the CSS and JS, so a new release shows up without a hard refresh
 const PUB = path.join(__dirname, '..', 'public');
-const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js', 'js/fieldmap.mjs', 'js/hrforms.mjs', 'js/sched.mjs', 'js/tour.mjs', 'js/tour-text.mjs'].map(f => fs.readFileSync(path.join(PUB, f))).join('')).digest('hex').slice(0, 10);
+const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js', 'js/fieldmap.mjs', 'js/hrforms.mjs', 'js/sched.mjs', 'js/tour.mjs', 'js/tour-text.mjs', 'js/invoice-doc.mjs'].map(f => fs.readFileSync(path.join(PUB, f))).join('')).digest('hex').slice(0, 10);
 const INDEX = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').replace('/css/styles.css', `/css/styles.css?v=${VERSION}`).replace('/js/app.js', `/js/app.js?v=${VERSION}`);
 const sendIndex = (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(INDEX); };
 app.get(['/', '/index.html'], sendIndex);

@@ -93,7 +93,7 @@ export const SEC = {
   'coordonnateur.queue': ['Vérifiez les heures, puis signez. La feuille part ensuite à la direction.', 'Check the hours, then sign. The sheet then goes to the director.'],
   'agence_proprio.queue': ['Les feuilles approuvées par la résidence. Comparez-les à vos registres, puis validez-les.', 'Sheets approved by the residence. Compare them with your records, then validate them.'],
   invoices: ['Chaque ligne est comparée aux feuilles approuvées. Approuvez la facture ou retournez-la.', 'Each line is compared with the approved sheets. Approve the invoice or return it.'],
-  'agence_proprio.invoices': ['Choisissez une période : la facture se remplit seule avec vos feuilles validées. Envoyez-la ensuite à la direction.', 'Choose a period: the invoice fills itself with your validated sheets. Then send it to the director.'],
+  'agence_proprio.invoices': ['Choisissez une période : la facture se remplit seule avec vos feuilles validées. Envoyez-la ensuite à la direction. Le bouton Modèle de facture change son apparence.', 'Choose a period: the invoice fills itself with your validated sheets. Then send it to the director. The Invoice template button changes how it looks.'],
   list: ['Tous les quarts faits par le personnel d’agence, avec leur statut.', 'Every shift worked by agency staff, with its status.'],
   'agence_proprio.list': ['Tous les quarts de vos employés, avec leur statut.', 'All your employees’ shifts, with their status.'],
   'agence_employe.list': ['Vos feuilles et où elles sont rendues. Si l’une est retournée, ouvrez-la pour lire le commentaire.', 'Your sheets and where they stand. If one is returned, open it to read the comment.'],

@@ -29,6 +29,11 @@ Application web qui remplace la « feuille rose » papier que le personnel d'age
 - Seules les feuilles validées par l'agence peuvent être facturées. L'étape apparaît dans les signatures de la feuille et dans le journal d'activité.
 - Mise à jour d'une base existante : les feuilles déjà approuvées sont considérées comme validées par l'agence, pour ne pas bloquer la facturation en cours.
 
+**Modèles de facture**
+- La ou le propriétaire de l'agence choisit l'apparence de ses factures dans *Factures › Modèle de facture* : Classique, Moderne, Papier à lettres, Par employé(e) (sous-total par personne) ou Compact, avec une couleur parmi sept et un aperçu de la vraie page. Ce choix sert aux prochaines factures ; un brouillon ou une facture à corriger peut avoir le sien.
+- À l'envoi, le modèle est gardé avec la facture (`invoices.style`) : la direction voit et imprime toujours la même page, même si l'agence change ensuite de modèle. Les factures envoyées avant cette fonction restent en Classique.
+- Pages : `public/js/invoice-doc.mjs` ; styles `.it-*` dans `public/css/styles.css`.
+
 **Code de présence en fin de quart**
 - Chaque coordonnateur·trice a, dans l'onglet *Code*, un code personnel à 6 chiffres qui change toutes les 15 minutes (compte à rebours). L'ancien code reste valide 1 minute.
 - Avant d'envoyer sa feuille, l'employé·e d'agence va voir la coordination et saisit ce code. La feuille et le journal d'activité indiquent avec quel code (donc par qui) la présence a été validée. Ensuite, le circuit habituel continue (à confirmer → à vérifier → approuvée).

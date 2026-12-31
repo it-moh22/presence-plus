@@ -29,7 +29,7 @@ taxable:'Taxes (TPS et TVQ)',shiftLines:'Quarts',noLines:'Aucun quart sur cette 
 reviewH:'Vérifiez les lignes. Commentez une ligne précise ou laissez un commentaire général, puis retournez la facture ou approuvez-la.',overallComment:'Commentaire général',payRef:'Référence du paiement',conversation:'Suivi et messages',writeMsg:'Écrire un message…',send:'Envoyer',
 ih_create:'a créé la facture',ih_send:'a envoyé la facture',ih_resend:'a renvoyé la facture corrigée',ih_return:'a retourné la facture',ih_approve:'a approuvé la facture',ih_paid:'a marqué la facture payée',ih_message:'a écrit',
 fixErrors:'Corrigez les erreurs marquées en rouge avant d’envoyer.',invSent:'Facture envoyée à la direction',needInvComment:'Ajoutez un commentaire général ou sur au moins une ligne.',invReturned:'Facture retournée à l’agence',invApproved:'Facture approuvée',invPaid:'Facture marquée payée',msgSent:'Message envoyé',
-invoiceDoc:'FACTURE',billTo:'Facturé à',amount:'Montant',toVerifyInv:'Factures à vérifier',ratesF:'Taux horaires convenus ($/h)',ratesFH:'Utilisés pour préremplir les factures de cette agence. Laissez vide si aucun.',
+invoiceDoc:'FACTURE',itp:'Modèle de facture',itpDefH:'Utilisé pour vos prochaines factures. Vous pouvez en choisir un autre sur chaque brouillon.',itpInvH:'Pour cette facture seulement. Vos autres factures ne changent pas.',itpUse:'Utiliser ce modèle',itpColor:'Couleur',itpPrev:'Aperçu',itpEx:'Aperçu avec des quarts d’exemple.',itpDefOk:'Modèle enregistré pour vos prochaines factures',itpInvOk:'Modèle appliqué à cette facture',itpErr:'Le modèle n’a pas été enregistré. Vérifiez votre connexion et réessayez.',it_classique:'Classique',it_moderne:'Moderne',it_lettre:'Papier à lettres',it_employe:'Par employé(e)',it_compact:'Compact',itd_classique:'Simple et sobre, avec un filet sous l’en-tête.',itd_moderne:'Bandeau de couleur en haut et total mis en évidence.',itd_lettre:'Logo et nom centrés, caractères classiques.',itd_employe:'Les quarts sont regroupés par personne, avec un sous-total.',itd_compact:'Petits caractères, pour les mois avec beaucoup de quarts.',ic_noir:'Noir',ic_bleu:'Bleu',ic_sarcelle:'Sarcelle',ic_vert:'Vert',ic_orange:'Orange',ic_bordeaux:'Bordeaux',ic_violet:'Violet',billTo:'Facturé à',amount:'Montant',toVerifyInv:'Factures à vérifier',ratesF:'Taux horaires convenus ($/h)',ratesFH:'Utilisés pour préremplir les factures de cette agence. Laissez vide si aucun.',
 e_inv_locked:'Cette facture ne peut plus être modifiée.',e_inv_empty:'La facture n’a aucune ligne.',e_inv_dup:'Un quart est déjà sur une autre facture.',e_inv_not_approved:'Toutes les feuilles doivent être approuvées avant l’envoi.',e_inv_line:'Vérifiez les heures et les taux.',e_inv_desc:'Chaque ligne supplémentaire doit avoir une description.',e_inv_sheet:'Une ligne ne correspond à aucune feuille de votre agence.',e_period:'Vérifiez la période.',
 app:'Présence+',tag:'Toute la gestion de la résidence au même endroit, du quart d’agence à la formation du personnel.',signinSub:'Entrez le nom d’utilisateur et le mot de passe reçus de votre résidence ou de votre agence.',signinBtn:'Se connecter',lfSheets:'Feuilles d’agence',lfSheetsD:'Chaque quart rempli, signé, confirmé et vérifié en ligne.',lfHr:'Formulaires RH',lfHrD:'Demandes et suivis internes signés, traités et classés.',lfSched:'Horaire',lfSchedD:'Répartition des quarts et disponibilités du personnel.',lfTrain:'Formation',lfTrainD:'Capsules du bureau chef et registre de formation.',lfAnn:'Annonces',lfAnnD:'Les nouvelles de la résidence, approuvées par la direction.',lvWeek:'Horaire de la semaine',lvCap:'Prévention des chutes',lvAnn:'Nouvelle annonce publiée',lvAgo:'à l’instant',dgHq:'Bureau chef',dgAg:'Agence Carma Santé',dgOther:'Autres',
 choose:'Choisissez votre compte',pin:'NIP (4 chiffres)',enter:'Entrer',badpin:'Nom d’utilisateur ou mot de passe incorrect.',demo:'Démo : le NIP sert à choisir un rôle, ce n’est pas une vraie sécurité.',
@@ -150,7 +150,7 @@ taxable:'Taxes (GST and QST)',shiftLines:'Shifts',noLines:'No shifts on this inv
 reviewH:'Check the lines. Comment on a specific line or leave a general comment, then return or approve the invoice.',overallComment:'General comment',payRef:'Payment reference',conversation:'Follow-up and messages',writeMsg:'Write a message…',send:'Send',
 ih_create:'created the invoice',ih_send:'sent the invoice',ih_resend:'resent the corrected invoice',ih_return:'returned the invoice',ih_approve:'approved the invoice',ih_paid:'marked the invoice paid',ih_message:'wrote',
 fixErrors:'Fix the errors marked in red before sending.',invSent:'Invoice sent to the director',needInvComment:'Add a general comment or a comment on at least one line.',invReturned:'Invoice returned to the agency',invApproved:'Invoice approved',invPaid:'Invoice marked paid',msgSent:'Message sent',
-invoiceDoc:'INVOICE',billTo:'Bill to',amount:'Amount',toVerifyInv:'Invoices to check',ratesF:'Agreed hourly rates ($/h)',ratesFH:'Used to prefill this agency’s invoices. Leave empty if none.',
+invoiceDoc:'INVOICE',itp:'Invoice template',itpDefH:'Used for your next invoices. You can choose another one on each draft.',itpInvH:'For this invoice only. Your other invoices do not change.',itpUse:'Use this template',itpColor:'Colour',itpPrev:'Preview',itpEx:'Preview with sample shifts.',itpDefOk:'Template saved for your next invoices',itpInvOk:'Template applied to this invoice',itpErr:'The template was not saved. Check your connection and try again.',it_classique:'Classic',it_moderne:'Modern',it_lettre:'Letterhead',it_employe:'By employee',it_compact:'Compact',itd_classique:'Simple and sober, with a rule under the header.',itd_moderne:'Colour band at the top and a highlighted total.',itd_lettre:'Centred logo and name, classic lettering.',itd_employe:'Shifts are grouped by person, with a subtotal.',itd_compact:'Small type, for months with many shifts.',ic_noir:'Black',ic_bleu:'Blue',ic_sarcelle:'Teal',ic_vert:'Green',ic_orange:'Orange',ic_bordeaux:'Burgundy',ic_violet:'Purple',billTo:'Bill to',amount:'Amount',toVerifyInv:'Invoices to check',ratesF:'Agreed hourly rates ($/h)',ratesFH:'Used to prefill this agency’s invoices. Leave empty if none.',
 e_inv_locked:'This invoice can no longer be edited.',e_inv_empty:'The invoice has no lines.',e_inv_dup:'A shift is already on another invoice.',e_inv_not_approved:'All sheets must be approved before sending.',e_inv_line:'Check the hours and rates.',e_inv_desc:'Each extra line needs a description.',e_inv_sheet:'A line does not match any sheet of your agency.',e_period:'Check the period.',
 app:'Présence+',tag:'Everything the residence runs on, in one place, from agency shifts to staff training.',signinSub:'Enter the username and password you received from your residence or agency.',signinBtn:'Sign in',lfSheets:'Agency sheets',lfSheetsD:'Every shift filled in, signed, confirmed and verified online.',lfHr:'HR forms',lfHrD:'Internal requests and follow-ups, signed, processed and filed.',lfSched:'Schedule',lfSchedD:'Shift assignments and staff availability.',lfTrain:'Training',lfTrainD:'Head office training capsules and the training register.',lfAnn:'Announcements',lfAnnD:'Residence news, approved by management.',lvWeek:'This week’s schedule',lvCap:'Fall prevention',lvAnn:'New announcement posted',lvAgo:'just now',dgHq:'Head office',dgAg:'Carma Santé agency',dgOther:'Other',
 choose:'Choose your account',pin:'PIN (4 digits)',enter:'Enter',badpin:'Wrong username or password.',demo:'Demo: the PIN picks a role, it is not real security.',
@@ -257,7 +257,7 @@ const STS=['a_confirmer','a_verifier','approuve','valide','retourne'];
 const isAppr=st=>st==='approuve'||st==='valide';
 const FTYPES=['text','textarea','number','select','checkbox','date','time'];
 const DEFPROF=['Préposé(e) aux bénéficiaires (PAB)','Infirmier(ère) auxiliaire','Infirmier(ère)','Aide de service','Cuisinier(ère)','Entretien ménager'];
-let FM=null,HF=null,SC=null,TR=null,TX=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
+let FM=null,HF=null,SC=null,TR=null,TX=null,IT=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
 const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[],hrDocs:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:'',from:'',to:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
 
 /* helpers */
@@ -748,7 +748,7 @@ function vInvoices(m,u){const own=u.role==='agence_proprio';const pri=own?['a_co
  const kp=own?[[cnt('a_corriger'),t('k_fix'),cnt('a_corriger')>0],[money(sum('envoyee')),t('k_sent')],[money(sum('approuvee')),t('k_unpaid')],[money(sum('payee')),t('k_paid')]]
   :[[cnt('envoyee'),t('k_tocheck'),cnt('envoyee')>0],[money(sum('envoyee')),t('k_tocheckAmt')],[money(sum('approuvee')),t('k_unpaid')],[money(sum('payee')),t('k_paid')]];
  const fix=own?all.filter(v=>v.status==='a_corriger'):[];
- m.innerHTML=`<div class="head"><div><h1>${esc(t('invoices'))}</h1><p class="sub">${esc(own?t('invSubO'):t('invSubD'))}</p></div>${own?`<button class="btn p" data-act="go" data-v="invnew">${ic('new')}${esc(t('newInv'))}</button>`:''}</div>
+ m.innerHTML=`<div class="head"><div><h1>${esc(t('invoices'))}</h1><p class="sub">${esc(own?t('invSubO'):t('invSubD'))}</p></div>${own?`<div class="filters invh" style="margin:0"><button class="btn" data-act="itp">${ic('forms')}${esc(t('itp'))}</button><button class="btn p" data-act="go" data-v="invnew">${ic('new')}${esc(t('newInv'))}</button></div>`:''}</div>
  ${fix.map(v=>`<button class="alert" data-act="openinv" data-id="${esc(v.id)}">${ic('alert')}<span><b>${esc(t('invN'))} ${esc(v.number)}</b> ${esc(t('toFixInv'))}</span></button>`).join('')}
  <div class="kpis">${kp.map(k=>`<div class="kpi${k[2]?' hi':''}"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
  <div class="chipbar" role="group" aria-label="${esc(t('status'))}"><button data-act="ifilt" data-s="" aria-pressed="${!f}">${esc(t('allSt'))}</button>${ISTS.filter(s=>!(s==='brouillon'&&!own)).map(s=>`<button data-act="ifilt" data-s="${s}" aria-pressed="${f===s}">${esc(t('i_'+s))}${cnt(s)?` <span class="mute">${cnt(s)}</span>`:''}</button>`).join('')}</div>
@@ -805,7 +805,8 @@ function vInv(m,u){const src=byId('invoices',S.arg);if(!src){m.innerHTML=`${navb
  ${lr?`<div class="note"><b>${esc(t('dirComments'))}</b>${lr.note?`<p style="margin:6px 0 0">${esc(lr.note)}</p>`:''}${lr.comments?.length?`<p class="small mute" style="margin:6px 0 0">${esc(t('seeLineComments').replace('{n}',lr.comments.length))}</p>`:''}</div>`:''}
  ${ed?`<div><div class="gh">${esc(t('tplInfo'))}</div><div class="group"><div class="row"><label for="i_no">${esc(t('invNo'))}</label><input id="i_no" data-ik="number" value="${esc(v.number)}" maxlength="40"></div>
   <div class="row"><div class="two"><label>${esc(t('from'))}<input type="date" data-ik="from" value="${esc(v.from)}"></label><label>${esc(t('to'))}<input type="date" data-ik="to" value="${esc(v.to)}"></label></div></div>
-  <div class="row inline"><label for="i_tax">${esc(t('taxable'))}</label><input id="i_tax" type="checkbox" class="switch" data-ik="taxable"${v.taxable!==false?' checked':''}></div></div></div>`:''}
+  <div class="row inline"><label for="i_tax">${esc(t('taxable'))}</label><input id="i_tax" type="checkbox" class="switch" data-ik="taxable"${v.taxable!==false?' checked':''}></div>
+  <button type="button" class="row inline link" data-act="itp" data-id="${esc(v.id)}"><span>${esc(t('itp'))}</span><span class="itp-cur"><i style="background:${IT.COLORS[IT.styleOf(src,b).color]}"></i><b id="itpCur">${esc(t('it_'+IT.styleOf(src,b).id))}</b>${ic('chev')}</span></button></div></div>`:''}
  <div><div class="gh">${esc(t('shiftLines'))} (${shifts.length})</div><div class="ilist">${shifts.length?shifts.map(l=>lineHtml(l,idx(l),v,ck,ed,u,comm)).join(''):`<div class="card"><p class="empty">${esc(t('noLines'))}</p></div>`}</div></div>
  ${extras.length||ed?`<div><div class="gh">${esc(t('extraLines'))}</div><div class="ilist">${extras.map(l=>lineHtml(l,idx(l),v,ck,ed,u,comm)).join('')}${ed?`<button type="button" class="addf" data-act="ladd">${ic('new')}${esc(t('addExtra'))}</button>`:''}</div></div>`:''}
  ${ed?`<div><div class="gh">${esc(t('invNotes'))}</div><div class="group"><div class="row"><textarea data-ik="notes" rows="3" maxlength="1000" aria-label="${esc(t('invNotes'))}">${esc(v.notes||'')}</textarea></div></div></div>`:v.notes?`<div class="card"><h3>${esc(t('invNotes'))}</h3><p style="white-space:pre-wrap;margin:0">${esc(v.notes)}</p></div>`:''}
@@ -836,17 +837,46 @@ async function invAction(kind,b){const u=me(),v=byId('invoices',S.arg);if(!v)ret
  if(kind==='appr'){if(await write(()=>api('POST','/api/invoices/'+v.id+'/approve',{note}),t('invApproved'))){S.invc={};go('invoices')}return}
  if(kind==='paid'){if(await write(()=>api('POST','/api/invoices/'+v.id+'/paid',{note}),t('invPaid')))vInv($('#main'),u);return}
  if(kind==='msg'){const msg=($('#invMsg')?.value||'').trim();if(!msg)return;const keep=S.inv;if(await write(()=>api('POST','/api/invoices/'+v.id+'/message',{note:msg}),t('msgSent'))){if(keep)S.inv=Object.assign(keep,{history:byId('invoices',v.id).history});vInv($('#main'),u)}return}}
-function printInv(){const v=S.inv&&S.inv.id===S.arg?S.inv:byId('invoices',S.arg);if(!v)return;const ag=byId('agencies',v.agencyId),b=ag?.billing||{},tt=invTotals(v.lines,v.taxable!==false);
+// the printed page of an invoice, in a given template (invoice-doc.mjs)
+function invPage(v,style){const ag=byId('agencies',v.agencyId);
+ return IT.invoiceHtml(style,{v,ag,res:v.resName||resName(v.residenceId),logo:ag?.logo||ag?.profile?.logo||'',tt:invTotals(v.lines,v.taxable!==false),day:String(v.updatedAt||'').slice(0,10)||today(),t,esc,money,fshort,fdate,fper})}
+function printInv(){const v=S.inv&&S.inv.id===S.arg?S.inv:byId('invoices',S.arg);if(!v)return;
  let el=document.getElementById('printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
- const lg=ag?.logo||ag?.profile?.logo||'';
- el.innerHTML=`<div class="invdoc"><div class="ih"><div>${lg?`<img class="ilogo" src="${esc(lg)}" alt="">`:''}<h1>${esc(ag?.name||'')}</h1><p>${esc(b.address||'').replace(/\n/g,'<br>')}${ag?.phone?'<br>'+esc(ag.phone):''}${b.email?'<br>'+esc(b.email):''}</p></div><div class="r"><h2>${esc(t('invoiceDoc'))}</h2><p><b>${esc(t('invNo'))} :</b> ${esc(v.number)}<br><b>${esc(t('date'))} :</b> ${esc(fdate(String(v.updatedAt||'').slice(0,10)||today()))}<br><b>${esc(t('period'))} :</b> ${esc(fper(v))}<br><b>${esc(t('status'))} :</b> ${esc(t('i_'+v.status))}</p></div></div>
- <p><b>${esc(t('billTo'))} :</b> ${esc(resName(v.residenceId))}</p>
- <table><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('descL'))}</th><th class="r">${esc(t('hours'))}</th><th class="r">${esc(t('rateH'))}</th><th class="r">${esc(t('amount'))}</th></tr></thead><tbody>
- ${v.lines.map(l=>`<tr><td>${esc(l.date?fshort(l.date):'')}</td><td>${l.kind==='extra'?esc(l.desc):`${esc(l.empName)} · ${esc(l.profession)}`}</td><td class="r">${esc(String(+l.hours||0).replace('.',','))}</td><td class="r">${money(l.rate)}</td><td class="r">${money(cents((+l.hours||0)*(+l.rate||0)))}</td></tr>`).join('')}</tbody></table>
- <table class="tt"><tr><td>${esc(t('subtotal'))}</td><td class="r">${money(tt.subtotal)}</td></tr><tr><td>TPS (5 %) ${esc(b.tps||'')}</td><td class="r">${money(tt.tps)}</td></tr><tr><td>TVQ (9,975 %) ${esc(b.tvq||'')}</td><td class="r">${money(tt.tvq)}</td></tr><tr class="g"><td>${esc(t('total'))}</td><td class="r">${money(tt.total)}</td></tr></table>
- ${v.notes?`<p class="nt">${esc(v.notes)}</p>`:''}<p class="ft">${esc(t('app'))}</p></div>`;
+ el.innerHTML=invPage(v,IT.styleOf(byId('invoices',v.id)||v,byId('agencies',v.agencyId)?.billing));
  // wait for the logo before printing (at most 3 s)
  const im=el.querySelector('img.ilogo');if(im&&!im.complete)Promise.race([new Promise(ok=>{im.onload=im.onerror=ok}),new Promise(ok=>setTimeout(ok,3000))]).then(()=>window.print());else window.print()}
+/* choosing the template: the agency's usual one (from Factures) or the one of a single draft (from the invoice).
+   A native <dialog> beside the page, so nothing typed on the page is lost. */
+// what the preview shows: this invoice, else the agency's latest one, else sample shifts
+function itpSample(u,iid){if(iid)return S.inv?.id===iid?S.inv:byId('invoices',iid);
+ const last=S.data.invoices.filter(v=>v.lines?.length).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];if(last)return last;
+ const p=profs(),r=presetRange('last'),d=n=>r.from.slice(0,8)+String(n).padStart(2,'0'),ag=byId('agencies',u.agencyId);
+ const l=(n,name,k,h)=>({id:'x'+n,kind:'shift',date:d(n),empName:name,profession:p[k%p.length],hours:h,rate:rateFor(u.agencyId,p[k%p.length])||35});
+ return{sample:true,agencyId:u.agencyId,number:r.from.slice(0,4)+'-001',from:r.from,to:r.to,status:'brouillon',resName:byId('residences',ag?.partnerOf?.[0])?.name||t('residence'),lines:[l(3,'Marie Exemple',0,7.5),l(4,'Marie Exemple',0,7.5),l(6,'Jean Exemple',1,8),l(11,'Marie Exemple',0,7.5),l(12,'Jean Exemple',1,8)]}}
+function itpOpen(iid){const u=me(),b=byId('agencies',u.agencyId)?.billing||{},v=itpSample(u,iid);if(!v)return;
+ const st={...(iid?IT.styleOf(byId('invoices',iid),b):IT.styleOf(null,b))};const was=S.editing;S.editing=true;
+ const d=document.createElement('dialog');d.className='itp-dlg';d.setAttribute('aria-labelledby','itpH');
+ d.innerHTML=`<form><div class="fdlg-h"><h2 id="itpH">${esc(t('itp'))}</h2><button type="button" class="iconbtn" data-x aria-label="${esc(t('close'))}" title="${esc(t('close'))}">${ic('xm')}</button></div>
+ <div class="itp-g"><div class="itp-l"><p class="itp-h">${esc(t(iid?'itpInvH':'itpDefH'))}</p>
+ <div class="itp-ts" role="radiogroup" aria-label="${esc(t('itp'))}">${IT.TPLS.map(k=>`<label class="itp-t"><input type="radio" name="id" value="${k}"${k===st.id?' checked':''} aria-describedby="itpD"><span class="itp-th" aria-hidden="true" inert></span><span>${esc(t('it_'+k))}</span></label>`).join('')}</div>
+ <p class="itp-d" id="itpD" aria-live="polite"></p>
+ <fieldset class="itp-c"><legend>${esc(t('itpColor'))}</legend>${Object.entries(IT.COLORS).map(([k,x])=>`<label title="${esc(t('ic_'+k))}"><input type="radio" name="color" value="${k}"${k===st.color?' checked':''} aria-label="${esc(t('ic_'+k))}"><i style="background:${x}"></i></label>`).join('')}</fieldset></div>
+ <div class="itp-p" tabindex="0" role="region" aria-label="${esc(t('itpPrev'))}"><div class="itp-pg"></div>${v.sample?`<p class="small mute">${esc(t('itpEx'))}</p>`:''}</div></div>
+ <p class="itp-e" role="alert" hidden>${esc(t('itpErr'))}</p>
+ <div class="itp-f"><button type="button" class="btn" data-x>${esc(t('cancel'))}</button><button class="btn p">${esc(t('itpUse'))}</button></div></form>`;
+ document.body.appendChild(d);const q=x=>d.querySelector(x);
+ const draw=()=>{d.querySelectorAll('.itp-th').forEach((e,i)=>{e.innerHTML=invPage(v,{id:IT.TPLS[i],color:st.color})});q('.itp-pg').innerHTML=invPage(v,st);q('#itpD').textContent=t('itd_'+st.id)};
+ // the page is drawn at letter width (816 px), then scaled to the room it has
+ const fit=()=>{for(const e of d.querySelectorAll('.itp-th,.itp-pg'))e.style.setProperty('--z',e.clientWidth/816)};
+ const ro=new ResizeObserver(fit);
+ d.addEventListener('change',e=>{st[e.target.name]=e.target.value;draw();if(e.target.name==='id')q('.itp-p').scrollTop=0});
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()});
+ d.addEventListener('close',()=>{ro.disconnect();d.remove();S.editing=was});
+ d.addEventListener('submit',async e=>{e.preventDefault();if(S.busy)return;q('.btn.p').disabled=true;q('.itp-e').hidden=true;
+  const ok=await write(()=>api('PUT',iid?'/api/invoices/'+iid+'/style':'/api/agencies/'+u.agencyId+'/invoice-style',st));
+  if(!ok){if(d.isConnected){q('.btn.p').disabled=false;q('.itp-e').hidden=false}return}
+  d.close();toast(t(iid?'itpInvOk':'itpDefOk'));const c=$('#itpCur');if(iid&&c){c.textContent=t('it_'+st.id);c.previousElementSibling.style.background=IT.COLORS[st.color]}});
+ d.showModal();draw();fit();ro.observe(q('.itp-pg'));q('input:checked').focus()}
 function vMore(m,u){m.innerHTML=`<h1>${esc(t('more'))}</h1><div style="max-width:560px"><div class="group" style="margin-top:16px">${[['forms',t('forms')],['agencies',t('agencies')],...(u.showsCode?[['code',t('codeTab')]]:[]),['account',t('account')]].map(x=>`<button class="row inline link" data-act="go" data-v="${x[0]}"><span class="ln">${ic(x[0])}${esc(x[1])}</span>${ic('chev')}</button>`).join('')}</div></div>`}
 
 /* ---------- residence PDF sheets ---------- */
@@ -1423,6 +1453,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='laddmiss'){const ck=invChecks(S.inv);for(const s of ck.missing)S.inv.lines.push(lineFromSheet(s,S.inv.agencyId));S.inv.lines.sort((x,y)=>(x.kind==='extra')-(y.kind==='extra')||String(x.date).localeCompare(String(y.date)));vInv($('#main'),u);return}
  if(a==='lcom'){if(b.dataset.off){delete S.invc[b.dataset.id]}else S.invc[b.dataset.id]='';vInv($('#main'),u);if(!b.dataset.off)document.querySelector(`[data-lc="${b.dataset.id}"]`)?.focus();return}
  if(a==='invprint'){printInv();return}
+ if(a==='itp'){itpOpen(b.dataset.id);return}
  if(['invsave','invsend','invdel','invret','invappr','invpaid','invmsg'].includes(a)){b.disabled=true;try{await invAction(a.slice(3),b)}finally{if(b.isConnected)b.disabled=false}return}
  if(a==='csv'){const txt=(S.csv||[]).map(r=>r.map(c=>/[",;\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n');try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(er){const ta=document.createElement('textarea');ta.value=txt;b.after(ta);ta.select()}return}
  if(a==='clearpad'){pads[b.dataset.pad]?.clear();return}
@@ -3059,7 +3090,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fOrg'&&
  if(f.id==='fOrg'){await write(()=>api('POST','/api/orgs',{name:String(fd.get('name')||'').trim()}),t('orgCreated'));return}
  await write(()=>api('POST','/api/users',{role:'siege',orgId:fd.get('org'),name:String(fd.get('name')||'').trim(),profession:String(fd.get('title')||'').trim(),username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('pw')}),t('hqCreated'))});
 
-(async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs'+V0);HF=await import('/js/hrforms.mjs'+V0);SC=await import('/js/sched.mjs'+V0);TR=await import('/js/tour.mjs'+V0);TX=await import('/js/tour-text.mjs'+V0);await load();
+(async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs'+V0);HF=await import('/js/hrforms.mjs'+V0);SC=await import('/js/sched.mjs'+V0);TR=await import('/js/tour.mjs'+V0);TX=await import('/js/tour-text.mjs'+V0);IT=await import('/js/invoice-doc.mjs'+V0);await load();
  // refresh every 20 s so everyone sees new sheets; skipped while someone is typing or signing
  setInterval(()=>{if(S.meU&&!S.busy&&document.visibilityState==='visible'&&!S.editing)load()},20000);
  document.addEventListener('visibilitychange',()=>{if(S.meU&&document.visibilityState==='visible')load()})})();

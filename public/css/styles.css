@@ -492,15 +492,83 @@ body:has(> #app > .login) { padding-left: 0 }
   #printArea { display: block }
   @page { margin: 16mm }
 }
-.invdoc { font: 11pt/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #000; background: #fff }
-.invdoc .ih { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 14px }
-.invdoc h1 { font-size: 18pt; margin: 0 0 4px } .invdoc h2 { font-size: 16pt; margin: 0 0 6px; letter-spacing: .08em }
+/* the printed invoice: one base, then one block per template (public/js/invoice-doc.mjs). --ic is the colour the agency chose */
+.invdoc { font: 11pt/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #000; background: #fff; color-scheme: light; --ic: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+.invdoc .ih { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid var(--ic); padding-bottom: 12px; margin-bottom: 14px }
+.invdoc h1, .invdoc h2 { font-family: inherit }
+.invdoc h1 { font-size: 18pt; line-height: 1.2; margin: 0 0 4px; color: inherit; letter-spacing: 0 } .invdoc h2 { font-size: 16pt; margin: 0 0 6px; letter-spacing: .08em; color: var(--ic) }
 .invdoc .r { text-align: right } .invdoc p { margin: 0 0 8px }
 .invdoc table { width: 100%; border-collapse: collapse; font-size: 10pt; margin-top: 8px }
-.invdoc th, .invdoc td { border-bottom: 1px solid #bbb; padding: 6px 4px; text-align: left; color: #000 }
-.invdoc th.r, .invdoc td.r { text-align: right }
-.invdoc .tt { width: 55%; margin-left: auto; margin-top: 14px } .invdoc .tt .g td { font-weight: 700; font-size: 12pt; border-top: 2px solid #000 }
+.invdoc th, .invdoc td { border-bottom: 1px solid #bbb; padding: 6px 4px; text-align: left; color: #000; background: none; font-size: inherit; text-transform: none; letter-spacing: 0 }
+.invdoc th.r, .invdoc td.r { text-align: right } .invdoc td.r { font-variant-numeric: tabular-nums; white-space: nowrap } .invdoc .nb { white-space: nowrap }
+.invdoc tr, .invdoc .tt, .invdoc .ih { break-inside: avoid }
+.invdoc .tt { width: 55%; margin-left: auto; margin-top: 14px } .invdoc .tt .g td { font-weight: 700; font-size: 12pt; border-top: 2px solid var(--ic) }
 .invdoc .nt { margin-top: 16px; white-space: pre-wrap } .invdoc .ft { margin-top: 28px; color: #666; font-size: 9pt }
+/* the invoice's facts stay on one line; a long agency name or address wraps instead */
+.it-classique .ih > .r, .it-moderne .ih > .r, .it-employe .ih > .mt { flex: none; max-width: 55% }
+/* moderne: a colour band, and the total in the same colour */
+.it-moderne .ih { background: var(--ic); color: #fff; border: 0; border-radius: 10px; padding: 18px 20px; align-items: center; margin-bottom: 16px }
+.it-moderne .ih h2 { color: #fff; margin-bottom: 2px } .it-moderne .ih p { margin: 0; font-size: 9.5pt } .it-moderne .who { flex: 1; min-width: 0 }
+.it-moderne .lgt { background: #fff; border-radius: 8px; padding: 8px 10px; flex: none } .invdoc.it-moderne .ilogo { margin: 0; max-width: 150px; max-height: 60px }
+.it-moderne .facts { display: grid; grid-template-columns: 1.2fr 1.4fr .8fr; gap: 16px; margin: 0 4px 18px } .it-moderne .facts span { display: block; font-size: 9pt; color: #555 }
+.it-moderne .ln th { background: color-mix(in srgb, var(--ic) 12%, #fff); color: var(--ic); border: 0 } .it-moderne .ln th, .it-moderne .ln td { padding: 7px 8px }
+.it-moderne .ln td { border-color: #e2e4e8 }
+.it-moderne .tt td { border-color: #e2e4e8; padding: 6px 10px } .it-moderne .tt .g td { background: var(--ic); color: #fff; border: 0; padding: 9px 10px }
+/* papier à lettres: centred, serif, thin rules */
+.it-lettre { font-family: Georgia, "Times New Roman", serif }
+.it-lettre .ih { display: block; text-align: center; border-bottom: 3px double var(--ic); padding-bottom: 14px; margin-bottom: 20px } .invdoc.it-lettre .ilogo { margin: 0 auto 10px; object-position: center }
+.it-lettre h1 { font-size: 22pt; font-weight: 400; color: var(--ic) } .it-lettre .ih p { font-size: 9.5pt; margin: 0; color: #333 }
+.it-lettre h2 { text-align: center; font-weight: 400; font-size: 15pt; letter-spacing: 0; margin-bottom: 16px }
+.it-lettre .facts { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 8px }
+.it-lettre .ln th { font-weight: 400; font-style: italic; border-bottom: 1px solid var(--ic) } .it-lettre .ln td { border-color: #ddd; padding: 7px 4px }
+.it-lettre .tt td { border: 0; padding: 4px } .it-lettre .tt .g td { border-top: 1px solid var(--ic); border-bottom: 3px double var(--ic); padding: 7px 4px }
+.it-lettre .ft { text-align: center }
+/* par employé(e): one block per person with a subtotal */
+.it-employe .ih { align-items: flex-start } .it-employe h1 { color: var(--ic) }
+.it-employe .mt { width: auto; margin: 0; font-size: 9.5pt } .it-employe .mt th { font-weight: 400; color: #555; padding: 3px 14px 3px 0; border: 0; vertical-align: top } .it-employe .mt td { font-weight: 600; padding: 3px 0; border: 0 }
+.it-employe .ln td { border-color: #e2e4e8; padding: 4px } .it-employe .ln th { border-bottom: 1px solid var(--ic); padding: 5px 4px }
+.it-employe .ln .gh1 td { font-weight: 700; font-size: 11pt; color: var(--ic); padding-top: 14px; border-bottom: 0; break-after: avoid } .it-employe .ln .gh1 { break-after: avoid }
+.it-employe .ln .gs { break-before: avoid } .it-employe .ln .gs td { font-weight: 700; background: color-mix(in srgb, var(--ic) 8%, #fff); border-bottom: 0; padding: 5px 4px }
+/* compact: small type, one column per fact, every cell ruled */
+.it-compact { font-size: 9pt; line-height: 1.3 } .it-compact .ih { align-items: center; padding-bottom: 8px; margin-bottom: 8px }
+.it-compact .who { min-width: 0; display: flex; gap: 12px; align-items: center } .invdoc.it-compact .ilogo { max-width: 110px; max-height: 40px; margin: 0 }
+.it-compact h1 { font-size: 13pt; margin: 0 } .it-compact h2 { flex: none; font-size: 13pt; letter-spacing: 0; margin: 0; white-space: nowrap } .it-compact .ih p { margin: 0; font-size: 8pt }
+.it-compact .facts { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 0 0 4px }
+.it-compact table { font-size: 8pt; margin-top: 6px } .it-compact .ln th, .it-compact .ln td { border: 1px solid #c4c8ce; padding: 2px 5px } .it-compact .ln th { background: var(--ic); border-color: var(--ic); color: #fff }
+.it-compact .tt { width: 45%; margin-top: 8px } .it-compact .tt td { padding: 3px 5px } .it-compact .tt .g td { font-size: 10pt } .it-compact .nt { margin-top: 10px } .it-compact .ft { margin-top: 12px; font-size: 8pt }
+/* choosing the template */
+.itp-cur { display: inline-flex; align-items: center; gap: 8px } .itp-cur i { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--line) } .itp-cur svg { width: 18px; height: 18px; color: var(--mute) }
+.itp-dlg { width: min(1000px, calc(100vw - 32px)); max-width: none; height: min(800px, calc(100dvh - 32px)); max-height: none; padding: 0; border: 0; border-radius: 22px; background: var(--panel); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(16, 20, 28, .5) }
+.itp-dlg::backdrop { background: rgba(16, 20, 28, .42) }
+.itp-dlg[open] { animation: itpin .26s var(--ease) } @keyframes itpin { from { opacity: 0; transform: translateY(14px) scale(.985) } }
+.itp-dlg form { display: flex; flex-direction: column; height: 100%; margin: 0; padding: 18px 22px 16px; box-sizing: border-box; gap: 0 }
+.itp-dlg .fdlg-h { margin-bottom: 6px }
+.itp-g { flex: 1; min-height: 0; display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 24px }
+.itp-l { overflow: auto; padding: 2px } .itp-h { margin: 0 0 16px; color: var(--mute); font-size: .9375rem }
+.itp-ts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px }
+.itp-t { position: relative; display: grid; gap: 6px; justify-items: center; align-content: start; text-align: center; font-size: .8125rem; font-weight: 600; color: var(--ink); cursor: pointer }
+.itp-t input, .itp-c input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; min-height: 0 }
+.itp-th { display: block; width: 100%; aspect-ratio: 8.5 / 11; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 4px 12px -6px rgba(16, 20, 28, .3); transition: box-shadow .16s var(--ease) }
+.itp-t:hover .itp-th { box-shadow: 0 0 0 2px var(--accSoft), 0 6px 16px -6px rgba(16, 20, 28, .35) }
+.itp-t:has(:checked) .itp-th { box-shadow: 0 0 0 3px var(--acc) } .itp-t:has(:checked) { color: var(--acc) }
+.itp-t:has(:focus-visible) .itp-th { outline: 2px solid var(--acc); outline-offset: 5px }
+.itp-th .invdoc, .itp-pg .invdoc { zoom: var(--z, .2); width: 816px; box-sizing: border-box; padding: 60px; min-height: 1056px; text-align: left; font-weight: 400 }
+.itp-d { margin: 14px 0 18px; font-size: .9375rem; min-height: 2.9em }
+.itp-c { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px } .itp-c legend { font-weight: 600; font-size: .875rem; padding: 0; margin-bottom: 6px }
+.itp-c label { position: relative; width: 44px; height: 44px; display: grid; place-items: center } .itp-c i { width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent) }
+.itp-c label:has(:checked) i { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--acc) } .itp-c label:has(:focus-visible) i { outline: 2px solid var(--acc); outline-offset: 7px }
+.itp-p { overflow: auto; background: var(--bg); border-radius: 14px; padding: 18px } .itp-pg { background: #fff; box-shadow: 0 1px 2px rgba(16, 20, 28, .1), 0 12px 30px -14px rgba(16, 20, 28, .35) } .itp-p .small { margin: 10px 0 0; text-align: center }
+.itp-e { margin: 10px 0 0; color: var(--danger); font-weight: 600; font-size: .9375rem }
+.itp-f { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px }
+@media (max-width: 760px) {
+  .itp-dlg { width: 100vw; height: 92dvh; margin: auto 0 0; border-radius: 22px 22px 0 0 } .itp-dlg form { padding: 16px 16px max(14px, env(safe-area-inset-bottom)) }
+  .itp-g { display: flex; flex-direction: column; gap: 12px; overflow: auto } .itp-l { overflow: visible; flex: none } .itp-h { margin-bottom: 12px }
+  .itp-ts { display: flex; overflow-x: auto; margin: 0 -18px; padding: 4px 18px 8px; scrollbar-width: none } .itp-t { flex: 0 0 92px }
+  .itp-d { margin: 8px 0 10px; min-height: 0 } .itp-c { gap: 0; justify-content: space-between } .itp-p { overflow: visible; flex: none; padding: 10px }
+  .itp-f .btn { flex: 1 }
+  .filters.invh { width: 100% } .filters.invh .btn { flex: 1 1 100%; justify-content: center }
+}
+@media (prefers-reduced-motion: reduce) { .itp-dlg[open] { animation: none } }
 
 
 /* ---------- residence PDF sheets ---------- */

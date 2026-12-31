@@ -232,6 +232,8 @@ const SCHEMA = [
   `create index if not exists sheets_res_idx on sheets(residence_id)`,
   `create index if not exists templates_res_idx on templates(residence_id)`,
   `create index if not exists invoices_res_idx on invoices(residence_id)`,
+  // the printed template of this invoice { id, color } (public/js/invoice-doc.mjs); the agency's usual one is agencies.billing.style
+  `alter table invoices add column if not exists style jsonb`,
   `create index if not exists activity_res_idx on activity(residence_id)`,
   `create index if not exists invoices_status_idx on invoices(status)`,
   // the residence's own employees and their internal HR forms (feuille verte, jaune, orange): see server/hr.js
