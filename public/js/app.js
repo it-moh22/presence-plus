@@ -80,7 +80,7 @@ addNow:'Ajouter tout de suite à ma résidence',ownerAcc:'Compte du propriétair
 empsL:'Employé(e)s',shifts30:'Quarts, 30 derniers jours',hours30:'Heures approuvées, 30 jours',billedL:'Factures approuvées',ratesT:'Tarifs horaires',listedR:'Affiché par l’agence',agreedR:'Convenu avec vous',vsAvg:'vs moyenne',
 agreedH:'Le taux convenu remplace le taux affiché sur les factures de cette agence. Laissez vide pour utiliser le taux affiché.',saveRates:'Enregistrer les taux convenus',ratesSaved:'Taux convenus enregistrés',recentAct:'Activité récente',
 aboutAg:'À propos',noAbout:'L’agence n’a pas encore rempli sa présentation.',agContact:'Coordonnées',agHasUsersH:'Cette agence a des comptes : elle ne peut pas être supprimée. Retirez-la plutôt de votre résidence.',
-agProfileSub:'Ce que voit la direction de {r} quand elle compare les agences.',identity:'Identité',chooseLogo:'Choisir un logo',removeLogo:'Retirer le logo',logoH:'PNG, JPEG ou WebP. Il est réduit automatiquement et s’affiche en haut de vos factures.',logoBad:'Image non reconnue. Choisissez un PNG, un JPEG ou un WebP.',
+agProfileSub:'Ce que voit la direction d’une résidence quand elle compare les agences.',identity:'Identité',chooseLogo:'Choisir un logo',removeLogo:'Retirer le logo',logoH:'PNG, JPEG ou WebP. Il est réduit automatiquement et s’affiche en haut de vos factures.',logoBad:'Image non reconnue. Choisissez un PNG, un JPEG ou un WebP.',
 aboutPh:'Vos services, votre expérience, ce qui vous distingue…',regionsL:'Régions desservies',regionsH:'Séparées par des virgules.',contactL:'Contact',website:'Site web',availL:'Disponibilité',noticeL:'Préavis habituel',noticePh:'Ex. 2 heures',
 myRates:'Vos tarifs horaires',myRatesH:'Affichés aux résidences. Laissez vide pour un poste que vous n’offrez pas.',agreedWith:'Taux convenus avec {r}',agreedWithH:'Fixés par la direction. Ce sont eux qui s’appliquent sur vos factures.',previewCard:'Aperçu de votre fiche',
 youArePartner:'Votre agence travaille avec {r}.',notPartnerYet:'Votre agence n’est pas encore partenaire de cette résidence.',e_agency_inactive:'Votre agence ne travaille plus avec cette résidence. Contactez votre agence.',
@@ -201,7 +201,7 @@ addNow:'Add to my residence now',ownerAcc:'Owner account (optional)',ownerAccH:'
 empsL:'Employees',shifts30:'Shifts, last 30 days',hours30:'Approved hours, 30 days',billedL:'Approved invoices',ratesT:'Hourly rates',listedR:'Listed by the agency',agreedR:'Agreed with you',vsAvg:'vs average',
 agreedH:'The agreed rate replaces the listed rate on this agency’s invoices. Leave empty to use the listed rate.',saveRates:'Save agreed rates',ratesSaved:'Agreed rates saved',recentAct:'Recent activity',
 aboutAg:'About',noAbout:'The agency has not written its description yet.',agContact:'Contact details',agHasUsersH:'This agency has accounts, so it cannot be deleted. Remove it from your residence instead.',
-agProfileSub:'What the director of {r} sees when comparing agencies.',identity:'Identity',chooseLogo:'Choose a logo',removeLogo:'Remove logo',logoH:'PNG, JPEG or WebP. It is resized automatically and appears at the top of your invoices.',logoBad:'Image not recognized. Choose a PNG, JPEG or WebP.',
+agProfileSub:'What a residence’s director sees when comparing agencies.',identity:'Identity',chooseLogo:'Choose a logo',removeLogo:'Remove logo',logoH:'PNG, JPEG or WebP. It is resized automatically and appears at the top of your invoices.',logoBad:'Image not recognized. Choose a PNG, JPEG or WebP.',
 aboutPh:'Your services, experience, what sets you apart…',regionsL:'Regions served',regionsH:'Separated by commas.',contactL:'Contact',website:'Website',availL:'Availability',noticeL:'Usual notice',noticePh:'E.g. 2 hours',
 myRates:'Your hourly rates',myRatesH:'Shown to residences. Leave empty for a job you do not offer.',agreedWith:'Rates agreed with {r}',agreedWithH:'Set by the director. These apply on your invoices.',previewCard:'Preview of your listing',
 youArePartner:'Your agency works with {r}.',notPartnerYet:'Your agency is not a partner of this residence yet.',e_agency_inactive:'Your agency no longer works with this residence. Contact your agency.',
@@ -257,7 +257,7 @@ const STS=['a_confirmer','a_verifier','approuve','valide','retourne'];
 const isAppr=st=>st==='approuve'||st==='valide';
 const FTYPES=['text','textarea','number','select','checkbox','date','time'];
 const DEFPROF=['Préposé(e) aux bénéficiaires (PAB)','Infirmier(ère) auxiliaire','Infirmier(ère)','Aide de service','Cuisinier(ère)','Entretien ménager'];
-let FM=null,HF=null,SC=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
+let FM=null,HF=null,SC=null,TR=null,TX=null;const V0=(document.currentScript?.src.match(/\?v=\w+/)||[''])[0];
 const S={ready:false,needsSetup:false,data:{agencies:[],users:[],templates:[],sheets:[],invoices:[],residences:[],assignments:[],hrDocs:[]},settings:null,meU:null,view:null,arg:null,filt:{period:'30',agency:'',status:'',q:'',from:'',to:''},tpl:null,editing:false,busy:false,inv:null,invc:{}};
 
 /* helpers */
@@ -333,7 +333,7 @@ function render(){
  if(ro){ro.disconnect();ro=null}
  S.npScroll=$('#np .np-l')?.scrollTop||0;
  if(!S.ready){app.innerHTML=`<main><p class="mute">${esc(t('loading'))}</p></main>`;return}
- if(!S.meU){delete document.documentElement.dataset.role;return S.needsSetup?vSetup():vLogin()}
+ if(!S.meU){TR?.close();delete document.documentElement.dataset.role;return S.needsSetup?vSetup():vLogin()}
  const u=me();document.documentElement.dataset.role=u.role;
  const multi=appsFor(u).length>1;
  if(!S.view||(S.view==='home'?!multi:!navAll(u).some(n=>n[0]===S.view)&&!['sheet','edit','tpl','account','inv','invnew','agency','hrdoc','hrform','dossier','onboard','hiring'].includes(S.view)))S.view=multi&&!(u.role==='employe'&&PHONE.matches)?'home':navAll(u)[0][0];
@@ -353,8 +353,8 @@ document.body.dataset.focus=['new','edit','tpl','sheet','account','inv','invnew'
  requestAnimationFrame(rvFit);
  setTopH();
  const m=$('#main');m.className='';S.editing=false;
- if(u.role==='employe'&&!['account','onboard'].includes(S.view)&&(firstGate(m,u)||mustGate(m,u))){}else ({home:vHome,hiring:vHiring,horaire:vHoraire,formation:vFormation,onboard:vOnboard,account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore,hrdocs:vHrDocs,hrnew:vHrNew,hrform:vHrForm,hrdoc:vHrDoc,dossiers:vDossiers,dossier:vDossier,hrdispos:vHrDispos,mydispo:vMyDispo,annonces:vAnn,orga:vOrga,punch:vPunch})[S.view](m,u);
- pageIn(m);
+ const gated=u.role==='employe'&&!['account','onboard'].includes(S.view)&&(firstGate(m,u)||mustGate(m,u));if(!gated)({home:vHome,hiring:vHiring,horaire:vHoraire,formation:vFormation,onboard:vOnboard,account:vAccount,dash:vDash,queue:vQueue,list:vList,sheet:vSheet,new:vEdit,edit:vEdit,forms:vForms,tpl:vTpl,users:vUsers,agencies:vAgencies,agency:vAgency,agprofile:vAgProfile,activity:vActivity,residences:vResidences,code:vCode,platformAg:vAgAdmin,planning:vPlanning,avail:vAvailOwner,myavail:vAvail,invoices:vInvoices,invnew:vInvNew,inv:vInv,more:vMore,hrdocs:vHrDocs,hrnew:vHrNew,hrform:vHrForm,hrdoc:vHrDoc,dossiers:vDossiers,dossier:vDossier,hrdispos:vHrDispos,mydispo:vMyDispo,annonces:vAnn,orga:vOrga,punch:vPunch})[S.view](m,u);
+ pageIn(m);tourSync(u,gated);
 }
 // smooth entrance: only when the page itself changes (not on the 20 s refresh), never with reduced motion
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
@@ -430,6 +430,7 @@ ${G.map(([g,xs])=>`<div class="dgrp"><h4>${esc(g.startsWith('dg')?t(g):g)}</h4><
 </div></div></div>`;orbMount()}
 function vAccount(m,u){S.editing=true;m.innerHTML=`${navbar('back')}<h1>${esc(t('account'))}</h1>
 <div class="acct"><div class="gh ac-gh">${esc(t('signedAs'))}</div><div class="group ac-me"><div class="row"><span class="ac-av" aria-hidden="true">${esc((u.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span><b style="font-size:1.0625rem">${esc(u.name)}</b><span class="mute">${esc(t('r_'+u.role))}${u.agencyId?' · '+esc(agname(u.agencyId)):''}</span></div><div class="row inline"><span>${esc(t('username'))}</span><b>${esc(u.username||'')}</b></div><button class="btn d ac-out2" data-act="logout">${ic('logout')}${esc(t('logout'))}</button></div>
+<div class="group ac-tour"><button class="row inline link" data-act="tour"><span class="ln">${ic('tour')}${esc(TX.LABELS.replay[+(L==='en')])}</span><span class="small mute">${esc(TX.LABELS.replayH[+(L==='en')])}</span></button></div>
 <div class="gh">${esc(t('privT'))}</div><div class="group" style="margin-bottom:8px"><a class="row inline link" href="/api/me/export" download><span class="ln">${ic('dl')}${esc(t('myData'))}</span><span class="small mute">${esc(t('myDataH'))}</span></a><a class="row inline link" href="/confidentialite" target="_blank" rel="noopener"><span class="ln">${esc(t('privacyL'))}</span>${ic('chev')}</a></div>
 <div class="ac-cols">${u.role==='employe'?`<div class="ac-c1">${hrAccount(u)}</div><div class="ac-c2">${S.sched&&!S.sched.locked?pinCard(u):''}<div class="gh">${esc(t('langL'))}</div><div class="group"><div class="row inline"><span>${esc(t('langL'))}</span><span class="seg"><button data-act="setlang" data-l="fr" aria-pressed="${L==='fr'}">Français</button><button data-act="setlang" data-l="en" aria-pressed="${L==='en'}">English</button></span></div></div>
 <form id="fPw"><div class="gh">${esc(t('changePw'))}</div><div class="group"><div class="row"><label for="pw1">${esc(t('curPw'))}</label><input id="pw1" type="password" name="current" required autocomplete="current-password"></div><div class="row"><label for="pw2">${esc(t('newPw'))}</label><input id="pw2" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="${esc(t('pwMin'))}"></div></div>
@@ -1963,7 +1964,7 @@ function vAnn(m,u){const emp=HF.ANN_READERS.includes(u.role),hq=u.role==='siege'
  if(!S.annSel&&wide&&items.length)S.annSel=items[0].key;
  const cur=items.find(x=>x.key===S.annSel)||null;
  // an employee has read what they opened
- if(emp&&cur&&cur.a.read===false){const id=cur.a.id;cur.a.read=true;api('POST','/api/announcements/read',{ids:[id]}).then(()=>{for(const n of S.notifs||[])if(n.targetType==='announcement'&&n.targetId===id&&!n.read){n.read=true;S.unread=Math.max(0,(S.unread||0)-1)}const bb=$('.top .bell');if(bb)bb.outerHTML=bellBtn();const tb=[...document.querySelectorAll('.tabs button,.side button')].find(b=>b.dataset.v==='annonces');const n=tb?.querySelector('.n');if(n){const v=annUnread();if(v)n.textContent=v;else n.remove()}}).catch(e=>console.error(e))}
+ if(emp&&cur&&cur.a.read===false&&!TR?.active()){const id=cur.a.id;cur.a.read=true;api('POST','/api/announcements/read',{ids:[id]}).then(()=>{for(const n of S.notifs||[])if(n.targetType==='announcement'&&n.targetId===id&&!n.read){n.read=true;S.unread=Math.max(0,(S.unread||0)-1)}const bb=$('.top .bell');if(bb)bb.outerHTML=bellBtn();const tb=[...document.querySelectorAll('.tabs button,.side button')].find(b=>b.dataset.v==='annonces');const n=tb?.querySelector('.n');if(n){const v=annUnread();if(v)n.textContent=v;else n.remove()}}).catch(e=>console.error(e))}
  let form='';
  if(!emp){const f=S.ann||(S.ann={title:'',body:'',sector:'',services:[],important:false,res:[]});
   const emps=S.data.users.filter(x=>HF.ANN_READERS.includes(x.role)&&(hq?(!f.res.length||f.res.includes(x.residenceId)):x.residenceId===u.residenceId));const to=emps.filter(x=>annMatch(f,x));
@@ -2550,7 +2551,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='cdel'){if(!armed(b))return;await write(()=>api('DELETE','/api/capsules/'+b.dataset.id),t('deleted'));return}
  if(a==='cplay'){S.cap=b.dataset.id;capDlg();return}
  if(a==='cclose'){S.cap=null;capDlg();return}
- if(a==='cwatch'){const id=S.cap;b.disabled=true;const ok=await write(()=>api('POST','/api/capsules/'+id+'/watch'),t('watchedMsg'));if(b.isConnected)b.disabled=false;if(ok){S.cap=null;render()}return}
+ if(a==='cwatch'){const id=S.cap;b.disabled=true;const ok=await write(()=>api('POST','/api/capsules/'+id+'/watch'),t('watchedMsg'));if(b.isConnected)b.disabled=false;if(ok){S.cap=null;document.body.classList.remove('dlg');render()}return}
  if(a==='regx'){S.reg=null;render();return}});
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset?.capf||!S.capf)return;S.capf[el.dataset.capf]=el.type==='checkbox'?el.checked:el.value;if(el.dataset.capf==='must'||el.dataset.capf==='title')render();else S.editing=true});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fCap')return;e.preventDefault();const C=S.capf;if(!C.title.trim())return toast(t('e_cap_title'));
@@ -3058,7 +3059,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fOrg'&&
  if(f.id==='fOrg'){await write(()=>api('POST','/api/orgs',{name:String(fd.get('name')||'').trim()}),t('orgCreated'));return}
  await write(()=>api('POST','/api/users',{role:'siege',orgId:fd.get('org'),name:String(fd.get('name')||'').trim(),profession:String(fd.get('title')||'').trim(),username:String(fd.get('username')||'').trim().toLowerCase(),password:fd.get('pw')}),t('hqCreated'))});
 
-(async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs'+V0);HF=await import('/js/hrforms.mjs'+V0);SC=await import('/js/sched.mjs'+V0);await load();
+(async()=>{document.documentElement.lang=L;render();FM=await import('/js/fieldmap.mjs'+V0);HF=await import('/js/hrforms.mjs'+V0);SC=await import('/js/sched.mjs'+V0);TR=await import('/js/tour.mjs'+V0);TX=await import('/js/tour-text.mjs'+V0);await load();
  // refresh every 20 s so everyone sees new sheets; skipped while someone is typing or signing
  setInterval(()=>{if(S.meU&&!S.busy&&document.visibilityState==='visible'&&!S.editing)load()},20000);
  document.addEventListener('visibilitychange',()=>{if(S.meU&&document.visibilityState==='visible')load()})})();
@@ -3491,4 +3492,66 @@ Object.assign(D.en,{orbPlay:'Play the animation again',home:'Home',homeHi:'Hello
  td_doc_1:'1 document needs your decision',td_doc_n:'{n} documents need your decision',td_mydoc_1:'1 document needs your answer',td_mydoc_n:'{n} documents need your answer',td_dispo_1:'1 availability form to receive',td_dispo_n:'{n} availability forms to receive',
  td_annok_1:'1 head-office announcement to approve',td_annok_n:'{n} head-office announcements to approve',td_ann_1:'1 new announcement to read',td_ann_n:'{n} new announcements to read',td_cap_1:'1 required capsule to watch',td_cap_n:'{n} required capsules to watch',
  td_conf_1:'1 agency sheet to confirm',td_conf_n:'{n} agency sheets to confirm',td_verif_1:'1 agency sheet to verify',td_verif_n:'{n} agency sheets to verify',td_inv_1:'1 agency invoice to verify',td_inv_n:'{n} agency invoices to verify',td_hire_1:'1 sign-up to approve',td_hire_n:'{n} sign-ups to approve'});
+
+/* ---------- the first-login tutorial (user's ask, 2026-12-31) ----------
+   Opens by itself the first time an account signs in, once per account (users.tour_at), and again from the account page.
+   It walks through the person's own menu: one step per app (or per section when there is a single app), the path a document
+   follows, and what is waiting for them. A new hire sees it after the first steps, and a required capsule always goes first. */
+Object.assign(IC,{tour:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.600 9.500a2.500 2.500 0 1 1 3.600 2.200c-.8.4-1.200 1-1.200 1.900M12 16.800v.01'});
+const tx=a=>L==='en'?a?.[1]||'':(a?.[0]||'').replace(/« /g,'«\u00a0').replace(/ ([»:?])/g,'\u00a0$1'); // no line break before French punctuation
+const tuKey=u=>'pp-tour-'+u.id;
+function tourSync(u,gated){if(!TR||!TX)return;
+ if(TR.active()){if(gated||S.tourOf!==u.id)TR.close();else TR.refresh();return}
+ if(u.tour||S.tourSeen===u.id||gated||S.view==='onboard'||document.body.classList.contains('dlg'))return;
+ let i=0;try{i=+sessionStorage.getItem(tuKey(u))||0}catch(e){}tourOpen(u,i)}
+function tourOpen(u,i){S.tourOf=u.id;S.np=false;const s=tourSteps(u);
+ TR.open({steps:s,i,labels:tourLabels(),onStep:n=>{try{sessionStorage.setItem(tuKey(u),n)}catch(e){}},
+  onAct:(a,v)=>{if(a==='lang'){L=v;LS.set('ft-lang',L);document.documentElement.lang=L;render();TR.setSteps(tourSteps(u),tourLabels())}else if(a==='go'){TR.end('done');go(v)}},
+  onEnd:how=>{S.tourSeen=u.id;try{sessionStorage.removeItem(tuKey(u))}catch(e){}if(!u.tour){u.tour=true;api('POST','/api/me/tour').catch(e=>console.error(e))}
+   go(appsFor(u).length>1&&!(u.role==='employe'&&PHONE.matches)?'home':navAll(u)[0][0]);if(how==='skip')toast(tx(TX.LABELS.skipped))}})}
+const tourLabels=()=>Object.fromEntries(['next','back','skip','of'].map(k=>[k,tx(TX.LABELS[k])]));
+// the little pictures beside the three principles, made of the app's own pieces
+function tourPic(v,u){const b=(c,x)=>`<i class="tu-pb ${c}">${ic(x)}</i>`;
+ return({apps:()=>`<span class="tu-ap">${appsFor(u).slice(0,4).map(k=>appArt(k)).join('')}</span>`,badge:()=>`<span class="tu-bd">${ic('bell')}<b>3</b></span>`,btns:()=>b('no','xm')+b('ok','check'),
+  chips:()=>'<i class="tu-dt y"></i><i class="tu-dt g"></i><i class="tu-dt r"></i>',code:()=>'<span class="tu-cd">482 913</span>',back:()=>b('no','back'),pay:()=>b('ok','check')+b('nv','invoices'),sheet:()=>b('nv','forms'),lock:()=>b('nv','lock'),steps:()=>'<span class="tu-st"><b>1</b><b>2</b><b>3</b></span>'}[v]||(()=>''))()}
+function tourSteps(u){const X=TX.LABELS,r=u.role,apps=appsFor(u),multi=apps.length>1,emp=r==='employe',ph=PHONE.matches,n1=(u.name||'').split(' ')[0];
+ const head=(art,title,lead)=>`<div class="tu-h">${art||''}<div><h2 id="tuT">${esc(title)}</h2>${lead?`<p>${esc(lead)}</p>`:''}</div></div>`;
+ const said=(art,title,text)=>head(art,title)+`<p class="tu-say">${esc(text)}</p>`;
+ const rows=l=>`<ul class="tu-l">${l.map(([a,b,c])=>`<li>${a?`<span class="tu-i">${a}</span>`:''}<span><b>${esc(b)}</b>${c?`<span>${esc(c)}</span>`:''}</span></li>`).join('')}</ul>`;
+ const say=k=>tx(TX.SEC[r+'.'+k]||TX.SEC[k]);
+ const nm=n=>ph&&n[4]!=='w'?n[3]:n[1];
+ const tab=f=>()=>[...document.querySelectorAll('.top .tabs button')].filter(b=>b.offsetParent&&f(b.dataset.v));
+ const path=(p,k,tg)=>({key:'p-'+k,go:tg.go,target:tg.target,html:head('',tx(p.t),tx(p.d))+`<ol class="tu-p">${p.s.map(([w,a,b,c],i)=>{const me1=w.split(' ').includes(r);return`<li${me1?' class="me"':''}><span class="tu-pn">${i+1}</span><span><b>${esc(me1?tx(X.you):tx(a))}</b><span>${esc(tx(me1&&c||b))}</span></span></li>`}).join('')}</ol>${p.n?`<p class="tu-note">${esc(tx(p.n))}</p>`:''}`});
+ const at=v=>()=>{if(S.view!==v.split(':')[0]||v.startsWith('app:'))go(v);else window.scrollTo(0,0)};
+ const start=multi&&!(emp&&ph)?'home':navAll(u)[0][0];
+ const out=[];
+ // principles
+ out.push({key:'rules',go:at(start),html:head('',tx(X.rules))+`<ul class="tu-r">${TX.RULES[r].map(x=>`<li><span class="tu-v">${tourPic(x.v,u)}</span><span><b>${esc(tx(x.t).replace('{k}',apps.length))}</b><span>${esc(tx(x.d))}</span></span></li>`).join('')}</ul>`});
+ if(start==='home')out.push({key:'home',go:at('home'),target:()=>[$(ph?'.hm-tile':'.hm-grid')],html:head('',tx(X.home),tx(X.homeH))+rows([[ic('home'),tx(X.homeApps),tx(X.homeAppsH)],[ic('check'),tx(X.homeTodo),tx(X.homeTodoH)]])});
+ // the person's apps, or the sections of the only one
+ const PT=TX.PATHS[r]||{};
+ if(multi)for(const k of apps){const secs=appNav(u,k).filter(n=>n[0]!=='more');const locked=k==='horaire'&&S.sched?.locked;if(locked)continue; // paid module that is off: nothing to learn yet
+  const first=navId(secs[0]),ids=new Set(secs.map(navId));
+  const tg=emp&&ph?{go:at(first),target:tab(v=>v===first)}:{go:at('app:'+k),target:tab(v=>ids.has(v)||v==='more')};
+  const solo=secs.length===1&&nm(secs[0])===t('ap_'+k)||emp&&ph&&k!=='documents'; // one section, same name as its app: say it once
+  const body=solo?'':emp&&k==='documents'?`<p class="tu-note">${esc(tx(TX.FORMS_T))}</p>`+rows(TX.FORMS.map(([c,code,a,b])=>[`<span class="hrsw hr-${c}">${code}</span>`,tx(a),tx(b)]))
+   :rows(secs.filter(n=>!(emp&&ph&&n[4]==='w')).map(n=>[secs.length>1?ic(n[5]?'f_'+n[5]:n[0]):'',nm(n),say(navId(n))]));
+  out.push({key:k,...tg,html:solo?said(appArt(k),t('ap_'+k),say(first)):head(appArt(k),t('ap_'+k),t('apd_'+k))+body});
+  if(PT[k])out.push(path(PT[k],k,tg))}
+ else for(const n of navAll(u)){const v=navId(n),tg={go:at(v),target:tab(x=>x===v)};out.push({key:v,...tg,html:said(`<span class="tu-hi">${ic(n[0])}</span>`,n[1],say(v))});if(PT[v])out.push(path(PT[v],v,tg))}
+ // account and top buttons
+ if(emp){const q=[[ic('mydispo'),tx(X.dispo),tx(X.dispoH)]];if(S.sched&&!S.sched.locked)q.push([ic('punch'),tx(X.pin),tx(X.pinH)]);q.push([ic('account'),tx(X.lang),tx(X.langH)]);
+  out.push({key:'acc',go:at('account'),target:()=>ph?tab(v=>v==='account')():[SIDE.matches?$('.top .who'):$('.top .row1 > .iconbtn[data-v=account]')],html:head('',tx(X.empAcc),tx(X.empAccH))+rows(q)})}
+ const q=[];if(multi&&!(emp&&ph))q.push([ic('apps9'),tx(X.sw),tx(X.swH)]);q.push([ic('bell'),tx(X.bell),tx(X.bellH)]);if(!emp)q.push([ic('account'),tx(X.acc),tx(SIDE.matches?X.accSide:X.accH)]);
+ out.push({key:'top',go:at(start),target:()=>[...document.querySelectorAll('.top .appsbtn,.top .bell,.top .row1 > .iconbtn[data-v=account]')].filter(b=>b.offsetParent&&!(emp&&b.dataset.v==='account')),html:q.length>1?head('',tx(X.top),tx(X.topH))+rows(q):said(`<span class="tu-hi">${q[0][0]}</span>`,q[0][1],q[0][2])});
+ // what is waiting for them
+ const T=homeTodo(u).slice(0,3);
+ out.push({key:'end',go:at(start),next:tx(X.finish),html:head('',tx(X.end).replace('{n}',n1),tx(T.length?X.endTodo:X.endNone))+(T.length?`<div class="tu-go">${T.map(x=>`<button type="button" data-tu="go" data-v="${esc(x.v)}">${appArt(x.k)}<b>${esc(x.text)}</b>${ic('chev')}</button>`).join('')}</div>`:'')+`<p class="tu-note">${esc(tx(X.endFind))}</p>`});
+ const orb=multi?apps:[];
+ out.unshift({key:'hi',next:tx(X.start),wide:true,go:at(start),html:`<div class="tu-hero" aria-hidden="true">${orb.map((k,i)=>`<span class="tu-o" style="--i:${i};--x:${((i+.5)/orb.length*2-1).toFixed(3)}">${appArt(k)}</span>`).join('')}${logo.replace('class="logo"','class="logo tu-lg"')}</div>
+  <h2 id="tuT" class="tu-big">${esc(tx(X.hi).replace('{n}',n1))}</h2><p class="tu-role">${esc(tx(TX.ROLE[r]))}</p><p class="tu-sub">${esc(tx(X.hiH).replace('{k}',out.length))}</p>
+  <div class="seg tu-lang"><button type="button" data-tu="lang" data-v="fr" aria-pressed="${L==='fr'}">Français</button><button type="button" data-tu="lang" data-v="en" aria-pressed="${L==='en'}">English</button></div>`});
+ return out}
+Object.assign(IC,{apps9:[5,12,19].map(y=>[5,12,19].map(x=>`M${x-.8} ${y}h1.600`).join('')).join('')});
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="tour"]')&&TR&&S.meU)tourOpen(S.meU,0)});
 }

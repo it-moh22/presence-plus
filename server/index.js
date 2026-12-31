@@ -281,6 +281,12 @@ app.post('/api/me/password', auth, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// the first-login tutorial was seen (or skipped): it does not open by itself again on this account
+app.post('/api/me/tour', auth, wrap(async (req, res) => {
+  await query('update users set tour_at = coalesce(tour_at, now()) where id = $1', [req.user.id]);
+  res.json({ ok: true });
+}));
+
 /* ---------- data for the current user ---------- */
 // Residence staff see their residence only. Agency people see their agency's work in every residence it works with.
 app.get('/api/data', auth, wrap(async (req, res) => {
@@ -362,7 +368,7 @@ app.get('/api/data', auth, wrap(async (req, res) => {
   const unread = (await query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [u.id])).rows[0].n;
   res.json({
     notifs: notifs.map(r => ({ id: String(r.nid), read: !!r.read_at, at: r.at, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role, action: r.action, targetType: r.target_type, targetId: r.target_id, agencyId: r.agency_id, residenceId: r.residence_id, meta: r.meta || {} })), unread,
-    hiring, me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role), ...(u.role === 'employe' ? { hasPin: !!u.pin_hash, pinPw: !!u.pin_hash && !String(u.password_hash).startsWith('!a0:') } : {}) }, hr, announcements, sched, training, renfort, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
+    hiring, me: { ...userOut(u, true, true), showsCode: PC.CODE_ROLES.includes(u.role), tour: !!u.tour_at, ...(u.role === 'employe' ? { hasPin: !!u.pin_hash, pinPw: !!u.pin_hash && !String(u.password_hash).startsWith('!a0:') } : {}) }, hr, announcements, sched, training, renfort, settings: { ...(mine || {}), demo: !!settings.demo }, residences: res0, agencies, orgs,
     templates: templates.map(tplOut), users, sheets: sheets.map(sheetOut), invoices: invoices.map(invOut), assignments: assignments.map(asgOut),
   });
 }));
@@ -1179,7 +1185,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 app.use('/vendor/pdfjs', express.static(path.join(__dirname, '..', 'node_modules', 'pdfjs-dist', 'legacy', 'build'), { maxAge: '7d' }));
 // index.html points to the current version of the CSS and JS, so a new release shows up without a hard refresh
 const PUB = path.join(__dirname, '..', 'public');
-const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js', 'js/fieldmap.mjs', 'js/hrforms.mjs', 'js/sched.mjs'].map(f => fs.readFileSync(path.join(PUB, f))).join('')).digest('hex').slice(0, 10);
+const VERSION = crypto.createHash('sha1').update(['css/styles.css', 'js/app.js', 'js/fieldmap.mjs', 'js/hrforms.mjs', 'js/sched.mjs', 'js/tour.mjs', 'js/tour-text.mjs'].map(f => fs.readFileSync(path.join(PUB, f))).join('')).digest('hex').slice(0, 10);
 const INDEX = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').replace('/css/styles.css', `/css/styles.css?v=${VERSION}`).replace('/js/app.js', `/js/app.js?v=${VERSION}`);
 const sendIndex = (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(INDEX); };
 app.get(['/', '/index.html'], sendIndex);

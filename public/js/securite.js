@@ -52,7 +52,7 @@ const TABS = [['apercu', 'Vue d’ensemble'], ['journal', 'Journal de sécurité
 const shield = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>';
 function shell(inner) {
   root.innerHTML = `<header class="sx-top"><span class="brand">${shield}Présence+ · Sécurité</span><nav aria-label="Sections">${TABS.map(([k, l]) => `<button data-tab="${k}"${S.tab === k ? ' aria-current="page"' : ''}>${esc(l)}</button>`).join('')}</nav>
-  <span class="who">${esc(S.me?.name || '')}<button class="btn s" data-act="logout">Se déconnecter</button></span></header><main class="sx-main">${inner}</main>`;
+  <span class="who">${esc(S.me?.name || '')}<button class="btn s" data-act="tour">Tutoriel</button><button class="btn s" data-act="logout">Se déconnecter</button></span></header><main class="sx-main">${inner}</main>`;
 }
 async function go(tab) { S.tab = tab; history.replaceState(null, '', '#' + tab); await render(); }
 
@@ -201,6 +201,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.tab) return go(b.dataset.tab);
   const a = b.dataset.act;
   try {
+    if (a === 'tour' && TR) return tourOpen();
     if (a === 'logout') { await fetch('/api/logout', { method: 'POST' }); location.replace('/'); }
     if (a === 'verify') { b.disabled = true; S.chain = await api('POST', '/api/security/verify'); $('#chain').innerHTML = chainHtml(); b.disabled = false; toast(S.chain.ok ? 'Journal intact' : 'Altération détectée'); }
     if (a === 'ipev') { S.evf = { ip: b.dataset.ip }; S.open = null; go('journal'); }
@@ -235,5 +236,27 @@ document.addEventListener('submit', async e => {
   } catch (er) { toast(errMsg(er)); }
 });
 
-render();
+/* ---------- the first-login tutorial (the same one as in the app, see tour.mjs) ---------- */
+let TR = null, TX = null;
+const dot = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+function tourSteps() {
+  const fr = k => TX.LABELS[k][0], n1 = (S.me?.name || '').split(' ')[0];
+  const head = (t, l) => `<div class="tu-h"><div><h2 id="tuT">${esc(t)}</h2>${l ? `<p>${esc(l)}</p>` : ''}</div></div>`;
+  const pics = ['M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z', 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', 'M9 12l2 2 4-4M12 21s8-3.500 8-9.500V5l-8-3-8 3v6.500C4 17.500 12 21 12 21z'];
+  const steps = [
+    { html: head(fr('rules')) + `<ul class="tu-r">${TX.SECURITY.rules.map(([b, d], i) => `<li><span class="tu-v">${dot(pics[i])}</span><span><b>${esc(b)}</b><span>${esc(d)}</span></span></li>`).join('')}</ul>`, go: () => S.tab !== 'apercu' && go('apercu') },
+    ...TABS.map(([k, l]) => ({ html: head(l) + `<p class="tu-say">${esc(TX.SECURITY.tabs[k])}</p>`, go: () => S.tab !== k && go(k).then(() => TR.refresh()), target: () => [$(`.sx-top [data-tab="${k}"]`)] })),
+    { next: fr('finish'), go: () => S.tab !== 'apercu' && go('apercu').then(() => TR.refresh()), target: () => [$('[data-act=tour]')], html: head(fr('end').replace('{n}', n1), 'Commencez par la vue d’ensemble. Le bouton « Tutoriel », en haut, rouvre ces explications.') },
+  ];
+  return [{ next: fr('start'), wide: true, html: `<div class="tu-hero" aria-hidden="true">${shield.replace('<svg', '<svg class="tu-lg" style="color:#fff"')}</div><h2 id="tuT" class="tu-big">${esc(fr('hi').replace('{n}', n1))}</h2><p class="tu-role">${esc(TX.ROLE.securite[0])}</p><p class="tu-sub">${steps.length} étapes courtes pour comprendre l’essentiel.</p>` }, ...steps];
+}
+function tourOpen() {
+  TR.open({ steps: tourSteps(), labels: Object.fromEntries(['next', 'back', 'skip', 'of'].map(k => [k, TX.LABELS[k][0]])),
+    onEnd: () => { S.me.tour = true; api('POST', '/api/me/tour').catch(() => {}); if (S.tab !== 'apercu') go('apercu'); } });
+}
+
+render().then(async () => {
+  [TR, TX] = await Promise.all([import('/js/tour.mjs'), import('/js/tour-text.mjs')]);
+  if (S.me && !S.me.tour) tourOpen();
+});
 })();

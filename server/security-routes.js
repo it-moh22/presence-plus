@@ -204,6 +204,6 @@ export function securityRoutes(app, { auth, need, wrap, bad, notFound, HttpError
   }));
 
   app.get('/api/security/me', auth, sec, wrap(async (req, res) => {
-    res.json({ id: req.user.id, name: req.user.name, username: req.user.username, roles: ROLE_LIST, privacy: (await settings()).privacy || {} });
+    res.json({ id: req.user.id, name: req.user.name, username: req.user.username, tour: !!req.user.tour_at, roles: ROLE_LIST, privacy: (await settings()).privacy || {} });
   }));
 }

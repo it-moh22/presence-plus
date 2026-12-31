@@ -448,6 +448,8 @@ const SCHEMA = [
   `create unique index if not exists residences_join_token_idx on residences(join_token)`,
   `alter table users add column if not exists auth0_sub text`,
   `create unique index if not exists users_auth0_sub_idx on users(auth0_sub)`,
+  // when the person finished (or skipped) the first-login tutorial
+  `alter table users add column if not exists tour_at timestamptz`,
   `create table if not exists signups (
      id text primary key,
      residence_id text not null references residences(id) on delete cascade,
