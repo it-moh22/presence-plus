@@ -409,7 +409,7 @@ return `<div class="l">${S.pubName?`<div class="lbrand">${logo.replace('class="l
 <div class="lstage"><div class="lback" aria-hidden="true">
 <div class="lx lx-week"><div class="lxh">${ic('horaire')}<b>${esc(t('lvWeek'))}</b></div><div class="lxg">${D.map(d=>`<i class="lxd">${d}</i>`).join('')}${W.map((w,r)=>[...pat[r]].map(c=>`<i class="lxs ${c==='1'?'s-'+w:''}"></i>`).join('')).join('')}</div></div>
 <div class="lx lx-sheet"><div class="lxh">${ic('forms')}<b>${esc(t('lfSheets'))}</b><span class="lxtag">${esc(t('s_approuve'))}</span></div>
-<div class="lxr"><span>PAB</span><b>07:00 – 15:00</b></div><div class="lxr"><span>${esc(t('total'))}</span><b>7,5 h</b></div>
+<div class="lxr"><span>PAB</span><b>07:00 – 15:00</b></div>
 <svg class="lxsig" viewBox="0 0 160 36"><path d="M4 26c12-20 16 8 26-4s10-14 16 2 12-6 20-2 14 9 26-4 16 4 34 0 14-6 28-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
 <div class="lx lx-cap"><div class="lxring" style="--p:80"><span>80%</span></div><div><b>${esc(t('lvCap'))}</b><span>${esc(t('lfTrain'))}</span></div></div>
 <div class="lx lx-ann"><span class="lxbell">${ic('annonces')}</span><div><b>${esc(t('lvAnn'))}</b><span>${esc(t('lvAgo'))}</span></div></div>
@@ -3389,9 +3389,10 @@ const APP_GLYPH={
 document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[['l',APP_TONE],['d',APP_TONE_D]].flatMap(([m,o])=>Object.entries(o).map(([k,c])=>[m+'-'+k,c])).map(([k,[a,b]])=>`<linearGradient id="apg-${k}" gradientUnits="userSpaceOnUse" x1="20" y1="4" x2="40" y2="60"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}<mask id="apm-h" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path d="M0 0h64v64H0z" fill="#fff"/><circle cx="47" cy="46" r="17.500" fill="#000"/></mask></defs></svg>`);
 const appArt=(k,c)=>`<span class="apic ap-${k}${c?' '+c:''}" aria-hidden="true"><svg viewBox="0 0 64 64" style="--gl:url(#apg-l-${k});--gd:url(#apg-d-${k})">${APP_GLYPH[k]}</svg></span>`;
 
-/* ---------- login: the six apps wiggle out of the logo, then turn around it ----------
-   One clock drives everything: each icon has a springy distance from the logo (0 to 1), a wobble that dies out,
-   and a shared angle. The turn starts quickly, then slows to a drift; it glides to a stop while someone types.
+/* ---------- login: the six apps come out of the logo one by one, then turn around it ----------
+   One clock drives everything: each icon has a springy distance from the logo (0 = hidden behind it, 1 = on the ring),
+   a wobble that dies out, and a shared angle. The turn only starts once all six are out (T1); the glimpse of the app
+   fades in after that (delays in styles.css, .lx). The turn glides to a stop while someone types.
    Reduced motion: everything is simply in place. Clicking the logo plays it again. */
 const ORB={t:0,ang:0,sp:1,last:0,seen:0,raf:0};
 const RMO=matchMedia('(prefers-reduced-motion:reduce)');
@@ -3402,23 +3403,25 @@ const orbCookie=a=>{let d='';for(let i=0;i<=108;i++){const h=i/108*Math.PI*2,r=5
 function orbMount(replay){cancelAnimationFrame(ORB.raf);const el=$('.orb');if(!el)return;
  const now=performance.now();if(replay||now-ORB.seen>1500){ORB.t=0;ORB.ang=0;ORB.sp=1} // same page redrawn (language, wrong password): keep turning
  const its=[...el.querySelectorAll('.orb-i')],btn=el.querySelector('.orb-logo'),sh=el.querySelector('.orb-sh'),path=sh.firstElementChild,mk=el.querySelector('.orb-mk');
- const T0=.55,GAP=.09,TILT=-.16;let rx,ry,shape=-1;
- const size=()=>{rx=el.clientWidth/2;ry=el.clientHeight/2};size();
+ const T0=.7,GAP=.17,T1=T0+6*GAP+.55;let rx,ry,shape=-1;
+ const W=()=>el.clientWidth+el.clientHeight*1e4;let sz;
+ const size=()=>{sz=W();const h=its[0].offsetWidth/2+6;rx=el.clientWidth/2-h;ry=Math.min(el.clientHeight/2-h,rx*1.05);rx=Math.min(rx,ry*1.65)};size();
+ for(const a of $('.lback')?.getAnimations({subtree:true})||[]){a.currentTime=ORB.t*1000;a.play()}
  const draw=()=>{const T=ORB.t;let kick=0;
-  its.forEach((n,i)=>{const x=T-T0-i*GAP,r=orbSpring(x,.42,8.5),a=ORB.ang+[3,0,4,1,5,2][i]*Math.PI/3+.35,dp=Math.sin(a);
+  its.forEach((n,i)=>{const x=T-T0-i*GAP,r=orbSpring(x,.5,7),a=ORB.ang+i*Math.PI/3-Math.PI/2,dp=Math.sin(a);
    if(x>0)kick+=Math.exp(-7*x)*Math.sin(16*x);
-   const X=r*rx*Math.cos(a),Y=r*ry*dp,cx=X*Math.cos(TILT)-Y*Math.sin(TILT),cy=X*Math.sin(TILT)+Y*Math.cos(TILT);
-   const rot=x>0?(i%2?-1:1)*34*Math.exp(-1.7*x)*Math.sin(10.5*x):0,sc=Math.max(0,Math.min(1.15,r))*(.86+.2*dp);
-   n.style.transform=`translate(-50%,-50%) translate(${cx.toFixed(2)}px,${cy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-   const z=x>.45&&dp>0?3:1;if(n._z!==z)n.style.zIndex=n._z=z});
+   const X=r*rx*Math.cos(a),Y=r*ry*dp;
+   const rot=x>0?(i%2?-1:1)*30*Math.exp(-2*x)*Math.sin(11*x):0,sc=Math.max(0,Math.min(1.12,.25+.75*r))*(x>0)*(.95+.07*dp);
+   n.style.transform=`translate(-50%,-50%) translate(${X.toFixed(2)}px,${Y.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+   const z=x>.6?3:1;if(n._z!==z)n.style.zIndex=n._z=z});
   const am=+(.055*orbSpring(T-T0,.5,9)).toFixed(4);if(am!==shape)path.setAttribute('d',orbCookie(shape=am));
   const s=orbSpring(T,.62,11)*(1+.05*kick);btn.style.transform=`translate(-50%,-50%) scale(${s.toFixed(4)})`;
   sh.style.transform=`rotate(${(-ORB.ang*22).toFixed(2)}deg)`;mk.style.transform=`rotate(${(5*kick).toFixed(2)}deg)`};
  if(RMO.matches){ORB.t=99;draw();return}
  ORB.last=now;const step=ts=>{if(!el.isConnected)return;const dt=Math.min(.05,Math.max(0,(ts-ORB.last)/1000));ORB.last=ORB.seen=ts;
   ORB.t+=dt;const typing=document.activeElement?.matches?.('.login input');ORB.sp+=((typing?0:1)-ORB.sp)*Math.min(1,dt*2.5);
-  const x=ORB.t-T0-.75,w=x<=0?0:(1-Math.exp(-2.6*x))*(.17+2.5*Math.exp(-.75*x));ORB.ang+=w*dt*ORB.sp;
-  if(rx!==el.clientWidth/2)size();draw();ORB.raf=requestAnimationFrame(step)};
+  const x=ORB.t-T1,w=x<=0?0:(1-Math.exp(-2.2*x))*(.24+1.5*Math.exp(-.6*x));ORB.ang+=w*dt*ORB.sp;
+  if(sz!==W())size();draw();ORB.raf=requestAnimationFrame(step)};
  draw();ORB.raf=requestAnimationFrame(step)}
 Object.assign(IC,{home:'M3.500 11 12 4l8.500 7M6 9.500V20h4.500v-5.500h3V20H18V9.500',f_caps:IC.formation,f_cal:IC.planning,f_syn:'M4 5h16v14H4zM4 10h16M10 10v9',f_reg:IC.list});
 
