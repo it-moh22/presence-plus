@@ -2073,7 +2073,8 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 }
 
 /* ---------- announcements as printed notices (letter size; fits A4) ----------
-   In the app the page is drawn at its real size (8.5 in wide at 100 % zoom): what is on screen is what prints. */
+   On a computer the app draws the printed pages themselves and scales them (annPages, annFit in app.js): what is on screen is what prints.
+   Keep this sheet's size, margins and type the same on screen and in print. Phones reflow it (.annview, max-width 760px). */
 .annws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start }
 .annws .gh:first-child { margin-top: 0 }
 .annidx { margin-bottom: 18px }
@@ -2096,12 +2097,15 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .annview .anndec { margin: 0 0 16px; padding: 14px 16px; border: 0; border-radius: var(--r); background: color-mix(in srgb, var(--sVio) 9%, var(--panel)) }
 .annview .group.annres { margin: 0 0 16px }
 .annpick { display: grid; place-items: center; min-height: 240px; border: 1.5px dashed var(--line); border-radius: var(--r-lg) }
-.annpaper { display: flex; justify-content: center }
+.annzoom { display: none }
+.annstack { display: grid; gap: 24px }
+.annmeas { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; contain: layout }
+.annmeas .annsheet { height: auto }
 
 .annsheet {
   --as-ink: #16191f; --as-mute: #59606c; --as-rule: #0e2a4b; --as-hair: #d5dae2; --as-red: #b3261e;
-  box-sizing: border-box; width: 100%; max-width: 8.5in; aspect-ratio: 8.5 / 11; display: flex; flex-direction: column;
-  padding: .75in .8in .6in; background: #fff; color: var(--as-ink); color-scheme: light;
+  box-sizing: border-box; width: 8.5in; height: 11in; display: flex; flex-direction: column;
+  padding: 17mm 19mm 14mm; background: #fff; color: var(--as-ink); color-scheme: light;
   font-size: 11.5pt; line-height: 1.6; border-radius: 3px;
   box-shadow: 0 0 0 1px rgba(16, 20, 28, .06), 0 2px 4px rgba(16, 20, 28, .05), 0 18px 40px -18px rgba(16, 20, 28, .28);
 }
@@ -2118,7 +2122,9 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .annsheet .as-imp { font-size: 9pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border: 1.25pt solid var(--as-hair); color: var(--as-mute); border-radius: 3pt; padding: 1.5pt 8pt; -webkit-print-color-adjust: exact; print-color-adjust: exact }
 .annsheet .as-imp.hi { border-color: var(--as-red); color: #fff; background: var(--as-red) }
 .annsheet .as-date { font-size: 9.5pt; color: var(--as-mute); margin-top: 6pt; white-space: nowrap }
-.annsheet .as-body { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; hyphens: auto; margin-top: 20pt }
+.annsheet .as-body { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; hyphens: none; margin-top: 20pt }
+/* page 2 and after */
+.annsheet .as-cont { display: flex; justify-content: space-between; gap: 24pt; font-size: 9.5pt; color: var(--as-mute); padding-bottom: 8pt; border-bottom: 1px solid var(--as-hair) }
 /* bottom: the author's signature and title on the left, the residence's logo on the right */
 .annsheet .as-foot { margin-top: auto; padding-top: 36pt; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24pt; break-inside: avoid }
 .annsheet .as-sign { display: grid; justify-items: start; gap: 1pt; font-size: 10.5pt }
@@ -2131,24 +2137,56 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 .annsheet .as-logo b { font-size: 13pt; text-align: right }
 
 @media (min-width: 1000px) {
-  .annws { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 28px }
-  .annview .annsheet { aspect-ratio: auto; min-height: max(440px, calc(100vh - var(--annTop, 180px) - 40px)); padding: .55in .75in .45in }
-  .annview .annsheet .as-foot { padding-top: 28pt }
-  .annnav { position: sticky; top: calc(var(--toph, 0px) + 16px); max-height: calc(100vh - var(--toph, 0px) - 32px); overflow: auto; padding: 2px; margin: -2px }
+  .annws { grid-template-columns: 272px minmax(0, 1fr); gap: 28px }
+  main:has(> .anntop) { padding-bottom: 20px }
+  .annnav .head { display: grid; gap: 14px; margin: 0 0 20px }
+  .annnav .head .btn { justify-self: stretch; justify-content: center }
+  .annnav { position: sticky; top: calc(var(--toph, 0px) + 16px); max-height: calc(100vh - var(--toph, 0px) - 48px); overflow: auto; padding: 2px; margin: -2px }
+}
+/* the page alone in the middle; what can be done with it stands beside it (above it once enlarged) */
+@media (min-width: 1240px) {
+  .annws.fit .annview { display: grid; grid-template-columns: minmax(0, 1fr) 248px; gap: 28px; align-items: start }
+  .annws.fit .annctx { position: sticky; top: calc(var(--toph, 0px) + 16px); display: grid; gap: 16px }
+  .annws.fit .annpaper { grid-column: 1; grid-row: 1 }
+  .annws.fit .annctx { grid-column: 2; grid-row: 1 }
+  .annws.fit .annbar { order: 1; display: grid; gap: 12px; margin: 0 }
+  .annws.fit .annzoom button { flex: 1 0 auto; padding-inline: 8px; white-space: nowrap }
+  .annws.fit .annbar .annacts { display: grid; margin: 0 }
+  .annws.fit .annbar .annacts .btn { justify-content: center }
+  .annws.fit .anndec { display: grid; gap: 14px; margin: 0 }
+  .annws.fit .anndec .filters { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px }
+  .annws.fit .anndec .btn { white-space: normal; line-height: 1.2; padding-inline: 12px; justify-content: center }
+  .annws.fit .annres { order: 2; margin: 0 }
+  .annws.fit .annview .annres .row.inline { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px }
+}
+@media (min-width: 1240px) and (max-width: 1399px) {
+  .annws.fit { grid-template-columns: 248px minmax(0, 1fr); gap: 24px }
+  .annws.fit .annview { grid-template-columns: minmax(0, 1fr) 224px; gap: 24px }
+  .annws.fit .anndec { padding: 12px }
+  .annws.fit .anndec .btn { padding-inline: 10px }
+}
+@media (min-width: 761px) {
+  .annzoom { display: flex }
+  .annstack { width: 8.5in; transform-origin: 0 0 }
+  .annws.fit .annsheet { cursor: zoom-in }
+  .annws.full .annsheet { cursor: zoom-out }
 }
 @media screen and (max-width: 999px) {
   .annws.has .annnav { display: none }
   .anntop.reading > .head { display: none }
   .annbar .annback { display: inline-flex }
-  .annsheet { aspect-ratio: auto; padding: 24px 20px 20px; font-size: 1rem; line-height: 1.55 }
-  .annsheet .as-head { grid-template-columns: minmax(0, 1fr); gap: 14px }
-  .annsheet .as-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 0; text-align: left }
-  .annsheet .as-date { flex-basis: 100%; margin: 0 }
-  .annsheet .as-memo dt:first-child, .annsheet .as-memo dd.as-title { font-size: 1.1875rem }
-  .annsheet .as-foot { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 18px }
-  .annsheet .as-logo { justify-content: flex-start }
-  .annsheet .as-sig { width: 150px; height: 50px }
-  .annsheet .as-line { width: 170px }
+}
+@media screen and (max-width: 760px) {
+  .annview .annsheet { width: 100%; height: auto; padding: 24px 20px 20px; font-size: 1rem; line-height: 1.55 }
+  .annview .annsheet .as-head { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .annview .annsheet .as-side { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 0; text-align: left }
+  .annview .annsheet .as-date { flex-basis: 100%; margin: 0 }
+  .annview .annsheet .as-memo dt:first-child, .annview .annsheet .as-memo dd.as-title { font-size: 1.1875rem }
+  .annview .annsheet .as-body { hyphens: auto }
+  .annview .annsheet .as-foot { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 18px }
+  .annview .annsheet .as-logo { justify-content: flex-start }
+  .annview .annsheet .as-sig { width: 150px; height: 50px }
+  .annview .annsheet .as-line { width: 170px }
 }
 @media (max-width: 760px) { .annbar .annacts .btn.d { order: -1 } }
 
@@ -2156,7 +2194,8 @@ div.rpresp b { color: var(--ink); font-weight: 600 }
 @page annp { margin: 0 }
 @media print {
   html:has(body.printing-ann), body.printing-ann { background: #fff !important }
-  .annprint .annsheet { page: annp; max-width: none; width: 100%; aspect-ratio: auto; min-height: 100vh; padding: 17mm 19mm 14mm; box-shadow: none; border-radius: 0; font-size: 11.5pt }
+  .annprint .annsheet { page: annp; width: 100%; height: 100vh; box-shadow: none; border-radius: 0; break-inside: avoid }
+  .annprint .annsheet + .annsheet { break-before: page }
 }
 
 /* Formation: "Vue par a sur b" opens who watched the capsule and who hasn't */

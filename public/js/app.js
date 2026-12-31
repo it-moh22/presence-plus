@@ -1888,10 +1888,11 @@ const annWhen=at=>{const d=new Date(at);return d.toLocaleDateString(loc(),{day:'
 // who wrote it: the residence's directrice, or a head-office director with their title
 const annWho=a=>(a.authorName||'—')+(a.authorTitle?' · '+a.authorTitle:'');
 const annSt=st=>`<span class="chip hst-${st==='a_approuver'?'a_signer_dir':st==='refusee'?'retourne':'recu'}">${esc(t('annSt_'+st))}</span>`;
-/* An announcement is a printed notice: a letter-size page (it fits A4 too), the same in the app and on paper.
-   The list on the left is its index; the page on the right is what employees read and what the printer gets. */
-Object.assign(D.fr,{annDoc:'Avis aux employés',annDocHq:'Note du siège social',annFrom:'De',annToL:'À',annDateL:'Date',annObj:'Objet',annPrint:'Imprimer',annPick:'Choisissez une annonce pour la lire.',annSignL:'Signature',annResL:'Résidences',annCc:'CC',annCcH:'Ex. : chefs d’unité, agente aux horaires',annImpL:'Importance',annImpHigh:'Élevée',annImpNorm:'Normale',annSigL:'Votre signature',annSigH:'Elle figure au bas de l’annonce imprimée, avec votre titre.',annNeedSig:'Signez l’annonce avant de la publier.',e_ann_sig:'Signez l’annonce avant de la publier.'});
-Object.assign(D.en,{annDoc:'Notice to employees',annDocHq:'Head office memo',annFrom:'From',annToL:'To',annDateL:'Date',annObj:'Subject',annPrint:'Print',annPick:'Choose an announcement to read it.',annSignL:'Signature',annResL:'Residences',annCc:'CC',annCcH:'E.g. unit heads, scheduling agent',annImpL:'Importance',annImpHigh:'High',annImpNorm:'Normal',annSigL:'Your signature',annSigH:'It appears at the bottom of the printed announcement, with your title.',annNeedSig:'Sign the announcement before publishing it.',e_ann_sig:'Sign the announcement before publishing it.'});
+/* An announcement is a printed notice: on a computer the app draws the very pages the printer gets (letter size, same margins,
+   same line breaks, same page breaks), only scaled to the window. Phones reflow the same content to stay readable.
+   The list on the left is its index; what can be done with it is beside the page. */
+Object.assign(D.fr,{annDoc:'Avis aux employés',annDocHq:'Note du siège social',annFrom:'De',annToL:'À',annDateL:'Date',annObj:'Objet',annPrint:'Imprimer',annPick:'Choisissez une annonce pour la lire.',annSignL:'Signature',annResL:'Résidences',annCc:'CC',annCcH:'Ex. : chefs d’unité, agente aux horaires',annImpL:'Importance',annImpHigh:'Élevée',annImpNorm:'Normale',annPageN:'Page {a} de {b}',annZFit:'Page entière',annZFull:'Agrandir',annSigL:'Votre signature',annSigH:'Elle figure au bas de l’annonce imprimée, avec votre titre.',annNeedSig:'Signez l’annonce avant de la publier.',e_ann_sig:'Signez l’annonce avant de la publier.'});
+Object.assign(D.en,{annDoc:'Notice to employees',annDocHq:'Head office memo',annFrom:'From',annToL:'To',annDateL:'Date',annObj:'Subject',annPrint:'Print',annPick:'Choose an announcement to read it.',annSignL:'Signature',annResL:'Residences',annCc:'CC',annCcH:'E.g. unit heads, scheduling agent',annImpL:'Importance',annImpHigh:'High',annImpNorm:'Normal',annPageN:'Page {a} of {b}',annZFit:'Whole page',annZFull:'Enlarge',annSigL:'Your signature',annSigH:'It appears at the bottom of the printed announcement, with your title.',annNeedSig:'Sign the announcement before publishing it.',e_ann_sig:'Sign the announcement before publishing it.'});
 const annLong=at=>{const d=new Date(at),s=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)};
 const annShortD=at=>new Date(at).toLocaleDateString(loc(),{day:'numeric',month:'short'});
 // rs: the residences a head-office post went to (the head office's own view); otherwise the announcement's residence
@@ -1909,8 +1910,24 @@ function annSheet(a,rs){const ttl=annTitleOf(a),hqView=!!rs,rid=a.residenceId,lo
  <div class="as-body">${esc(a.body)}</div>
  <footer class="as-foot"><div class="as-sign"><div class="as-sig">${a.sig?sigSvg(a.sig):''}</div><span class="as-line" aria-hidden="true"></span><b>${esc(a.authorName||'—')}</b>${ttl?`<span>${esc(ttl)}${a.fromHq?` · ${esc(t('fromHq'))}`:''}</span>`:a.fromHq?`<span>${esc(t('fromHq'))}</span>`:''}</div>
  <div class="as-logo">${logo?`<img src="${esc(logo)}" alt="${esc(brand)}">`:`<b>${esc(brand)}</b>`}</div></footer></article>`}
+// the pages of a printed announcement: one, or more when the text is long (cut between words; the signature closes the last page)
+function annPages(html){const H=11*96,box=document.createElement('div');box.className='annmeas';box.innerHTML=html;document.body.appendChild(box);
+ try{const first=box.firstElementChild;if(first.offsetHeight<=H)return html;
+  const title=first.querySelector('.as-title').textContent,foot=first.querySelector('.as-foot'),out=[];let rest=first.querySelector('.as-body').textContent,pg=first;
+  for(;;){const body=pg.querySelector('.as-body');body.textContent=rest;
+   if(pg!==first)pg.appendChild(foot);
+   if(pg.offsetHeight<=H||out.length>20){out.push(pg);break}
+   foot.remove();let lo=1,hi=rest.length;
+   while(lo<hi){const mid=(lo+hi+1)>>1;body.textContent=rest.slice(0,mid);if(pg.offsetHeight<=H)lo=mid;else hi=mid-1}
+   // everything fits but the signature: a few lines go with it, so it never stands alone on a page
+   if(lo===rest.length)lo=Math.max(1,lo-240);
+   const ws=Math.max(rest.lastIndexOf(' ',lo),rest.lastIndexOf('\n',lo)),cut=ws>0?ws:lo;
+   body.textContent=rest.slice(0,cut).trimEnd();rest=rest.slice(cut).trimStart();out.push(pg);
+   pg=document.createElement('article');pg.className='annsheet cont';pg.innerHTML='<div class="as-cont"><b></b><span></span></div><div class="as-body"></div>';pg.querySelector('b').textContent=title;pg.querySelector('span').textContent='0';box.appendChild(pg)}
+  out.forEach((x,i)=>{const n=x.querySelector('.as-cont span');if(n)n.textContent=t('annPageN').replace('{a}',i+1).replace('{b}',out.length)});
+  return out.map(x=>x.outerHTML).join('')}finally{box.remove()}}
 function annPrint(html){let el=document.getElementById('printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
- el.innerHTML=`<div class="annprint">${html}</div>`;document.body.classList.add('printing-ann');
+ el.innerHTML=`<div class="annprint">${annPages(html)}</div>`;document.body.classList.add('printing-ann');
  const done=()=>{document.body.classList.remove('printing-ann');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
  Promise.all([...el.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)}))).then(()=>window.print())}
 // one line of the index
@@ -1922,7 +1939,8 @@ function annRow(a,{key,sel,dir,count}){const nw=!dir&&a.read===false,pend=dir&&a
 function annBar(a,{dir,hq,post}){const pend=dir&&a.status==='a_approuver',rf=S.annRef?.[a.id];
  const info=hq?'':dir&&a.status==='publiee'?`<span class="annstat">${ic('check')}${esc(t('annRead').replace('{a}',a.readBy).replace('{b}',a.sentTo))}</span>`:dir&&a.status==='refusee'?`<span class="annno"><b>${esc(t('annRefusedBy').replace('{n}',a.decidedName||'—'))}</b> « ${esc(a.refuseNote)} »</span>`:'';
  const acts=`${hq?`<button class="btn s d" data-act="annhqdel" data-id="${esc(a.post)}">${esc(t('annWithdraw'))}</button>`:dir&&a.status==='publiee'?`<button class="btn s d" data-act="anndel" data-id="${esc(a.id)}">${esc(t('del'))}</button>`:''}<button class="btn s" data-act="annprint">${ic('print')}${esc(t('annPrint'))}</button>`;
- return`<div class="annbar"><button class="btn s plain annback" data-act="annsel" data-id="">${ic('back')}${esc(t('annS'))}</button>${info}<span class="annacts">${acts}</span></div>
+ const z=annZoom(),zoom=`<div class="seg annzoom" role="group" aria-label="${esc(t('zL'))}">${[['fit','annZFit'],['full','annZFull']].map(([v,l])=>`<button type="button" data-act="annzoom" data-v="${v}" aria-pressed="${z===v}">${esc(t(l))}</button>`).join('')}</div>`;
+ return`<div class="annbar"><button class="btn s plain annback" data-act="annsel" data-id="">${ic('back')}${esc(t('annS'))}</button>${info}${zoom}<span class="annacts">${acts}</span></div>
  ${pend?`<div class="anndec">${rf!=null?`<label class="stackf small" style="flex:1">${esc(t('annWhy'))}<textarea data-annref="${esc(a.id)}" rows="2" maxlength="500" placeholder="${esc(t('annWhyH'))}">${esc(rf)}</textarea></label><div class="filters" style="margin:0"><button class="btn s plain" data-act="annrefx" data-id="${esc(a.id)}">${esc(t('cancel'))}</button><button class="btn d" data-act="annrefok" data-id="${esc(a.id)}">${esc(t('annRefuse'))}</button></div>`
   :`<p class="small" style="margin:0;flex:1">${esc(t('annPendH').replace('{n}',a.sentTo))}</p><div class="filters" style="margin:0"><button class="btn d" data-act="annref" data-id="${esc(a.id)}">${esc(t('annRefuse'))}</button><button class="btn p ok" data-act="annok" data-id="${esc(a.id)}">${esc(t('annApprove'))}</button></div>`}</div>`:''}
  ${hq&&post?`<div class="group annres">${post.map(x=>`<div class="row inline"><span><b>${esc(resName(x.residenceId))}</b>${x.status==='refusee'?`<br><span class="small annno">${esc(t('annRefusedBy').replace('{n}',x.decidedName||'—'))} « ${esc(x.refuseNote)} »</span>`:x.status==='publiee'?`<br><span class="small mute">${esc(t('annApprovedBy').replace('{n}',x.decidedName||'—').replace('{d}',annWhen(x.createdAt)))} · ${esc(t('annRead').replace('{a}',x.readBy).replace('{b}',x.sentTo))}</span>`:`<br><span class="small mute">${esc(t('annWaitDir').replace('{n}',dirsOf(x.residenceId)))}</span>`}</span>${annSt(x.status)}</div>`).join('')}</div>`:''}`}
@@ -1968,20 +1986,35 @@ function vAnn(m,u){const emp=HF.ANN_READERS.includes(u.role),hq=u.role==='siege'
  const none=`<div class="card"><p class="empty">${esc(t('annNone'))}</p></div>`;
  const index=items.length?`${pend.length?`<div class="gh">${esc(t('annToApprove'))} <span class="mute">${pend.length}</span></div><p class="small mute annidxh">${esc(t('annToApproveH'))}</p><div class="group annidx">${items.slice(0,pend.length).map(row).join('')}</div>`:''}
   ${items.length>pend.length?`<div class="gh">${esc(t(emp?'annS':hq?'annListHq':'annList'))} <span class="mute">${items.length-pend.length}</span></div><div class="group annidx">${items.slice(pend.length).map(row).join('')}</div>`:''}`:none;
- const page=cur?`${annBar(cur.a,{dir,hq,post:cur.post})}<div class="annpaper">${annSheet(cur.a,hq?cur.post:null)}</div>`:`<div class="annpick"><p class="empty">${esc(t('annPick'))}</p></div>`;
+ annHtml=cur?annSheet(cur.a,hq?cur.post:null):'';
+ const page=cur?`<div class="annctx">${annBar(cur.a,{dir,hq,post:cur.post})}</div><div class="annpaper"><div class="annstack">${matchMedia(ANN_PAGE).matches?annPages(annHtml):annHtml}</div></div>`:`<div class="annpick"><p class="empty">${esc(t('annPick'))}</p></div>`;
  const keepSig=pads.padAnn?.strokes;
- m.innerHTML=`<div class="anntop${cur&&!wide?' reading':''}"><div class="head"><div><h1>${esc(t('annS'))}</h1><p class="sub">${esc(t(emp?'annEmpH':hq?'annSubHq':'annSub'))}</p></div>${emp?'':`<button class="btn p" data-act="fsopen" data-k="annOpen">${ic('new')}${esc(t('annNew'))}</button>`}</div>${form}
- <div class="annws${cur?' has':''}"><nav class="annnav" aria-label="${esc(t('annS'))}">${index}</nav><section class="annview" aria-live="polite">${page}</section></div></div>`;
+ // on a computer the heading sits above the index, so the page gets the whole window height
+ const head=`<div class="head"><div><h1>${esc(t('annS'))}</h1><p class="sub">${esc(t(emp?'annEmpH':hq?'annSubHq':'annSub'))}</p></div>${emp?'':`<button class="btn p" data-act="fsopen" data-k="annOpen">${ic('new')}${esc(t('annNew'))}</button>`}</div>`;
+ m.innerHTML=`<div class="anntop${cur&&!wide?' reading':''}">${wide?'':head}${form}
+ <div class="annws ${annZoom()}${cur?' has':''}"><nav class="annnav" aria-label="${esc(t('annS'))}">${wide?head:''}${index}</nav><section class="annview" aria-live="polite">${page}</section></div></div>`;
  if($('#padAnn'))pad('padAnn',S.annOpen?keepSig:null);else delete pads.padAnn;
- requestAnimationFrame(annFit)}
-// on a computer the page fills the window height (not a fixed 11 in), so a short announcement reads in one look, signature included
-function annFit(){const sh=$('.annview .annsheet');if(!sh)return;sh.style.setProperty('--annTop',Math.round(sh.getBoundingClientRect().top+scrollY)+'px')}
+ annFit()}
+// the open announcement, as one flowing sheet (annPages cuts it into pages)
+let annHtml='';
+const ANN_PAGE='(min-width: 761px)',annZoom=()=>S.annZoom||(S.annZoom=LS.get('pp-annzoom')==='full'?'full':'fit');
+// scale the real 8.5 x 11 in pages: the whole page in the window, or as wide as the column allows (never above real size)
+function annFit(){const st=$('.annstack'),p=$('.annpaper');if(!st)return;
+ if(!matchMedia(ANN_PAGE).matches){p.style.height='';st.style.transform='';return}
+ const w=p.clientWidth/816,h=(innerHeight-(p.getBoundingClientRect().top+scrollY)-24)/1056;
+ const k=Math.min(1,w,annZoom()==='fit'?Math.max(.62,h):1);
+ st.style.transform=`translateX(${Math.max(0,(p.clientWidth-816*k)/2)}px) scale(${k})`;p.style.height=st.offsetHeight*k+'px'}
 addEventListener('resize',()=>requestAnimationFrame(annFit));
+for(const q of [ANN_PAGE,'(min-width: 1000px)'])matchMedia(q).addEventListener('change',()=>{if($('.annws'))render()});
+function setAnnZoom(z){S.annZoom=z;LS.set('pp-annzoom',z);const w=$('.annws');if(!w)return;w.classList.toggle('fit',z==='fit');w.classList.toggle('full',z==='full');
+ w.querySelectorAll('[data-act=annzoom]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===z));annFit()}
+document.addEventListener('click',e=>{if(!e.target.closest('.annview .annsheet')||!matchMedia(ANN_PAGE).matches||String(getSelection()))return;setAnnZoom(annZoom()==='fit'?'full':'fit')});
 // the Annonces tab opens on the index (phones) or the newest announcement
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=go][data-v=annonces]');if(b)S.annSel=null},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(!a.startsWith('ann'))return;
- if(a==='annsel'){S.annSel=b.dataset.id||null;render();if(!matchMedia('(min-width: 1000px)').matches)window.scrollTo(0,0);else $('.annview')?.scrollIntoView({block:'nearest'});return}
- if(a==='annprint'){const sh=$('.annview .annsheet');if(sh)annPrint(sh.outerHTML);return}
+ if(a==='annsel'){S.annSel=b.dataset.id||null;render();window.scrollTo(0,0);return}
+ if(a==='annprint'){if(annHtml)annPrint(annHtml);return}
+ if(a==='annzoom'){setAnnZoom(b.dataset.v);return}
  if(a==='annsec'){S.ann.sector=b.dataset.v;render();return}
  if(a==='annsvc'){const s=b.dataset.v,L=S.ann.services;S.ann.services=L.includes(s)?L.filter(x=>x!==s):[...L,s];render();return}
  if(a==='anndel'){if(!armed(b))return;await write(()=>api('DELETE','/api/announcements/'+b.dataset.id),t('deleted'));return}
