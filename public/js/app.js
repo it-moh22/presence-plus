@@ -3395,7 +3395,7 @@ const appArt=(k,c)=>`<span class="apic ap-${k}${c?' '+c:''}" aria-hidden="true">
    fades in after that (delays in styles.css, .lx). It never stops while the page is open.
    Reduced motion (a setting of the computer): no burst and no wobble, the icons are in place and turn slowly.
    Clicking the logo plays the whole thing, in both cases. */
-const ORB={t:0,ang:0,calm:false,last:0,seen:0,raf:0};
+const ORB={t:0,ang:0,calm:false,last:0,seen:-1e9,raf:0};
 const RMO=matchMedia('(prefers-reduced-motion:reduce)');
 const orbHtml=()=>`<div class="orb">${APPS.map(k=>appArt(k,'orb-i')).join('')}<button type="button" class="orb-logo" data-act="orbplay" aria-label="${esc(t('orbPlay'))}" title="${esc(t('orbPlay'))}"><svg class="orb-sh" viewBox="-60 -60 120 120" aria-hidden="true"><path/></svg>${logo.replace('class="logo"','class="logo orb-mk"')}</button></div>`;
 // underdamped spring from 0 to 1, x = seconds since it was released
